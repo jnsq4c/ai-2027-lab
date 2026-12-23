@@ -12,7 +12,7 @@
 
 ## Pillar Tech Stacks (In Priority Order)
 1. **Swarm Simulations (`[P1-Swarm]`):**
-   - Keep runs under **$3** (target cheap open-weight APIs like DeepSeek V4.1 Flash / Qwen4-35B-A3B / Gemma 4 for bulk agent turns; frontier models only for optional summarization).
+   - Keep runs under **$3** (default to `gemini-3.5-flash-lite` via `@google/genai` and `GEMINI_API_KEY` for bulk agent turns, alongside cheap open-weight APIs like DeepSeek V4.1 Flash / Qwen4-35B-A3B / Gemma 4; frontier models only for optional summarization).
    - Enforce strict structured JSON agent outputs (`{ action, message, target_id, state_delta }`) streamed directly into an HTML5 Canvas / WebGL / React Flow visualizer.
 2. **Game-Like Commerce UIs (`[P2-CommerceUI]`):**
    - Default stack: Vite or Next.js + React + Tailwind CSS + shadcn/ui + Framer Motion (plus HTML5 Canvas / Matter.js / Three.js for tactile game feel).
