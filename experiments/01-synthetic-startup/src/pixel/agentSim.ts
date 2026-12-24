@@ -46,6 +46,8 @@ export interface DoorDashEntity {
   pauseUntil: number;
   destination: 'reception' | 'lunch';
   lastTriggeredWeek: number;
+  /** Alternates 0 (sprites.png courier) and 1 (sprites-2.png female courier) */
+  variant: 0 | 1;
 }
 
 export interface OfficeDogEntity {
@@ -58,19 +60,52 @@ export interface OfficeDogEntity {
   nextStateChangeMs: number;
 }
 
+export interface OfficeCatEntity {
+  x: number;
+  y: number;
+  currentNodeId: string;
+  path: Array<{ x: number; y: number }>;
+  facing: 'left' | 'right';
+  sleeping: boolean;
+  nextStateChangeMs: number;
+  spotIndex: number;
+}
+
 export interface OfficeWorldState {
   agents: Map<string, AgentEntity>;
   courier: DoorDashEntity;
+  deliveryCount: number;
   dog: OfficeDogEntity;
+  cat: OfficeCatEntity;
   processedArcIds: Set<string>;
   cursor: number;
 }
+
+/**
+ * Additive roster sprinkle: 1 employee per matching role uses sprites-2.png
+ * while the remaining 21 employees stay on their existing sprites.png appearances.
+ */
+export const SPRITES2_ROLE_MAP: Record<string, number> = {
+  e02: 0, // Elena Rostova (CTO & Co-Founder) -> Row 0 Female Founder
+  e05: 1, // Priya Nair (Senior ML Eng) -> Row 1 Female Software Engineer
+  e22: 2, // Omar Farooq (Mid-Market AE) -> Row 2 Bearded Male Sales Rep
+  e15: 3, // Maya Chen (Senior PM) -> Row 3 Female Product Manager
+};
 
 const DOG_SPOTS: Array<{ x: number; y: number }> = [
   { x: 0.815, y: 0.875 },
   { x: 0.885, y: 0.865 },
   { x: 0.785, y: 0.905 },
   { x: 0.895, y: 0.825 },
+];
+
+/** Scenic spots for the Orange Tabby Office Cat: sunlit window desks, espresso bar, beanbag lounge */
+const CAT_SPOTS: Array<{ x: number; y: number; entryNode: string }> = [
+  { x: 0.215, y: 0.445, entryNode: 'eng_top_aisle' }, // Sunlit top-left window desks
+  { x: 0.815, y: 0.465, entryNode: 'cafe_bar' }, // Espresso bar sunny floor
+  { x: 0.885, y: 0.895, entryNode: 'lounge_center' }, // Beanbag lounge teal rug
+  { x: 0.745, y: 0.465, entryNode: 'cafe_center' }, // Picnic lunch tables
+  { x: 0.115, y: 0.445, entryNode: 'eng_top_aisle' }, // Warm sunbeam by left window
 ];
 
 export function roleRowForDepartment(dept: Employee['department']): number {
@@ -135,6 +170,10 @@ function spawnDoorDash(
       ? ACTIVITY_SPOTS.receptionDropoff
       : ACTIVITY_SPOTS.lunchDropoff;
 
+  // Alternate between sprites-2.png courier (1) and sprites.png courier (0)
+  const variant: 0 | 1 = world.deliveryCount % 2 === 0 ? 1 : 0;
+  world.deliveryCount += 1;
+
   world.courier = {
     active: true,
     phase: 'entering',
@@ -145,6 +184,7 @@ function spawnDoorDash(
     pauseUntil: 0,
     destination,
     lastTriggeredWeek: week,
+    variant,
   };
 }
 
@@ -185,7 +225,9 @@ export function createOfficeWorldState(employees: Employee[]): OfficeWorldState 
       pauseUntil: 0,
       destination: 'reception',
       lastTriggeredWeek: -1,
+      variant: 1,
     },
+    deliveryCount: 0,
     dog: {
       x: DOG_SPOTS[0].x,
       y: DOG_SPOTS[0].y,
@@ -195,11 +237,28 @@ export function createOfficeWorldState(employees: Employee[]): OfficeWorldState 
       sleeping: true,
       nextStateChangeMs: now + 4500,
     },
+    cat: {
+      x: CAT_SPOTS[0].x,
+      y: CAT_SPOTS[0].y,
+      currentNodeId: CAT_SPOTS[0].entryNode,
+      path: [],
+      facing: 'right',
+      sleeping: false,
+      nextStateChangeMs: now + 1200,
+      spotIndex: 0,
+    },
     processedArcIds: new Set(),
     cursor: 0,
   };
 
-  // Frame 1 immediate life: DoorDash courier walking in to reception + 3 employees in motion
+  // Start the Orange Tabby Cat strolling from the sunlit window desks toward the Espresso Bar on Frame 1
+  const firstCatDest = CAT_SPOTS[1];
+  const catSpine = findWaypointPath(world.cat.currentNodeId, firstCatDest.entryNode);
+  world.cat.path = [...catSpine, { x: firstCatDest.x, y: firstCatDest.y }];
+  world.cat.currentNodeId = firstCatDest.entryNode;
+  world.cat.spotIndex = 1;
+
+  // Frame 1 immediate life: alternating DoorDash courier walking in to reception + 3 employees in motion
   spawnDoorDash(world, 'reception', 0);
   dispatchAgent(world, 'e16', ACTIVITY_SPOTS.espressoLunch[0], 'break', 'coffee', now, 5200);
   dispatchAgent(world, 'e22', ACTIVITY_SPOTS.hallwayChat[0], 'talking', '?', now, 4800);
@@ -220,7 +279,9 @@ export function syncWorldWithSimulation(
     const fresh = createOfficeWorldState(employees);
     world.agents = fresh.agents;
     world.courier = fresh.courier;
+    world.deliveryCount = fresh.deliveryCount;
     world.dog = fresh.dog;
+    world.cat = fresh.cat;
     world.processedArcIds = fresh.processedArcIds;
     world.cursor = 0;
     return;
@@ -493,6 +554,41 @@ export function stepOfficeWorld(
       const ratio = step / dist;
       dog.x += dx * ratio;
       dog.y += dy * ratio;
+    }
+  }
+
+  // 4. Step Orange Tabby Office Cat (wanders sunlit window desks, espresso bar, beanbag lounge + naps)
+  const cat = world.cat;
+  if (cat.sleeping) {
+    if (nowMs >= cat.nextStateChangeMs) {
+      cat.sleeping = false;
+      cat.spotIndex = (cat.spotIndex + 1) % CAT_SPOTS.length;
+      const dest = CAT_SPOTS[cat.spotIndex];
+      const spine = findWaypointPath(cat.currentNodeId, dest.entryNode);
+      cat.path = [...spine, { x: dest.x, y: dest.y }];
+      cat.currentNodeId = dest.entryNode;
+    }
+  } else if (cat.path.length > 0) {
+    const next = cat.path[0];
+    const dx = next.x - cat.x;
+    const dy = next.y - cat.y;
+    const dist = Math.hypot(dx, dy * (9 / 16));
+    if (Math.abs(dx) > 0.002) {
+      cat.facing = dx >= 0 ? 'right' : 'left';
+    }
+    const step = 0.068 * dtSec;
+    if (dist <= step || dist < 0.003) {
+      cat.x = next.x;
+      cat.y = next.y;
+      cat.path.shift();
+      if (cat.path.length === 0) {
+        cat.sleeping = true;
+        cat.nextStateChangeMs = nowMs + 5800;
+      }
+    } else {
+      const ratio = step / dist;
+      cat.x += dx * ratio;
+      cat.y += dy * ratio;
     }
   }
 }

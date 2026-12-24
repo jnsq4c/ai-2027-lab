@@ -491,6 +491,8 @@ export function App() {
             selectedId={selectedId}
             onSelectEmployee={setSelectedId}
             week={week}
+            isPlaying={isPlaying && !activeReview}
+            speed={speed}
             scenarioLabel={SCENARIOS[scenarioId].label}
           />
         </section>

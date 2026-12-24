@@ -10,10 +10,12 @@ import {
   createOfficeWorldState,
   OfficeWorldState,
   roleRowForDepartment,
+  SPRITES2_ROLE_MAP,
   stepOfficeWorld,
   syncWorldWithSimulation,
 } from '../pixel/agentSim';
 import { Facing, ZONE_OVERLAY_LABELS } from '../pixel/officeWaypoints';
+import { PixelCalendarClock } from './PixelCalendarClock';
 
 interface OrgCanvasProps {
   employees: Employee[];
@@ -21,6 +23,8 @@ interface OrgCanvasProps {
   selectedId: string | null;
   onSelectEmployee: (id: string | null) => void;
   week: number;
+  isPlaying: boolean;
+  speed: 1 | 2 | 4;
   scenarioLabel: string;
 }
 
@@ -53,6 +57,8 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   selectedId,
   onSelectEmployee,
   week,
+  isPlaying,
+  speed,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -205,9 +211,15 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         if (!ag || ag.hasLeftBuilding) continue;
 
         const idNum = parseInt(emp.id.slice(1), 10) || 1;
-        const roleRow = roleRowForDepartment(emp.department);
-        const variants = atlas.roleVariants[roleRow];
-        const spriteSet = variants[idNum % variants.length];
+        const sprites2Row = SPRITES2_ROLE_MAP[emp.id];
+        let spriteSet: CharacterSpriteSet;
+        if (sprites2Row !== undefined) {
+          spriteSet = atlas.roles2[sprites2Row];
+        } else {
+          const roleRow = roleRowForDepartment(emp.department);
+          const variants = atlas.roleVariants[roleRow];
+          spriteSet = variants[idNum % variants.length];
+        }
         const sprite = pickCharacterSprite(
           spriteSet,
           ag.facing,
@@ -364,17 +376,18 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         }
       }
 
-      // 3. DoorDash Courier (Row 4 cols 0-3)
+      // 3. DoorDash Courier (alternates sprites.png and sprites-2.png couriers)
       if (world.courier.active) {
         const dd = world.courier;
+        const courierSet = dd.variant === 1 ? atlas.courier2 : atlas.courier;
         const ddSprite =
           dd.facing === 'left'
-            ? atlas.courier.walkLeft
+            ? courierSet.walkLeft
             : dd.facing === 'right'
-            ? atlas.courier.walkRight
+            ? courierSet.walkRight
             : dd.facing === 'back'
-            ? atlas.courier.back
-            : atlas.courier.front;
+            ? courierSet.back
+            : courierSet.front;
 
         const sx = ox + dd.x * drawW;
         const sy = oy + dd.y * drawH;
@@ -406,7 +419,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         }
       }
 
-      // 4. Office Dog (Row 4 col 4 standing, col 5 sleeping) in Bottom-Right Lounge
+      // 4. Office Dog (sprites.png Row 4 col 4 standing, col 5 sleeping) in Bottom-Right Lounge
       {
         const dog = world.dog;
         const dogSprite = dog.sleeping
@@ -430,6 +443,39 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             ctx.imageSmoothingEnabled = false;
             ctx.drawImage(
               dogSprite,
+              Math.round(sx - sw / 2),
+              Math.round(sy - sh - bob),
+              Math.round(sw),
+              Math.round(sh)
+            );
+          },
+        });
+      }
+
+      // 5. Orange Tabby Office Cat (sprites-2.png Row 4 col 3 standing/walking, col 4 curled sleeping)
+      {
+        const cat = world.cat;
+        const catSprite = cat.sleeping
+          ? atlas.cat.sleep
+          : cat.facing === 'right'
+          ? atlas.cat.standRight
+          : atlas.cat.standLeft;
+
+        const sx = ox + cat.x * drawW;
+        const sy = oy + cat.y * drawH;
+        const sh = cat.sleeping ? drawH * 0.042 : drawH * 0.058;
+        const sw = sh * (catSprite.width / Math.max(1, catSprite.height));
+        const bob = cat.sleeping
+          ? 0
+          : Math.abs(Math.sin(timeSec * 10.5 + 1.4)) * (drawH * 0.004);
+
+        entities.push({
+          sortY: sy,
+          draw: () => {
+            drawSoftShadow(sx, sy - drawH * 0.002, sw * 0.4, drawH * 0.01);
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(
+              catSprite,
               Math.round(sx - sw / 2),
               Math.round(sy - sh - bob),
               Math.round(sw),
@@ -534,6 +580,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             onSelectEmployee(hit === selectedId ? null : hit);
           }}
         />
+        <PixelCalendarClock week={week} isPlaying={isPlaying} speed={speed} />
         {!atlasLoaded && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-xs text-slate-400">
             Loading office-bg.png &amp; sprites.png...

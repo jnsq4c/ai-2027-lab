@@ -15,19 +15,29 @@ export interface CharacterSpriteSet {
   sideLeft: HTMLCanvasElement;
 }
 
+export interface CourierSpriteSet {
+  front: HTMLCanvasElement;
+  walkLeft: HTMLCanvasElement;
+  walkRight: HTMLCanvasElement;
+  back: HTMLCanvasElement;
+}
+
 export interface SpriteAtlas {
   officeBg: HTMLImageElement;
-  /** Role rows: 0 = Founder/CEO, 1 = Engineer, 2 = Sales Rep, 3 = Product Manager */
+  /** Role rows from sprites.png: 0 = Founder/CEO, 1 = Engineer, 2 = Sales Rep, 3 = Product Manager */
   roles: CharacterSpriteSet[];
   /** Subtle offscreen tinted variants per role so 25 agents are visually distinguishable */
   roleVariants: CharacterSpriteSet[][];
-  courier: {
-    front: HTMLCanvasElement;
-    walkLeft: HTMLCanvasElement;
-    walkRight: HTMLCanvasElement;
-    back: HTMLCanvasElement;
-  };
+  /** Additive role rows from sprites-2.png: 0 = Female Founder, 1 = Female Eng, 2 = Bearded Sales, 3 = Female PM */
+  roles2: CharacterSpriteSet[];
+  courier: CourierSpriteSet;
+  courier2: CourierSpriteSet;
   dog: {
+    standLeft: HTMLCanvasElement;
+    standRight: HTMLCanvasElement;
+    sleep: HTMLCanvasElement;
+  };
+  cat: {
     standLeft: HTMLCanvasElement;
     standRight: HTMLCanvasElement;
     sleep: HTMLCanvasElement;
@@ -226,10 +236,12 @@ export function loadSpriteAtlas(): Promise<SpriteAtlas> {
   cachedAtlasPromise = Promise.all([
     loadImage('/assets/office-bg.png'),
     loadImage('/assets/sprites.png'),
-  ]).then(([officeBg, spritesImg]) => {
+    loadImage('/assets/sprites-2.png'),
+  ]).then(([officeBg, spritesImg, sprites2Img]) => {
     const grid = sliceSpritesByAlpha(spritesImg);
+    const grid2 = sliceSpritesByAlpha(sprites2Img);
 
-    // Rows 0..3: Founder/CEO, Software Engineer, Sales Rep, Product Manager (cols 0..4; skip col 5 desk)
+    // Rows 0..3 from sprites.png (cols 0..4; skip col 5 desk)
     const roles: CharacterSpriteSet[] = [0, 1, 2, 3].map((r) => ({
       frontIdle: grid[r][0],
       walk1: grid[r][1],
@@ -241,8 +253,18 @@ export function loadSpriteAtlas(): Promise<SpriteAtlas> {
 
     const roleVariants = roles.map((base) => buildRoleVariants(base));
 
-    // Row 4: DoorDash Courier (cols 0..3) + Office Dog (col 4 standing left, col 5 sleeping)
-    const courier = {
+    // Rows 0..3 from sprites-2.png (cols 0..4; skip col 5 desk)
+    const roles2: CharacterSpriteSet[] = [0, 1, 2, 3].map((r) => ({
+      frontIdle: grid2[r][0],
+      walk1: grid2[r][1],
+      walk2: grid2[r][2],
+      back: grid2[r][3],
+      sideRight: grid2[r][4],
+      sideLeft: flipHorizontal(grid2[r][4]),
+    }));
+
+    // Row 4 from sprites.png: DoorDash Courier (cols 0..3) + Golden Retriever Dog (cols 4..5)
+    const courier: CourierSpriteSet = {
       front: grid[4][0],
       walkLeft: grid[4][1],
       walkRight: grid[4][2],
@@ -253,6 +275,21 @@ export function loadSpriteAtlas(): Promise<SpriteAtlas> {
       standLeft: grid[4][4],
       standRight: flipHorizontal(grid[4][4]),
       sleep: grid[4][5],
+    };
+
+    // Row 4 from sprites-2.png: Female DoorDash Courier (col 0 front, col 1 walk left -> flip right, col 2 back)
+    // + Orange Tabby Office Cat (col 3 stand/walk right -> flip left, col 4 curled sleeping)
+    const courier2: CourierSpriteSet = {
+      front: grid2[4][0],
+      walkLeft: grid2[4][1],
+      walkRight: flipHorizontal(grid2[4][1]),
+      back: grid2[4][2],
+    };
+
+    const cat = {
+      standRight: grid2[4][3],
+      standLeft: flipHorizontal(grid2[4][3]),
+      sleep: grid2[4][4],
     };
 
     // Row 5: Pixel Emote Bubbles (!, ?, $$, coffee, lightbulb, takeout lunch bag)
@@ -269,8 +306,11 @@ export function loadSpriteAtlas(): Promise<SpriteAtlas> {
       officeBg,
       roles,
       roleVariants,
+      roles2,
       courier,
+      courier2,
       dog,
+      cat,
       emotes,
     };
   });
