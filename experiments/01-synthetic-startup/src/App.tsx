@@ -14,6 +14,7 @@ import {
   createInitialEmployees,
   SCENARIOS,
 } from './data/roster';
+import { getCatalystForWeek } from './data/catalysts';
 import { generateDemoWeekTurns } from './engine/demoSimulator';
 import { runExecReview } from './engine/reviewEngine';
 import { estimateTurnCostUsd, MODEL_ID } from './engine/cost';
@@ -83,6 +84,8 @@ export function App() {
 
   // Refs for clean async timers without stale closures
   const employeesRef = useRef(employees);
+  const dealsRef = useRef(deals);
+  const messagesRef = useRef(messages);
   const arrRef = useRef(arrUsd);
   const runwayRef = useRef(runwayMonths);
   const weekRef = useRef(week);
@@ -90,10 +93,13 @@ export function App() {
   const isPlayingRef = useRef(isPlaying);
   const speedRef = useRef(speed);
   const hasLiveKeyRef = useRef(hasLiveKey);
+  const lastWeekActorsRef = useRef<string[]>([]);
   const runGenerationRef = useRef(0);
   const isTickRunningRef = useRef(false);
 
   employeesRef.current = employees;
+  dealsRef.current = deals;
+  messagesRef.current = messages;
   arrRef.current = arrUsd;
   runwayRef.current = runwayMonths;
   weekRef.current = week;
@@ -123,6 +129,7 @@ export function App() {
   const resetSimulation = useCallback((nextScenario: ScenarioId) => {
     runGenerationRef.current += 1;
     isTickRunningRef.current = false;
+    lastWeekActorsRef.current = [];
     setScenarioId(nextScenario);
     scenarioRef.current = nextScenario;
     setWeek(0);
@@ -285,6 +292,7 @@ export function App() {
     let promptTokens = 0;
     let outputTokens = 0;
     let usedMode: 'live' | 'demo' = 'demo';
+    let usedModel = cost.modelName;
 
     if (hasLiveKeyRef.current) {
       try {
@@ -294,7 +302,12 @@ export function App() {
           body: JSON.stringify({
             week: nextWeek,
             scenario: SCENARIOS[activeScenario],
+            catalyst: getCatalystForWeek(activeScenario, nextWeek),
+            week12Summary: lastReview?.week === 12 ? lastReview.summary : undefined,
             employees: employeesRef.current,
+            deals: dealsRef.current,
+            recentMessages: messagesRef.current.slice(0, 10),
+            lastWeekActors: lastWeekActorsRef.current,
             arrUsd: arrRef.current,
             runwayMonths: runwayRef.current,
           }),
@@ -305,6 +318,7 @@ export function App() {
           promptTokens = data.promptTokens ?? 1300;
           outputTokens = data.outputTokens ?? 750;
           usedMode = 'live';
+          if (typeof data.model === 'string') usedModel = data.model;
         }
       } catch {
         // Fallback to deterministic demo engine below
@@ -324,16 +338,20 @@ export function App() {
       return;
     }
 
+    lastWeekActorsRef.current = Array.from(new Set(turns.map((t) => t.employee_id)));
+
     setCost((prev) => {
       const p = prev.promptTokens + promptTokens;
       const o = prev.outputTokens + outputTokens;
+      const modelName = usedModel || prev.modelName;
       return {
         ...prev,
         promptTokens: p,
         outputTokens: o,
-        estimatedUsd: estimateTurnCostUsd(p, o),
+        estimatedUsd: estimateTurnCostUsd(p, o, modelName),
         apiCalls: prev.apiCalls + 1,
         mode: usedMode,
+        modelName,
       };
     });
 
@@ -656,6 +674,7 @@ export function App() {
             isPlaying={isPlaying && !activeReview}
             speed={speed}
             scenarioLabel={SCENARIOS[scenarioId].label}
+            activeCatalyst={week > 0 ? getCatalystForWeek(scenarioId, week) : null}
           />
         </section>
 

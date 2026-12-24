@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Employee, MessageArc } from '../types';
-import { Eye, EyeOff, MapPin, X } from 'lucide-react';
+import { CatalystCard, Employee, MessageArc } from '../types';
+import { Eye, EyeOff, Flame, MapPin, X } from 'lucide-react';
 import {
   CharacterSpriteSet,
   loadSpriteAtlas,
@@ -26,6 +26,7 @@ interface OrgCanvasProps {
   isPlaying: boolean;
   speed: 1 | 2 | 4;
   scenarioLabel: string;
+  activeCatalyst?: CatalystCard | null;
 }
 
 interface DrawRect {
@@ -59,6 +60,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   week,
   isPlaying,
   speed,
+  activeCatalyst,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -567,6 +569,25 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#121720]">
+      {/* Slim Docked Weekly Catalyst Ticker (Zero overlap with 16-bit office art) */}
+      {activeCatalyst && (
+        <div
+          title={`${activeCatalyst.title}: ${activeCatalyst.trigger}`}
+          className="flex h-7 shrink-0 items-center justify-between gap-3 border-b border-slate-800/90 bg-[#0b0f17] px-3 text-[11px]"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <Flame className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+            <span className="shrink-0 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-amber-300">
+              W{week} · {activeCatalyst.deck}
+            </span>
+            <span className="truncate font-medium text-slate-100">{activeCatalyst.title}</span>
+          </div>
+          <span className="hidden truncate text-[10.5px] text-slate-400 xl:inline">
+            {activeCatalyst.trigger}
+          </span>
+        </div>
+      )}
+
       {/* Unobstructed 16:9 Artwork Pixel-Art Office Canvas */}
       <div ref={containerRef} className="relative min-h-0 flex-1 overflow-hidden">
         <canvas
@@ -664,7 +685,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             </button>
           </div>
 
-          <div className="mt-2 flex items-center gap-1.5">
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
               {selectedEmployee.archetype}
             </span>
@@ -682,6 +703,30 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
               </span>
             )}
           </div>
+          {selectedEmployee.personaTitle && (
+            <div className="mt-1.5 text-[11px] font-medium text-sky-300/90">
+              {selectedEmployee.personaTitle}
+            </div>
+          )}
+          {selectedEmployee.incentive && (
+            <p className="mt-1 line-clamp-2 text-[10.5px] leading-snug text-slate-400">
+              {selectedEmployee.incentive}
+            </p>
+          )}
+          {(selectedEmployee.allies?.length > 0 || selectedEmployee.rivals?.length > 0) && (
+            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[9.5px]">
+              {selectedEmployee.allies?.length > 0 && (
+                <span className="text-emerald-400/90">
+                  Allies: {selectedEmployee.allies.join(' ')}
+                </span>
+              )}
+              {selectedEmployee.rivals?.length > 0 && (
+                <span className="text-rose-400/90">
+                  Friction: {selectedEmployee.rivals.join(' ')}
+                </span>
+              )}
+            </div>
+          )}
 
           <div className="mt-3 space-y-2">
             <MetricRow

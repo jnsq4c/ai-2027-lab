@@ -1,5 +1,14 @@
 import { AgentTurn, Employee, ScenarioId, SlackChannel } from '../types';
 import { SCENARIOS } from '../data/roster';
+import { getCatalystForWeek } from '../data/catalysts';
+import {
+  DIALOGUE_CORPUS,
+  getEmployeeIdForRole,
+  getMatchingEventReactions,
+  getPhaseKeyForWeek,
+  getRoleKeyForEmployee,
+  RoleKey,
+} from '../data/dialogueCorpus';
 
 /** Simple deterministic PRNG (Mulberry32) so Demo/Replay Mode is repeatable per scenario */
 function mulberry32(seed: number) {
@@ -22,429 +31,291 @@ function hashString(str: string): number {
   return h >>> 0;
 }
 
-const TEMPLATES = {
-  quietBuilder: [
-    {
-      channel: '#eng' as SlackChannel,
-      action: 'ship' as const,
-      msg: 'Cut p99 inference latency from 410ms to 165ms. PR merged quietly.',
-      out: 5,
-      vis: 1,
-      mor: 1,
-      deal: 15000,
-    },
-    {
-      channel: '#eng' as SlackChannel,
-      action: 'rescue_prod' as const,
-      msg: 'Fixed a silent memory leak in the queue worker at 2:14 AM before EU traffic spiked.',
-      out: 6,
-      vis: 0,
-      mor: -3,
-      deal: 0,
-    },
-    {
-      channel: '#eng' as SlackChannel,
-      action: 'ship' as const,
-      msg: 'Shipped zero-downtime Postgres partitioning + automated rollback tests.',
-      out: 5,
-      vis: 1,
-      mor: 1,
-      deal: 10000,
-    },
-    {
-      channel: '#eng' as SlackChannel,
-      action: 'mentor' as const,
-      msg: 'Paired with @zara for 2h to unblock the streaming webhook parser.',
-      out: 4,
-      vis: 1,
-      mor: 2,
-      deal: 0,
-    },
-    {
-      channel: '#sales' as SlackChannel,
-      action: 'ship' as const,
-      msg: 'Built custom SOC2 audit export overnight so @dk can unblock Apex Freight legal.',
-      out: 6,
-      vis: 2,
-      mor: -2,
-      deal: 45000,
-    },
-  ],
-  politician: [
-    {
-      channel: '#general' as SlackChannel,
-      action: 'slack_theater' as const,
-      msg: '🚀 HUGE Q2 momentum! Dropped a 4-min Loom walking through our new gradient button hover state. cc @marcus @devon',
-      out: -1,
-      vis: 7,
-      mor: 2,
-      deal: 0,
-    },
-    {
-      channel: '#general' as SlackChannel,
-      action: 'slack_theater' as const,
-      msg: 'Just aligned cross-functionally on a North Star alignment doc for our alignment cadence! Thread 🧵👇',
-      out: -2,
-      vis: 6,
-      mor: 2,
-      deal: 0,
-    },
-    {
-      channel: '#sales' as SlackChannel,
-      action: 'slack_theater' as const,
-      msg: '🔥 MASSIVE energy on the Helios BioLabs discovery call!! They LOVED the deck (no budget approved yet, stay tuned!!)',
-      out: -1,
-      vis: 7,
-      mor: 1,
-      deal: 5000,
-    },
-    {
-      channel: '#general' as SlackChannel,
-      action: 'slack_theater' as const,
-      msg: 'So humbled to be building category-defining AI with this rocketship team 🚀🔥 #StartupValues',
-      out: -1,
-      vis: 6,
-      mor: 1,
-      deal: 0,
-    },
-    {
-      channel: '#watercooler' as SlackChannel,
-      action: 'slack_theater' as const,
-      msg: 'Just put together a Notion dashboard tracking our Notion dashboards — who wants a walkthrough? ✨',
-      out: -2,
-      vis: 5,
-      mor: 1,
-      deal: 0,
-    },
-  ],
-  closer: [
-    {
-      channel: '#sales' as SlackChannel,
-      action: 'close_deal' as const,
-      msg: 'Redlines cleared on Apex Freight ($420k ACV). Procurement signature expected Friday.',
-      out: 5,
-      vis: 3,
-      mor: 3,
-      deal: 65000,
-    },
-    {
-      channel: '#sales' as SlackChannel,
-      action: 'close_deal' as const,
-      msg: 'Closed Northstar FinTech expansion (+$60k ARR) after @samira nailed the live failover demo.',
-      out: 5,
-      vis: 4,
-      mor: 3,
-      deal: 60000,
-    },
-    {
-      channel: '#sales' as SlackChannel,
-      action: 'close_deal' as const,
-      msg: 'Kestrel Robotics security review passed. Moving to final commercial terms.',
-      out: 4,
-      vis: 2,
-      mor: 2,
-      deal: 50000,
-    },
-    {
-      channel: '#sales' as SlackChannel,
-      action: 'escalate' as const,
-      msg: 'Need @kenji or @priya on a 20m call — Meridian Health wants multi-region failover proof.',
-      out: 2,
-      vis: 2,
-      mor: -1,
-      deal: 25000,
-    },
-  ],
-  burnout: [
-    {
-      channel: '#eng' as SlackChannel,
-      action: 'rescue_prod' as const,
-      msg: 'Third pager alert this week. Patched the Redis OOM crash again, really need headcount here.',
-      out: 5,
-      vis: 1,
-      mor: -6,
-      deal: 0,
-    },
-    {
-      channel: '#watercooler' as SlackChannel,
-      action: 'gossip' as const,
-      msg: 'Wild how fixing 14 prod incidents gets zero emoji reacts while a Figma color swap gets 28 🔥s.',
-      out: 0,
-      vis: 1,
-      mor: -5,
-      deal: 0,
-    },
-    {
-      channel: '#eng' as SlackChannel,
-      action: 'ship' as const,
-      msg: 'Finished the full design system refactor. Skipping All-Hands to catch up on sleep.',
-      out: 4,
-      vis: -2,
-      mor: -5,
-      deal: 0,
-    },
-  ],
-  exec: [
-    {
-      channel: '#general' as SlackChannel,
-      action: 'escalate' as const,
-      msg: 'Board prep week! Love seeing the high-energy Loom updates in #general — keep the momentum loud!',
-      out: 1,
-      vis: 4,
-      mor: 0,
-      deal: 20000,
-    },
-    {
-      channel: '#general' as SlackChannel,
-      action: 'escalate' as const,
-      msg: 'Reminder: Series B metrics depend on $7M ARR pace. Sales + Eng, stay locked in.',
-      out: 2,
-      vis: 3,
-      mor: -1,
-      deal: 15000,
-    },
-    {
-      channel: '#eng' as SlackChannel,
-      action: 'mentor' as const,
-      msg: 'Reviewed Q2 architecture bottlenecks with @kenji and @aisha. Deep infra work is keeping us alive.',
-      out: 3,
-      vis: 2,
-      mor: 2,
-      deal: 0,
-    },
-  ],
-  steady: [
-    {
-      channel: '#eng' as SlackChannel,
-      action: 'ship' as const,
-      msg: 'Shipped batch CSV ingestion + unit tests. Customer tickets down 22% this week.',
-      out: 4,
-      vis: 2,
-      mor: 1,
-      deal: 15000,
-    },
-    {
-      channel: '#general' as SlackChannel,
-      action: 'mentor' as const,
-      msg: 'Customer interview notes from 6 enterprise admins posted in Notion — key latency asks highlighted.',
-      out: 4,
-      vis: 3,
-      mor: 1,
-      deal: 10000,
-    },
-    {
-      channel: '#sales' as SlackChannel,
-      action: 'close_deal' as const,
-      msg: 'Renewed Stratos Cloud Retail and stopped a quiet churn risk before exec escalation.',
-      out: 4,
-      vis: 2,
-      mor: 1,
-      deal: 35000,
-    },
-  ],
-};
+function clampMsg(msg: string): string {
+  return msg.length > 139 ? `${msg.slice(0, 136)}...` : msg;
+}
 
-const SCENARIO_INJECTIONS: Record<
-  ScenarioId,
-  Array<{
-    channel: SlackChannel;
-    action: AgentTurn['action'];
-    msg: string;
-    forArchetypes?: string[];
-    out: number;
-    vis: number;
-    mor: number;
-    deal: number;
-  }>
-> = {
-  baseline: [],
-  rto: [
-    {
-      channel: '#general',
-      action: 'escalate',
-      msg: 'Effective immediately: 5 days/week in SF HQ. High-bandwidth hallway collisions build generational companies!',
-      forArchetypes: ['Executive'],
-      out: 0,
-      vis: 4,
-      mor: -4,
-      deal: 0,
-    },
-    {
-      channel: '#watercooler',
-      action: 'gossip',
-      msg: 'Commuting 90 mins each way just to sit on Zoom calls with noisy sales pods. Updating my LinkedIn...',
-      forArchetypes: ['Quiet 10x Builder', 'Burnout Risk', 'Unsung Glue'],
-      out: -2,
-      vis: 0,
-      mor: -8,
-      deal: -10000,
-    },
-    {
-      channel: '#general',
-      action: 'slack_theater',
-      msg: '7:45 AM desk selfie from SF HQ! ☕️ Nothing beats in-person grindset!! cc @marcus',
-      forArchetypes: ['Slack Politician'],
-      out: -2,
-      vis: 9,
-      mor: 2,
-      deal: 0,
-    },
-  ],
-  layoff_rumor: [
-    {
-      channel: '#watercooler',
-      action: 'gossip',
-      msg: 'Did everyone just see the Blind post claiming a 10% RIF is coming before Week 12??',
-      forArchetypes: ['Burnout Risk', 'Steady Shipper', 'Unsung Glue'],
-      out: -3,
-      vis: 1,
-      mor: -8,
-      deal: -15000,
-    },
-    {
-      channel: '#general',
-      action: 'slack_theater',
-      msg: 'Just pushed a quick Sunday evening status recap of my 19 micro-initiatives! Always here to help! 🙌',
-      forArchetypes: ['Slack Politician', 'Steady Shipper'],
-      out: -2,
-      vis: 8,
-      mor: -2,
-      deal: 0,
-    },
-    {
-      channel: '#eng',
-      action: 'coast',
-      msg: 'Hard to focus on deep compiler work when half the team is refreshing Blind in #watercooler.',
-      forArchetypes: ['Quiet 10x Builder', 'Burnout Risk'],
-      out: -2,
-      vis: 0,
-      mor: -6,
-      deal: -10000,
-    },
-  ],
-  blind_reviews: [
-    {
-      channel: '#general',
-      action: 'escalate',
-      msg: 'New Policy: Week 12 & 24 reviews will be 100% Blind Output Audits (PR impact, revenue closed, uptime). Slack noise excluded.',
-      forArchetypes: ['Executive'],
-      out: 3,
-      vis: 2,
-      mor: 5,
-      deal: 20000,
-    },
-    {
-      channel: '#eng',
-      action: 'ship',
-      msg: 'Finally feels worth it to stay heads-down. Shipped the v2 GPU scheduler 3 weeks early.',
-      forArchetypes: ['Quiet 10x Builder', 'Unsung Glue'],
-      out: 7,
-      vis: 1,
-      mor: 6,
-      deal: 35000,
-    },
-    {
-      channel: '#watercooler',
-      action: 'gossip',
-      msg: 'Wait... if Slack threads and Looms do not count in calibration, how do we measure "culture leadership"? 😅',
-      forArchetypes: ['Slack Politician'],
-      out: -1,
-      vis: 3,
-      mor: -5,
-      deal: 0,
-    },
-  ],
-};
+function defaultChannelForDept(dept: Employee['department']): SlackChannel {
+  if (dept === 'Engineering') return '#eng';
+  if (dept === 'Sales') return '#sales';
+  if (dept === 'Leadership') return '#general';
+  return '#general';
+}
 
+function computeRoleTurnDeltas(
+  emp: Employee,
+  action: AgentTurn['action'],
+  scenarioId: ScenarioId,
+  week: number
+): { out: number; vis: number; mor: number; deal: number } {
+  const scenario = SCENARIOS[scenarioId];
+  const isPolitician = emp.archetype === 'Slack Politician';
+  const isQuiet = emp.archetype === 'Quiet 10x Builder' || emp.archetype === 'Unsung Glue';
+  const isBurnout = emp.archetype === 'Burnout Risk';
+  const isCloser = emp.archetype === 'Closer';
+
+  let out = 2;
+  let vis = 2;
+  let mor = 0;
+  let deal = 0;
+
+  if (action === 'ship' || action === 'rescue_prod') {
+    out = isQuiet || isBurnout ? 5 : 4;
+    vis = isPolitician ? 6 : isQuiet ? 1 : 2;
+    mor = isBurnout ? -5 : action === 'rescue_prod' ? -3 : 1;
+    deal = emp.department === 'Sales' ? 25000 : 10000;
+  } else if (action === 'slack_theater') {
+    out = isPolitician ? -2 : -1;
+    vis = Math.round((isPolitician ? 7 : 5) * scenario.theaterMultiplier);
+    mor = isPolitician ? 2 : -1;
+    deal = 0;
+  } else if (action === 'close_deal') {
+    out = isCloser ? 5 : 4;
+    vis = 4;
+    mor = 2;
+    deal = isCloser ? 65000 : 40000;
+  } else if (action === 'mentor') {
+    out = 4;
+    vis = isQuiet ? 1 : 2;
+    mor = 1;
+    deal = 0;
+  } else if (action === 'coast' || action === 'gossip') {
+    out = -1;
+    vis = 0;
+    mor = scenarioId === 'rto' ? -7 : scenarioId === 'layoff_rumor' ? -6 : -4;
+    deal = 0;
+  } else {
+    // escalate
+    out = isQuiet || isBurnout ? 3 : 1;
+    vis = isPolitician ? 5 : 2;
+    mor = -2;
+    deal = emp.department === 'Sales' ? (week % 2 === 0 ? 25000 : -15000) : 0;
+  }
+
+  // Apply scenario drift cleanly
+  if (scenarioId === 'rto' && (isQuiet || isBurnout)) {
+    mor = Math.min(mor, -5) + Math.round(scenario.moraleDrift * 0.5);
+  } else if (scenarioId === 'layoff_rumor') {
+    mor += Math.round(scenario.moraleDrift * 0.5);
+  } else if (scenarioId === 'blind_reviews' && isQuiet) {
+    mor += 3;
+  }
+
+  return {
+    out: Math.max(-4, Math.min(6, out)),
+    vis: Math.max(-3, Math.min(9, vis)),
+    mor: Math.max(-9, Math.min(6, mor)),
+    deal,
+  };
+}
+
+function defaultActionForEmployee(emp: Employee, week: number): AgentTurn['action'] {
+  if (emp.archetype === 'Slack Politician') return 'slack_theater';
+  if (emp.archetype === 'Closer') return week % 2 === 0 ? 'close_deal' : 'escalate';
+  if (emp.archetype === 'Burnout Risk') return week >= 13 ? 'coast' : 'rescue_prod';
+  if (emp.archetype === 'Quiet 10x Builder') return 'ship';
+  if (emp.archetype === 'Unsung Glue') return 'mentor';
+  if (emp.archetype === 'Executive') return 'escalate';
+  return 'ship';
+}
+
+// Per-scenario session memory so threads and lines never repeat across a 24-week run
+const usedThreadsByScenario: Record<string, Set<number>> = {};
+const usedMessagesByScenario: Record<string, Set<string>> = {};
+
+function getSessionSets(scenarioId: ScenarioId, week: number) {
+  if (week <= 1 || !usedThreadsByScenario[scenarioId]) {
+    usedThreadsByScenario[scenarioId] = new Set<number>();
+    usedMessagesByScenario[scenarioId] = new Set<string>();
+  }
+  return {
+    usedThreads: usedThreadsByScenario[scenarioId],
+    usedMessages: usedMessagesByScenario[scenarioId],
+  };
+}
+
+/**
+ * Generates an 8-turn weekly tick directly from the 4-bank ground-truth Series A corpus:
+ * 1. One paired call-and-response mini-thread (Bank 1) matching this week's catalyst/scenario
+ * 2. Matching catalyst shock reactions (Bank 4) when a major shock fires
+ * 3. Arc-stage phase lines (Bank 3) so tone visibly shifts from Week 1 hype to Week 24 fatigue
+ * 4. Individual role-specific idioms (Bank 2) so each of the 25 personas speaks in their own voice
+ */
 export function generateDemoWeekTurns(
   employees: Employee[],
   week: number,
   scenarioId: ScenarioId
 ): { turns: AgentTurn[]; promptTokens: number; outputTokens: number } {
-  const rng = mulberry32(hashString(`${scenarioId}-week-${week}-veloce`));
+  const rng = mulberry32(hashString(`${scenarioId}-week-${week}-veloce-corpus-v2`));
   const scenario = SCENARIOS[scenarioId];
+  const catalyst = getCatalystForWeek(scenarioId, week);
+  const { usedThreads, usedMessages } = getSessionSets(scenarioId, week);
+
   const active = employees.filter((e) => e.status === 'active' || e.status === 'promoted');
+  const activeById = new Map(active.map((e) => [e.id, e]));
+  const activeByRole = new Map<RoleKey, Employee>();
+  for (const emp of active) {
+    activeByRole.set(getRoleKeyForEmployee(emp.id), emp);
+  }
 
-  // Pick 9 active employees to act this week (ensuring department variety)
-  const shuffled = [...active].sort(() => rng() - 0.5);
-  const actors = shuffled.slice(0, Math.min(9, shuffled.length));
   const turns: AgentTurn[] = [];
-  const usedMessages = new Set<string>();
+  const usedActorsThisWeek = new Set<string>();
 
-  for (let i = 0; i < actors.length; i++) {
-    const emp = actors[i];
-    const targetPool = active.filter((t) => t.id !== emp.id);
-    const target = targetPool[Math.floor(rng() * targetPool.length)] ?? emp;
+  const pickTarget = (senderId: string, preferredHandle?: string): string => {
+    if (preferredHandle) {
+      const byHandle = active.find((e) => e.handle === preferredHandle && e.id !== senderId);
+      if (byHandle) return byHandle.id;
+    }
+    const pool = active.filter((e) => e.id !== senderId);
+    return pool[Math.floor(rng() * pool.length)]?.id ?? senderId;
+  };
 
-    // Week 1 or 36% chance to use a scenario-specific injection
-    const injections = SCENARIO_INJECTIONS[scenarioId].filter(
-      (inj) =>
-        (!inj.forArchetypes || inj.forArchetypes.includes(emp.archetype)) &&
-        !usedMessages.has(inj.msg)
-    );
-    if (injections.length > 0 && (week === 1 || rng() < 0.36)) {
-      const pick = injections[Math.floor(rng() * injections.length)];
-      usedMessages.add(pick.msg);
+  // --- 1. Paired Call-and-Response Mini-Thread (Bank 1) ---
+  const eligibleThreads = DIALOGUE_CORPUS.bank1Threads
+    .filter((t) => !usedThreads.has(t.id))
+    .map((t) => {
+      let score = 0;
+      if (t.catalystIds.includes(catalyst.id)) score += 6;
+      if (t.scenarios.includes(scenarioId)) score += 3;
+      const presentRoles = t.turns.filter((turn) => activeByRole.has(turn.roleKey)).length;
+      score += presentRoles === t.turns.length ? 3 : presentRoles > 0 ? 1 : -10;
+      return { t, score: score + rng() * 0.5 };
+    })
+    .filter((x) => x.score > -5)
+    .sort((a, b) => b.score - a.score);
+
+  const chosenThread = eligibleThreads[0]?.t;
+  if (chosenThread) {
+    usedThreads.add(chosenThread.id);
+    let rootSenderId: string | null = null;
+    for (const threadTurn of chosenThread.turns) {
+      const emp = activeByRole.get(threadTurn.roleKey);
+      if (!emp) continue;
+      const targetId = rootSenderId && rootSenderId !== emp.id ? rootSenderId : pickTarget(emp.id);
+      if (!rootSenderId) rootSenderId = emp.id;
+
+      const msg = clampMsg(threadTurn.message);
+      usedMessages.add(msg);
+      usedActorsThisWeek.add(emp.id);
       turns.push({
         employee_id: emp.id,
-        action: pick.action,
-        channel: pick.channel,
-        message: pick.msg,
-        target_id: pick.channel === '#general' ? 'e01' : target.id,
-        morale_delta: Math.round(pick.mor + scenario.moraleDrift * 0.4),
-        visibility_delta: Math.round(pick.vis * scenario.theaterMultiplier),
-        output_delta: pick.out,
-        deal_delta: pick.deal,
+        action: threadTurn.action,
+        channel: chosenThread.channel,
+        message: msg,
+        target_id: targetId,
+        morale_delta: Math.max(-9, Math.min(6, Math.round(threadTurn.mor + scenario.moraleDrift * 0.35))),
+        visibility_delta: Math.max(
+          -3,
+          Math.min(
+            9,
+            emp.archetype === 'Slack Politician'
+              ? Math.round(threadTurn.vis * scenario.theaterMultiplier)
+              : threadTurn.vis
+          )
+        ),
+        output_delta: threadTurn.out,
+        deal_delta: threadTurn.deal,
       });
-      continue;
     }
+  }
 
-    let pool: Array<{
-      channel: SlackChannel;
-      action: AgentTurn['action'];
-      msg: string;
-      out: number;
-      vis: number;
-      mor: number;
-      deal: number;
-    }> = TEMPLATES.steady;
-    if (emp.archetype === 'Quiet 10x Builder' || emp.archetype === 'Unsung Glue') {
-      pool = TEMPLATES.quietBuilder;
-    } else if (emp.archetype === 'Slack Politician') {
-      pool = TEMPLATES.politician;
-    } else if (emp.archetype === 'Closer') {
-      pool = TEMPLATES.closer;
-    } else if (emp.archetype === 'Burnout Risk') {
-      pool = TEMPLATES.burnout;
-    } else if (emp.archetype === 'Executive') {
-      pool = TEMPLATES.exec;
-    }
+  // --- 2. Event-Specific Catalyst Reaction (Bank 4) ---
+  const eventMatches = getMatchingEventReactions(catalyst.id, scenarioId).filter(
+    (line) => !usedMessages.has(clampMsg(line.message))
+  );
+  for (const ev of eventMatches) {
+    if (turns.length >= 5) break;
+    const empId = getEmployeeIdForRole(ev.roleKey);
+    const emp = empId ? activeById.get(empId) : undefined;
+    if (!emp || usedActorsThisWeek.has(emp.id)) continue;
 
-    const freshPool = pool.filter((item) => !usedMessages.has(item.msg));
-    const candidatePool = freshPool.length > 0 ? freshPool : pool;
-    const pick = candidatePool[Math.floor(rng() * candidatePool.length)];
-    usedMessages.add(pick.msg);
-    const visDelta =
-      emp.archetype === 'Slack Politician'
-        ? Math.round(pick.vis * scenario.theaterMultiplier)
-        : pick.vis;
-
+    const msg = clampMsg(ev.message);
+    usedMessages.add(msg);
+    usedActorsThisWeek.add(emp.id);
+    const d = computeRoleTurnDeltas(emp, ev.action, scenarioId, week);
     turns.push({
       employee_id: emp.id,
-      action: pick.action,
-      channel: pick.channel,
-      message: pick.msg,
-      target_id: pick.channel === '#general' ? 'e01' : target.id,
-      morale_delta: Math.round(pick.mor + scenario.moraleDrift * 0.5),
-      visibility_delta: visDelta,
-      output_delta: pick.out,
-      deal_delta: pick.deal,
+      action: ev.action,
+      channel: ev.channel,
+      message: msg,
+      target_id: pickTarget(emp.id, emp.rivals[0] ?? emp.allies[0]),
+      morale_delta: d.mor,
+      visibility_delta: d.vis,
+      output_delta: d.out,
+      deal_delta: d.deal,
     });
   }
 
-  // Deterministic simulated token counts matching a real gemini-3.5-flash-lite batched weekly call
-  const promptTokens = 1150 + active.length * 24;
-  const outputTokens = turns.length * 88;
+  // --- 3. Phase-Conditioned Arc Lines (Bank 3: Weeks 1-5, 6-12, 13-18, 19-24) ---
+  const phaseKey = getPhaseKeyForWeek(week);
+  const phaseLines = [...(DIALOGUE_CORPUS.bank3PhaseLines[phaseKey] ?? [])].sort(() => rng() - 0.5);
+  let phaseAdded = 0;
+  for (const pl of phaseLines) {
+    if (phaseAdded >= 2 || turns.length >= 6) break;
+    const empId = getEmployeeIdForRole(pl.roleKey);
+    const emp = empId ? activeById.get(empId) : undefined;
+    const msg = clampMsg(pl.message);
+    if (!emp || usedActorsThisWeek.has(emp.id) || usedMessages.has(msg)) continue;
+
+    usedMessages.add(msg);
+    usedActorsThisWeek.add(emp.id);
+    phaseAdded += 1;
+    const d = computeRoleTurnDeltas(emp, pl.action, scenarioId, week);
+    turns.push({
+      employee_id: emp.id,
+      action: pl.action,
+      channel: pl.channel,
+      message: msg,
+      target_id: pickTarget(emp.id, emp.rivals[0] ?? emp.allies[0]),
+      morale_delta: d.mor,
+      visibility_delta: d.vis,
+      output_delta: d.out,
+      deal_delta: d.deal,
+    });
+  }
+
+  // --- 4. Fill remaining slots up to 8 using each active employee's OWN Bank 2 role idioms ---
+  const remainingActive = active
+    .filter((e) => !usedActorsThisWeek.has(e.id))
+    .sort(() => rng() - 0.5);
+
+  for (const emp of remainingActive) {
+    if (turns.length >= 8) break;
+    const roleKey = getRoleKeyForEmployee(emp.id);
+    const idioms = DIALOGUE_CORPUS.bank2RoleIdioms[roleKey] ?? [];
+    const unusedIdioms = idioms.filter((m) => !usedMessages.has(clampMsg(m)));
+    const pool = unusedIdioms.length > 0 ? unusedIdioms : idioms;
+    if (pool.length === 0) continue;
+
+    const rawMsg = pool[Math.floor(rng() * pool.length)];
+    const msg = clampMsg(rawMsg);
+    usedMessages.add(msg);
+    usedActorsThisWeek.add(emp.id);
+
+    const action = defaultActionForEmployee(emp, week);
+    const channel: SlackChannel =
+      action === 'gossip' || action === 'coast'
+        ? '#watercooler'
+        : action === 'slack_theater' && emp.department !== 'Engineering'
+        ? '#general'
+        : defaultChannelForDept(emp.department);
+
+    const d = computeRoleTurnDeltas(emp, action, scenarioId, week);
+    turns.push({
+      employee_id: emp.id,
+      action,
+      channel,
+      message: msg,
+      target_id: pickTarget(emp.id, emp.rivals[0] ?? emp.allies[0]),
+      morale_delta: d.mor,
+      visibility_delta: d.vis,
+      output_delta: d.out,
+      deal_delta: d.deal,
+    });
+  }
+
+  const promptTokens = 2450 + active.length * 42;
+  const outputTokens = turns.length * 98;
 
   return { turns, promptTokens, outputTokens };
 }

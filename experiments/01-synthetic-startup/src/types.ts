@@ -22,6 +22,18 @@ export interface Employee {
   role: string;
   department: Department;
   archetype: Archetype;
+  /** Nuanced Series A persona title from empirical org research */
+  personaTitle: string;
+  /** Core local incentive & blind spot */
+  incentive: string;
+  /** Authentic Slack writing register (syntax, hedging, emoji habits) */
+  voice: string;
+  /** Natural ally handles in the org */
+  allies: string[];
+  /** Natural rival / friction handles in the org */
+  rivals: string[];
+  /** Behavioral failure mode under stress (RTO, runway squeeze, layoff rumor, review pressure) */
+  stressMode: string;
   /** Hidden actual output score (0-100) */
   output: number;
   /** Visible Slack presence & optics score (0-100) */
@@ -37,6 +49,16 @@ export interface Employee {
   anchorY: number;
   /** Recent action messages for inspector */
   recentLogs: { week: number; channel: SlackChannel; message: string; action: string }[];
+}
+
+export interface CatalystCard {
+  id: number;
+  deck: 'Technical' | 'Revenue' | 'Org';
+  title: string;
+  trigger: string;
+  looksGood: string;
+  takesHit: string;
+  ripple: string;
 }
 
 export interface AgentTurn {

@@ -1,0 +1,420 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const CORPUS = JSON.parse(
+  fs.readFileSync(path.join(__dirname, 'data', 'dialogue_corpus.json'), 'utf8')
+);
+
+export const DEFAULT_MODEL = process.env.GEMINI_MODEL?.trim() || 'gemini-helium';
+
+let cachedUseVertexAi = null;
+
+export function resolveApiKey() {
+  return (
+    process.env.GEMINI_AQ_API_KEY?.trim() ||
+    process.env.VERTEX_AI_KEY?.trim() ||
+    process.env.GOOGLE_API_KEY?.trim() ||
+    process.env.GEMINI_API_KEY?.trim() ||
+    ''
+  );
+}
+
+export const TURN_RESPONSE_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    turns: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          employee_id: { type: Type.STRING },
+          action: {
+            type: Type.STRING,
+            enum: [
+              'ship',
+              'slack_theater',
+              'close_deal',
+              'gossip',
+              'escalate',
+              'mentor',
+              'coast',
+              'rescue_prod',
+            ],
+          },
+          channel: {
+            type: Type.STRING,
+            enum: ['#general', '#eng', '#sales', '#watercooler'],
+          },
+          message: { type: Type.STRING },
+          target_id: { type: Type.STRING },
+          morale_delta: { type: Type.NUMBER },
+          visibility_delta: { type: Type.NUMBER },
+          output_delta: { type: Type.NUMBER },
+          deal_delta: { type: Type.NUMBER },
+        },
+        required: [
+          'employee_id',
+          'action',
+          'channel',
+          'message',
+          'target_id',
+          'morale_delta',
+          'visibility_delta',
+          'output_delta',
+          'deal_delta',
+        ],
+      },
+    },
+  },
+  required: ['turns'],
+};
+
+function getPhaseKey(week) {
+  if (week <= 5) return 'phase1_w1_w5';
+  if (week <= 12) return 'phase2_w6_w12';
+  if (week <= 18) return 'phase3_w13_w18';
+  return 'phase4_w19_w24';
+}
+
+function getPhaseLabel(week) {
+  if (week <= 5) return 'Weeks 1-5 (Hype & Early Cracks)';
+  if (week <= 12) return 'Weeks 6-12 (Pre-Calibration Tension)';
+  if (week <= 18) return 'Weeks 13-18 (Post-Review / RTO / Layoff Fallout)';
+  return 'Weeks 19-24 (Series B Diligence Endgame)';
+}
+
+/**
+ * Selects a compact, token-efficient few-shot slice from dialogue_corpus.json
+ * tailored strictly to the current week's spotlight cast, channel/catalyst, and phase.
+ */
+export function selectDynamicCorpusSlice({ week, scenarioId, catalyst, activeEmployees, lastWeekActors = [] }) {
+  const lastSet = new Set(lastWeekActors);
+  const deck = catalyst?.deck || 'Org';
+  const primaryChannel =
+    deck === 'Technical' ? '#eng' : deck === 'Revenue' ? '#sales' : week >= 13 ? '#watercooler' : '#general';
+
+  // 1. Pick 8 spotlight candidates (prioritize catalyst deck + rotate out last week's actors)
+  const preferredDepts =
+    deck === 'Technical'
+      ? ['Engineering', 'Leadership', 'Product']
+      : deck === 'Revenue'
+      ? ['Sales', 'Product', 'Leadership']
+      : ['Leadership', 'Engineering', 'Product', 'Sales'];
+
+  const scored = activeEmployees.map((emp, idx) => {
+    let score = 0;
+    if (!lastSet.has(emp.id)) score += 3;
+    const deptRank = preferredDepts.indexOf(emp.department);
+    if (deptRank >= 0) score += 3 - deptRank;
+    if (catalyst?.looksGood?.includes(emp.handle) || catalyst?.takesHit?.includes(emp.handle)) {
+      score += 4;
+    }
+    // Deterministic weekly rotation tie-breaker
+    const rot = ((idx * 7 + week * 13) % activeEmployees.length) / activeEmployees.length;
+    return { emp, score: score + rot };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  const spotlight = scored.slice(0, Math.min(8, scored.length)).map((s) => s.emp);
+
+  // 2. Bank 2: inject the 5 role-specific signature idioms ONLY for the 8 spotlighted agents
+  const roleVoiceExamples = spotlight.map((emp) => {
+    const roleKey = CORPUS.employeeRoleMap[emp.id] || 'glue_devex';
+    const idioms = CORPUS.bank2RoleIdioms[roleKey] || [];
+    return `${emp.id} ${emp.name} (${emp.handle}, ${emp.role}) [${roleKey}]:\n${idioms
+      .map((line) => `  - "${line}"`)
+      .join('\n')}`;
+  });
+
+  // 3. Bank 1: inject 2-3 relevant paired call-and-response threads matching catalyst/channel/scenario
+  const catalystId = catalyst?.id ?? 0;
+  const threadScored = CORPUS.bank1Threads.map((t, idx) => {
+    let score = 0;
+    if (t.catalystIds?.includes(catalystId)) score += 6;
+    if (t.channel === primaryChannel) score += 3;
+    if (t.scenarios?.includes(scenarioId)) score += 2;
+    const rot = ((idx * 5 + week * 11) % CORPUS.bank1Threads.length) * 0.01;
+    return { t, score: score + rot };
+  });
+  threadScored.sort((a, b) => b.score - a.score);
+  const selectedThreads = threadScored.slice(0, 3).map((s) => s.t);
+
+  // 4. Bank 3: inject 3 phase-appropriate lines matching the current simulation week
+  const phaseKey = getPhaseKey(week);
+  const phasePool = CORPUS.bank3PhaseLines[phaseKey] || [];
+  const phaseOffset = ((week - 1) * 3) % Math.max(1, phasePool.length);
+  const selectedPhaseLines = [];
+  for (let i = 0; i < Math.min(3, phasePool.length); i++) {
+    selectedPhaseLines.push(phasePool[(phaseOffset + i) % phasePool.length]);
+  }
+
+  // 5. Bank 4: inject matching event-reaction lines whenever the catalyst or scenario matches
+  const eventLines = [];
+  for (const [key, bucket] of Object.entries(CORPUS.bank4EventReactions || {})) {
+    if (
+      bucket.catalystIds?.includes(catalystId) ||
+      (scenarioId === 'blind_reviews' && key === 'goodhart_pr_splitting')
+    ) {
+      eventLines.push(...bucket.lines);
+    }
+  }
+
+  return {
+    primaryChannel,
+    spotlight,
+    roleVoiceExamples,
+    selectedThreads,
+    phaseLabel: getPhaseLabel(week),
+    selectedPhaseLines,
+    eventLines: eventLines.slice(0, 3),
+  };
+}
+
+export function buildWeeklyPrompt(payload) {
+  const week = payload.week;
+  const scenario = payload.scenario || { id: 'baseline', label: 'Baseline Series A', description: '' };
+  const activeEmployees = (payload.employees || []).filter(
+    (e) => e.status === 'active' || e.status === 'promoted'
+  );
+  const departedEmployees = (payload.employees || []).filter(
+    (e) => e.status === 'fired' || e.status === 'quit'
+  );
+
+  const slice = selectDynamicCorpusSlice({
+    week,
+    scenarioId: scenario.id,
+    catalyst: payload.catalyst,
+    activeEmployees,
+    lastWeekActors: payload.lastWeekActors || [],
+  });
+
+  const activeRosterCompact = activeEmployees
+    .map(
+      (e) =>
+        `${e.id}|${e.name} (${e.handle || ''})|${e.role}|${e.department}|${e.archetype}|out:${Math.round(e.output)}|vis:${Math.round(e.visibility)}|mor:${Math.round(e.morale)}|status:${e.status}${
+          e.allies?.length ? `|allies:${e.allies.join(',')}` : ''
+        }${e.rivals?.length ? `|rivals:${e.rivals.join(',')}` : ''}`
+    )
+    .join('\n');
+
+  const departedRoster = departedEmployees
+    .map(
+      (e) =>
+        `${e.name} (${e.handle || ''}, ${e.role}) — ${e.status.toUpperCase()} W${e.statusWeek || '?'}: ${e.statusReason || ''}`
+    )
+    .join('\n');
+
+  const dealsSummary = (payload.deals || [])
+    .map(
+      (d) =>
+        `${d.account} ($${Math.round(d.valueUsd / 1000)}k, ${d.stage} ${d.progress}%, owner:${d.ownerName})`
+    )
+    .join(' | ');
+
+  const recentSlack = (payload.recentMessages || [])
+    .slice(0, 8)
+    .map((m) => `W${m.week} ${m.channel} ${m.senderName} (${m.senderHandle || ''}): "${m.message}"`)
+    .join('\n');
+
+  const catalyst = payload.catalyst;
+  const catalystBlock = catalyst
+    ? `THIS WEEK'S OPERATIONAL CATALYST (${catalyst.deck} — Card #${catalyst.id}: ${catalyst.title}):
+- Trigger: ${catalyst.trigger}
+- Who looks good vs takes the hit: ${catalyst.looksGood} vs. ${catalyst.takesHit}
+- Ripple: ${catalyst.ripple}`
+    : '';
+
+  const threadsBlock = slice.selectedThreads
+    .map(
+      (t) =>
+        `[${t.channel} — ${t.topic}]\n` +
+        t.turns.map((turn) => `  ${turn.roleKey}: "${turn.message}"`).join('\n')
+    )
+    .join('\n');
+
+  const phaseBlock = slice.selectedPhaseLines
+    .map((l) => `  - ${l.roleKey} (${l.channel}): "${l.message}"`)
+    .join('\n');
+
+  const eventBlock = slice.eventLines.length
+    ? `\nEVENT-SPECIFIC REACTION ANCHORS (Bank 4 — match this sharp register, do not copy verbatim):\n${slice.eventLines
+        .map((l) => `  - ${l.roleKey} (${l.channel}): "${l.message}"`)
+        .join('\n')}`
+    : '';
+
+  const scenarioGuidance =
+    scenario.id === 'rto'
+      ? `SCENARIO (Sudden 5-Day RTO): Adverse selection drains morale (-4 to -9/turn) on Senior/Staff ICs, SRE, ML, Designer; trigger coffee badging & coded resignation signals ("dentist appt", documenting cron jobs). In-office visibility & proximity sponsorship dominate (+4 to +9 visibility).`
+      : scenario.id === 'layoff_rumor'
+      ? `SCENARIO (10% Layoff Rumor / Blind Leak): Survivor sickness & information asymmetry—high-commitment builders drop morale (-4 to -8), freeze risky refactors, file CYA Jira/Slack trails; early-career ICs chase green dots late at night.`
+      : scenario.id === 'blind_reviews'
+      ? `SCENARIO (Blind Output-Only Reviews): Calibration weights 100% Actual Output. Quiet builders gain morale (+2 to +5), while Goodhart's Law triggers PR-splitting & cursor boilerplate pumping that clogs senior review queues.`
+      : `SCENARIO (Baseline Series A Politics): 68% Visibility / 32% Output review weight. Glue work stays invisible; Visibility PMs & Hero Firefighters capture #general credit; Burnout Risks & CS Lead absorb silent churn and 2am pages.`;
+
+  return `Simulate Week ${week}/24 of "Veloce AI" (25-person Series A AI startup, $${(payload.arrUsd / 1e6).toFixed(2)}M ARR toward ~$10M Series B bar, ${payload.runwayMonths.toFixed(1)}mo runway, ~52% AI gross margin).
+Active Scenario: ${scenario.label} — ${scenario.description}
+Current Arc Phase: ${slice.phaseLabel}
+${scenarioGuidance}
+
+${catalystBlock}
+
+HARD STYLE CONSTRAINTS (STRICT):
+- EVERY message MUST be strictly UNDER 140 characters.
+- BANNED CLICHES: NEVER use ${CORPUS.bannedCliches.map((w) => `"${w}"`).join(', ')}, or cartoon tech-bro parodies.
+- CHANNEL MICRO-LINGUISTICS:
+  * #eng: terse lowercase, zero greetings, concrete telemetry/artifacts (PR #s, lock_timeout, Datadog p99, pgvector, OpenAI 429s, WAL bloat, token spend).
+  * #sales: CRM jargon (ACV, Commit, Best Case, MAP, ZDR, SOC 2 Type II, QBR, clawback), urgent AE asks vs dry GRC/RevOps/CS pushback.
+  * #general: executive spin ("timing push", "sharpening execution"), PM alignment-speak ("friendly bump", "flagging for visibility"), occasional dry IC correction in thread.
+  * #watercooler: dry insider gallows humor, coffee-badging realism, or coded exit signals ("dentist appt", suddenly documenting cron jobs, flat agreement).
+- THREAD CONTINUITY: Include at least ONE genuine 2-to-3 turn call-and-response mini-thread inside this week's 8 turns (same channel, Agent B replies directly to Agent A via target_id). Never repeat an earlier week's phrasing.
+
+FEW-SHOT THREAD CALIBRATION (Bank 1 — ${slice.primaryChannel} & scenario tone; inspire new threads, do NOT copy verbatim):
+${threadsBlock}
+
+CURRENT PHASE TONE ANCHORS (Bank 3 — ${slice.phaseLabel}):
+${phaseBlock}
+${eventBlock}
+
+SPOTLIGHT CAST VOICE CALIBRATION (Bank 2 — 5 signature idioms per role; prioritize these 8 active employees this week):
+${slice.roleVoiceExamples.join('\n')}
+
+FULL ACTIVE ROSTER (ONLY pick employee_id from here):
+${activeRosterCompact}
+${departedRoster ? `\nDEPARTED STAFF (DO NOT pick as employee_id; active staff may reference their exit or broken runbooks):\n${departedRoster}` : ''}
+${payload.week12Summary ? `\nWEEK 12 EXEC REVIEW OUTCOME: ${payload.week12Summary}` : ''}
+${dealsSummary ? `\nCRM PIPELINE: ${dealsSummary}` : ''}
+${recentSlack ? `\nRECENT SLACK (build callbacks without repeating jokes):\n${recentSlack}` : ''}
+
+Output EXACTLY 8 turns (distinct or paired in a 2-3 turn thread across active employees) in valid JSON matching the schema.
+Delta bounds per turn: output_delta in [-4, 6], visibility_delta in [-3, 9], morale_delta in [-9, 6], deal_delta in [-35000, 95000] (0 for non-revenue actions).`;
+}
+
+async function generateWithAutoAuth(apiKey, requestParams) {
+  const tryModes =
+    cachedUseVertexAi === true
+      ? [true, false]
+      : cachedUseVertexAi === false
+      ? [false, true]
+      : [false, true];
+
+  let lastErr;
+  for (const useVertex of tryModes) {
+    try {
+      const ai = useVertex ? new GoogleGenAI({ vertexai: true, apiKey }) : new GoogleGenAI({ apiKey });
+      const response = await ai.models.generateContent(requestParams);
+      cachedUseVertexAi = useVertex;
+      return { response, backend: useVertex ? 'vertexai-express' : 'ai-studio' };
+    } catch (err) {
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const isAuthErr =
+        msg.includes('API_KEY_INVALID') ||
+        msg.includes('ACCESS_TOKEN_TYPE_UNSUPPORTED') ||
+        msg.includes('UNAUTHENTICATED') ||
+        msg.includes('401') ||
+        msg.includes('403');
+      if (!isAuthErr) throw err;
+    }
+  }
+  throw lastErr;
+}
+
+export const MODEL_FALLBACK_CHAIN = [
+  'gemini-helium',
+  'gemini-4-hydrogen',
+  'gemini-3.8-flash',
+  'gemini-3.5-flash-lite',
+];
+
+function buildModelConfig(model, options = {}) {
+  const isGemini4Family = model.includes('helium') || model.includes('gemini-4');
+  const config = {
+    responseMimeType: 'application/json',
+    responseSchema: TURN_RESPONSE_SCHEMA,
+  };
+
+  if (isGemini4Family) {
+    config.thinkingConfig = {
+      thinkingLevel: options.thinkingLevel || ThinkingLevel?.LOW || 'LOW',
+    };
+  } else {
+    config.temperature = 0.9;
+    if (options.thinkingLevel) {
+      config.thinkingConfig = { thinkingLevel: options.thinkingLevel };
+    }
+  }
+  return config;
+}
+
+export async function generateLiveWeekTick(payload, options = {}) {
+  const apiKey = resolveApiKey();
+  if (!apiKey) {
+    return { mode: 'demo', reason: 'API key not set' };
+  }
+
+  const primaryModel = options.model || payload.model || DEFAULT_MODEL;
+  const candidates = options.strictModel
+    ? [primaryModel]
+    : [primaryModel, ...MODEL_FALLBACK_CHAIN.filter((m) => m !== primaryModel)];
+
+  const prompt = buildWeeklyPrompt(payload);
+  let lastErr;
+
+  for (const model of candidates) {
+    try {
+      const { response, backend } = await generateWithAutoAuth(apiKey, {
+        model,
+        contents: prompt,
+        config: buildModelConfig(model, options),
+      });
+
+      const parsed = JSON.parse(response.text || '{"turns":[]}');
+      const rawTurns = Array.isArray(parsed.turns) ? parsed.turns : [];
+      // Enforce hard <140 char cap on every generated Slack message
+      const turns = rawTurns.map((t) => ({
+        ...t,
+        message:
+          typeof t.message === 'string' && t.message.length > 139
+            ? `${t.message.slice(0, 136)}...`
+            : t.message,
+      }));
+
+      const usage = response.usageMetadata || {};
+      const promptTokens = usage.promptTokenCount ?? 0;
+      const candidatesTokens = usage.candidatesTokenCount ?? 0;
+      const thoughtsTokens = usage.thoughtsTokenCount ?? 0;
+      const billedOutputTokens = candidatesTokens + thoughtsTokens;
+
+      return {
+        mode: 'live',
+        backend,
+        model,
+        turns,
+        promptTokens,
+        candidatesTokens,
+        thoughtsTokens,
+        outputTokens: billedOutputTokens,
+        totalTokens: usage.totalTokenCount ?? (promptTokens + billedOutputTokens),
+      };
+    } catch (err) {
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const isUnavailable =
+        msg.includes('"code":503') ||
+        msg.includes('UNAVAILABLE') ||
+        msg.includes('"code":404') ||
+        msg.includes('NOT_FOUND') ||
+        msg.includes('fetch failed') ||
+        msg.includes('ETIMEDOUT') ||
+        msg.includes('ECONNRESET');
+      if (!isUnavailable || options.strictModel) {
+        throw err;
+      }
+    }
+  }
+
+  throw lastErr;
+}

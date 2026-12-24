@@ -1,0 +1,668 @@
+{
+  "version": "2.0.0",
+  "bannedCliches": [
+    "synergy",
+    "espresso",
+    "ping-pong",
+    "TikTok",
+    "rockstar",
+    "ring light",
+    "breathwork",
+    "ambient EDM",
+    "Notion-of-Notions",
+    "emoji taxonomy"
+  ],
+  "employeeRoleMap": {
+    "e01": "ceo",
+    "e02": "cto",
+    "e03": "chief_of_staff",
+    "e04": "founding_infra",
+    "e05": "ml_researcher",
+    "e06": "ai_slop_dev",
+    "e07": "fde",
+    "e08": "sre_finops",
+    "e09": "ex_faang_em",
+    "e10": "hero_firefighter",
+    "e11": "territorial_staff",
+    "e12": "glue_devex",
+    "e13": "early_career_ic",
+    "e14": "grc_lead",
+    "e15": "discovery_pm",
+    "e16": "visibility_pm",
+    "e17": "founding_designer",
+    "e18": "revops_analyst",
+    "e19": "vp_sales",
+    "e20": "enterprise_ae",
+    "e21": "happy_ears_ae",
+    "e22": "sandbagging_senior",
+    "e23": "solutions_eng",
+    "e24": "grinding_sdr",
+    "e25": "cs_lead"
+  },
+  "bank1Threads": [
+    {
+      "id": 1,
+      "channel": "#eng",
+      "topic": "AI-Generated Mega-PR Pushback",
+      "catalystIds": [8],
+      "scenarios": ["baseline", "blind_reviews"],
+      "turns": [
+        { "roleKey": "ai_slop_dev", "action": "slack_theater", "message": "dropped PR #418 (1,140 lines) for billing webhooks—cursor crushed it, need a quick stamp before standup", "out": -1, "vis": 5, "mor": 1, "deal": 0 },
+        { "roleKey": "founding_infra", "action": "escalate", "message": "this duplicates 2 helpers in /core and deletes the failing assertion so tests pass. read your diff before pinging.", "out": 4, "vis": 1, "mor": -3, "deal": 0 },
+        { "roleKey": "ai_slop_dev", "action": "slack_theater", "message": "good catch, pasted your comment into claude—pushed a fix, lmk!", "out": -2, "vis": 4, "mor": 1, "deal": 0 }
+      ]
+    },
+    {
+      "id": 2,
+      "channel": "#eng",
+      "topic": "PagerDuty Handoff Blame",
+      "catalystIds": [5],
+      "scenarios": ["baseline", "rto"],
+      "turns": [
+        { "roleKey": "hero_firefighter", "action": "rescue_prod", "message": "handing off PD to @mateo. patched worker-2 manually at 2am so apex stayed up, didn't have time for a PR.", "out": 1, "vis": 7, "mor": 2, "deal": 10000 },
+        { "roleKey": "sre_finops", "action": "escalate", "message": "which container? my datadog trace shows config drift on prod-east and zero rollback artifact.", "out": 4, "vis": 1, "mor": -5, "deal": 0 },
+        { "roleKey": "hero_firefighter", "action": "slack_theater", "message": "ssh'd into prod-east-03. can write a ticket after the 10am exec demo.", "out": -1, "vis": 5, "mor": 1, "deal": 0 }
+      ]
+    },
+    {
+      "id": 3,
+      "channel": "#eng",
+      "topic": "Postgres ALTER TABLE Lock-Queue Outage",
+      "catalystIds": [4],
+      "scenarios": ["baseline", "rto", "blind_reviews"],
+      "turns": [
+        { "roleKey": "sre_finops", "action": "rescue_prod", "message": "sev1: api throwing 504s. PR #422 ran ALTER TABLE without lock_timeout behind analytics SELECT. killing pid now.", "out": 6, "vis": 2, "mor": -4, "deal": 0 },
+        { "roleKey": "ex_faang_em", "action": "escalate", "message": "postgres docs say adding a nullable column is instant—why did checkout freeze?", "out": 0, "vis": 3, "mor": -1, "deal": 0 },
+        { "roleKey": "founding_infra", "action": "mentor", "message": "fast after lock acquisition. ACCESS EXCLUSIVE queued behind reporting and blocked every read behind it.", "out": 5, "vis": 1, "mor": -1, "deal": 0 }
+      ]
+    },
+    {
+      "id": 4,
+      "channel": "#eng",
+      "topic": "Ex-FAANG RFC Gate vs. Founding Eng Workaround",
+      "catalystIds": [29],
+      "scenarios": ["baseline", "rto", "layoff_rumor"],
+      "turns": [
+        { "roleKey": "ex_faang_em", "action": "escalate", "message": "seeing commit 9d3a pushed straight to main—reminder all infra changes need a 3-stage RFC + arch signoff.", "out": 0, "vis": 5, "mor": -1, "deal": 0 },
+        { "roleKey": "founding_infra", "action": "rescue_prod", "message": "the SAML cert expired at 8:55am and apex couldn't log in. happy to write an RFC after users aren't locked out.", "out": 5, "vis": 1, "mor": -3, "deal": 15000 }
+      ]
+    },
+    {
+      "id": 5,
+      "channel": "#eng",
+      "topic": "Runaway GPU / LLM Token Bill Spike",
+      "catalystIds": [3, 17],
+      "scenarios": ["baseline", "layoff_rumor", "blind_reviews"],
+      "turns": [
+        { "roleKey": "sre_finops", "action": "rescue_prod", "message": "heads up: new agent retry loop burned $19.2k in OpenAI tokens since Friday and hit org 429s for 40 mins.", "out": 5, "vis": 2, "mor": -4, "deal": 0 },
+        { "roleKey": "ml_researcher", "action": "escalate", "message": "was that the long-context eval sweep? thought we had per-run budget hooks on staging.", "out": 2, "vis": 1, "mor": -1, "deal": 0 },
+        { "roleKey": "sre_finops", "action": "ship", "message": "no BudgetHook on prod retries. killed the worker, billing alert says we're 2.4x monthly inference budget.", "out": 5, "vis": 2, "mor": -3, "deal": 0 }
+      ]
+    },
+    {
+      "id": 6,
+      "channel": "#eng",
+      "topic": "Silent RAG Eval Regression",
+      "catalystIds": [1, 9],
+      "scenarios": ["baseline", "rto", "blind_reviews"],
+      "turns": [
+        { "roleKey": "ml_researcher", "action": "escalate", "message": "kestrel retrieval recall slid from 0.88 to 0.59 over 3 weeks while ingestion returned 200 OK the whole time.", "out": 5, "vis": 1, "mor": -2, "deal": -10000 },
+        { "roleKey": "fde", "action": "rescue_prod", "message": "their warehouse renamed a metadata column on the 4th. our chunker silently indexed nulls.", "out": 5, "vis": 2, "mor": -1, "deal": 15000 },
+        { "roleKey": "discovery_pm", "action": "escalate", "message": "so our green uptime dashboard hid a 3-week silent failure right before their renewal call.", "out": 3, "vis": 2, "mor": -2, "deal": 0 }
+      ]
+    },
+    {
+      "id": 7,
+      "channel": "#eng",
+      "topic": "Territorial Staff Eng Blocking a Junior PR",
+      "catalystIds": [10, 29],
+      "scenarios": ["baseline", "layoff_rumor"],
+      "turns": [
+        { "roleKey": "early_career_ic", "action": "escalate", "message": "gentle bump on PR #409—been open 9 days and blocking the export ticket, lmk if anything needs cleanup!", "out": 2, "vis": 1, "mor": -3, "deal": 0 },
+        { "roleKey": "territorial_staff", "action": "escalate", "message": "blocking. this isn't how we structure ingestion queues. let's revisit after Q3.", "out": 2, "vis": 1, "mor": 0, "deal": 0 },
+        { "roleKey": "glue_devex", "action": "mentor", "message": "can we tag blocking vs nit comments? happy to pair with @zara if there's an undocumented invariant here.", "out": 4, "vis": 0, "mor": -1, "deal": 0 }
+      ]
+    },
+    {
+      "id": 8,
+      "channel": "#eng",
+      "topic": "PR Review Backlog / Icing Out",
+      "catalystIds": [8],
+      "scenarios": ["baseline", "blind_reviews"],
+      "turns": [
+        { "roleKey": "ex_faang_em", "action": "escalate", "message": "review latency doubled to 46h this sprint. why are 14 PRs sitting unassigned?", "out": 1, "vis": 4, "mor": -2, "deal": 0 },
+        { "roleKey": "territorial_staff", "action": "escalate", "message": "two devs opened 11 unreviewed cursor PRs this week and reviewed zero of ours. stop starting, start finishing.", "out": 4, "vis": 2, "mor": -3, "deal": 0 }
+      ]
+    },
+    {
+      "id": 9,
+      "channel": "#eng",
+      "topic": "FDE Custom Fork vs. Core Platform",
+      "catalystIds": [18],
+      "scenarios": ["baseline", "rto", "blind_reviews"],
+      "turns": [
+        { "roleKey": "fde", "action": "ship", "message": "shipped a custom VPC egress proxy on apex's branch so their CFO pilot stays live tomorrow.", "out": 5, "vis": 2, "mor": -1, "deal": 25000 },
+        { "roleKey": "cto", "action": "escalate", "message": "that's the third un-upstreamed customer fork this month. next core deploy is going to break them.", "out": 3, "vis": 2, "mor": -2, "deal": 0 },
+        { "roleKey": "fde", "action": "escalate", "message": "agreed, filed 3 linear specs last month that got deprioritized. tell me where to put it.", "out": 3, "vis": 2, "mor": -3, "deal": 0 }
+      ]
+    },
+    {
+      "id": 10,
+      "channel": "#eng",
+      "topic": "Staging-vs-Prod Data Parity Failure",
+      "catalystIds": [10],
+      "scenarios": ["baseline", "blind_reviews"],
+      "turns": [
+        { "roleKey": "early_career_ic", "action": "escalate", "message": "my backfill passed all CI tests on staging, no idea why prod DB CPU pinned at 99%", "out": -1, "vis": 1, "mor": -4, "deal": 0 },
+        { "roleKey": "founding_infra", "action": "mentor", "message": "staging has 400 rows, apex has 48M. one giant UPDATE bloated the WAL—batch by 5k rows next time.", "out": 5, "vis": 1, "mor": -1, "deal": 0 }
+      ]
+    },
+    {
+      "id": 11,
+      "channel": "#sales",
+      "topic": "AE Promising Unbuilt BYOC/RBAC on Order Form",
+      "catalystIds": [13],
+      "scenarios": ["baseline", "rto", "blind_reviews"],
+      "turns": [
+        { "roleKey": "enterprise_ae", "action": "escalate", "message": "kestrel signs $240k today if we put BYOC + granular RBAC live by July 1 on the order form. quick thumbs up?", "out": 2, "vis": 5, "mor": 1, "deal": 50000 },
+        { "roleKey": "discovery_pm", "action": "escalate", "message": "hard no. RBAC isn't scoped for Q3 and BYOC needs 2 infra engs we don't have.", "out": 4, "vis": 2, "mor": -3, "deal": 0 },
+        { "roleKey": "enterprise_ae", "action": "escalate", "message": "cool, looping in @marcus—we either hit Q2 bookings or we miss series B target.", "out": 1, "vis": 6, "mor": 0, "deal": 20000 }
+      ]
+    },
+    {
+      "id": 12,
+      "channel": "#sales",
+      "topic": "Happy-Ears Commit Scrubbed by RevOps / VP Sales",
+      "catalystIds": [15],
+      "scenarios": ["baseline", "rto", "layoff_rumor"],
+      "turns": [
+        { "roleKey": "happy_ears_ae", "action": "slack_theater", "message": "keeping helios ($350k) in Commit for Friday! champion loved the call, super warm vibe, just waiting on legal.", "out": -2, "vis": 6, "mor": 1, "deal": 0 },
+        { "roleKey": "revops_analyst", "action": "escalate", "message": "close date moved 3x with zero economic buyer logged in SFDC and no mutual action plan.", "out": 4, "vis": 1, "mor": -1, "deal": -15000 },
+        { "roleKey": "vp_sales", "action": "escalate", "message": "pulling helios to Best Case. hope is not a forecast category.", "out": 3, "vis": 5, "mor": -1, "deal": 0 }
+      ]
+    },
+    {
+      "id": 13,
+      "channel": "#sales",
+      "topic": "Silent 70% Usage Drop & Departed Champion",
+      "catalystIds": [11, 14],
+      "scenarios": ["baseline", "rto", "layoff_rumor"],
+      "turns": [
+        { "roleKey": "cs_lead", "action": "escalate", "message": "flagging meridian ($290k): active runs down 71% over 3 weeks, VP champion left LinkedIn, zero QBR replies.", "out": 5, "vis": 2, "mor": -4, "deal": -25000 },
+        { "roleKey": "enterprise_ae", "action": "slack_theater", "message": "wait they loved onboarding—did CS check in on their Q2 use cases?", "out": -1, "vis": 4, "mor": 0, "deal": 0 },
+        { "roleKey": "cs_lead", "action": "escalate", "message": "per handover notes, they expected 4-week go-live and were single-threaded to one buyer. zero other contacts.", "out": 4, "vis": 1, "mor": -4, "deal": 0 }
+      ]
+    },
+    {
+      "id": 14,
+      "channel": "#sales",
+      "topic": "Solutions Eng Warning About Demo Hallucinations",
+      "catalystIds": [6],
+      "scenarios": ["baseline", "blind_reviews"],
+      "turns": [
+        { "roleKey": "solutions_eng", "action": "ship", "message": "heads up: live LLM fabricated invoice totals on apex's CSV twice in prep. swapping to SQL extraction for numbers.", "out": 5, "vis": 2, "mor": -1, "deal": 20000 },
+        { "roleKey": "enterprise_ae", "action": "slack_theater", "message": "don't mention deterministic fallback on the call—just run the pre-warmed sandbox so we clear security first.", "out": 0, "vis": 4, "mor": 0, "deal": 15000 }
+      ]
+    },
+    {
+      "id": 15,
+      "channel": "#sales",
+      "topic": "ARR vs. Services Fee Classification Fight",
+      "catalystIds": [23],
+      "scenarios": ["baseline", "layoff_rumor"],
+      "turns": [
+        { "roleKey": "revops_analyst", "action": "ship", "message": "moved $40k custom onboarding fee out of apex's ARR into services so our board waterfall stays clean.", "out": 5, "vis": 1, "mor": 0, "deal": -10000 },
+        { "roleKey": "vp_sales", "action": "escalate", "message": "that drops us $40k short of Q2 plan—can we bundle it into year-1 subscription?", "out": 0, "vis": 4, "mor": -2, "deal": 0 },
+        { "roleKey": "revops_analyst", "action": "escalate", "message": "series B diligence strips non-recurring setup fees on day one. better we catch it than the lead partner.", "out": 5, "vis": 2, "mor": -1, "deal": 0 }
+      ]
+    },
+    {
+      "id": 16,
+      "channel": "#sales",
+      "topic": "Verbal SOC 2 Type II Promise vs. GRC Reality",
+      "catalystIds": [12],
+      "scenarios": ["baseline", "rto", "layoff_rumor"],
+      "turns": [
+        { "roleKey": "enterprise_ae", "action": "escalate", "message": "told kestrel we'll send our SOC 2 Type II report next month so they'd waive the architecture review.", "out": 1, "vis": 5, "mor": 1, "deal": 25000 },
+        { "roleKey": "grc_lead", "action": "escalate", "message": "our Type II observation period hasn't even started. do NOT call a readiness check an audit—sending status letter.", "out": 5, "vis": 3, "mor": -3, "deal": -10000 }
+      ]
+    },
+    {
+      "id": 17,
+      "channel": "#sales",
+      "topic": "Quarter-End IP Indemnification & 72h CVE Redline",
+      "catalystIds": [16],
+      "scenarios": ["baseline", "rto", "blind_reviews"],
+      "turns": [
+        { "roleKey": "enterprise_ae", "action": "escalate", "message": "procurement signs by 5pm if we accept their redline: uncapped AI IP indemnity + 72h critical CVE SLA.", "out": 1, "vis": 5, "mor": 0, "deal": 35000 },
+        { "roleKey": "grc_lead", "action": "escalate", "message": "hard stop. we can't patch every transitive dependency in 72h forever, and counsel won't sign uncapped indemnity.", "out": 5, "vis": 3, "mor": -2, "deal": 0 },
+        { "roleKey": "vp_sales", "action": "close_deal", "message": "can we trade a 15% discount for a 24-month commit to get them back on our standard addendum?", "out": 4, "vis": 4, "mor": 1, "deal": 45000 }
+      ]
+    },
+    {
+      "id": 18,
+      "channel": "#sales",
+      "topic": "Flat-Seat Power User Margin Inversion",
+      "catalystIds": [17],
+      "scenarios": ["baseline", "rto", "layoff_rumor"],
+      "turns": [
+        { "roleKey": "revops_analyst", "action": "escalate", "message": "fyi stratos's unlimited flat-seat plan is running 42x avg token volume—account gross margin is -18%.", "out": 5, "vis": 2, "mor": -1, "deal": -15000 },
+        { "roleKey": "enterprise_ae", "action": "slack_theater", "message": "they're a marquee logo! pricing told me unlimited seats closed faster than usage tiers.", "out": -1, "vis": 4, "mor": 0, "deal": 0 },
+        { "roleKey": "sre_finops", "action": "escalate", "message": "they wired a cron script to our most expensive reasoning model. either add caps or we eat $9k/mo.", "out": 5, "vis": 1, "mor": -4, "deal": 0 }
+      ]
+    },
+    {
+      "id": 19,
+      "channel": "#sales",
+      "topic": "SDR Outbound Deliverability Collapse",
+      "catalystIds": [19],
+      "scenarios": ["baseline", "rto", "layoff_rumor"],
+      "turns": [
+        { "roleKey": "enterprise_ae", "action": "escalate", "message": "zero qualified inbound this week and the last 2 SDR discos had no budget. are we actually prospecting?", "out": 0, "vis": 4, "mor": -2, "deal": -10000 },
+        { "roleKey": "grinding_sdr", "action": "escalate", "message": "cold email inbox placement completely cratered (<0.3% reply). I'm doing 70 dials/day—nobody is answering.", "out": 2, "vis": 4, "mor": -4, "deal": 5000 }
+      ]
+    },
+    {
+      "id": 20,
+      "channel": "#sales",
+      "topic": "Pre-Go-Live Clawback & Handover Blame",
+      "catalystIds": [20],
+      "scenarios": ["baseline", "rto", "layoff_rumor"],
+      "turns": [
+        { "roleKey": "enterprise_ae", "action": "escalate", "message": "northstar canceled before go-live and finance just hit me with a $16k clawback—how did onboarding stall 90 days?", "out": -1, "vis": 5, "mor": -4, "deal": -25000 },
+        { "roleKey": "cs_lead", "action": "escalate", "message": "because they needed SSO + audit logs to go live and handover notes said 'out of the box.' logged in postmortem.", "out": 5, "vis": 2, "mor": -4, "deal": 0 }
+      ]
+    },
+    {
+      "id": 21,
+      "channel": "#general",
+      "topic": "CEO Spinning Missed Quarter vs. RevOps Correction",
+      "catalystIds": [15, 23],
+      "scenarios": ["baseline", "layoff_rumor"],
+      "turns": [
+        { "roleKey": "ceo", "action": "slack_theater", "message": "Q2 landed slightly light purely on signature timing—pipeline is strongest ever. huge momentum into Q3!", "out": 0, "vis": 6, "mor": 0, "deal": 10000 },
+        { "roleKey": "revops_analyst", "action": "escalate", "message": "quick clarify for folks asking: Q2 net-new ARR was 68% of plan; two pushed deals aren't in legal redlines yet.", "out": 4, "vis": 1, "mor": -2, "deal": 0 }
+      ]
+    },
+    {
+      "id": 22,
+      "channel": "#general",
+      "topic": "Visibility PM Claiming Credit for Quiet Builder",
+      "catalystIds": [28],
+      "scenarios": ["baseline", "rto"],
+      "turns": [
+        { "roleKey": "visibility_pm", "action": "slack_theater", "message": "thrilled to ship v2 retrieval with zero downtime! loved driving this spec end-to-end—recap deck linked for board.", "out": -2, "vis": 8, "mor": 2, "deal": 0 },
+        { "roleKey": "founding_infra", "action": "mentor", "message": "worth noting @priya built the whole pgvector re-index & ran the Sunday cutover solo. huge lift.", "out": 3, "vis": 1, "mor": -2, "deal": 0 },
+        { "roleKey": "visibility_pm", "action": "slack_theater", "message": "100%! total team effort—@priya crushed execution!", "out": -1, "vis": 5, "mor": 1, "deal": 0 }
+      ]
+    },
+    {
+      "id": 23,
+      "channel": "#watercooler",
+      "topic": "Sudden 5-Day RTO Drop & Coded Follow-Up",
+      "catalystIds": [24, 26],
+      "scenarios": ["rto"],
+      "turns": [
+        { "roleKey": "ceo", "action": "escalate", "message": "Starting Aug 1 we're moving to 5 days in-office. High-bandwidth collaboration wins Series B. FAQ in Notion.", "out": 0, "vis": 5, "mor": -3, "deal": 0 },
+        { "roleKey": "sre_finops", "action": "coast", "message": "stepping out 2-4pm tomorrow for a dentist appt, might be slow on Slack.", "out": -1, "vis": 0, "mor": -8, "deal": 0 },
+        { "roleKey": "founding_infra", "action": "gossip", "message": "wild, I also have a dentist appt Thursday afternoon.", "out": -1, "vis": 0, "mor": -8, "deal": 0 }
+      ]
+    },
+    {
+      "id": 24,
+      "channel": "#general",
+      "topic": "Blind Leak Quoting Private Burn Numbers",
+      "catalystIds": [22],
+      "scenarios": ["layoff_rumor", "rto"],
+      "turns": [
+        { "roleKey": "ceo", "action": "escalate", "message": "Moving All-Hands up to 10am to align on Q3 focus. Also tightening Notion finance permissions as standard Series B hygiene.", "out": 0, "vis": 4, "mor": -4, "deal": 0 },
+        { "roleKey": "cto", "action": "escalate", "message": "whoever screenshotted Tuesday's burn slide onto Blind, please talk to us directly instead of posting anonymously.", "out": 1, "vis": 2, "mor": -5, "deal": 0 }
+      ]
+    },
+    {
+      "id": 25,
+      "channel": "#watercooler",
+      "topic": "Glue Eng Passed Over for Senior Promotion",
+      "catalystIds": [28],
+      "scenarios": ["baseline", "rto", "layoff_rumor"],
+      "turns": [
+        { "roleKey": "glue_devex", "action": "coast", "message": "fyi stepping back from running eng onboarding + weekly triage notes so I can focus on 'standalone technical depth.'", "out": -2, "vis": 1, "mor": -7, "deal": 0 },
+        { "roleKey": "founding_designer", "action": "gossip", "message": "wait who's owning release coordination now?", "out": 0, "vis": 1, "mor": -3, "deal": 0 },
+        { "roleKey": "glue_devex", "action": "gossip", "message": "great question—per my calibration feedback, apparently it's non-promotable work!", "out": -1, "vis": 1, "mor": -5, "deal": 0 }
+      ]
+    },
+    {
+      "id": 26,
+      "channel": "#general",
+      "topic": "CEO Hero Praise vs. SRE Dry Correction",
+      "catalystIds": [5, 28],
+      "scenarios": ["baseline", "rto"],
+      "turns": [
+        { "roleKey": "ceo", "action": "slack_theater", "message": "massive shoutout to @liam for pulling a 3am Sunday fix so the Kestrel demo worked Monday! true ownership.", "out": 0, "vis": 6, "mor": 1, "deal": 15000 },
+        { "roleKey": "sre_finops", "action": "escalate", "message": "glad it's up. note for retro: Sunday's outage came from @liam's Friday night unreviewed push skipping CI.", "out": 4, "vis": 1, "mor": -5, "deal": 0 }
+      ]
+    },
+    {
+      "id": 27,
+      "channel": "#general",
+      "topic": "Co-Founder PLG vs. Enterprise Split Leaking Publicly",
+      "catalystIds": [25],
+      "scenarios": ["baseline", "rto", "layoff_rumor", "blind_reviews"],
+      "turns": [
+        { "roleKey": "ceo", "action": "escalate", "message": "huge unlock: prioritizing custom GCP VPC + audit logs this sprint to land two $200k banking logos.", "out": 1, "vis": 5, "mor": 0, "deal": 25000 },
+        { "roleKey": "cto", "action": "escalate", "message": "wait—thought we agreed Monday to fix self-serve activation first? half our eng team is already on PLG.", "out": 2, "vis": 2, "mor": -4, "deal": 0 },
+        { "roleKey": "chief_of_staff", "action": "slack_theater", "message": "taking this offline—will post aligned Q3 stack-rank by 4pm.", "out": 0, "vis": 6, "mor": 0, "deal": 0 }
+      ]
+    },
+    {
+      "id": 28,
+      "channel": "#watercooler",
+      "topic": "Output Dashboard Rollout vs. Watercooler Cynicism",
+      "catalystIds": [8, 29],
+      "scenarios": ["blind_reviews", "baseline"],
+      "turns": [
+        { "roleKey": "ex_faang_em", "action": "escalate", "message": "rolling out team delivery dashboards Monday—PR throughput + cycle time so leadership has clear visibility.", "out": 1, "vis": 5, "mor": -1, "deal": 0 },
+        { "roleKey": "sandbagging_senior", "action": "gossip", "message": "exciting! about to break my 1-line typo fix into 4 clean, atomic PRs for optimal flow.", "out": -1, "vis": 2, "mor": -2, "deal": 0 }
+      ]
+    },
+    {
+      "id": 29,
+      "channel": "#general",
+      "topic": "Founding Designer Sidelined by Unreviewed UI Push",
+      "catalystIds": [8, 29],
+      "scenarios": ["baseline", "blind_reviews"],
+      "turns": [
+        { "roleKey": "founding_designer", "action": "escalate", "message": "just saw the new eval settings page live in prod—looks totally different from the approved Figma?", "out": 2, "vis": 2, "mor": -5, "deal": 0 },
+        { "roleKey": "ai_slop_dev", "action": "slack_theater", "message": "CEO wanted it before the 1pm investor call so I had cursor generate the modal. can polish next sprint!", "out": -2, "vis": 6, "mor": 1, "deal": 0 }
+      ]
+    },
+    {
+      "id": 30,
+      "channel": "#watercooler",
+      "topic": "Watercooler Freeze & Coffee-Badging Realism",
+      "catalystIds": [24, 26],
+      "scenarios": ["rto"],
+      "turns": [
+        { "roleKey": "discovery_pm", "action": "gossip", "message": "commuted 50 mins in the rain to sit in a phone booth on Zoom with 3 remote prospects. peak collaboration.", "out": 0, "vis": 0, "mor": -6, "deal": 0 },
+        { "roleKey": "cs_lead", "action": "coast", "message": "badge swiped at 9:12am, grabbed oat milk, heading home before my 11am QBR. see you tomorrow.", "out": -1, "vis": 1, "mor": -7, "deal": 0 }
+      ]
+    }
+  ],
+  "bank2RoleIdioms": {
+    "ceo": [
+      "quick thought at 11:40pm—what if we demo multi-agent workflows for FinBank Thursday? let's lean in here",
+      "wrote a quick 1-pager on how we should architect permissions so we can move with urgency this week",
+      "macro is choppy but our narrative is razor sharp—closing two $150k logos puts us right on the Series B path",
+      "don't want to over-process ourselves at 28 people. pick the highest-conviction bet and ship it by Friday",
+      "bringing everyone back 5 days isn't about control, it's about raising the bar for the next 18 months"
+    ],
+    "cto": [
+      "pls stop promising single-tenant VPCs, we're building a product not a consulting shop",
+      "latency regressed 140ms on commit 7c1f—reverted. let's not merge without benchmarks",
+      "going heads-down on v3 retrieval arch till Thursday, ping @chloe for sprint triage",
+      "happy to chat career ladders in our 1:1—let me push it to next Tuesday, slammed with infra",
+      "honestly we don't need 4 new AEs if self-serve onboarding stops dropping 60% of signups"
+    ],
+    "chief_of_staff": [
+      "capturing action items from exec sync into Linear—owners tagged, please update status before Thursday EOD",
+      "board deck freeze is Tuesday 5pm. need final ARR waterfall from RevOps + 3 customer logos from Sales",
+      "translating @marcus's Slack thread into a clear Q3 priority memo so eng isn't whiplash-context-switching",
+      "pre-read for tomorrow's All-Hands is locked; flagging two tough Q&A items on runway and RTO in DM",
+      "stepping in to unblock the SOC 2 auditor contract so @elena stays out of vendor procurement calls"
+    ],
+    "founding_infra": [
+      "we tried elastic for this in 2024 and burned $8k/mo for worse recall. context is in the old notion doc",
+      "not trying to be negative, just flagging that nobody left on-call knows how the billing retry queue works",
+      "fyi I already built that feature flag 4 months ago—it's sitting behind /admin/v1 if anyone checks git log",
+      "cool, happy to follow the new RFC template once we figure out who owns prod when it pages at 3am",
+      "taking a half day Friday for personal errands. updated the runbooks for the 3 services I own."
+    ],
+    "ml_researcher": [
+      "eval F1 improved +2.1% on synthetic set, though variance on messy scanned enterprise PDFs is still high",
+      "prompt rules won't stop numeric hallucinations—we need a deterministic parser upstream of synthesis",
+      "long-context prompts bill the entire window at tier-2 rates; chunking saves 38% inference spend",
+      "model weights didn't degrade, your ingestion pipeline silently changed tokenization after the schema patch",
+      "ignoring the UI redesign thread—tell me when the golden eval dataset has real customer labels"
+    ],
+    "ai_slop_dev": [
+      "just shipped 4 PRs before lunch—claude code handled the whole state migration, ready for quick eyes!",
+      "tests were flaking on the old fixture so I had cursor regenerate the test suite, CI is green now",
+      "can we turn off the strict eslint rules? feels like we're slowing down AI velocity over style nits",
+      "generated the entire enterprise audit-log table in 20 mins—didn't wire pagination yet, easy fast-follow",
+      "pasted your review feedback straight back into my agent, pushed 600 more lines—should be good now!"
+    ],
+    "fde": [
+      "ran 14 user shadows inside Apex this week—their real workflow looks nothing like the sales deck",
+      "their IT team blocked outbound webhooks; hacked a local relay in their VPC so pilot stays live",
+      "seed evals in Braintrust now match real analyst queries instead of our made-up sandbox prompts",
+      "if FDE reports under Sales we become a services agency. core product has to absorb these 3 connectors",
+      "dropped a 3-min Granola + Loom recap of why pilot #2 stalled on SAML—filing upstream Linear tickets"
+    ],
+    "sre_finops": [
+      "p99 spiked to 8.4s—GPU pool hit 89% VRAM. not crashing, just silently making streaming unusable",
+      "rolling back 6e9b2 now, will open a blameless RCA once error budget stops bleeding",
+      "FYI idle A100 dev clusters cost $11.4k last month; put together a Graviton + auto-shutdown sheet",
+      "every 2am page is a system bug, not a badge of honor. pruning 18 noisy Datadog alerts today",
+      "added SET lock_timeout = '3s' to the migrator role so nobody freezes prod behind a report again"
+    ],
+    "ex_faang_em": [
+      "to ensure cross-functional alignment, let's socialize a lightweight 2-page RFC before touching auth",
+      "friendly nudge: keep Linear tickets current by 9:30am so our Jellyfish cycle-time dashboard stays clean",
+      "at my last org we had a dedicated release-eng team for this—until then, strict freeze after Thursday 2pm",
+      "moving standup back to synchronous 15-min video so leadership has clear visibility on sprint blockers",
+      "let's calibrate every review packet strictly against the written L4/L5 ladder, not informal hallway vibes"
+    ],
+    "hero_firefighter": [
+      "jumping in now—bypassing CI to hotfix prod before the 9am enterprise steering committee call",
+      "pulled an all-nighter to rewrite the ingestion worker; apex demo is saved, we can add tests next sprint",
+      "honestly we spend too much time debating RFCs while deals are waiting—just merged it, I'll watch logs",
+      "back on prod—manually flushed redis cache at 1:45am, latency looks crisp again",
+      "if folks aren't willing to own weekend pages on a Series A crunch, maybe startup pace isn't a fit"
+    ],
+    "territorial_staff": [
+      "blocking PR #431. you clearly don't have full context on how the legacy billing state machine fails",
+      "wait, anything pending for me? oh right, been heads-down—will skim those 6 PRs next week",
+      "rejecting this refactor. too risky before Q3 and honestly not how we write Python in this repo",
+      "no point writing wiki docs for this module, they'll be stale by Friday—just ping me before touching it",
+      "sure, bring in a contractor if you want, I'm not cleaning up the incident when they break sync"
+    ],
+    "glue_devex": [
+      "wrote a 1-command docker setup so new hires stop burning 2 days debugging local env variables!",
+      "happy to take notes on the eng/CS sync and turn the open bugs into clean Linear tickets",
+      "unblocked @zara on the OAuth redirect loop—go ahead and open the PR under your name so it ships fast",
+      "noticed 5 open PRs sitting >48h, jumping in to review all of them before starting my own feature",
+      "just checking: does keeping CI green and mentoring 3 juniors count toward the Senior promo bar?"
+    ],
+    "early_career_ic": [
+      "sorry for the late ping! pushed the fix and added 12 unit tests, lmk if anything looks off",
+      "totally happy to cover Saturday on-call and finish the demo tweaks—want to make sure Q2 lands cleanly",
+      "quick question on the spec—don't want to bother anyone, just making sure I don't break prod",
+      "updated all my Linear subtasks and logged a detailed EOD summary in the channel just in case!",
+      "yes of course I can come in all 5 days, already looking at leases closer to the office"
+    ],
+    "grc_lead": [
+      "quick reminder: never paste customer PII into consumer ChatGPT; enterprise ZDR only",
+      "bank returned a 290-row SIG + NYDFS Part 500 AI rider—pulling answers from our standing tracker now",
+      "we do NOT have ISO 42001 or SOC 2 Type II yet. sending Type I + bridge letter + auditor timeline",
+      "blocking this MSA—clause 9.4 lets them audit our office with 48h notice and demands 72h CVE fixes",
+      "audited our last 5 security questionnaires against our MSA; sales promised 3 controls we don't have"
+    ],
+    "discovery_pm": [
+      "watched 8 session replays of churned admins—zero touched custom reports, all stalled at API key setup",
+      "pushing back on building custom exports for 1 prospect unless we know what behavior it changes",
+      "if we keep shipping sales checkbox features without measuring adoption, we're just a feature factory",
+      "killing the unused Slack-bot widget this sprint—3 active users don't justify the maintenance tax",
+      "let's scope a 2-day prototype test with 4 customers before committing 3 engineers for a month"
+    ],
+    "visibility_pm": [
+      "friendly bump here! flagging for visibility ahead of tomorrow's exec sync so leadership has a clean read",
+      "as discussed Tuesday, locking Q3 narrative around our enterprise reliability launch—polished deck linked",
+      "just bubbling this up—no rush, @marcus asked me for a quick status pulse before the board pre-read",
+      "huge team win shipping v2! excited to demo our roadmap execution at Friday's All-Hands",
+      "circling back—slipping launch by 1 week due to eng estimation drift, updated the stakeholder tracker"
+    ],
+    "founding_designer": [
+      "dropped a quick Loom walking through the onboarding flow—pushing back gently on adding a 4th modal",
+      "can we require design QA sign-off before marking UI tickets Done? prod spacing drifted from Figma again",
+      "if users don't hit the aha moment in the first 10 mins, no enterprise admin table will save retention",
+      "looping @eng into tomorrow's user interviews so we design the permissions flow together, not via handoff",
+      "honestly tough being the sole designer when founders tweak live copy without a quick Slack heads-up"
+    ],
+    "revops_analyst": [
+      "burn multiple ticked up to 2.1x this quarter—anything over 2.0x is an automatic Series B red flag",
+      "stripped $55k in setup fees and annual prepay cash noise out of the ARR waterfall before board send",
+      "AI product gross margin is sitting at 51% once we properly allocate inference COGS and CS support",
+      "nuked 12 useless Salesforce fields so reps stop forecasting in shadow spreadsheets—CRM is now source of truth",
+      "CAC payback stretched to 22 months on a gross-margin basis; expansion ARR has to carry Q3"
+    ],
+    "vp_sales": [
+      "every Commit deal needs a written Mutual Action Plan + economic buyer call logged by Monday 9am",
+      "we're 6 months in and close rates dropped 35% off founder-led calls—we need a real talk track, not custom scopes",
+      "if security takes 3 weeks to return a questionnaire, we lose Q2 momentum to slower incumbents",
+      "don't reveal quarter-end urgency to procurement—they'll drag redlines until Friday 4:55pm for a 20% cut",
+      "need 2 more enterprise AEs approved now or we won't have ramped capacity to hit the $8M ARR plan"
+    ],
+    "enterprise_ae": [
+      "just got verbal on $260k ACV—need SE + CTO on a 15-min architecture reassurance call at 3pm today",
+      "prospect asked about SSO + audit logs; told them Q3 delivery—can PM slide that ahead of the polish sprint?",
+      "hitting 128% of Q2 quota if legal clears this redline today—zero chance I'm letting this slip to Q3",
+      "skipping the internal pipeline sync, on-site with Apex's CFO closing the 24-month order form",
+      "why are we debating a $10k usage cap on a $220k logo? close the enterprise anchor, figure COGS later"
+    ],
+    "happy_ears_ae": [
+      "super energizing demo with Meridian! champion said 'we totally need this'—putting $85k in Commit",
+      "they missed our last 2 calls because of an internal offsite, still feeling really good about month-end",
+      "haven't met their CFO yet, but the senior analyst promised he can push the PO through procurement",
+      "pushing close date out 10 days—not a stall, just aligning on final internal sign-offs!",
+      "signed a $45k logo on the final day! didn't map their data connectors yet, handing off to CS Monday"
+    ],
+    "sandbagging_senior": [
+      "still investigating edge cases in the Northstar procurement redlines—likely lands early next week",
+      "documenting in Jira/SFDC: blocked 72h waiting on legacy auth specs. keeping scope strictly to ticket.",
+      "makes sense to me—keeping my renewal pipeline paced evenly so Q3 accelerators stay intact",
+      "exciting! about to break my 1-line update into 4 clean, atomic artifacts for optimal flow.",
+      "badge swiped at 9:08am, synced my CRM notes, keeping heads-down on warm renewals this afternoon"
+    ],
+    "solutions_eng": [
+      "POC passed on their 50-doc sample; flagging prod is 100x larger and needs async batching before go-live",
+      "wrote clean handover notes: what we proved in POC, what we faked in sandbox, and 2 known gaps",
+      "built a live demo on their actual scrubbed dataset—way stronger close signal than dummy slides",
+      "pushing back on demoing unbuilt agent triggers; their Staff Eng will spot vaporware in 90 seconds",
+      "happy to jump on the technical security review, just send the architecture diagram 24h before"
+    ],
+    "grinding_sdr": [
+      "email deliverability is cooked across the domain—shifted 80% of cadence to cold phone + job-change triggers",
+      "booked 3 VP-level discos this week off competitor churn signals; all ICP-matched, notes in SFDC",
+      "hit 115% of Q2 pipeline quota—quick check on whether Meridian flipped to Stage 2 yet?",
+      "re-activating 90-day closed-lost leads with the new benchmark teardown; way warmer than cold lists",
+      "prospects keep asking how we're different from building a wrapper on Claude—need a sharper 15-sec rebuttal"
+    ],
+    "cs_lead": [
+      "we're 90 days out from Kestrel's renewal—starting exec re-engagement now before we negotiate from weakness",
+      "CS cannot keep being the post-sales junk drawer for unverified features promised on day 89 of the quarter",
+      "silent churn alert: 3 mid-market accounts haven't logged in for 14 days and stopped answering check-ins",
+      "logged a full churn postmortem on Northstar—root cause was expectation mismatch at close, not support",
+      "can we require a 15-min feature-fit check before signing order forms? I'm firefighting 6 escalations daily"
+    ]
+  },
+  "bank3PhaseLines": {
+    "phase1_w1_w5": [
+      { "roleKey": "ceo", "channel": "#general", "action": "escalate", "message": "fresh Series A in the bank—next 18 months are simple: $3.5M to $10M ARR, zero bloat. let's build!" },
+      { "roleKey": "enterprise_ae", "channel": "#sales", "action": "escalate", "message": "first $200k banking prospect loves the demo—just sent a 180-row security sheet, easy weekend knock-out?" },
+      { "roleKey": "grc_lead", "channel": "#sales", "action": "escalate", "message": "they're asking for SOC 2 Type II + zero data retention in the DPA. flagging now this isn't a 2-hour task." },
+      { "roleKey": "ex_faang_em", "channel": "#eng", "action": "escalate", "message": "super excited to join! going to observe for week 1, then introduce lightweight RFCs + sprint ceremonies." },
+      { "roleKey": "founding_infra", "channel": "#watercooler", "action": "gossip", "message": "new eng manager just scheduled 4 recurring ceremony meetings. hope we don't turn into a Jira factory." },
+      { "roleKey": "discovery_pm", "channel": "#general", "action": "escalate", "message": "quick gut-check: are we building self-serve PLG or custom enterprise VPCs? roadmap has both right now." },
+      { "roleKey": "founding_designer", "channel": "#general", "action": "escalate", "message": "noticed 3 custom enterprise checkboxes jumped ahead of onboarding fixes—worth a quick alignment chat?" },
+      { "roleKey": "glue_devex", "channel": "#eng", "action": "mentor", "message": "new hires hit 6 broken env vars today—spending tomorrow cleaning up the README + docker scripts!" },
+      { "roleKey": "vp_sales", "channel": "#sales", "action": "close_deal", "message": "hired 2 strong AEs to get @marcus out of daily demos. ramping talk tracks this month, pipeline looks great." },
+      { "roleKey": "cs_lead", "channel": "#sales", "action": "mentor", "message": "excited for the Apex close! quick ask: can we start doing 10-min handover notes on what was promised?" },
+      { "roleKey": "ml_researcher", "channel": "#eng", "action": "ship", "message": "evals look awesome on clean docs, just flagging we haven't stress-tested noisy customer tables yet." },
+      { "roleKey": "revops_analyst", "channel": "#general", "action": "ship", "message": "baseline Q1 burn multiple is 1.4x and AI gross margin is 54%—solid starting point if inference stays flat." }
+    ],
+    "phase2_w6_w12": [
+      { "roleKey": "visibility_pm", "channel": "#general", "action": "slack_theater", "message": "friendly bump: sharing my Q2 execution scorecard + impact memo ahead of calibration week!" },
+      { "roleKey": "founding_infra", "channel": "#watercooler", "action": "gossip", "message": "did @jordan just take credit for the failover migration in #general without tagging @mateo once?" },
+      { "roleKey": "ex_faang_em", "channel": "#eng", "action": "escalate", "message": "reminder: update Linear ticket states before 10am daily so our Q2 engineering velocity read is accurate." },
+      { "roleKey": "ai_slop_dev", "channel": "#eng", "action": "slack_theater", "message": "pushed 6 PRs today (2,400 LoC)—trying to get my sprint throughput up before mid-year reviews!" },
+      { "roleKey": "territorial_staff", "channel": "#eng", "action": "escalate", "message": "blocking PR #441. tired of reviewing unverified cursor slop while my own architecture tickets sit." },
+      { "roleKey": "sre_finops", "channel": "#eng", "action": "rescue_prod", "message": "3rd 2am page this week from unreviewed demo hotfixes. our on-call rotation is unsustainable with 3 people." },
+      { "roleKey": "happy_ears_ae", "channel": "#sales", "action": "slack_theater", "message": "48 hours left in Q2—still super hopeful Helios's VP signs once he's back from PTO tomorrow!" },
+      { "roleKey": "enterprise_ae", "channel": "#sales", "action": "escalate", "message": "if I don't add custom RBAC to this order form today we miss Q2 plan by $180k. help me out here." },
+      { "roleKey": "vp_sales", "channel": "#sales", "action": "close_deal", "message": "everybody on the phones—pulling 3 Q3 deals forward with a 15% multi-year discount if signed by Friday 5pm." },
+      { "roleKey": "cs_lead", "channel": "#sales", "action": "escalate", "message": "escalating: 4 new enterprise logos stuck in onboarding >60 days waiting on features sales said were live." },
+      { "roleKey": "early_career_ic", "channel": "#eng", "action": "ship", "message": "staying online till midnight to finish the audit log—really can't afford a bad first calibration cycle." },
+      { "roleKey": "revops_analyst", "channel": "#general", "action": "escalate", "message": "heads up before Monday exec sync: Q2 close is tracking 72% of plan and burn multiple just crossed 2.0x." }
+    ],
+    "phase3_w13_w18": [
+      { "roleKey": "glue_devex", "channel": "#watercooler", "action": "gossip", "message": "rated 'Meets' and told I lack standalone technical depth while @liam got promoted. updating my resume tonight." },
+      { "roleKey": "ceo", "channel": "#general", "action": "escalate", "message": "effective Monday, 5 days in-office for all local staff. badge access starts at 9am. let's lock in." },
+      { "roleKey": "founding_infra", "channel": "#watercooler", "action": "gossip", "message": "4 recruiters hit my LinkedIn today explicitly mentioning our RTO memo. taking 2 loops next week." },
+      { "roleKey": "sre_finops", "channel": "#watercooler", "action": "coast", "message": "swiped badge at 9:05, grabbed coffee, back home on VPN by 10:15. compliance achieved." },
+      { "roleKey": "cs_lead", "channel": "#watercooler", "action": "gossip", "message": "Blind post: Series A AI (~25 ppl). CEO told execs 10% cut is on the table at 2.3x burn, then told All-Hands 'we're fine.'" },
+      { "roleKey": "ceo", "channel": "#general", "action": "escalate", "message": "saw the anonymous post—rumors are distractions. locking finance Notion docs and focusing on Q3 execution." },
+      { "roleKey": "sandbagging_senior", "channel": "#eng", "action": "coast", "message": "documenting in Jira: blocked 72h waiting on legacy auth specs from @aisha. keeping scope strictly to ticket." },
+      { "roleKey": "early_career_ic", "channel": "#eng", "action": "slack_theater", "message": "pushed a small 18-line refactor at 8:45pm—just keeping my Slack dot green in case anyone needs anything!" },
+      { "roleKey": "founding_infra", "channel": "#general", "action": "coast", "message": "sharing that next Friday is my last day. loved building with you all—linked handoff docs for every service." },
+      { "roleKey": "cto", "channel": "#eng", "action": "escalate", "message": "we're 6 weeks past key exits and two more seniors just asked for 'dentist' afternoons. contagion is real." },
+      { "roleKey": "discovery_pm", "channel": "#eng", "action": "escalate", "message": "wait—since @noah left, nobody updated the local dev script or triaged customer bugs in 11 days." },
+      { "roleKey": "ex_faang_em", "channel": "#general", "action": "escalate", "message": "time-to-fill on our senior backend req jumped 3 weeks—every strong candidate drops out when we say 5-day RTO." }
+    ],
+    "phase4_w19_w24": [
+      { "roleKey": "revops_analyst", "channel": "#general", "action": "escalate", "message": "lead investor diligence flagged our 52% AI gross margin—23% of revenue is going straight to inference tokens." },
+      { "roleKey": "chief_of_staff", "channel": "#general", "action": "escalate", "message": "Series B data room opens Monday. need clean cohort NRR separated from prosumer churn—blended 48% kills us." },
+      { "roleKey": "vp_sales", "channel": "#sales", "action": "coast", "message": "honestly, taking a step back after Q4—founder-led playbook never transitioned and quota attainment is 22%." },
+      { "roleKey": "cs_lead", "channel": "#sales", "action": "escalate", "message": "Kestrel ($540k) and Meridian ($290k) both cited zero P&L ROI in renewal calls—GRR is about to dip below 90%." },
+      { "roleKey": "sre_finops", "channel": "#eng", "action": "ship", "message": "board asked for $25k/mo cloud cuts immediately. killing dev GPUs overnight and routing 60% of calls to flash-lite." },
+      { "roleKey": "fde", "channel": "#sales", "action": "escalate", "message": "diligence partners just classified our 3 custom FDE accounts as non-recurring services—stripped $450k from ARR." },
+      { "roleKey": "cto", "channel": "#eng", "action": "escalate", "message": "freezing all net-new roadmap features for 3 weeks to pay down duplicated AI code and fix SOC 2 audit gaps." },
+      { "roleKey": "territorial_staff", "channel": "#eng", "action": "coast", "message": "totally fine with whatever architecture the group prefers for Q1!" },
+      { "roleKey": "enterprise_ae", "channel": "#watercooler", "action": "coast", "message": "got an offer from our Series B competitor at 1.4x OTE and remote. sitting quiet till my Q4 commission clears." },
+      { "roleKey": "visibility_pm", "channel": "#general", "action": "slack_theater", "message": "thrilled to share I'm joining a Series C AI infra team next month! proud of the foundation we built here." },
+      { "roleKey": "ceo", "channel": "#general", "action": "escalate", "message": "closing out a gritty 6 months—sharpened burn multiple down to 1.5x and extending runway 24 months. big Q1 ahead." },
+      { "roleKey": "founding_designer", "channel": "#watercooler", "action": "gossip", "message": "6 people gone in 10 weeks, #watercooler hasn't had a post since Tuesday. grabbing coffee with a recruiter at 3." }
+    ]
+  },
+  "bank4EventReactions": {
+    "llm_429_outage": {
+      "catalystIds": [2, 5, 9],
+      "lines": [
+        { "roleKey": "solutions_eng", "channel": "#sales", "action": "rescue_prod", "message": "OpenAI is throwing 429s across tier-4—stall with the ROI slide for 90 secs while I switch to local Ollama." },
+        { "roleKey": "sre_finops", "channel": "#eng", "action": "rescue_prod", "message": "429 is a concurrency cap, not just RPM—our failover to Bedrock isn't wired for tool-calling yet. brutal timing." },
+        { "roleKey": "enterprise_ae", "channel": "#sales", "action": "escalate", "message": "nothing closes a $220k CFO like a spinning loader for 45 seconds mid-query. we need multi-provider routing yesterday." }
+      ]
+    },
+    "security_spreadsheet": {
+      "catalystIds": [7, 12, 16],
+      "lines": [
+        { "roleKey": "grc_lead", "channel": "#watercooler", "action": "gossip", "message": "nothing says TGIF like a 280-row AI-CAIQ v1.0.2 sheet asking for our OWASP AI BOM and ISO 42001 cert at 4:47pm." },
+        { "roleKey": "enterprise_ae", "channel": "#sales", "action": "escalate", "message": "just mark 'partial' on the rows we don't have yet so procurement doesn't slip us past Monday's committee!" },
+        { "roleKey": "cto", "channel": "#eng", "action": "escalate", "message": "if one more bank asks whether customer prompts train foundation weights when our ZDR clause is on page 2, I'm losing it." }
+      ]
+    },
+    "competitor_series_b": {
+      "catalystIds": [21, 24],
+      "lines": [
+        { "roleKey": "enterprise_ae", "channel": "#sales", "action": "escalate", "message": "two late-stage prospects just forwarded RivalCo's $60M TechCrunch link asking why they shouldn't benchmark them first." },
+        { "roleKey": "ml_researcher", "channel": "#watercooler", "action": "gossip", "message": "RivalCo's recruiter already hit 3 of us on LinkedIn offering +$55k cash and actual H100 training budget." },
+        { "roleKey": "ceo", "channel": "#general", "action": "slack_theater", "message": "great validation of our category! raising $60M means bloated burn—our lean 25-person speed beats their headcount." }
+      ]
+    },
+    "mit_roi_freeze": {
+      "catalystIds": [14, 15, 30],
+      "lines": [
+        { "roleKey": "happy_ears_ae", "channel": "#sales", "action": "escalate", "message": "Meridian's CFO literally cited the MIT '95% of AI pilots show zero P&L impact' headline and froze our Q3 PO." },
+        { "roleKey": "fde", "channel": "#general", "action": "ship", "message": "good—kills vibe-based pilots. the 5% that clear CFO review map hard workflow dependencies and measurable hours saved." },
+        { "roleKey": "vp_sales", "channel": "#sales", "action": "escalate", "message": "effective today, zero demos without a dollarized ROI business case—CFOs aren't signing innovation budgets anymore." }
+      ]
+    },
+    "goodhart_pr_splitting": {
+      "catalystIds": [8, 28, 29],
+      "lines": [
+        { "roleKey": "sandbagging_senior", "channel": "#watercooler", "action": "gossip", "message": "output-only reviews start Monday—just turned a 12-line copy update into 4 separate PRs so my weekly velocity hits top quartile." },
+        { "roleKey": "founding_infra", "channel": "#eng", "action": "escalate", "message": "PR volume is up 47% and review time nearly doubled because everyone's gaming commit counts while ignoring bug triage." },
+        { "roleKey": "glue_devex", "channel": "#watercooler", "action": "gossip", "message": "Blind post: VP Eng measures individual PR counts now. devs pump Claude boilerplate while the only person fixing prod got rated Meets." }
+      ]
+    }
+  }
+}
