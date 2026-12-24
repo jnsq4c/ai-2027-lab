@@ -1,6 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Department, Employee, MessageArc, SlackChannel } from '../types';
-import { Eye, EyeOff, X } from 'lucide-react';
+import { Employee, MessageArc } from '../types';
+import { Eye, EyeOff, MapPin, X } from 'lucide-react';
+import { WORLD_H, WORLD_W, ZONE_LABELS } from '../pixel/officeMap';
+import {
+  buildFurnitureDrawables,
+  createOfficeBackdropCanvas,
+  drawDoorDashCourier,
+  drawEmoteBubble,
+  drawPixelCharacter,
+  PixelDrawable,
+} from '../pixel/sprites';
+import {
+  createPixelWorldState,
+  PixelWorldState,
+  stepPixelWorld,
+  syncSimulationEvents,
+} from '../pixel/agentSim';
+import { PALETTE } from '../pixel/palette';
 
 interface OrgCanvasProps {
   employees: Employee[];
@@ -11,99 +27,10 @@ interface OrgCanvasProps {
   scenarioLabel: string;
 }
 
-const CHANNEL_COLORS: Record<SlackChannel, string> = {
-  '#general': '#38bdf8',
-  '#eng': '#a78bfa',
-  '#sales': '#34d399',
-  '#watercooler': '#fb923c',
-};
-
-const DEPT_ZONES: Array<{
-  dept: Department;
-  label: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  stroke: string;
-  bg: string;
-}> = [
-  {
-    dept: 'Leadership',
-    label: 'LEADERSHIP',
-    x: 0.30,
-    y: 0.085,
-    w: 0.42,
-    h: 0.175,
-    stroke: 'rgba(56, 189, 248, 0.22)',
-    bg: 'rgba(56, 189, 248, 0.035)',
-  },
-  {
-    dept: 'Engineering',
-    label: 'ENGINEERING (10)',
-    x: 0.04,
-    y: 0.28,
-    w: 0.36,
-    h: 0.64,
-    stroke: 'rgba(167, 139, 250, 0.22)',
-    bg: 'rgba(167, 139, 250, 0.035)',
-  },
-  {
-    dept: 'Product',
-    label: 'PRODUCT (5)',
-    x: 0.42,
-    y: 0.28,
-    w: 0.23,
-    h: 0.64,
-    stroke: 'rgba(244, 114, 182, 0.22)',
-    bg: 'rgba(244, 114, 182, 0.03)',
-  },
-  {
-    dept: 'Sales',
-    label: 'SALES & CS (7)',
-    x: 0.67,
-    y: 0.28,
-    w: 0.29,
-    h: 0.64,
-    stroke: 'rgba(52, 211, 153, 0.22)',
-    bg: 'rgba(52, 211, 153, 0.035)',
-  },
-];
-
-// Subtle structural org-chart edges
-const ORG_EDGES: Array<[string, string]> = [
-  ['e01', 'e02'],
-  ['e01', 'e03'],
-  ['e02', 'e09'],
-  ['e02', 'e04'],
-  ['e01', 'e14'],
-  ['e01', 'e19'],
-  ['e09', 'e05'],
-  ['e09', 'e06'],
-  ['e09', 'e07'],
-  ['e09', 'e08'],
-  ['e09', 'e10'],
-  ['e09', 'e11'],
-  ['e09', 'e12'],
-  ['e09', 'e13'],
-  ['e14', 'e15'],
-  ['e14', 'e16'],
-  ['e14', 'e17'],
-  ['e14', 'e18'],
-  ['e19', 'e20'],
-  ['e19', 'e21'],
-  ['e19', 'e22'],
-  ['e19', 'e23'],
-  ['e19', 'e24'],
-  ['e19', 'e25'],
-];
-
-function moraleColor(morale: number, status: Employee['status']): string {
-  if (status === 'fired') return '#64748b';
-  if (status === 'quit') return '#78716c';
-  if (morale >= 68) return '#10b981';
-  if (morale >= 48) return '#f59e0b';
-  return '#f43f5e';
+interface ViewportTransform {
+  scale: number;
+  offsetX: number;
+  offsetY: number;
 }
 
 export const OrgCanvas: React.FC<OrgCanvasProps> = ({
@@ -116,38 +43,47 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [xrayMode, setXrayMode] = useState(true);
+  const [showZoneLabels, setShowZoneLabels] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const employeesRef = useRef(employees);
   const arcsRef = useRef(arcs);
+  const weekRef = useRef(week);
   const selectedRef = useRef(selectedId);
   const hoveredRef = useRef(hoveredId);
   const xrayRef = useRef(xrayMode);
+  const labelsRef = useRef(showZoneLabels);
+
+  const worldRef = useRef<PixelWorldState | null>(null);
+  const transformRef = useRef<ViewportTransform>({ scale: 2, offsetX: 0, offsetY: 0 });
 
   employeesRef.current = employees;
   arcsRef.current = arcs;
+  weekRef.current = week;
   selectedRef.current = selectedId;
   hoveredRef.current = hoveredId;
   xrayRef.current = xrayMode;
-
-  const getNodeCoords = (emp: Employee, w: number, h: number, timeSec: number) => {
-    const idx = parseInt(emp.id.slice(1), 10) || 1;
-    const isGone = emp.status === 'fired' || emp.status === 'quit';
-    const driftAmp = isGone ? 0 : 2.6;
-    const dx = Math.sin(timeSec * 0.9 + idx * 1.7) * driftAmp;
-    const dy = Math.cos(timeSec * 0.75 + idx * 2.1) * driftAmp;
-    return {
-      x: emp.anchorX * w + dx,
-      y: emp.anchorY * h + dy,
-    };
-  };
+  labelsRef.current = showZoneLabels;
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
 
+    if (!worldRef.current) {
+      worldRef.current = createPixelWorldState(employeesRef.current);
+    }
+
+    const bufferCanvas = document.createElement('canvas');
+    bufferCanvas.width = WORLD_W;
+    bufferCanvas.height = WORLD_H;
+    const bctx = bufferCanvas.getContext('2d')!;
+    bctx.imageSmoothingEnabled = false;
+
+    const backdrop = createOfficeBackdropCanvas();
+
     let animId = 0;
+    let lastMs = performance.now();
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
@@ -164,261 +100,144 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
     const render = (nowMs: number) => {
       const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      const world = worldRef.current;
+      if (!ctx || !world) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = canvas.width / dpr;
-      const h = canvas.height / dpr;
+      const dtSec = Math.min(0.05, Math.max(0.001, (nowMs - lastMs) / 1000));
+      lastMs = nowMs;
       const timeSec = nowMs / 1000;
 
-      ctx.save();
-      ctx.scale(dpr, dpr);
-
-      // 1. Background + subtle dot grid
-      ctx.fillStyle = '#090b10';
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
-      const step = 28;
-      for (let gx = step; gx < w; gx += step) {
-        for (let gy = step; gy < h; gy += step) {
-          ctx.fillRect(gx, gy, 1.2, 1.2);
-        }
-      }
-
-      // 2. Department zones
-      for (const z of DEPT_ZONES) {
-        const zx = z.x * w;
-        const zy = z.y * h;
-        const zw = z.w * w;
-        const zh = z.h * h;
-
-        ctx.fillStyle = z.bg;
-        ctx.strokeStyle = z.stroke;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(zx, zy, zw, zh, 14);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
-        ctx.font = '600 10px "JetBrains Mono", monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText(z.label, zx + 12, zy + 17);
-      }
-
-      // Compute live node positions
       const emps = employeesRef.current;
-      const posMap = new Map<string, { x: number; y: number; emp: Employee }>();
-      for (const emp of emps) {
-        const coords = getNodeCoords(emp, w, h, timeSec);
-        posMap.set(emp.id, { ...coords, emp });
-      }
-
-      // 3. Structural org edges
-      ctx.lineWidth = 1;
-      for (const [a, b] of ORG_EDGES) {
-        const pa = posMap.get(a);
-        const pb = posMap.get(b);
-        if (!pa || !pb) continue;
-        const dim =
-          pa.emp.status === 'fired' ||
-          pa.emp.status === 'quit' ||
-          pb.emp.status === 'fired' ||
-          pb.emp.status === 'quit';
-        ctx.strokeStyle = dim
-          ? 'rgba(71, 85, 105, 0.09)'
-          : 'rgba(148, 163, 184, 0.13)';
-        ctx.beginPath();
-        ctx.moveTo(pa.x, pa.y);
-        ctx.lineTo(pb.x, pb.y);
-        ctx.stroke();
-      }
-
-      // 4. Animated message arcs
       const activeArcs = arcsRef.current;
-      const pulsingIds = new Map<string, { color: string; intensity: number }>();
 
-      for (const arc of activeArcs) {
-        const elapsed = nowMs - arc.createdAt;
-        if (elapsed < 0 || elapsed > arc.durationMs) continue;
-        const t = elapsed / arc.durationMs;
-        const from = posMap.get(arc.fromId);
-        const to = posMap.get(arc.toId);
-        if (!from || !to) continue;
+      syncSimulationEvents(world, emps, activeArcs, weekRef.current, nowMs);
+      stepPixelWorld(world, emps, dtSec, nowMs);
 
-        const color = CHANNEL_COLORS[arc.channel] ?? '#38bdf8';
-        pulsingIds.set(arc.fromId, { color, intensity: Math.max(0, 1 - t) });
-        if (t > 0.55) {
-          pulsingIds.set(arc.toId, { color, intensity: Math.sin(((t - 0.55) / 0.45) * Math.PI) });
-        }
+      // 1. Render crisp 480x384 pixel buffer
+      bctx.imageSmoothingEnabled = false;
+      bctx.drawImage(backdrop, 0, 0);
 
-        // Control point for curved Bezier arc
-        const mx = (from.x + to.x) / 2;
-        const my = (from.y + to.y) / 2;
-        const dx = to.x - from.x;
-        const dy = to.y - from.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const curve = Math.min(75, dist * 0.24);
-        const cx = mx - (dy / dist) * curve;
-        const cy = my + (dx / dist) * curve;
+      const hasBags = nowMs < world.doordash.bagsDroppedUntil;
+      const drawables: PixelDrawable[] = buildFurnitureDrawables(hasBags);
 
-        // Draw faded arc path
-        const alpha = Math.sin(t * Math.PI) * 0.55;
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.globalAlpha = alpha;
-        ctx.lineWidth = arc.action === 'slack_theater' ? 2.4 : 1.7;
-        ctx.beginPath();
-        ctx.moveTo(from.x, from.y);
-        ctx.quadraticCurveTo(cx, cy, to.x, to.y);
-        ctx.stroke();
-
-        // Draw moving comet particle along quadratic Bezier
-        const u = Math.min(1, t * 1.15);
-        const inv = 1 - u;
-        const px = inv * inv * from.x + 2 * inv * u * cx + u * u * to.x;
-        const py = inv * inv * from.y + 2 * inv * u * cy + u * u * to.y;
-
-        ctx.globalAlpha = Math.sin(t * Math.PI);
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 12;
-        ctx.beginPath();
-        ctx.arc(px, py, arc.action === 'slack_theater' ? 4.2 : 3.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+      for (const emp of emps) {
+        const ag = world.agents.get(emp.id);
+        if (!ag || ag.hasLeftBuilding) continue;
+        drawables.push({
+          sortY: ag.y,
+          draw: (c, t) =>
+            drawPixelCharacter(c, emp, ag.x, ag.y, {
+              facing: ag.facing,
+              isMoving: ag.path.length > 0,
+              isSitting: ag.isSitting,
+              isSelected: selectedRef.current === emp.id,
+              isHovered: hoveredRef.current === emp.id,
+              xrayMode: xrayRef.current,
+              carryingBox: ag.carryingBox,
+              timeSec: t,
+            }),
+        });
       }
 
-      // 5. Employee nodes
+      if (world.doordash.active) {
+        const dd = world.doordash;
+        drawables.push({
+          sortY: dd.y,
+          draw: (c, t) =>
+            drawDoorDashCourier(c, dd.x, dd.y, dd.carryingBags, t),
+        });
+      }
+
+      drawables.sort((a, b) => a.sortY - b.sortY);
+      for (const item of drawables) {
+        item.draw(bctx, timeSec);
+      }
+
+      if (xrayRef.current) {
+        for (const arc of activeArcs) {
+          const elapsed = nowMs - arc.createdAt;
+          if (elapsed < 0 || elapsed > arc.durationMs) continue;
+          const fromAg = world.agents.get(arc.fromId);
+          const toAg = world.agents.get(arc.toId);
+          if (!fromAg || !toAg || fromAg.hasLeftBuilding || toAg.hasLeftBuilding) continue;
+          const t = elapsed / arc.durationMs;
+          const px_ = Math.round(fromAg.x + (toAg.x - fromAg.x) * t);
+          const py_ = Math.round(fromAg.y - 10 + (toAg.y - 10 - (fromAg.y - 10)) * t - Math.sin(t * Math.PI) * 14);
+          const col =
+            arc.channel === '#general'
+              ? '#38BDF8'
+              : arc.channel === '#eng'
+              ? '#A78BFA'
+              : arc.channel === '#sales'
+              ? '#10B981'
+              : '#FB923C';
+          bctx.fillStyle = PALETTE.outline;
+          bctx.fillRect(px_ - 2, py_ - 2, 5, 5);
+          bctx.fillStyle = col;
+          bctx.fillRect(px_ - 1, py_ - 1, 3, 3);
+        }
+      }
+
       for (const emp of emps) {
-        const pos = posMap.get(emp.id);
-        if (!pos) continue;
+        const ag = world.agents.get(emp.id);
+        if (!ag || ag.hasLeftBuilding || !ag.emote) continue;
+        drawEmoteBubble(bctx, ag.x, ag.y - 18, ag.emote, timeSec);
+      }
+      if (world.doordash.active && world.doordash.phase === 'dropping') {
+        drawEmoteBubble(bctx, world.doordash.x, world.doordash.y - 18, 'food', timeSec);
+      }
 
-        const isGone = emp.status === 'fired' || emp.status === 'quit';
-        const isSelected = selectedRef.current === emp.id;
-        const isHovered = hoveredRef.current === emp.id;
-        const pulse = pulsingIds.get(emp.id);
+      // 2. Blit pixel buffer cleanly onto display canvas with imageSmoothingEnabled = false
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = canvas.width;
+      const ch = canvas.height;
 
-        const baseRadius = emp.department === 'Leadership' ? 17 : 14;
-        const color = moraleColor(emp.morale, emp.status);
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#151B24';
+      ctx.fillRect(0, 0, cw, ch);
 
-        // Slack Visibility Halo (outer dashed/translucent aura)
-        if (!isGone && xrayRef.current) {
-          const haloRadius = baseRadius + 4 + (emp.visibility / 100) * 14;
-          const isHighTheater = emp.visibility - emp.output >= 22;
-          ctx.save();
-          ctx.strokeStyle = isHighTheater
-            ? 'rgba(244, 114, 182, 0.5)'
-            : 'rgba(56, 189, 248, 0.32)';
-          ctx.lineWidth = isHighTheater ? 1.6 : 1.1;
-          ctx.setLineDash([3, 3]);
-          ctx.beginPath();
-          ctx.arc(pos.x, pos.y, haloRadius, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
+      const pad = Math.round(5 * dpr);
+      const availW = Math.max(1, cw - pad * 2);
+      const availH = Math.max(1, ch - pad * 2);
+      const fitScale = Math.min(availW / WORLD_W, availH / WORLD_H);
+      const drawW = Math.floor(WORLD_W * fitScale);
+      const drawH = Math.floor(WORLD_H * fitScale);
+      const ox = Math.floor((cw - drawW) / 2);
+      const oy = Math.floor((ch - drawH) / 2);
 
-        // Active message pulse ring
-        if (pulse && !isGone) {
-          ctx.save();
-          ctx.strokeStyle = pulse.color;
-          ctx.globalAlpha = pulse.intensity * 0.75;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(pos.x, pos.y, baseRadius + 4 + (1 - pulse.intensity) * 18, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
+      ctx.fillStyle = '#2B3544';
+      ctx.fillRect(ox - 2, oy - 2, drawW + 4, drawH + 4);
+      ctx.drawImage(bufferCanvas, 0, 0, WORLD_W, WORLD_H, ox, oy, drawW, drawH);
 
-        // Selection / Hover ring
-        if (isSelected || isHovered) {
-          ctx.save();
-          ctx.strokeStyle = isSelected ? '#ffffff' : 'rgba(226, 232, 240, 0.5)';
-          ctx.lineWidth = isSelected ? 2.2 : 1.4;
-          ctx.beginPath();
-          ctx.arc(pos.x, pos.y, baseRadius + 5, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Core circle fill
-        ctx.save();
-        ctx.globalAlpha = isGone ? 0.35 : 1;
-        ctx.fillStyle = '#111622';
-        ctx.beginPath();
-        ctx.arc(pos.x, pos.y, baseRadius, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Morale rim
-        ctx.strokeStyle = color;
-        ctx.lineWidth = emp.status === 'promoted' ? 3 : 2.2;
-        ctx.beginPath();
-        ctx.arc(pos.x, pos.y, baseRadius, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Hidden Actual Output inner fill wedge / core glow in X-Ray mode
-        if (xrayRef.current && !isGone) {
-          const outRatio = Math.max(0.1, emp.output / 100);
-          ctx.fillStyle = color;
-          ctx.globalAlpha = 0.28 + outRatio * 0.45;
-          ctx.beginPath();
-          ctx.arc(pos.x, pos.y, Math.max(3, (baseRadius - 3.5) * outRatio), 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-
-        // Initials inside node
-        const initials = emp.name
-          .split(' ')
-          .map((p) => p[0])
-          .slice(0, 2)
-          .join('');
-        ctx.save();
-        ctx.fillStyle = isGone ? 'rgba(148, 163, 184, 0.45)' : '#f8fafc';
-        ctx.font = '700 9.5px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
+      // Optional crisp high-DPI zone labels when toggled on
+      if (labelsRef.current) {
+        ctx.font = `700 ${Math.round(10 * dpr)}px ui-monospace, SFMono-Regular, monospace`;
+        ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(initials, pos.x, pos.y + 0.5);
-        ctx.restore();
-
-        // First name below node
-        const firstName = emp.name.split(' ')[0];
-        ctx.save();
-        ctx.fillStyle = isGone ? 'rgba(148, 163, 184, 0.4)' : 'rgba(226, 232, 240, 0.88)';
-        ctx.font = '500 10.5px "Inter", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(firstName, pos.x, pos.y + baseRadius + 13);
-        ctx.restore();
-
-        // Live status badge (PROMOTED / QUIT / FIRED)
-        if (emp.status !== 'active') {
-          const badgeText = emp.status.toUpperCase();
-          const badgeBg =
-            emp.status === 'promoted'
-              ? '#059669'
-              : emp.status === 'quit'
-              ? '#d97706'
-              : '#e11d48';
-          ctx.save();
-          ctx.font = '700 8.5px "JetBrains Mono", monospace';
-          const tw = ctx.measureText(badgeText).width + 10;
-          const bx = pos.x - tw / 2;
-          const by = pos.y - baseRadius - 17;
-          ctx.fillStyle = badgeBg;
-          ctx.beginPath();
-          ctx.roundRect(bx, by, tw, 13, 4);
-          ctx.fill();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(badgeText, pos.x, by + 6.8);
-          ctx.restore();
+        for (const zl of ZONE_LABELS) {
+          const sx = ox + Math.round(zl.x * fitScale);
+          const sy = oy + Math.round(zl.y * fitScale);
+          const tw = Math.ceil(ctx.measureText(zl.label).width) + Math.round(10 * dpr);
+          const th = Math.round(16 * dpr);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+          ctx.fillRect(sx, sy, tw, th);
+          ctx.strokeStyle = 'rgba(114, 228, 232, 0.45)';
+          ctx.lineWidth = Math.max(1, dpr * 0.75);
+          ctx.strokeRect(sx, sy, tw, th);
+          ctx.fillStyle = '#F1F5F9';
+          ctx.fillText(zl.label, sx + Math.round(5 * dpr), sy + th / 2);
         }
       }
 
       ctx.restore();
+
+      transformRef.current = {
+        scale: fitScale / dpr,
+        offsetX: ox / dpr,
+        offsetY: oy / dpr,
+      };
+
       animId = requestAnimationFrame(render);
     };
 
@@ -431,19 +250,20 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
   const findHitEmployee = (clientX: number, clientY: number): string | null => {
     const canvas = canvasRef.current;
-    if (!canvas) return null;
+    const world = worldRef.current;
+    if (!canvas || !world) return null;
+
     const rect = canvas.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-    const w = rect.width;
-    const h = rect.height;
+    const { scale, offsetX, offsetY } = transformRef.current;
+    const wx = (clientX - rect.left - offsetX) / scale;
+    const wy = (clientY - rect.top - offsetY) / scale;
 
     let closest: { id: string; dist: number } | null = null;
     for (const emp of employees) {
-      const ex = emp.anchorX * w;
-      const ey = emp.anchorY * h;
-      const dist = Math.hypot(x - ex, y - ey);
-      if (dist <= 24 && (!closest || dist < closest.dist)) {
+      const ag = world.agents.get(emp.id);
+      if (!ag || ag.hasLeftBuilding) continue;
+      const dist = Math.hypot(wx - ag.x, wy - (ag.y - 9));
+      if (dist <= 13 && (!closest || dist < closest.dist)) {
         closest = { id: emp.id, dist };
       }
     }
@@ -453,76 +273,78 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   const selectedEmployee = employees.find((e) => e.id === selectedId) ?? null;
 
   return (
-    <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-[#090b10]">
-      <canvas
-        ref={canvasRef}
-        className={`block h-full w-full ${hoveredId ? 'cursor-pointer' : 'cursor-default'}`}
-        onMouseMove={(e) => setHoveredId(findHitEmployee(e.clientX, e.clientY))}
-        onMouseLeave={() => setHoveredId(null)}
-        onClick={(e) => {
-          const hit = findHitEmployee(e.clientX, e.clientY);
-          onSelectEmployee(hit === selectedId ? null : hit);
-        }}
-      />
-
-      {/* Top-Left Minimal Legend & X-Ray Toggle */}
-      <div className="pointer-events-auto absolute top-3 left-3 flex flex-wrap items-center gap-2 rounded-lg border border-slate-800/80 bg-[#0d111a]/85 px-2.5 py-1.5 backdrop-blur-md">
-        <button
-          onClick={() => setXrayMode((v) => !v)}
-          className={`flex items-center gap-1.5 rounded px-2 py-0.5 text-[11px] font-medium transition ${
-            xrayMode
-              ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40'
-              : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
-          }`}
-          title="Toggle Output Core vs. Slack Visibility Halo overlay"
-        >
-          {xrayMode ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-          <span>X-Ray: Core=Output · Ring=Slack</span>
-        </button>
-
-        <div className="h-3.5 w-px bg-slate-800" />
-
-        <div className="flex items-center gap-2.5 text-[10px] font-mono text-slate-400">
-          <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            High Morale
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-amber-500" />
-            Strained
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-rose-500" />
-            Burnout
-          </span>
-        </div>
+    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#151B24]">
+      {/* Unobstructed 16-bit Pixel-Art Office Viewport */}
+      <div ref={containerRef} className="relative min-h-0 flex-1 overflow-hidden">
+        <canvas
+          ref={canvasRef}
+          style={{ imageRendering: 'pixelated' }}
+          className={`block h-full w-full ${hoveredId ? 'cursor-pointer' : 'cursor-default'}`}
+          onMouseMove={(e) => setHoveredId(findHitEmployee(e.clientX, e.clientY))}
+          onMouseLeave={() => setHoveredId(null)}
+          onClick={(e) => {
+            const hit = findHitEmployee(e.clientX, e.clientY);
+            onSelectEmployee(hit === selectedId ? null : hit);
+          }}
+        />
       </div>
 
-      {/* Bottom-Left Channel Arc Legend */}
-      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-3 rounded-lg border border-slate-800/70 bg-[#0d111a]/80 px-2.5 py-1 text-[10px] font-mono text-slate-400 backdrop-blur-md">
-        <span className="text-slate-500">ARCS:</span>
-        <span className="flex items-center gap-1 text-sky-400">
-          <span className="h-1.5 w-3 rounded-full bg-sky-400" />
-          #general
-        </span>
-        <span className="flex items-center gap-1 text-violet-400">
-          <span className="h-1.5 w-3 rounded-full bg-violet-400" />
-          #eng
-        </span>
-        <span className="flex items-center gap-1 text-emerald-400">
-          <span className="h-1.5 w-3 rounded-full bg-emerald-400" />
-          #sales
-        </span>
-        <span className="flex items-center gap-1 text-orange-400">
-          <span className="h-1.5 w-3 rounded-full bg-orange-400" />
-          #watercooler
-        </span>
-        <span className="ml-1 text-slate-500">· Click any node to inspect</span>
+      {/* Clean Docked Bottom Pixel Legend & Controls Bar (Zero overlap with office art) */}
+      <div className="flex h-9 shrink-0 items-center justify-between border-t border-slate-800/90 bg-[#0b0f17] px-3">
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => setXrayMode((v) => !v)}
+            className={`flex items-center gap-1.5 rounded px-2 py-0.5 text-[11px] font-medium transition ${
+              xrayMode
+                ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40'
+                : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
+            }`}
+            title="Toggle X-Ray Output Bars, Optics Aura, and Comms Pulses"
+          >
+            {xrayMode ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+            <span>X-Ray</span>
+          </button>
+
+          <button
+            onClick={() => setShowZoneLabels((v) => !v)}
+            className={`flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium transition ${
+              showZoneLabels
+                ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/35'
+                : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
+            }`}
+            title="Toggle office zone labels"
+          >
+            <MapPin className="h-3 w-3" />
+            <span>Zones</span>
+          </button>
+
+          <div className="mx-1 h-3.5 w-px bg-slate-800" />
+
+          <div className="flex items-center gap-2 font-mono text-[10px] text-slate-400">
+            <span className="flex items-center gap-1">
+              <span className="h-2 w-2 rounded-sm bg-pink-400" />
+              Optics Aura
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="h-2 w-2 rounded-sm bg-red-500" />
+              DoorDash
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2.5 font-mono text-[10px] text-slate-400">
+          <span className="text-emerald-400">✓ Ship</span>
+          <span className="text-rose-400">🐞 Fix</span>
+          <span className="text-amber-300">$$ Deal</span>
+          <span className="text-yellow-300">💡 Talk</span>
+          <span className="text-orange-300">☕ Break</span>
+          <span className="text-slate-500">· Click sprite</span>
+        </div>
       </div>
 
       {/* Floating Employee X-Ray Inspector Card */}
       {selectedEmployee && (
-        <div className="pointer-events-auto absolute bottom-12 left-3 w-80 rounded-xl border border-slate-700/80 bg-[#0e131f]/95 p-3.5 shadow-2xl backdrop-blur-xl">
+        <div className="pointer-events-auto absolute bottom-12 left-3 w-80 rounded-xl border border-slate-700/90 bg-[#0e131f]/95 p-3.5 shadow-2xl backdrop-blur-xl">
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">

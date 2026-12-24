@@ -15,4 +15,5 @@ coverage/
 *.d.ts
 *.tsbuildinfo
 /src/
+/docs/
 /README.md

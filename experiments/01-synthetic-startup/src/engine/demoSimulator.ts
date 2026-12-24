@@ -369,18 +369,22 @@ export function generateDemoWeekTurns(
   const shuffled = [...active].sort(() => rng() - 0.5);
   const actors = shuffled.slice(0, Math.min(9, shuffled.length));
   const turns: AgentTurn[] = [];
+  const usedMessages = new Set<string>();
 
   for (let i = 0; i < actors.length; i++) {
     const emp = actors[i];
     const targetPool = active.filter((t) => t.id !== emp.id);
     const target = targetPool[Math.floor(rng() * targetPool.length)] ?? emp;
 
-    // Week 1 or 30% chance to use a scenario-specific injection
+    // Week 1 or 36% chance to use a scenario-specific injection
     const injections = SCENARIO_INJECTIONS[scenarioId].filter(
-      (inj) => !inj.forArchetypes || inj.forArchetypes.includes(emp.archetype)
+      (inj) =>
+        (!inj.forArchetypes || inj.forArchetypes.includes(emp.archetype)) &&
+        !usedMessages.has(inj.msg)
     );
     if (injections.length > 0 && (week === 1 || rng() < 0.36)) {
       const pick = injections[Math.floor(rng() * injections.length)];
+      usedMessages.add(pick.msg);
       turns.push({
         employee_id: emp.id,
         action: pick.action,
@@ -416,7 +420,10 @@ export function generateDemoWeekTurns(
       pool = TEMPLATES.exec;
     }
 
-    const pick = pool[Math.floor(rng() * pool.length)];
+    const freshPool = pool.filter((item) => !usedMessages.has(item.msg));
+    const candidatePool = freshPool.length > 0 ? freshPool : pool;
+    const pick = candidatePool[Math.floor(rng() * candidatePool.length)];
+    usedMessages.add(pick.msg);
     const visDelta =
       emp.archetype === 'Slack Politician'
         ? Math.round(pick.vis * scenario.theaterMultiplier)
