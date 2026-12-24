@@ -69,7 +69,7 @@ function geminiSwarmApiPlugin(): Plugin {
             )
             .join('\n');
 
-          const prompt = `You are simulating Week ${payload.week}/24 of "Veloce AI", a 25-person Series A AI startup ($${(payload.arrUsd / 1e6).toFixed(2)}M ARR, ${payload.runwayMonths.toFixed(1)}mo runway).
+          const prompt = `You are simulating Week ${payload.week}/24 of "Startup Sim", a 25-person Series A AI startup ($${(payload.arrUsd / 1e6).toFixed(2)}M ARR, ${payload.runwayMonths.toFixed(1)}mo runway).
 Active Scenario Rule: ${payload.scenario.label} — ${payload.scenario.description}
 
 Active Employees (id|name|role|dept|archetype|output|visibility|morale):

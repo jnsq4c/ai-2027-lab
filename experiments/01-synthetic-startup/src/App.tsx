@@ -393,7 +393,7 @@ export function App() {
           <div className="leading-tight">
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold tracking-tight text-white">
-                VELOCE AI
+                STARTUP SIM
               </span>
               <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-slate-300">
                 SERIES A · 25 AGENTS

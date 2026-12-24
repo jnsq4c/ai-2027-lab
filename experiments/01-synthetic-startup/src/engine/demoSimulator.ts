@@ -101,7 +101,7 @@ const TEMPLATES = {
     {
       channel: '#general' as SlackChannel,
       action: 'slack_theater' as const,
-      msg: 'So humbled to be building category-defining AI with this rocketship team 🚀🔥 #VeloceValues',
+      msg: 'So humbled to be building category-defining AI with this rocketship team 🚀🔥 #StartupValues',
       out: -1,
       vis: 6,
       mor: 1,
