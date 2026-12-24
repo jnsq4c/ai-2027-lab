@@ -21,3 +21,7 @@
    - Focus on reproducible pipeline scripts (FFmpeg, ComfyUI JSON exports, shot-list / cost-math generators) rather than one-off prompt wrappers.
 4. **Open-Weight Model Research (`[P4-OpenWeight]`):**
    - Benchmark models on real visual/agentic tasks (swarm JSON adherence, UI codegen, tokens/sec per dollar) and output clean, reproducible comparison cards.
+
+## Deployment Notes
+- **Cloud Run (`--no-build`):** When deploying Node/Vite experiments to Cloud Run with `--no-build`, always anchor `/src/` in `.gcloudignore` (never unanchored `src/`) so `node_modules/google-auth-library/build/src/` isn't stripped from the uploaded bundle.
+
