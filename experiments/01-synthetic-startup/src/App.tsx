@@ -25,11 +25,13 @@ import { estimateTurnCostUsd, MODEL_ID } from './engine/cost';
 import { OrgCanvas } from './components/OrgCanvas';
 import { RightPanel } from './components/RightPanel';
 import { ReviewOverlay } from './components/ReviewOverlay';
+import { BenchmarkScorecardModal } from './components/BenchmarkScorecardModal';
 import { RotateOverlay } from './components/RotateOverlay';
 import { formatSimTimestamp } from './components/PixelCalendarClock';
 import {
   FastForward,
   FileCheck2,
+  FlaskConical,
   Maximize2,
   Pause,
   Play,
@@ -60,6 +62,7 @@ export function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeReview, setActiveReview] = useState<ExecReviewReport | null>(null);
   const [lastReview, setLastReview] = useState<ExecReviewReport | null>(null);
+  const [showScorecard, setShowScorecard] = useState(false);
   const [hasLiveKey, setHasLiveKey] = useState(false);
   const [portraitDismissed, setPortraitDismissed] = useState(false);
   const [viewport, setViewport] = useState(() => ({
@@ -605,6 +608,14 @@ export function App() {
           {/* Playback Controls (Portrait row 1) */}
           {isPortraitMobile && (
             <div className="flex shrink-0 items-center gap-1">
+              <button
+                onClick={() => setShowScorecard(true)}
+                className="flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/12 px-1.5 py-1 font-mono text-[10px] font-semibold text-emerald-300"
+                title="Open Sim vs. Real-World Scorecard"
+              >
+                <FlaskConical className="h-3 w-3" />
+                Data
+              </button>
               {lastReview && (
                 <button
                   onClick={() => setActiveReview(lastReview)}
@@ -690,6 +701,15 @@ export function App() {
         {/* Playback Controls (Desktop & Mobile Landscape) */}
         {!isPortraitMobile && (
           <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              onClick={() => setShowScorecard(true)}
+              className="flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/12 px-2 py-1 font-mono text-[10px] font-semibold text-emerald-300 transition hover:bg-emerald-500/20 lg:text-[10.5px]"
+              title="Open De-Biased Monte Carlo & Sim-vs.-Real-World Scorecard"
+            >
+              <FlaskConical className="h-3.5 w-3.5" />
+              <span>Scorecard</span>
+            </button>
+
             {lastReview && (
               <button
                 onClick={() => setActiveReview(lastReview)}
@@ -823,6 +843,15 @@ export function App() {
               }
             }}
             onRestart={() => resetSimulation(scenarioId)}
+          />
+        )}
+
+        {/* De-Biased Monte Carlo & Sim-vs.-Real-World Scorecard */}
+        {showScorecard && (
+          <BenchmarkScorecardModal
+            activeScenario={scenarioId}
+            onSelectScenario={(nextId) => resetSimulation(nextId)}
+            onClose={() => setShowScorecard(false)}
           />
         )}
       </main>
