@@ -1,148 +1,122 @@
 import { Employee, MessageArc } from '../types';
 import {
-  EMPLOYEE_HOME_SEATS,
-  findTilePath,
-  HOTSPOTS,
-  TILE_SIZE,
-} from './officeMap';
-import { EmoteType } from './sprites';
+  ACTIVITY_SPOTS,
+  EMPLOYEE_HOME_SPOTS,
+  Facing,
+  findNearestNodeId,
+  findWaypointPath,
+  Spot,
+} from './officeWaypoints';
+import { EmoteKey } from './spriteAtlas';
 
-export type AgentBehavior =
+export type AgentActivity =
   | 'working'
   | 'talking'
   | 'meeting'
   | 'sales_call'
-  | 'lunch'
-  | 'lounge'
+  | 'break'
   | 'leaving';
 
-export interface AgentRuntime {
+export interface AgentEntity {
   id: string;
-  x: number; // world px center
-  y: number; // world px footY
-  tx: number;
-  ty: number;
-  facing: 'up' | 'down' | 'left' | 'right';
-  path: Array<{ tx: number; ty: number }>;
-  isSitting: boolean;
-  behavior: AgentBehavior;
-  emote: EmoteType | null;
+  /** Normalized 0.0 - 1.0 coordinates of character feet on office-bg.png */
+  x: number;
+  y: number;
+  facing: Facing;
+  endFacing: Facing;
+  currentNodeId: string;
+  path: Array<{ x: number; y: number }>;
+  isMoving: boolean;
+  seatedBehindFurniture: boolean;
+  activity: AgentActivity;
+  emote: EmoteKey | null;
   emoteUntil: number;
   holdUntil: number;
-  carryingBox: boolean;
   hasLeftBuilding: boolean;
   lastStatus: Employee['status'];
 }
 
-export interface DoorDashState {
+export interface DoorDashEntity {
   active: boolean;
   phase: 'entering' | 'dropping' | 'leaving';
   x: number;
   y: number;
-  path: Array<{ tx: number; ty: number }>;
+  facing: Facing;
+  path: Array<{ x: number; y: number }>;
   pauseUntil: number;
-  carryingBags: boolean;
-  bagsDroppedUntil: number;
+  destination: 'reception' | 'lunch';
   lastTriggeredWeek: number;
 }
 
-export interface PixelWorldState {
-  agents: Map<string, AgentRuntime>;
-  doordash: DoorDashState;
+export interface OfficeDogEntity {
+  x: number;
+  y: number;
+  targetX: number;
+  targetY: number;
+  facing: 'left' | 'right';
+  sleeping: boolean;
+  nextStateChangeMs: number;
+}
+
+export interface OfficeWorldState {
+  agents: Map<string, AgentEntity>;
+  courier: DoorDashEntity;
+  dog: OfficeDogEntity;
   processedArcIds: Set<string>;
-  hotspotCursor: number;
+  cursor: number;
 }
 
-function tileToWorld(tx: number, ty: number) {
-  return {
-    x: tx * TILE_SIZE + TILE_SIZE / 2,
-    y: ty * TILE_SIZE + TILE_SIZE - 2,
-  };
-}
+const DOG_SPOTS: Array<{ x: number; y: number }> = [
+  { x: 0.815, y: 0.875 },
+  { x: 0.885, y: 0.865 },
+  { x: 0.785, y: 0.905 },
+  { x: 0.895, y: 0.825 },
+];
 
-export function createPixelWorldState(employees: Employee[]): PixelWorldState {
-  const agents = new Map<string, AgentRuntime>();
-  const now = performance.now();
-
-  for (const emp of employees) {
-    const home = EMPLOYEE_HOME_SEATS[emp.id] ?? {
-      tx: 15,
-      ty: 11,
-      facing: 'down' as const,
-      zone: 'entrance' as const,
-    };
-    const pos = tileToWorld(home.tx, home.ty);
-    agents.set(emp.id, {
-      id: emp.id,
-      x: pos.x,
-      y: pos.y,
-      tx: home.tx,
-      ty: home.ty,
-      facing: home.facing,
-      path: [],
-      isSitting: true,
-      behavior: 'working',
-      emote: null,
-      emoteUntil: 0,
-      holdUntil: now + 1500,
-      carryingBox: false,
-      hasLeftBuilding: false,
-      lastStatus: emp.status,
-    });
+export function roleRowForDepartment(dept: Employee['department']): number {
+  switch (dept) {
+    case 'Leadership':
+      return 0; // Founder / CEO
+    case 'Engineering':
+      return 1; // Software Engineer
+    case 'Sales':
+      return 2; // Sales Rep w/ headset
+    case 'Product':
+      return 3; // Product Manager
   }
-
-  // Frame 1 liveliness: start a few employees already strolling/lounging + DoorDash courier arriving!
-  const doorPos = tileToWorld(HOTSPOTS.entranceDoor.tx, HOTSPOTS.entranceDoor.ty);
-  const doordash: DoorDashState = {
-    active: true,
-    phase: 'entering',
-    x: doorPos.x,
-    y: doorPos.y,
-    path: findTilePath(
-      HOTSPOTS.entranceDoor.tx,
-      HOTSPOTS.entranceDoor.ty,
-      HOTSPOTS.doordashDropoff.tx,
-      HOTSPOTS.doordashDropoff.ty
-    ),
-    pauseUntil: 0,
-    carryingBags: true,
-    bagsDroppedUntil: 0,
-    lastTriggeredWeek: 0,
-  };
-
-  const state: PixelWorldState = {
-    agents,
-    doordash,
-    processedArcIds: new Set(),
-    hotspotCursor: 0,
-  };
-
-  // Seed 3 initial Frame-1 animations (lounge coffee, meeting pod, strolling)
-  sendAgentTo(state, 'e16', HOTSPOTS.espressoCounter[0].tx, HOTSPOTS.espressoCounter[0].ty, 'up', 'lunch', 'coffee', now, 5000);
-  sendAgentTo(state, 'e21', HOTSPOTS.loungeSpots[0].tx, HOTSPOTS.loungeSpots[0].ty, 'right', 'lounge', '?', now, 5500);
-  sendAgentTo(state, 'e20', HOTSPOTS.phoneBooths[0].tx, HOTSPOTS.phoneBooths[0].ty, 'down', 'sales_call', 'phone', now, 5000);
-
-  return state;
 }
 
-function sendAgentTo(
-  world: PixelWorldState,
+function buildRoute(fromX: number, fromY: number, fromNode: string, dest: Spot) {
+  const startNode = fromNode || findNearestNodeId(fromX, fromY);
+  const spine = findWaypointPath(startNode, dest.entryNode);
+  const pts: Array<{ x: number; y: number }> = [];
+  for (const p of spine) {
+    if (Math.hypot(p.x - fromX, p.y - fromY) > 0.012) {
+      pts.push(p);
+    }
+  }
+  pts.push({ x: dest.x, y: dest.y });
+  return pts;
+}
+
+function dispatchAgent(
+  world: OfficeWorldState,
   empId: string,
-  goalTx: number,
-  goalTy: number,
-  endFacing: 'up' | 'down' | 'left' | 'right',
-  behavior: AgentBehavior,
-  emote: EmoteType | null,
+  dest: Spot,
+  activity: AgentActivity,
+  emote: EmoteKey | null,
   nowMs: number,
   holdMs: number
 ) {
   const ag = world.agents.get(empId);
   if (!ag || ag.hasLeftBuilding) return;
 
-  ag.path = findTilePath(ag.tx, ag.ty, goalTx, goalTy);
-  ag.facing = endFacing;
-  ag.behavior = behavior;
-  ag.isSitting = ag.path.length === 0 && (behavior === 'working' || behavior === 'meeting');
+  ag.path = buildRoute(ag.x, ag.y, ag.currentNodeId, dest);
+  ag.currentNodeId = dest.entryNode;
+  ag.endFacing = dest.facing;
+  ag.seatedBehindFurniture = Boolean(dest.seatedBehindFurniture);
+  ag.activity = activity;
+  ag.isMoving = ag.path.length > 0;
   if (emote) {
     ag.emote = emote;
     ag.emoteUntil = nowMs + Math.max(2600, holdMs);
@@ -150,60 +124,131 @@ function sendAgentTo(
   ag.holdUntil = nowMs + holdMs;
 }
 
-/**
- * Translates incoming weekly simulation arcs/actions & status changes into live RPG office behaviors.
- */
-export function syncSimulationEvents(
-  world: PixelWorldState,
+function spawnDoorDash(
+  world: OfficeWorldState,
+  destination: 'reception' | 'lunch',
+  week: number
+) {
+  const spawn = ACTIVITY_SPOTS.entranceSpawn;
+  const target =
+    destination === 'reception'
+      ? ACTIVITY_SPOTS.receptionDropoff
+      : ACTIVITY_SPOTS.lunchDropoff;
+
+  world.courier = {
+    active: true,
+    phase: 'entering',
+    x: spawn.x,
+    y: spawn.y,
+    facing: 'back',
+    path: buildRoute(spawn.x, spawn.y, spawn.entryNode, target),
+    pauseUntil: 0,
+    destination,
+    lastTriggeredWeek: week,
+  };
+}
+
+export function createOfficeWorldState(employees: Employee[]): OfficeWorldState {
+  const agents = new Map<string, AgentEntity>();
+  const now = performance.now();
+
+  for (const emp of employees) {
+    const home = EMPLOYEE_HOME_SPOTS[emp.id] ?? ACTIVITY_SPOTS.hallwayChat[0];
+    agents.set(emp.id, {
+      id: emp.id,
+      x: home.x,
+      y: home.y,
+      facing: home.facing,
+      endFacing: home.facing,
+      currentNodeId: home.entryNode,
+      path: [],
+      isMoving: false,
+      seatedBehindFurniture: Boolean(home.seatedBehindFurniture),
+      activity: 'working',
+      emote: null,
+      emoteUntil: 0,
+      holdUntil: now + 1500,
+      hasLeftBuilding: false,
+      lastStatus: emp.status,
+    });
+  }
+
+  const world: OfficeWorldState = {
+    agents,
+    courier: {
+      active: false,
+      phase: 'entering',
+      x: ACTIVITY_SPOTS.entranceSpawn.x,
+      y: ACTIVITY_SPOTS.entranceSpawn.y,
+      facing: 'back',
+      path: [],
+      pauseUntil: 0,
+      destination: 'reception',
+      lastTriggeredWeek: -1,
+    },
+    dog: {
+      x: DOG_SPOTS[0].x,
+      y: DOG_SPOTS[0].y,
+      targetX: DOG_SPOTS[0].x,
+      targetY: DOG_SPOTS[0].y,
+      facing: 'left',
+      sleeping: true,
+      nextStateChangeMs: now + 4500,
+    },
+    processedArcIds: new Set(),
+    cursor: 0,
+  };
+
+  // Frame 1 immediate life: DoorDash courier walking in to reception + 3 employees in motion
+  spawnDoorDash(world, 'reception', 0);
+  dispatchAgent(world, 'e16', ACTIVITY_SPOTS.espressoLunch[0], 'break', 'coffee', now, 5200);
+  dispatchAgent(world, 'e22', ACTIVITY_SPOTS.hallwayChat[0], 'talking', '?', now, 4800);
+  dispatchAgent(world, 'e06', ACTIVITY_SPOTS.boardroom[0], 'meeting', 'lightbulb', now, 5400);
+
+  return world;
+}
+
+export function syncWorldWithSimulation(
+  world: OfficeWorldState,
   employees: Employee[],
   arcs: MessageArc[],
   week: number,
   nowMs: number
 ) {
-  // Detect reset (week === 0 and processed arcs had items)
+  // Detect scenario reset
   if (week === 0 && world.processedArcIds.size > 0) {
-    const fresh = createPixelWorldState(employees);
+    const fresh = createOfficeWorldState(employees);
     world.agents = fresh.agents;
-    world.doordash = fresh.doordash;
+    world.courier = fresh.courier;
+    world.dog = fresh.dog;
     world.processedArcIds = fresh.processedArcIds;
-    world.hotspotCursor = 0;
+    world.cursor = 0;
     return;
   }
 
-  // Trigger DoorDash lunch run every 3 weeks (W3, W6, W9, W12, W15, W18, W21)
+  // Periodic DoorDash delivery every 3 weeks (alternating reception & lunch tables)
   if (
     week > 0 &&
     week % 3 === 0 &&
-    world.doordash.lastTriggeredWeek !== week &&
-    !world.doordash.active
+    world.courier.lastTriggeredWeek !== week &&
+    !world.courier.active
   ) {
-    world.doordash.lastTriggeredWeek = week;
-    const doorPos = tileToWorld(HOTSPOTS.entranceDoor.tx, HOTSPOTS.entranceDoor.ty);
-    world.doordash.active = true;
-    world.doordash.phase = 'entering';
-    world.doordash.x = doorPos.x;
-    world.doordash.y = doorPos.y;
-    world.doordash.carryingBags = true;
-    world.doordash.path = findTilePath(
-      HOTSPOTS.entranceDoor.tx,
-      HOTSPOTS.entranceDoor.ty,
-      HOTSPOTS.doordashDropoff.tx,
-      HOTSPOTS.doordashDropoff.ty
-    );
+    const dest = week % 6 === 0 ? 'lunch' : 'reception';
+    spawnDoorDash(world, dest, week);
 
-    // Send 2 active employees on a lunch break to the Espresso / Lunch counter
-    const activeEmps = employees.filter(
+    // Send 2 active employees on lunch/coffee break
+    const active = employees.filter(
       (e) => (e.status === 'active' || e.status === 'promoted') && e.id !== 'e01'
     );
     for (let i = 0; i < 2; i++) {
-      const diner = activeEmps[(week * 5 + i * 7) % activeEmps.length];
-      if (!diner) continue;
-      const spot = HOTSPOTS.espressoCounter[(week + i) % HOTSPOTS.espressoCounter.length];
-      sendAgentTo(world, diner.id, spot.tx, spot.ty, spot.facing, 'lunch', 'coffee', nowMs, 5500);
+      const emp = active[(week * 5 + i * 7) % active.length];
+      if (!emp) continue;
+      const spot = ACTIVITY_SPOTS.espressoLunch[(week + i) % ACTIVITY_SPOTS.espressoLunch.length];
+      dispatchAgent(world, emp.id, spot, 'break', i === 0 ? 'lunch' : 'coffee', nowMs, 5600);
     }
   }
 
-  // Handle status transitions (Promoted / Fired / Quit)
+  // Sync Exec Review status transitions (Promoted / Fired / Quit)
   for (const emp of employees) {
     const ag = world.agents.get(emp.id);
     if (!ag) continue;
@@ -213,18 +258,20 @@ export function syncSimulationEvents(
         ag.emote = '$$';
         ag.emoteUntil = nowMs + 6000;
       } else if (emp.status === 'fired' || emp.status === 'quit') {
-        ag.carryingBox = emp.status === 'fired';
-        ag.behavior = 'leaving';
-        ag.isSitting = false;
-        ag.emote = '!';
-        ag.emoteUntil = nowMs + 5000;
-        ag.path = findTilePath(ag.tx, ag.ty, HOTSPOTS.entranceDoor.tx, HOTSPOTS.entranceDoor.ty);
-        ag.holdUntil = nowMs + 999999;
+        dispatchAgent(
+          world,
+          emp.id,
+          ACTIVITY_SPOTS.entranceSpawn,
+          'leaving',
+          '!',
+          nowMs,
+          999999
+        );
       }
     }
   }
 
-  // Process newly spawned MessageArcs from the weekly JSON stream
+  // Wire weekly simulation actions to hallway-routed movement & Row 5 pixel emotes
   for (const arc of arcs) {
     if (world.processedArcIds.has(arc.id)) continue;
     world.processedArcIds.add(arc.id);
@@ -237,76 +284,76 @@ export function syncSimulationEvents(
     const ag = world.agents.get(arc.fromId);
     if (!fromEmp || !ag || fromEmp.status === 'fired' || fromEmp.status === 'quit') continue;
 
-    world.hotspotCursor = (world.hotspotCursor + 1) % 1000;
-    const cursor = world.hotspotCursor;
-    const home = EMPLOYEE_HOME_SEATS[arc.fromId];
+    world.cursor = (world.cursor + 1) % 1000;
+    const c = world.cursor;
+    const home = EMPLOYEE_HOME_SPOTS[arc.fromId];
 
     switch (arc.action) {
       case 'ship': {
         if (home) {
-          sendAgentTo(world, arc.fromId, home.tx, home.ty, home.facing, 'working', 'check', nowMs, 4200);
+          dispatchAgent(world, arc.fromId, home, 'working', 'lightbulb', nowMs, 4200);
         }
         break;
       }
       case 'rescue_prod': {
         if (home) {
-          sendAgentTo(world, arc.fromId, home.tx, home.ty, home.facing, 'working', 'bug', nowMs, 4500);
+          dispatchAgent(world, arc.fromId, home, 'working', '!', nowMs, 4600);
         }
         break;
       }
       case 'close_deal': {
-        // Move to acoustic Phone Booth or Glass Meeting Pod
-        if (cursor % 2 === 0) {
-          const booth = HOTSPOTS.phoneBooths[cursor % HOTSPOTS.phoneBooths.length];
-          sendAgentTo(world, arc.fromId, booth.tx, booth.ty, booth.facing, 'sales_call', '$$', nowMs, 5200);
-        } else {
-          const pod = HOTSPOTS.meetingPod[cursor % HOTSPOTS.meetingPod.length];
-          sendAgentTo(world, arc.fromId, pod.tx, pod.ty, pod.facing, 'meeting', 'phone', nowMs, 5200);
-        }
+        // Phone Booths or Glass Meeting Pod with $$ emote
+        const spot =
+          c % 2 === 0
+            ? ACTIVITY_SPOTS.phoneBooths[c % ACTIVITY_SPOTS.phoneBooths.length]
+            : ACTIVITY_SPOTS.meetingPod[c % ACTIVITY_SPOTS.meetingPod.length];
+        dispatchAgent(world, arc.fromId, spot, 'sales_call', '$$', nowMs, 5200);
         break;
       }
       case 'escalate': {
-        const seat = HOTSPOTS.boardroomSeats[cursor % HOTSPOTS.boardroomSeats.length];
-        sendAgentTo(world, arc.fromId, seat.tx, seat.ty, seat.facing, 'meeting', '!', nowMs, 5000);
+        // Walk into Moss-Wall Boardroom through glass door with ! emote
+        const spot = ACTIVITY_SPOTS.boardroom[c % ACTIVITY_SPOTS.boardroom.length];
+        dispatchAgent(world, arc.fromId, spot, 'meeting', '!', nowMs, 5200);
         break;
       }
       case 'slack_theater': {
-        // Show off near the Boardroom / center corridor or Lounge
+        // Walk to main hallway or Boardroom showing off with lightbulb / !
         const spot =
-          cursor % 2 === 0
-            ? HOTSPOTS.watercoolerSpots[cursor % HOTSPOTS.watercoolerSpots.length]
-            : HOTSPOTS.boardroomSeats[cursor % 2];
-        sendAgentTo(world, arc.fromId, spot.tx, spot.ty, spot.facing, 'talking', 'lightbulb', nowMs, 4800);
+          c % 2 === 0
+            ? ACTIVITY_SPOTS.hallwayChat[c % ACTIVITY_SPOTS.hallwayChat.length]
+            : ACTIVITY_SPOTS.boardroom[c % ACTIVITY_SPOTS.boardroom.length];
+        dispatchAgent(
+          world,
+          arc.fromId,
+          spot,
+          'talking',
+          c % 3 === 0 ? '!' : 'lightbulb',
+          nowMs,
+          4900
+        );
         break;
       }
       case 'gossip':
       case 'coast': {
-        // Cluster in Beanbag Lounge or Espresso Counter
-        const useCafe = arc.channel === '#watercooler' && cursor % 2 === 0;
-        const list = useCafe ? HOTSPOTS.espressoCounter : HOTSPOTS.loungeSpots;
-        const spot = list[cursor % list.length];
-        sendAgentTo(
-          world,
-          arc.fromId,
-          spot.tx,
-          spot.ty,
-          spot.facing,
-          useCafe ? 'lunch' : 'lounge',
-          useCafe ? 'coffee' : '?',
-          nowMs,
-          5200
-        );
+        // Espresso bar or Beanbag lounge with ? or coffee/lunch
+        const useCafe = arc.channel === '#watercooler' && c % 2 === 0;
+        const list = useCafe ? ACTIVITY_SPOTS.espressoLunch : ACTIVITY_SPOTS.lounge;
+        const spot = list[c % list.length];
+        const emote: EmoteKey = useCafe ? (c % 4 === 0 ? 'lunch' : 'coffee') : '?';
+        dispatchAgent(world, arc.fromId, spot, 'break', emote, nowMs, 5200);
         break;
       }
       case 'mentor': {
-        // Walk over toward target employee to talk face-to-face
+        // Meet collaborator in the concrete hallway or Glass Meeting Pod
+        const spot =
+          c % 2 === 0
+            ? ACTIVITY_SPOTS.hallwayChat[c % ACTIVITY_SPOTS.hallwayChat.length]
+            : ACTIVITY_SPOTS.meetingPod[c % ACTIVITY_SPOTS.meetingPod.length];
+        dispatchAgent(world, arc.fromId, spot, 'talking', 'lightbulb', nowMs, 4600);
         const targetAg = world.agents.get(arc.toId);
         if (targetAg && !targetAg.hasLeftBuilding) {
-          const meetTx = Math.max(1, Math.min(28, targetAg.tx + (cursor % 2 === 0 ? 1 : -1)));
-          const meetTy = Math.max(4, Math.min(22, targetAg.ty));
-          sendAgentTo(world, arc.fromId, meetTx, meetTy, 'down', 'talking', 'lightbulb', nowMs, 4600);
-          targetAg.emote = 'check';
-          targetAg.emoteUntil = nowMs + 3400;
+          targetAg.emote = '?';
+          targetAg.emoteUntil = nowMs + 3200;
         }
         break;
       }
@@ -314,18 +361,16 @@ export function syncSimulationEvents(
   }
 }
 
-/**
- * Advances walking kinematics for all 25 agents and the DoorDash courier (dtSec in seconds).
- */
-export function stepPixelWorld(
-  world: PixelWorldState,
+export function stepOfficeWorld(
+  world: OfficeWorldState,
   employees: Employee[],
   dtSec: number,
   nowMs: number
 ) {
-  const walkSpeedPx = 44; // crisp RPG walking speed (virtual px/sec)
+  // Normalized walking speed (~0.115 map widths per second -> smooth natural RPG pace)
+  const speed = 0.115;
 
-  // 1. Step all 25 employee sprites
+  // 1. Step all 25 employees
   for (const emp of employees) {
     const ag = world.agents.get(emp.id);
     if (!ag || ag.hasLeftBuilding) continue;
@@ -335,95 +380,119 @@ export function stepPixelWorld(
     }
 
     if (ag.path.length > 0) {
-      ag.isSitting = false;
+      ag.isMoving = true;
       const next = ag.path[0];
-      const target = tileToWorld(next.tx, next.ty);
-      const dx = target.x - ag.x;
-      const dy = target.y - ag.y;
-      const dist = Math.hypot(dx, dy);
+      const dx = next.x - ag.x;
+      const dy = next.y - ag.y;
+      // Aspect-corrected distance (16:9 -> dy spans 9/16 of dx in pixels)
+      const dist = Math.hypot(dx, dy * (9 / 16));
 
-      if (Math.abs(dx) > Math.abs(dy)) {
-        ag.facing = dx > 0 ? 'right' : 'left';
-      } else if (Math.abs(dy) > 0.2) {
-        ag.facing = dy > 0 ? 'down' : 'up';
+      if (Math.abs(dx) > Math.abs(dy * (9 / 16)) * 0.9) {
+        ag.facing = dx >= 0 ? 'right' : 'left';
+      } else {
+        ag.facing = dy >= 0 ? 'front' : 'back';
       }
 
-      const step = walkSpeedPx * dtSec;
-      if (dist <= step) {
-        ag.x = target.x;
-        ag.y = target.y;
-        ag.tx = next.tx;
-        ag.ty = next.ty;
+      const step = speed * dtSec;
+      if (dist <= step || dist < 0.002) {
+        ag.x = next.x;
+        ag.y = next.y;
         ag.path.shift();
         if (ag.path.length === 0) {
-          if (ag.behavior === 'leaving') {
+          ag.isMoving = false;
+          ag.facing = ag.endFacing;
+          if (ag.activity === 'leaving') {
             ag.hasLeftBuilding = true;
-          } else {
-            const home = EMPLOYEE_HOME_SEATS[emp.id];
-            if (home && ag.tx === home.tx && ag.ty === home.ty) {
-              ag.facing = home.facing;
-              ag.isSitting = true;
-            } else if (ag.behavior === 'meeting' || ag.behavior === 'lounge') {
-              ag.isSitting = true;
-            }
           }
         }
       } else {
-        ag.x += (dx / dist) * step;
-        ag.y += (dy / dist) * step;
+        const ratio = step / dist;
+        ag.x += dx * ratio;
+        ag.y += dy * ratio;
       }
-    } else if (ag.behavior !== 'working' && ag.behavior !== 'leaving' && nowMs > ag.holdUntil) {
-      // Return smoothly to home desk after finishing coffee/meeting/chat
-      const home = EMPLOYEE_HOME_SEATS[emp.id];
+    } else if (
+      ag.activity !== 'working' &&
+      ag.activity !== 'leaving' &&
+      nowMs > ag.holdUntil
+    ) {
+      // Return cleanly to assigned desk via concrete hallways
+      const home = EMPLOYEE_HOME_SPOTS[emp.id];
       if (home) {
-        ag.behavior = 'working';
-        ag.path = findTilePath(ag.tx, ag.ty, home.tx, home.ty);
-        if (ag.path.length === 0) {
-          ag.facing = home.facing;
-          ag.isSitting = true;
-        }
+        dispatchAgent(world, emp.id, home, 'working', null, nowMs, 3000);
       }
     }
   }
 
-  // 2. Step red-capped DoorDash courier
-  const dd = world.doordash;
+  // 2. Step DoorDash Courier
+  const dd = world.courier;
   if (dd.active) {
     if (dd.phase === 'dropping') {
+      dd.facing = 'front';
       if (nowMs >= dd.pauseUntil) {
         dd.phase = 'leaving';
-        dd.carryingBags = false;
-        dd.bagsDroppedUntil = nowMs + 14000;
-        dd.path = findTilePath(
-          HOTSPOTS.doordashDropoff.tx,
-          HOTSPOTS.doordashDropoff.ty,
-          HOTSPOTS.entranceDoor.tx,
-          HOTSPOTS.entranceDoor.ty
-        );
+        const fromNode =
+          dd.destination === 'reception' ? 'reception_front' : 'cafe_center';
+        dd.path = buildRoute(dd.x, dd.y, fromNode, ACTIVITY_SPOTS.entranceSpawn);
       }
     } else if (dd.path.length > 0) {
       const next = dd.path[0];
-      const target = tileToWorld(next.tx, next.ty);
-      const dx = target.x - dd.x;
-      const dy = target.y - dd.y;
-      const dist = Math.hypot(dx, dy);
-      const step = 48 * dtSec;
-      if (dist <= step) {
-        dd.x = target.x;
-        dd.y = target.y;
+      const dx = next.x - dd.x;
+      const dy = next.y - dd.y;
+      const dist = Math.hypot(dx, dy * (9 / 16));
+
+      if (Math.abs(dx) > Math.abs(dy * (9 / 16)) * 0.85) {
+        dd.facing = dx >= 0 ? 'right' : 'left';
+      } else {
+        dd.facing = dy >= 0 ? 'front' : 'back';
+      }
+
+      const step = 0.125 * dtSec;
+      if (dist <= step || dist < 0.002) {
+        dd.x = next.x;
+        dd.y = next.y;
         dd.path.shift();
         if (dd.path.length === 0) {
           if (dd.phase === 'entering') {
             dd.phase = 'dropping';
-            dd.pauseUntil = nowMs + 1600;
+            dd.pauseUntil = nowMs + 2200;
           } else {
             dd.active = false;
           }
         }
       } else {
-        dd.x += (dx / dist) * step;
-        dd.y += (dy / dist) * step;
+        const ratio = step / dist;
+        dd.x += dx * ratio;
+        dd.y += dy * ratio;
       }
+    }
+  }
+
+  // 3. Step Office Dog (napping & gently roaming the Bottom-Right Beanbag Lounge)
+  const dog = world.dog;
+  if (dog.sleeping) {
+    if (nowMs >= dog.nextStateChangeMs) {
+      dog.sleeping = false;
+      const pick = DOG_SPOTS[Math.floor((nowMs / 1000) % DOG_SPOTS.length)];
+      dog.targetX = pick.x;
+      dog.targetY = pick.y;
+    }
+  } else {
+    const dx = dog.targetX - dog.x;
+    const dy = dog.targetY - dog.y;
+    const dist = Math.hypot(dx, dy * (9 / 16));
+    if (Math.abs(dx) > 0.002) {
+      dog.facing = dx >= 0 ? 'right' : 'left';
+    }
+    const step = 0.045 * dtSec;
+    if (dist <= step || dist < 0.003) {
+      dog.x = dog.targetX;
+      dog.y = dog.targetY;
+      dog.sleeping = true;
+      dog.nextStateChangeMs = nowMs + 6500;
+    } else {
+      const ratio = step / dist;
+      dog.x += dx * ratio;
+      dog.y += dy * ratio;
     }
   }
 }

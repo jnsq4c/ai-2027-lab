@@ -1,22 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Employee, MessageArc } from '../types';
 import { Eye, EyeOff, MapPin, X } from 'lucide-react';
-import { WORLD_H, WORLD_W, ZONE_LABELS } from '../pixel/officeMap';
 import {
-  buildFurnitureDrawables,
-  createOfficeBackdropCanvas,
-  drawDoorDashCourier,
-  drawEmoteBubble,
-  drawPixelCharacter,
-  PixelDrawable,
-} from '../pixel/sprites';
+  CharacterSpriteSet,
+  loadSpriteAtlas,
+  SpriteAtlas,
+} from '../pixel/spriteAtlas';
 import {
-  createPixelWorldState,
-  PixelWorldState,
-  stepPixelWorld,
-  syncSimulationEvents,
+  createOfficeWorldState,
+  OfficeWorldState,
+  roleRowForDepartment,
+  stepOfficeWorld,
+  syncWorldWithSimulation,
 } from '../pixel/agentSim';
-import { PALETTE } from '../pixel/palette';
+import { Facing, ZONE_OVERLAY_LABELS } from '../pixel/officeWaypoints';
 
 interface OrgCanvasProps {
   employees: Employee[];
@@ -27,10 +24,27 @@ interface OrgCanvasProps {
   scenarioLabel: string;
 }
 
-interface ViewportTransform {
-  scale: number;
-  offsetX: number;
-  offsetY: number;
+interface DrawRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function pickCharacterSprite(
+  set: CharacterSpriteSet,
+  facing: Facing,
+  isMoving: boolean,
+  timeSec: number,
+  seed: number
+): HTMLCanvasElement {
+  if (facing === 'back') return set.back;
+  if (facing === 'left') return set.sideLeft;
+  if (facing === 'right') return set.sideRight;
+  if (isMoving) {
+    return Math.floor(timeSec * 6.5 + seed) % 2 === 0 ? set.walk1 : set.walk2;
+  }
+  return set.frontIdle;
 }
 
 export const OrgCanvas: React.FC<OrgCanvasProps> = ({
@@ -45,6 +59,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   const [xrayMode, setXrayMode] = useState(true);
   const [showZoneLabels, setShowZoneLabels] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [atlasLoaded, setAtlasLoaded] = useState(false);
 
   const employeesRef = useRef(employees);
   const arcsRef = useRef(arcs);
@@ -54,8 +69,9 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   const xrayRef = useRef(xrayMode);
   const labelsRef = useRef(showZoneLabels);
 
-  const worldRef = useRef<PixelWorldState | null>(null);
-  const transformRef = useRef<ViewportTransform>({ scale: 2, offsetX: 0, offsetY: 0 });
+  const atlasRef = useRef<SpriteAtlas | null>(null);
+  const worldRef = useRef<OfficeWorldState | null>(null);
+  const drawRectCssRef = useRef<DrawRect>({ x: 0, y: 0, w: 960, h: 540 });
 
   employeesRef.current = employees;
   arcsRef.current = arcs;
@@ -66,21 +82,29 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   labelsRef.current = showZoneLabels;
 
   useEffect(() => {
+    let mounted = true;
+    loadSpriteAtlas()
+      .then((atlas) => {
+        if (!mounted) return;
+        atlasRef.current = atlas;
+        setAtlasLoaded(true);
+      })
+      .catch((err) => {
+        console.error('Failed to load pixel-art office assets:', err);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
 
     if (!worldRef.current) {
-      worldRef.current = createPixelWorldState(employeesRef.current);
+      worldRef.current = createOfficeWorldState(employeesRef.current);
     }
-
-    const bufferCanvas = document.createElement('canvas');
-    bufferCanvas.width = WORLD_W;
-    bufferCanvas.height = WORLD_H;
-    const bctx = bufferCanvas.getContext('2d')!;
-    bctx.imageSmoothingEnabled = false;
-
-    const backdrop = createOfficeBackdropCanvas();
 
     let animId = 0;
     let lastMs = performance.now();
@@ -101,6 +125,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
     const render = (nowMs: number) => {
       const ctx = canvas.getContext('2d');
       const world = worldRef.current;
+      const atlas = atlasRef.current;
       if (!ctx || !world) return;
 
       const dtSec = Math.min(0.05, Math.max(0.001, (nowMs - lastMs) / 1000));
@@ -110,134 +135,352 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
       const emps = employeesRef.current;
       const activeArcs = arcsRef.current;
 
-      syncSimulationEvents(world, emps, activeArcs, weekRef.current, nowMs);
-      stepPixelWorld(world, emps, dtSec, nowMs);
+      syncWorldWithSimulation(world, emps, activeArcs, weekRef.current, nowMs);
+      stepOfficeWorld(world, emps, dtSec, nowMs);
 
-      // 1. Render crisp 480x384 pixel buffer
-      bctx.imageSmoothingEnabled = false;
-      bctx.drawImage(backdrop, 0, 0);
-
-      const hasBags = nowMs < world.doordash.bagsDroppedUntil;
-      const drawables: PixelDrawable[] = buildFurnitureDrawables(hasBags);
-
-      for (const emp of emps) {
-        const ag = world.agents.get(emp.id);
-        if (!ag || ag.hasLeftBuilding) continue;
-        drawables.push({
-          sortY: ag.y,
-          draw: (c, t) =>
-            drawPixelCharacter(c, emp, ag.x, ag.y, {
-              facing: ag.facing,
-              isMoving: ag.path.length > 0,
-              isSitting: ag.isSitting,
-              isSelected: selectedRef.current === emp.id,
-              isHovered: hoveredRef.current === emp.id,
-              xrayMode: xrayRef.current,
-              carryingBox: ag.carryingBox,
-              timeSec: t,
-            }),
-        });
-      }
-
-      if (world.doordash.active) {
-        const dd = world.doordash;
-        drawables.push({
-          sortY: dd.y,
-          draw: (c, t) =>
-            drawDoorDashCourier(c, dd.x, dd.y, dd.carryingBags, t),
-        });
-      }
-
-      drawables.sort((a, b) => a.sortY - b.sortY);
-      for (const item of drawables) {
-        item.draw(bctx, timeSec);
-      }
-
-      if (xrayRef.current) {
-        for (const arc of activeArcs) {
-          const elapsed = nowMs - arc.createdAt;
-          if (elapsed < 0 || elapsed > arc.durationMs) continue;
-          const fromAg = world.agents.get(arc.fromId);
-          const toAg = world.agents.get(arc.toId);
-          if (!fromAg || !toAg || fromAg.hasLeftBuilding || toAg.hasLeftBuilding) continue;
-          const t = elapsed / arc.durationMs;
-          const px_ = Math.round(fromAg.x + (toAg.x - fromAg.x) * t);
-          const py_ = Math.round(fromAg.y - 10 + (toAg.y - 10 - (fromAg.y - 10)) * t - Math.sin(t * Math.PI) * 14);
-          const col =
-            arc.channel === '#general'
-              ? '#38BDF8'
-              : arc.channel === '#eng'
-              ? '#A78BFA'
-              : arc.channel === '#sales'
-              ? '#10B981'
-              : '#FB923C';
-          bctx.fillStyle = PALETTE.outline;
-          bctx.fillRect(px_ - 2, py_ - 2, 5, 5);
-          bctx.fillStyle = col;
-          bctx.fillRect(px_ - 1, py_ - 1, 3, 3);
-        }
-      }
-
-      for (const emp of emps) {
-        const ag = world.agents.get(emp.id);
-        if (!ag || ag.hasLeftBuilding || !ag.emote) continue;
-        drawEmoteBubble(bctx, ag.x, ag.y - 18, ag.emote, timeSec);
-      }
-      if (world.doordash.active && world.doordash.phase === 'dropping') {
-        drawEmoteBubble(bctx, world.doordash.x, world.doordash.y - 18, 'food', timeSec);
-      }
-
-      // 2. Blit pixel buffer cleanly onto display canvas with imageSmoothingEnabled = false
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cw = canvas.width;
       const ch = canvas.height;
 
       ctx.save();
       ctx.imageSmoothingEnabled = false;
-      ctx.fillStyle = '#151B24';
+      ctx.fillStyle = '#121720';
       ctx.fillRect(0, 0, cw, ch);
 
-      const pad = Math.round(5 * dpr);
-      const availW = Math.max(1, cw - pad * 2);
-      const availH = Math.max(1, ch - pad * 2);
-      const fitScale = Math.min(availW / WORLD_W, availH / WORLD_H);
-      const drawW = Math.floor(WORLD_W * fitScale);
-      const drawH = Math.floor(WORLD_H * fitScale);
+      if (!atlas) {
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = `600 ${Math.round(12 * dpr)}px ui-monospace, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Loading 16-bit office artwork...', cw / 2, ch / 2);
+        ctx.restore();
+        animId = requestAnimationFrame(render);
+        return;
+      }
+
+      // Fit 16:9 office-bg.png cleanly inside canvas (preserve aspect ratio, zero distortion)
+      const bgW = atlas.officeBg.naturalWidth || 2000;
+      const bgH = atlas.officeBg.naturalHeight || 1125;
+      const scale = Math.min(cw / bgW, ch / bgH);
+      const drawW = Math.floor(bgW * scale);
+      const drawH = Math.floor(bgH * scale);
       const ox = Math.floor((cw - drawW) / 2);
       const oy = Math.floor((ch - drawH) / 2);
 
-      ctx.fillStyle = '#2B3544';
-      ctx.fillRect(ox - 2, oy - 2, drawW + 4, drawH + 4);
-      ctx.drawImage(bufferCanvas, 0, 0, WORLD_W, WORLD_H, ox, oy, drawW, drawH);
+      drawRectCssRef.current = {
+        x: ox / dpr,
+        y: oy / dpr,
+        w: drawW / dpr,
+        h: drawH / dpr,
+      };
 
-      // Optional crisp high-DPI zone labels when toggled on
+      // 1. Draw office-bg.png directly (no procedural floor/wall/furniture drawing)
+      ctx.drawImage(atlas.officeBg, ox, oy, drawW, drawH);
+
+      // Build Y-sorted entity list (25 employees + DoorDash Courier + Office Dog)
+      type Renderable = { sortY: number; draw: () => void };
+      const entities: Renderable[] = [];
+      const emotesToDraw: Array<{
+        x: number;
+        topY: number;
+        sprite: HTMLCanvasElement;
+        seed: number;
+      }> = [];
+
+      // Character visual height ~10.8% of map height (proportioned 1:1 to office-bg chairs & desks)
+      const charTargetH = drawH * 0.108;
+
+      const drawSoftShadow = (sx: number, sy: number, rx: number, ry: number) => {
+        ctx.save();
+        ctx.fillStyle = 'rgba(30, 38, 46, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      // 2. Employees
+      for (const emp of emps) {
+        const ag = world.agents.get(emp.id);
+        if (!ag || ag.hasLeftBuilding) continue;
+
+        const idNum = parseInt(emp.id.slice(1), 10) || 1;
+        const roleRow = roleRowForDepartment(emp.department);
+        const variants = atlas.roleVariants[roleRow];
+        const spriteSet = variants[idNum % variants.length];
+        const sprite = pickCharacterSprite(
+          spriteSet,
+          ag.facing,
+          ag.isMoving,
+          timeSec,
+          idNum
+        );
+
+        const sx = ox + ag.x * drawW;
+        const sy = oy + ag.y * drawH;
+        const aspect = sprite.width / Math.max(1, sprite.height);
+        const sh = charTargetH;
+        const sw = sh * aspect;
+        const walkBob = ag.isMoving
+          ? Math.abs(Math.sin(timeSec * 11 + idNum)) * (drawH * 0.006)
+          : 0;
+        const drawX = Math.round(sx - sw / 2);
+        const drawY = Math.round(sy - sh - walkBob);
+
+        const isSelected = selectedRef.current === emp.id;
+        const isHovered = hoveredRef.current === emp.id;
+        const behindDesk = !ag.isMoving && ag.seatedBehindFurniture;
+
+        entities.push({
+          sortY: sy,
+          draw: () => {
+            // Soft ground shadow under feet (skip when legs are tucked behind a desk/table)
+            if (!behindDesk) {
+              drawSoftShadow(sx, sy - drawH * 0.003, sw * 0.36, drawH * 0.012);
+            }
+
+            // Subtle selection / hover foot ring
+            if (isSelected || isHovered) {
+              ctx.save();
+              ctx.strokeStyle = isSelected ? '#38BDF8' : 'rgba(255, 255, 255, 0.85)';
+              ctx.lineWidth = Math.max(1.5, 2 * dpr);
+              const ringY = behindDesk ? drawY + sh * 0.65 : sy - drawH * 0.002;
+              ctx.beginPath();
+              ctx.ellipse(sx, ringY, sw * 0.44, drawH * 0.015, 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            ctx.save();
+            if ((emp.status === 'fired' || emp.status === 'quit') && !ag.isMoving) {
+              ctx.globalAlpha = 0.5;
+            }
+            ctx.imageSmoothingEnabled = false;
+            if (behindDesk) {
+              // Draw upper body cleanly tucked behind monitor/table edge
+              const clipRatio = 0.66;
+              const srcH = Math.round(sprite.height * clipRatio);
+              const dstH = Math.round(sh * clipRatio);
+              const deskYOffset = Math.round(sh * 0.08);
+              ctx.drawImage(
+                sprite,
+                0,
+                0,
+                sprite.width,
+                srcH,
+                drawX,
+                drawY + deskYOffset,
+                Math.round(sw),
+                dstH
+              );
+            } else {
+              ctx.drawImage(sprite, drawX, drawY, Math.round(sw), Math.round(sh));
+            }
+            ctx.restore();
+
+            // Subtle X-Ray Output/Morale micro-bar beneath feet (or neatly under chest if seated behind desk)
+            if (xrayRef.current && emp.status !== 'fired' && emp.status !== 'quit') {
+              const barW = Math.max(18, Math.round(sw * 0.72));
+              const barH = Math.max(3, Math.round(3 * dpr));
+              const bx = Math.round(sx - barW / 2);
+              const by = behindDesk
+                ? Math.round(drawY + sh * 0.74)
+                : Math.round(sy + 2 * dpr);
+              const morCol =
+                emp.morale >= 68
+                  ? '#10B981'
+                  : emp.morale >= 48
+                  ? '#F59E0B'
+                  : '#F43F5E';
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+              ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
+              ctx.fillStyle = morCol;
+              ctx.fillRect(
+                bx,
+                by,
+                Math.max(2, Math.round((emp.output / 100) * barW)),
+                barH
+              );
+              // Tiny pink dot on right end when Slack Visibility >> Actual Output
+              if (emp.visibility - emp.output >= 22) {
+                ctx.fillStyle = '#F472B6';
+                ctx.fillRect(bx + barW - barH, by, barH, barH);
+              }
+            }
+
+            // Floating Status Badge (PROMOTED / FIRED / QUIT)
+            if (emp.status !== 'active') {
+              const label = emp.status.toUpperCase();
+              const bg =
+                emp.status === 'promoted'
+                  ? '#059669'
+                  : emp.status === 'quit'
+                  ? '#D97706'
+                  : '#E11D48';
+              const floatOff = Math.sin(timeSec * 4 + idNum) * (2 * dpr);
+              ctx.font = `700 ${Math.round(9 * dpr)}px ui-monospace, monospace`;
+              const tw = Math.ceil(ctx.measureText(label).width) + Math.round(8 * dpr);
+              const th = Math.round(14 * dpr);
+              const bx = Math.round(sx - tw / 2);
+              const by = Math.round(drawY - th - 4 * dpr + floatOff);
+              ctx.fillStyle = '#0F172A';
+              ctx.fillRect(bx - 1, by - 1, tw + 2, th + 2);
+              ctx.fillStyle = bg;
+              ctx.fillRect(bx, by, tw, th);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(label, sx, by + th / 2);
+            }
+
+            // Clean Name/Role tooltip on hover or selection
+            if (isHovered || isSelected) {
+              const tag = `${emp.name.split(' ')[0]} · ${emp.role}`;
+              ctx.font = `600 ${Math.round(9.5 * dpr)}px Inter, system-ui, sans-serif`;
+              const tw = Math.ceil(ctx.measureText(tag).width) + Math.round(10 * dpr);
+              const th = Math.round(16 * dpr);
+              const bx = Math.round(sx - tw / 2);
+              const by = Math.round(sy + 7 * dpr);
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+              ctx.fillRect(bx, by, tw, th);
+              ctx.strokeStyle = isSelected ? '#38BDF8' : 'rgba(148, 163, 184, 0.5)';
+              ctx.lineWidth = Math.max(1, dpr * 0.75);
+              ctx.strokeRect(bx, by, tw, th);
+              ctx.fillStyle = '#F8FAFC';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(tag, sx, by + th / 2);
+            }
+          },
+        });
+
+        if (ag.emote) {
+          emotesToDraw.push({
+            x: sx,
+            topY: drawY,
+            sprite: atlas.emotes[ag.emote],
+            seed: idNum,
+          });
+        }
+      }
+
+      // 3. DoorDash Courier (Row 4 cols 0-3)
+      if (world.courier.active) {
+        const dd = world.courier;
+        const ddSprite =
+          dd.facing === 'left'
+            ? atlas.courier.walkLeft
+            : dd.facing === 'right'
+            ? atlas.courier.walkRight
+            : dd.facing === 'back'
+            ? atlas.courier.back
+            : atlas.courier.front;
+
+        const sx = ox + dd.x * drawW;
+        const sy = oy + dd.y * drawH;
+        const sh = charTargetH * 1.03;
+        const sw = sh * (ddSprite.width / Math.max(1, ddSprite.height));
+        const bob =
+          dd.phase !== 'dropping'
+            ? Math.abs(Math.sin(timeSec * 11)) * (drawH * 0.006)
+            : 0;
+        const drawX = Math.round(sx - sw / 2);
+        const drawY = Math.round(sy - sh - bob);
+
+        entities.push({
+          sortY: sy,
+          draw: () => {
+            drawSoftShadow(sx, sy - drawH * 0.003, sw * 0.34, drawH * 0.012);
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(ddSprite, drawX, drawY, Math.round(sw), Math.round(sh));
+          },
+        });
+
+        if (dd.phase === 'dropping') {
+          emotesToDraw.push({
+            x: sx,
+            topY: drawY,
+            sprite: atlas.emotes.lunch,
+            seed: 99,
+          });
+        }
+      }
+
+      // 4. Office Dog (Row 4 col 4 standing, col 5 sleeping) in Bottom-Right Lounge
+      {
+        const dog = world.dog;
+        const dogSprite = dog.sleeping
+          ? atlas.dog.sleep
+          : dog.facing === 'right'
+          ? atlas.dog.standRight
+          : atlas.dog.standLeft;
+
+        const sx = ox + dog.x * drawW;
+        const sy = oy + dog.y * drawH;
+        const sh = dog.sleeping ? drawH * 0.048 : drawH * 0.068;
+        const sw = sh * (dogSprite.width / Math.max(1, dogSprite.height));
+        const bob = dog.sleeping
+          ? 0
+          : Math.abs(Math.sin(timeSec * 10)) * (drawH * 0.004);
+
+        entities.push({
+          sortY: sy,
+          draw: () => {
+            drawSoftShadow(sx, sy - drawH * 0.002, sw * 0.42, drawH * 0.011);
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(
+              dogSprite,
+              Math.round(sx - sw / 2),
+              Math.round(sy - sh - bob),
+              Math.round(sw),
+              Math.round(sh)
+            );
+          },
+        });
+      }
+
+      // Y-sort all sprites by their bottom ground foot coordinate
+      entities.sort((a, b) => a.sortY - b.sortY);
+      for (const ent of entities) {
+        ent.draw();
+      }
+
+      // 5. Draw Row 5 Pixel Emote Bubbles cleanly above character heads
+      const emoteH = drawH * 0.056;
+      for (const em of emotesToDraw) {
+        const ew = emoteH * (em.sprite.width / Math.max(1, em.sprite.height));
+        const floatY = Math.sin(timeSec * 5 + em.seed) * (2.2 * dpr);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(
+          em.sprite,
+          Math.round(em.x - ew / 2),
+          Math.round(em.topY - emoteH - 2 * dpr + floatY),
+          Math.round(ew),
+          Math.round(emoteH)
+        );
+      }
+
+      // 6. Optional high-DPI zone overlay pills when Zones toggle is active
       if (labelsRef.current) {
-        ctx.font = `700 ${Math.round(10 * dpr)}px ui-monospace, SFMono-Regular, monospace`;
+        ctx.font = `700 ${Math.round(9.5 * dpr)}px ui-monospace, SFMono-Regular, monospace`;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        for (const zl of ZONE_LABELS) {
-          const sx = ox + Math.round(zl.x * fitScale);
-          const sy = oy + Math.round(zl.y * fitScale);
+        for (const zl of ZONE_OVERLAY_LABELS) {
+          const sx = ox + Math.round(zl.x * drawW);
+          const sy = oy + Math.round(zl.y * drawH);
           const tw = Math.ceil(ctx.measureText(zl.label).width) + Math.round(10 * dpr);
           const th = Math.round(16 * dpr);
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
           ctx.fillRect(sx, sy, tw, th);
-          ctx.strokeStyle = 'rgba(114, 228, 232, 0.45)';
+          ctx.strokeStyle = 'rgba(114, 228, 232, 0.48)';
           ctx.lineWidth = Math.max(1, dpr * 0.75);
           ctx.strokeRect(sx, sy, tw, th);
-          ctx.fillStyle = '#F1F5F9';
+          ctx.fillStyle = '#F8FAFC';
           ctx.fillText(zl.label, sx + Math.round(5 * dpr), sy + th / 2);
         }
       }
 
       ctx.restore();
-
-      transformRef.current = {
-        scale: fitScale / dpr,
-        offsetX: ox / dpr,
-        offsetY: oy / dpr,
-      };
-
       animId = requestAnimationFrame(render);
     };
 
@@ -254,16 +497,20 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
     if (!canvas || !world) return null;
 
     const rect = canvas.getBoundingClientRect();
-    const { scale, offsetX, offsetY } = transformRef.current;
-    const wx = (clientX - rect.left - offsetX) / scale;
-    const wy = (clientY - rect.top - offsetY) / scale;
+    const { x: ox, y: oy, w: dw, h: dh } = drawRectCssRef.current;
+    const mx = clientX - rect.left;
+    const my = clientY - rect.top;
 
+    const hitRadius = Math.max(18, dh * 0.055);
     let closest: { id: string; dist: number } | null = null;
+
     for (const emp of employees) {
       const ag = world.agents.get(emp.id);
       if (!ag || ag.hasLeftBuilding) continue;
-      const dist = Math.hypot(wx - ag.x, wy - (ag.y - 9));
-      if (dist <= 13 && (!closest || dist < closest.dist)) {
+      const sx = ox + ag.x * dw;
+      const sy = oy + ag.y * dh - dh * 0.052;
+      const dist = Math.hypot(mx - sx, my - sy);
+      if (dist <= hitRadius && (!closest || dist < closest.dist)) {
         closest = { id: emp.id, dist };
       }
     }
@@ -273,8 +520,8 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   const selectedEmployee = employees.find((e) => e.id === selectedId) ?? null;
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#151B24]">
-      {/* Unobstructed 16-bit Pixel-Art Office Viewport */}
+    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#121720]">
+      {/* Unobstructed 16:9 Artwork Pixel-Art Office Canvas */}
       <div ref={containerRef} className="relative min-h-0 flex-1 overflow-hidden">
         <canvas
           ref={canvasRef}
@@ -287,9 +534,14 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             onSelectEmployee(hit === selectedId ? null : hit);
           }}
         />
+        {!atlasLoaded && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-xs text-slate-400">
+            Loading office-bg.png &amp; sprites.png...
+          </div>
+        )}
       </div>
 
-      {/* Clean Docked Bottom Pixel Legend & Controls Bar (Zero overlap with office art) */}
+      {/* Clean Docked Bottom Pixel Legend & Controls Bar */}
       <div className="flex h-9 shrink-0 items-center justify-between border-t border-slate-800/90 bg-[#0b0f17] px-3">
         <div className="flex items-center gap-1.5">
           <button
@@ -299,7 +551,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
                 ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40'
                 : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
             }`}
-            title="Toggle X-Ray Output Bars, Optics Aura, and Comms Pulses"
+            title="Toggle subtle X-Ray Output & Morale foot bars"
           >
             {xrayMode ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
             <span>X-Ray</span>
@@ -320,25 +572,25 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
           <div className="mx-1 h-3.5 w-px bg-slate-800" />
 
-          <div className="flex items-center gap-2 font-mono text-[10px] text-slate-400">
+          <div className="flex items-center gap-2 font-mono text-[10px] text-slate-300">
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-sm bg-pink-400" />
-              Optics Aura
+              <span className="h-2 w-2 rounded-sm bg-emerald-400" />
+              Output Bar
             </span>
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-sm bg-red-500" />
-              DoorDash
+              <span className="h-2 w-2 rounded-sm bg-pink-400" />
+              Optics Pip
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 font-mono text-[10px] text-slate-400">
-          <span className="text-emerald-400">✓ Ship</span>
-          <span className="text-rose-400">🐞 Fix</span>
+        <div className="flex items-center gap-2.5 font-mono text-[10px] text-slate-300">
           <span className="text-amber-300">$$ Deal</span>
-          <span className="text-yellow-300">💡 Talk</span>
+          <span className="text-rose-400">! Incident</span>
+          <span className="text-sky-300">? Question</span>
+          <span className="text-yellow-300">💡 Ship</span>
           <span className="text-orange-300">☕ Break</span>
-          <span className="text-slate-500">· Click sprite</span>
+          <span className="text-slate-400">· Click sprite</span>
         </div>
       </div>
 
