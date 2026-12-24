@@ -98,7 +98,7 @@ export const PixelCalendarClock: React.FC<PixelCalendarClockProps> = ({
 
   return (
     <div
-      className="pointer-events-none absolute top-2.5 right-3 z-10 select-none"
+      className="pointer-events-none absolute top-1.5 right-2 z-10 origin-top-right scale-[0.70] select-none sm:top-2 sm:right-2.5 sm:scale-[0.82] lg:top-2.5 lg:right-3 lg:scale-100"
       style={{ imageRendering: 'pixelated' }}
     >
       {/* Stardew-inspired Warm Studio Oak outer pixel frame */}

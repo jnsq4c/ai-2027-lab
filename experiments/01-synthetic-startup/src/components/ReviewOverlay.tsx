@@ -18,8 +18,8 @@ export const ReviewOverlay: React.FC<ReviewOverlayProps> = ({
   const quit = report.outcomes.filter((o) => o.verdict === 'quit');
 
   return (
-    <div className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center bg-[#06080d]/75 p-6 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-2xl border border-slate-700/80 bg-[#0d121d] p-5 shadow-2xl">
+    <div className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center bg-[#06080d]/78 p-2.5 backdrop-blur-sm sm:p-6">
+      <div className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-700/80 bg-[#0d121d] p-3.5 shadow-2xl sm:p-5">
         <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
             <div className="flex items-center gap-2">

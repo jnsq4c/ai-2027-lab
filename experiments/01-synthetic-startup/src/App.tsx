@@ -20,9 +20,11 @@ import { estimateTurnCostUsd, MODEL_ID } from './engine/cost';
 import { OrgCanvas } from './components/OrgCanvas';
 import { RightPanel } from './components/RightPanel';
 import { ReviewOverlay } from './components/ReviewOverlay';
+import { RotateOverlay } from './components/RotateOverlay';
 import {
   FastForward,
   FileCheck2,
+  Maximize2,
   Pause,
   Play,
   RotateCcw,
@@ -52,6 +54,23 @@ export function App() {
   const [activeReview, setActiveReview] = useState<ExecReviewReport | null>(null);
   const [lastReview, setLastReview] = useState<ExecReviewReport | null>(null);
   const [hasLiveKey, setHasLiveKey] = useState(false);
+  const [portraitDismissed, setPortraitDismissed] = useState(false);
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1440,
+    h: typeof window !== 'undefined' ? window.innerHeight : 810,
+  }));
+
+  useEffect(() => {
+    const onResize = () => {
+      setViewport({ w: window.innerWidth, h: window.innerHeight });
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
+  }, []);
 
   const [cost, setCost] = useState<SimulationCost>({
     promptTokens: 0,
@@ -381,29 +400,139 @@ export function App() {
       ? activeEmployees.reduce((sum, e) => sum + e.morale, 0) / activeEmployees.length
       : 0;
 
+  const isPortraitMobile = viewport.w < 768 && viewport.h > viewport.w;
+  const isLandscapeMobile =
+    viewport.w < 1024 && viewport.h <= 560 && viewport.w >= viewport.h;
+  const isCompactPanel = isPortraitMobile || isLandscapeMobile || viewport.h < 620;
+
+  const handleToggleFullscreenLandscape = async () => {
+    try {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+        const orient = screen.orientation as ScreenOrientation & {
+          lock?: (mode: string) => Promise<void>;
+        };
+        if (orient && typeof orient.lock === 'function') {
+          await orient.lock('landscape').catch(() => {});
+        }
+      } else if (document.fullscreenElement && document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Ignore if fullscreen is blocked
+    }
+  };
+
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#090b10] text-slate-100">
-      {/* Clean 16:9 Top Bar with 1-Click Scenario Toggles & Playback Controls */}
-      <header className="flex h-12 shrink-0 items-center justify-between border-b border-slate-800/90 bg-[#0b0e16] px-4">
-        {/* Brand */}
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/15 ring-1 ring-sky-400/40">
-            <Sparkles className="h-4 w-4 text-sky-400" />
-          </div>
-          <div className="leading-tight">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold tracking-tight text-white">
-                STARTUP SIM
-              </span>
-              <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-slate-300">
-                SERIES A · 25 AGENTS
-              </span>
+    <div className="flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#090b10] text-slate-100">
+      {/* Force-Landscape Prompt on narrow mobile portrait viewports */}
+      {isPortraitMobile && !portraitDismissed && (
+        <RotateOverlay onDismiss={() => setPortraitDismissed(true)} />
+      )}
+
+      {/* Responsive Header: single-row on Desktop & Mobile Landscape, clean 2-row on Mobile Portrait */}
+      <header
+        className={`shrink-0 border-b border-slate-800/90 bg-[#0b0e16] safe-x ${
+          isPortraitMobile
+            ? 'flex flex-col gap-1.5 py-1.5'
+            : isLandscapeMobile
+            ? 'flex h-10 items-center justify-between gap-2'
+            : 'flex h-12 items-center justify-between gap-3 px-4'
+        }`}
+      >
+        <div
+          className={`flex items-center justify-between gap-2 ${
+            isPortraitMobile ? 'w-full' : 'shrink-0'
+          }`}
+        >
+          {/* Brand */}
+          <div className="flex shrink-0 items-center gap-2">
+            <div
+              className={`flex items-center justify-center rounded-lg bg-sky-500/15 ring-1 ring-sky-400/40 ${
+                isLandscapeMobile ? 'h-6 w-6' : 'h-7 w-7'
+              }`}
+            >
+              <Sparkles
+                className={
+                  isLandscapeMobile
+                    ? 'h-3.5 w-3.5 text-sky-400'
+                    : 'h-4 w-4 text-sky-400'
+                }
+              />
+            </div>
+            <div className="leading-tight">
+              <div className="flex items-center gap-1.5">
+                <span
+                  className={`font-bold tracking-tight text-white ${
+                    isLandscapeMobile ? 'text-xs' : 'text-sm'
+                  }`}
+                >
+                  STARTUP SIM
+                </span>
+                <span className="hidden rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-slate-300 xl:inline">
+                  SERIES A · 25 AGENTS
+                </span>
+              </div>
             </div>
           </div>
+
+          {/* Playback Controls (shown inline on row 1 in portrait mode) */}
+          {isPortraitMobile && (
+            <div className="flex shrink-0 items-center gap-1">
+              {lastReview && (
+                <button
+                  onClick={() => setActiveReview(lastReview)}
+                  className="flex items-center gap-1 rounded-md border border-pink-500/30 bg-pink-500/10 px-1.5 py-1 font-mono text-[10px] font-semibold text-pink-300"
+                >
+                  <FileCheck2 className="h-3 w-3" />
+                  W{lastReview.week}
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  if (week >= TOTAL_WEEKS) resetSimulation(scenarioId);
+                  else setIsPlaying((p) => !p);
+                }}
+                className="flex items-center gap-1 rounded-md bg-sky-500 px-2 py-1 text-[11px] font-semibold text-slate-950"
+              >
+                {isPlaying ? (
+                  <Pause className="h-3 w-3 fill-current" />
+                ) : (
+                  <Play className="h-3 w-3 fill-current" />
+                )}
+                {isPlaying ? 'Pause' : week >= TOTAL_WEEKS ? 'Replay' : 'Play'}
+              </button>
+              <button
+                onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}
+                className="flex items-center gap-0.5 rounded-md border border-slate-700/80 bg-slate-800/80 px-1.5 py-1 font-mono text-[10px] font-semibold text-slate-200"
+              >
+                <FastForward className="h-3 w-3 text-sky-400" />
+                {speed}x
+              </button>
+              <button
+                onClick={() => resetSimulation(scenarioId)}
+                className="rounded-md border border-slate-800 bg-slate-900 p-1 text-slate-400"
+                title="Reset simulation"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+              <button
+                onClick={handleToggleFullscreenLandscape}
+                className="rounded-md border border-slate-800 bg-slate-900 p-1 text-sky-400"
+                title="Enter Landscape Fullscreen"
+              >
+                <Maximize2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* 4 Preset Scenario 1-Click Rule Toggles */}
-        <div className="flex items-center gap-1.5 rounded-lg border border-slate-800/90 bg-[#080a10] p-1">
+        {/* 4 Preset Scenario 1-Click Rule Toggles (horizontally scrollable on narrow screens) */}
+        <div
+          className={`flex items-center gap-1 overflow-x-auto rounded-lg border border-slate-800/90 bg-[#080a10] p-0.5 no-scrollbar ${
+            isPortraitMobile ? 'w-full' : 'min-w-0 max-w-full p-1'
+          }`}
+        >
           {(Object.keys(SCENARIOS) as ScenarioId[]).map((id) => {
             const sc = SCENARIOS[id];
             const active = scenarioId === id;
@@ -412,79 +541,112 @@ export function App() {
                 key={id}
                 onClick={() => resetSimulation(id)}
                 title={sc.description}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+                className={`shrink-0 whitespace-nowrap rounded-md font-medium transition ${
+                  isLandscapeMobile || isPortraitMobile
+                    ? 'px-2 py-0.5 text-[10px]'
+                    : 'px-2.5 py-1 text-[11px]'
+                } ${
                   active
                     ? 'bg-slate-800 text-white shadow-sm ring-1 ring-slate-600/80'
                     : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
                 }`}
               >
                 <span
-                  className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full"
+                  className="mr-1 inline-block h-1.5 w-1.5 rounded-full lg:mr-1.5"
                   style={{ backgroundColor: sc.accentColor }}
                 />
-                {sc.label}
+                {isLandscapeMobile || isPortraitMobile ? sc.shortLabel : sc.label}
               </button>
             );
           })}
         </div>
 
-        {/* Playback Controls */}
-        <div className="flex items-center gap-1.5">
-          {lastReview && (
-            <button
-              onClick={() => setActiveReview(lastReview)}
-              className="flex items-center gap-1 rounded-md border border-pink-500/30 bg-pink-500/10 px-2 py-1 font-mono text-[10.5px] font-semibold text-pink-300 hover:bg-pink-500/20"
-            >
-              <FileCheck2 className="h-3.5 w-3.5" />
-              W{lastReview.week} Review
-            </button>
-          )}
-
-          <button
-            onClick={() => {
-              if (week >= TOTAL_WEEKS) {
-                resetSimulation(scenarioId);
-              } else {
-                setIsPlaying((p) => !p);
-              }
-            }}
-            className="flex items-center gap-1 rounded-md bg-sky-500 px-2.5 py-1 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
-          >
-            {isPlaying ? (
-              <>
-                <Pause className="h-3.5 w-3.5 fill-current" />
-                Pause
-              </>
-            ) : (
-              <>
-                <Play className="h-3.5 w-3.5 fill-current" />
-                {week >= TOTAL_WEEKS ? 'Replay' : 'Play'}
-              </>
+        {/* Playback Controls (Desktop & Mobile Landscape) */}
+        {!isPortraitMobile && (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {lastReview && (
+              <button
+                onClick={() => setActiveReview(lastReview)}
+                className="flex items-center gap-1 rounded-md border border-pink-500/30 bg-pink-500/10 px-2 py-1 font-mono text-[10px] font-semibold text-pink-300 hover:bg-pink-500/20 lg:text-[10.5px]"
+              >
+                <FileCheck2 className="h-3.5 w-3.5" />
+                W{lastReview.week}
+                <span className="hidden lg:inline"> Review</span>
+              </button>
             )}
-          </button>
 
-          <button
-            onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}
-            className="flex items-center gap-1 rounded-md border border-slate-700/80 bg-slate-800/80 px-2 py-1 font-mono text-[11px] font-semibold text-slate-200 hover:bg-slate-700"
-            title="Cycle simulation speed"
-          >
-            <FastForward className="h-3 w-3 text-sky-400" />
-            {speed}x
-          </button>
+            <button
+              onClick={() => {
+                if (week >= TOTAL_WEEKS) {
+                  resetSimulation(scenarioId);
+                } else {
+                  setIsPlaying((p) => !p);
+                }
+              }}
+              className={`flex items-center gap-1 rounded-md bg-sky-500 font-semibold text-slate-950 transition hover:bg-sky-400 ${
+                isLandscapeMobile ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1 text-xs'
+              }`}
+            >
+              {isPlaying ? (
+                <>
+                  <Pause className="h-3 w-3 fill-current lg:h-3.5 lg:w-3.5" />
+                  <span className="hidden sm:inline">Pause</span>
+                </>
+              ) : (
+                <>
+                  <Play className="h-3 w-3 fill-current lg:h-3.5 lg:w-3.5" />
+                  <span className="hidden sm:inline">
+                    {week >= TOTAL_WEEKS ? 'Replay' : 'Play'}
+                  </span>
+                </>
+              )}
+            </button>
 
-          <button
-            onClick={() => resetSimulation(scenarioId)}
-            className="rounded-md border border-slate-800 bg-slate-900 p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
-            title="Reset simulation"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </button>
-        </div>
+            <button
+              onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}
+              className="flex items-center gap-1 rounded-md border border-slate-700/80 bg-slate-800/80 px-2 py-1 font-mono text-[10.5px] font-semibold text-slate-200 hover:bg-slate-700 lg:text-[11px]"
+              title="Cycle simulation speed"
+            >
+              <FastForward className="h-3 w-3 text-sky-400" />
+              {speed}x
+            </button>
+
+            <button
+              onClick={() => resetSimulation(scenarioId)}
+              className="rounded-md border border-slate-800 bg-slate-900 p-1 text-slate-400 hover:bg-slate-800 hover:text-white lg:p-1.5"
+              title="Reset simulation"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+
+            {isLandscapeMobile && (
+              <button
+                onClick={handleToggleFullscreenLandscape}
+                className="rounded-md border border-slate-800 bg-slate-900 p-1 text-sky-400 hover:bg-slate-800"
+                title="Toggle Fullscreen"
+              >
+                <Maximize2 className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        )}
       </header>
 
-      {/* Main 65% Left Canvas / 35% Right Feed Split */}
-      <main className="relative flex min-h-0 flex-1 overflow-hidden">
-        <section className="relative h-full w-[65%]">
+      {/* Main Split: 65/35 on Desktop, 62/38 on Mobile Landscape, Stacked 16:9 + Feed on Mobile Portrait */}
+      <main
+        className={`relative flex min-h-0 flex-1 overflow-hidden ${
+          isPortraitMobile ? 'flex-col' : 'flex-row'
+        }`}
+      >
+        <section
+          className={`relative shrink-0 ${
+            isPortraitMobile
+              ? 'h-[43dvh] min-h-[215px] w-full'
+              : isLandscapeMobile
+              ? 'h-full w-[62%]'
+              : 'h-full w-[65%]'
+          }`}
+        >
           <OrgCanvas
             employees={employees}
             arcs={arcs}
@@ -497,7 +659,15 @@ export function App() {
           />
         </section>
 
-        <section className="h-full w-[35%]">
+        <section
+          className={
+            isPortraitMobile
+              ? 'min-h-0 w-full flex-1'
+              : isLandscapeMobile
+              ? 'h-full w-[38%]'
+              : 'h-full w-[35%]'
+          }
+        >
           <RightPanel
             week={week}
             arrUsd={arrUsd}
@@ -509,6 +679,7 @@ export function App() {
             deals={deals}
             cost={cost}
             onSelectEmployee={setSelectedId}
+            compactMode={isCompactPanel}
           />
         </section>
 

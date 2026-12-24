@@ -589,11 +589,11 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
       </div>
 
       {/* Clean Docked Bottom Pixel Legend & Controls Bar */}
-      <div className="flex h-9 shrink-0 items-center justify-between border-t border-slate-800/90 bg-[#0b0f17] px-3">
-        <div className="flex items-center gap-1.5">
+      <div className="flex h-7 shrink-0 items-center justify-between gap-2 overflow-x-auto border-t border-slate-800/90 bg-[#0b0f17] px-2 no-scrollbar lg:h-9 lg:px-3">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             onClick={() => setXrayMode((v) => !v)}
-            className={`flex items-center gap-1.5 rounded px-2 py-0.5 text-[11px] font-medium transition ${
+            className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium transition lg:gap-1.5 lg:px-2 lg:text-[11px] ${
               xrayMode
                 ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40'
                 : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
@@ -606,7 +606,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
           <button
             onClick={() => setShowZoneLabels((v) => !v)}
-            className={`flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium transition ${
+            className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium transition lg:px-2 lg:text-[11px] ${
               showZoneLabels
                 ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/35'
                 : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
@@ -617,9 +617,9 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             <span>Zones</span>
           </button>
 
-          <div className="mx-1 h-3.5 w-px bg-slate-800" />
+          <div className="mx-1 hidden h-3.5 w-px bg-slate-800 xl:block" />
 
-          <div className="flex items-center gap-2 font-mono text-[10px] text-slate-300">
+          <div className="hidden items-center gap-2 font-mono text-[10px] text-slate-300 xl:flex">
             <span className="flex items-center gap-1">
               <span className="h-2 w-2 rounded-sm bg-emerald-400" />
               Output Bar
@@ -631,19 +631,19 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 font-mono text-[10px] text-slate-300">
+        <div className="flex shrink-0 items-center gap-2 font-mono text-[9.5px] text-slate-300 lg:gap-2.5 lg:text-[10px]">
           <span className="text-amber-300">$$ Deal</span>
-          <span className="text-rose-400">! Incident</span>
-          <span className="text-sky-300">? Question</span>
+          <span className="text-rose-400">! Alert</span>
+          <span className="hidden text-sky-300 sm:inline">? Ask</span>
           <span className="text-yellow-300">💡 Ship</span>
-          <span className="text-orange-300">☕ Break</span>
-          <span className="text-slate-400">· Click sprite</span>
+          <span className="hidden text-orange-300 md:inline">☕ Break</span>
+          <span className="hidden text-slate-400 xl:inline">· Click sprite</span>
         </div>
       </div>
 
       {/* Floating Employee X-Ray Inspector Card */}
       {selectedEmployee && (
-        <div className="pointer-events-auto absolute bottom-12 left-3 w-80 rounded-xl border border-slate-700/90 bg-[#0e131f]/95 p-3.5 shadow-2xl backdrop-blur-xl">
+        <div className="pointer-events-auto absolute bottom-9 left-2 z-20 max-h-[calc(100%-3rem)] w-[calc(100%-1rem)] max-w-80 overflow-y-auto rounded-xl border border-slate-700/90 bg-[#0e131f]/95 p-3 shadow-2xl backdrop-blur-xl lg:bottom-12 lg:left-3 lg:p-3.5">
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
