@@ -61,6 +61,15 @@ export interface CatalystCard {
   ripple: string;
 }
 
+export interface SimClock {
+  /** 1..24 */
+  week: number;
+  /** 0=MON, 1=TUE, 2=WED, 3=THU, 4=FRI, 5=SAT, 6=SUN */
+  dayIndex: number;
+  /** Continuous 0..24 hour of day */
+  hour: number;
+}
+
 export interface AgentTurn {
   employee_id: string;
   action:
@@ -71,7 +80,9 @@ export interface AgentTurn {
     | 'escalate'
     | 'mentor'
     | 'coast'
-    | 'rescue_prod';
+    | 'rescue_prod'
+    | 'stay_late'
+    | 'sick_ooo';
   channel: SlackChannel;
   message: string;
   target_id: string;
@@ -79,6 +90,9 @@ export interface AgentTurn {
   visibility_delta: number;
   output_delta: number;
   deal_delta: number;
+  /** Optional scheduled day (0..6) & hour (0..24) within the week so actions match time-of-day */
+  preferred_day?: number;
+  preferred_hour?: number;
 }
 
 export interface SlackMessage {
@@ -161,7 +175,15 @@ export interface MessageArc {
   toId: string;
   channel: SlackChannel;
   action: AgentTurn['action'];
+  message: string;
   createdAt: number;
   durationMs: number;
   label?: string;
+}
+
+export interface OfficePresenceCounts {
+  inOffice: number;
+  workingLate: number;
+  sick: number;
+  atHome: number;
 }

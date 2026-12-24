@@ -1,5 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CatalystCard, Employee, MessageArc } from '../types';
+import {
+  CatalystCard,
+  Employee,
+  MessageArc,
+  OfficePresenceCounts,
+  ScenarioId,
+  SimClock,
+} from '../types';
 import { Eye, EyeOff, Flame, MapPin, X } from 'lucide-react';
 import {
   CharacterSpriteSet,
@@ -22,7 +29,8 @@ interface OrgCanvasProps {
   arcs: MessageArc[];
   selectedId: string | null;
   onSelectEmployee: (id: string | null) => void;
-  week: number;
+  simClock: SimClock;
+  scenarioId: ScenarioId;
   isPlaying: boolean;
   speed: 1 | 2 | 4;
   scenarioLabel: string;
@@ -52,12 +60,66 @@ function pickCharacterSprite(
   return set.frontIdle;
 }
 
+/**
+ * Computes smooth atmospheric Day/Night tint and night intensity [0..1]
+ * from continuous hour [0..24].
+ */
+function getDayNightLighting(hour: number): {
+  tintColor: string;
+  nightFactor: number;
+} {
+  // Deep night: 21:00 -> 5:00
+  if (hour >= 21.0 || hour < 5.0) {
+    return { tintColor: 'rgba(11, 18, 46, 0.54)', nightFactor: 1.0 };
+  }
+  // Dawn transition: 5:00 -> 8:00
+  if (hour >= 5.0 && hour < 8.0) {
+    const t = (hour - 5.0) / 3.0; // 0..1
+    if (t < 0.5) {
+      const k = t * 2;
+      const r = Math.round(11 + k * (225 - 11));
+      const g = Math.round(18 + k * (135 - 18));
+      const b = Math.round(46 + k * (92 - 46));
+      const a = 0.54 - k * 0.34;
+      return { tintColor: `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`, nightFactor: 1 - k * 0.65 };
+    } else {
+      const k = (t - 0.5) * 2;
+      const a = 0.20 * (1 - k);
+      return {
+        tintColor: `rgba(255, 195, 128, ${a.toFixed(3)})`,
+        nightFactor: Math.max(0, 0.35 * (1 - k)),
+      };
+    }
+  }
+  // Crisp sunlit daylight: 8:00 -> 17:00
+  if (hour >= 8.0 && hour < 17.0) {
+    return { tintColor: 'rgba(0, 0, 0, 0)', nightFactor: 0 };
+  }
+  // Golden Hour sunset: 17:00 -> 19:00
+  if (hour >= 17.0 && hour < 19.0) {
+    const k = (hour - 17.0) / 2.0; // 0..1
+    const r = Math.round(255 - k * (255 - 185));
+    const g = Math.round(160 - k * (160 - 82));
+    const b = Math.round(92 + k * (120 - 92));
+    const a = 0.04 + k * 0.24;
+    return { tintColor: `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`, nightFactor: k * 0.45 };
+  }
+  // Twilight -> Cozy Night: 19:00 -> 21:00
+  const k = (hour - 19.0) / 2.0; // 0..1
+  const r = Math.round(185 - k * (185 - 11));
+  const g = Math.round(82 - k * (82 - 18));
+  const b = Math.round(120 - k * (120 - 46));
+  const a = 0.28 + k * 0.26;
+  return { tintColor: `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`, nightFactor: 0.45 + k * 0.55 };
+}
+
 export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   employees,
   arcs,
   selectedId,
   onSelectEmployee,
-  week,
+  simClock,
+  scenarioId,
   isPlaying,
   speed,
   activeCatalyst,
@@ -68,10 +130,19 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   const [showZoneLabels, setShowZoneLabels] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [atlasLoaded, setAtlasLoaded] = useState(false);
+  const [presence, setPresence] = useState<OfficePresenceCounts>({
+    inOffice: 25,
+    workingLate: 0,
+    sick: 0,
+    atHome: 0,
+  });
 
   const employeesRef = useRef(employees);
   const arcsRef = useRef(arcs);
-  const weekRef = useRef(week);
+  const clockRef = useRef(simClock);
+  const scenarioRef = useRef(scenarioId);
+  const playingRef = useRef(isPlaying);
+  const speedRef = useRef(speed);
   const selectedRef = useRef(selectedId);
   const hoveredRef = useRef(hoveredId);
   const xrayRef = useRef(xrayMode);
@@ -83,7 +154,10 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
   employeesRef.current = employees;
   arcsRef.current = arcs;
-  weekRef.current = week;
+  clockRef.current = simClock;
+  scenarioRef.current = scenarioId;
+  playingRef.current = isPlaying;
+  speedRef.current = speed;
   selectedRef.current = selectedId;
   hoveredRef.current = hoveredId;
   xrayRef.current = xrayMode;
@@ -116,6 +190,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
     let animId = 0;
     let lastMs = performance.now();
+    let lastPresenceSyncMs = 0;
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
@@ -142,9 +217,33 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
       const emps = employeesRef.current;
       const activeArcs = arcsRef.current;
+      const curClock = clockRef.current;
 
-      syncWorldWithSimulation(world, emps, activeArcs, weekRef.current, nowMs);
-      stepOfficeWorld(world, emps, dtSec, nowMs);
+      syncWorldWithSimulation(
+        world,
+        emps,
+        activeArcs,
+        curClock,
+        scenarioRef.current,
+        nowMs
+      );
+      if (playingRef.current) {
+        stepOfficeWorld(world, emps, curClock, speedRef.current, dtSec, nowMs);
+      }
+
+      // Sync React HUD presence counts cleanly ~4 times/sec
+      if (nowMs - lastPresenceSyncMs > 260) {
+        lastPresenceSyncMs = nowMs;
+        const p = world.presenceCounts;
+        setPresence((prev) =>
+          prev.inOffice === p.inOffice &&
+          prev.workingLate === p.workingLate &&
+          prev.sick === p.sick &&
+          prev.atHome === p.atHome
+            ? prev
+            : { ...p }
+        );
+      }
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cw = canvas.width;
@@ -166,7 +265,6 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         return;
       }
 
-      // Fit 16:9 office-bg.png cleanly inside canvas (preserve aspect ratio, zero distortion)
       const bgW = atlas.officeBg.naturalWidth || 2000;
       const bgH = atlas.officeBg.naturalHeight || 1125;
       const scale = Math.min(cw / bgW, ch / bgH);
@@ -182,10 +280,9 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         h: drawH / dpr,
       };
 
-      // 1. Draw office-bg.png directly (no procedural floor/wall/furniture drawing)
+      // 1. Draw office-bg.png directly
       ctx.drawImage(atlas.officeBg, ox, oy, drawW, drawH);
 
-      // Build Y-sorted entity list (25 employees + DoorDash Courier + Office Dog)
       type Renderable = { sortY: number; draw: () => void };
       const entities: Renderable[] = [];
       const emotesToDraw: Array<{
@@ -193,9 +290,10 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         topY: number;
         sprite: HTMLCanvasElement;
         seed: number;
+        slackChannel?: string | null;
       }> = [];
+      const activeDeskLights: Array<{ x: number; y: number; radius: number; warm: boolean }> = [];
 
-      // Character visual height ~10.8% of map height (proportioned 1:1 to office-bg chairs & desks)
       const charTargetH = drawH * 0.108;
 
       const drawSoftShadow = (sx: number, sy: number, rx: number, ry: number) => {
@@ -207,10 +305,17 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         ctx.restore();
       };
 
-      // 2. Employees
+      // 2. Visible Employees (skipping off_site, sick_ooo, and departed_company)
       for (const emp of emps) {
         const ag = world.agents.get(emp.id);
-        if (!ag || ag.hasLeftBuilding) continue;
+        if (
+          !ag ||
+          ag.presence === 'off_site' ||
+          ag.presence === 'sick_ooo' ||
+          ag.presence === 'departed_company'
+        ) {
+          continue;
+        }
 
         const idNum = parseInt(emp.id.slice(1), 10) || 1;
         const sprites2Row = SPRITES2_ROLE_MAP[emp.id];
@@ -235,22 +340,70 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         const aspect = sprite.width / Math.max(1, sprite.height);
         const sh = charTargetH;
         const sw = sh * aspect;
+
+        // Subtle typing bob when working/staying late at desk, or walk bob when moving
+        const isTypingAtDesk =
+          !ag.isMoving &&
+          (ag.activity === 'working' || ag.activity === 'staying_late');
         const walkBob = ag.isMoving
           ? Math.abs(Math.sin(timeSec * 11 + idNum)) * (drawH * 0.006)
+          : isTypingAtDesk
+          ? Math.sin(timeSec * 8 + idNum * 2.1) > 0.65
+            ? drawH * 0.0022
+            : 0
           : 0;
+
         const drawX = Math.round(sx - sw / 2);
         const drawY = Math.round(sy - sh - walkBob);
 
         const isSelected = selectedRef.current === emp.id;
         const isHovered = hoveredRef.current === emp.id;
+        const isSlackActive = nowMs < ag.slackPulseUntil;
         const behindDesk = !ag.isMoving && ag.seatedBehindFurniture;
+
+        // Register warm monitor/desk glow pool for evening & night crunch!
+        if (!ag.isMoving && (ag.activity === 'working' || ag.activity === 'staying_late' || ag.activity === 'sales_call' || ag.activity === 'meeting')) {
+          activeDeskLights.push({
+            x: sx,
+            y: sy - sh * 0.45,
+            radius: drawH * 0.11,
+            warm: ag.activity !== 'working' && ag.activity !== 'staying_late',
+          });
+        }
 
         entities.push({
           sortY: sy,
           draw: () => {
-            // Soft ground shadow under feet (skip when legs are tucked behind a desk/table)
             if (!behindDesk) {
               drawSoftShadow(sx, sy - drawH * 0.003, sw * 0.36, drawH * 0.012);
+            }
+
+            // Live Slack Activity pulse ring on sprite when they just posted in Slack!
+            if (isSlackActive) {
+              const pulse = 0.5 + 0.5 * Math.sin(timeSec * 10);
+              ctx.save();
+              ctx.strokeStyle =
+                ag.slackChannel === '#sales'
+                  ? `rgba(52, 211, 153, ${0.55 + pulse * 0.4})`
+                  : ag.slackChannel === '#eng'
+                  ? `rgba(167, 139, 250, ${0.55 + pulse * 0.4})`
+                  : ag.slackChannel === '#watercooler'
+                  ? `rgba(251, 146, 60, ${0.55 + pulse * 0.4})`
+                  : `rgba(56, 189, 248, ${0.55 + pulse * 0.4})`;
+              ctx.lineWidth = Math.max(1.5, 2 * dpr);
+              const ringY = behindDesk ? drawY + sh * 0.65 : sy - drawH * 0.002;
+              ctx.beginPath();
+              ctx.ellipse(
+                sx,
+                ringY,
+                sw * (0.46 + pulse * 0.12),
+                drawH * (0.016 + pulse * 0.004),
+                0,
+                0,
+                Math.PI * 2
+              );
+              ctx.stroke();
+              ctx.restore();
             }
 
             // Subtle selection / hover foot ring
@@ -266,12 +419,8 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             }
 
             ctx.save();
-            if ((emp.status === 'fired' || emp.status === 'quit') && !ag.isMoving) {
-              ctx.globalAlpha = 0.5;
-            }
             ctx.imageSmoothingEnabled = false;
             if (behindDesk) {
-              // Draw upper body cleanly tucked behind monitor/table edge
               const clipRatio = 0.66;
               const srcH = Math.round(sprite.height * clipRatio);
               const dstH = Math.round(sh * clipRatio);
@@ -292,7 +441,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             }
             ctx.restore();
 
-            // Subtle X-Ray Output/Morale micro-bar beneath feet (or neatly under chest if seated behind desk)
+            // Subtle X-Ray Output/Morale micro-bar beneath feet
             if (xrayRef.current && emp.status !== 'fired' && emp.status !== 'quit') {
               const barW = Math.max(18, Math.round(sw * 0.72));
               const barH = Math.max(3, Math.round(3 * dpr));
@@ -315,7 +464,6 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
                 Math.max(2, Math.round((emp.output / 100) * barW)),
                 barH
               );
-              // Tiny pink dot on right end when Slack Visibility >> Actual Output
               if (emp.visibility - emp.output >= 22) {
                 ctx.fillStyle = '#F472B6';
                 ctx.fillRect(bx + barW - barH, by, barH, barH);
@@ -347,9 +495,9 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
               ctx.fillText(label, sx, by + th / 2);
             }
 
-            // Clean Name/Role tooltip on hover or selection
+            // Clean Name/Activity tooltip on hover or selection
             if (isHovered || isSelected) {
-              const tag = `${emp.name.split(' ')[0]} · ${emp.role}`;
+              const tag = `${emp.name.split(' ')[0]} · ${ag.lifeStatus}`;
               ctx.font = `600 ${Math.round(9.5 * dpr)}px Inter, system-ui, sans-serif`;
               const tw = Math.ceil(ctx.measureText(tag).width) + Math.round(10 * dpr);
               const th = Math.round(16 * dpr);
@@ -374,11 +522,12 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             topY: drawY,
             sprite: atlas.emotes[ag.emote],
             seed: idNum,
+            slackChannel: isSlackActive ? ag.slackChannel : null,
           });
         }
       }
 
-      // 3. DoorDash Courier (alternates sprites.png and sprites-2.png couriers)
+      // 3. DoorDash Courier
       if (world.courier.active) {
         const dd = world.courier;
         const courierSet = dd.variant === 1 ? atlas.courier2 : atlas.courier;
@@ -421,7 +570,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         }
       }
 
-      // 4. Office Dog (sprites.png Row 4 col 4 standing, col 5 sleeping) in Bottom-Right Lounge
+      // 4. Office Dog
       {
         const dog = world.dog;
         const dogSprite = dog.sleeping
@@ -454,7 +603,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         });
       }
 
-      // 5. Orange Tabby Office Cat (sprites-2.png Row 4 col 3 standing/walking, col 4 curled sleeping)
+      // 5. Orange Tabby Office Cat
       {
         const cat = world.cat;
         const catSprite = cat.sleeping
@@ -487,13 +636,70 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         });
       }
 
-      // Y-sort all sprites by their bottom ground foot coordinate
       entities.sort((a, b) => a.sortY - b.sortY);
       for (const ent of entities) {
         ent.draw();
       }
 
-      // 5. Draw Row 5 Pixel Emote Bubbles cleanly above character heads
+      // 6. Dynamic Day / Night Atmospheric Lighting + Warm Late-Night Desk/Vending Glows!
+      const { tintColor, nightFactor } = getDayNightLighting(curClock.hour);
+      if (tintColor !== 'rgba(0, 0, 0, 0)') {
+        ctx.save();
+        ctx.fillStyle = tintColor;
+        ctx.fillRect(ox, oy, drawW, drawH);
+
+        // Warm glowing monitor pools & office ambient lamps during Dusk & Night
+        if (nightFactor > 0.15) {
+          ctx.globalCompositeOperation = 'lighter';
+
+          // Always-on ambient fixtures: Vending Machine (0.96, 0.27) & Espresso Bar (0.87, 0.28)
+          const ambientFixtures = [
+            { x: ox + 0.96 * drawW, y: oy + 0.27 * drawH, r: drawH * 0.13, col: `rgba(114, 228, 232, ${(0.22 * nightFactor).toFixed(3)})` },
+            { x: ox + 0.87 * drawW, y: oy + 0.30 * drawH, r: drawH * 0.16, col: `rgba(255, 200, 120, ${(0.18 * nightFactor).toFixed(3)})` },
+          ];
+          for (const f of ambientFixtures) {
+            const grad = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r);
+            grad.addColorStop(0, f.col);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Active night-owl employee desk glows (cyan monitor glow or warm room lamp!)
+          for (const light of activeDeskLights) {
+            const grad = ctx.createRadialGradient(
+              light.x,
+              light.y,
+              2,
+              light.x,
+              light.y,
+              light.radius * 1.3
+            );
+            grad.addColorStop(
+              0,
+              light.warm
+                ? `rgba(255, 214, 140, ${(0.44 * nightFactor).toFixed(3)})`
+                : `rgba(114, 232, 245, ${(0.42 * nightFactor).toFixed(3)})`
+            );
+            grad.addColorStop(
+              0.5,
+              light.warm
+                ? `rgba(255, 190, 105, ${(0.18 * nightFactor).toFixed(3)})`
+                : `rgba(80, 190, 230, ${(0.16 * nightFactor).toFixed(3)})`
+            );
+            grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(light.x, light.y, light.radius * 1.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 7. Draw Row 5 Pixel Emote Bubbles ABOVE lighting so emotes stay bright & readable at night!
       const emoteH = drawH * 0.056;
       for (const em of emotesToDraw) {
         const ew = emoteH * (em.sprite.width / Math.max(1, em.sprite.height));
@@ -508,7 +714,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         );
       }
 
-      // 6. Optional high-DPI zone overlay pills when Zones toggle is active
+      // 8. Optional high-DPI zone overlay pills
       if (labelsRef.current) {
         ctx.font = `700 ${Math.round(9.5 * dpr)}px ui-monospace, SFMono-Regular, monospace`;
         ctx.textAlign = 'left';
@@ -554,7 +760,14 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
     for (const emp of employees) {
       const ag = world.agents.get(emp.id);
-      if (!ag || ag.hasLeftBuilding) continue;
+      if (
+        !ag ||
+        ag.presence === 'off_site' ||
+        ag.presence === 'sick_ooo' ||
+        ag.presence === 'departed_company'
+      ) {
+        continue;
+      }
       const sx = ox + ag.x * dw;
       const sy = oy + ag.y * dh - dh * 0.052;
       const dist = Math.hypot(mx - sx, my - sy);
@@ -566,6 +779,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   };
 
   const selectedEmployee = employees.find((e) => e.id === selectedId) ?? null;
+  const selectedAgent = selectedId ? worldRef.current?.agents.get(selectedId) ?? null : null;
 
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#121720]">
@@ -578,7 +792,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
           <div className="flex min-w-0 items-center gap-2">
             <Flame className="h-3.5 w-3.5 shrink-0 text-amber-400" />
             <span className="shrink-0 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-amber-300">
-              W{week} · {activeCatalyst.deck}
+              W{simClock.week} · {activeCatalyst.deck}
             </span>
             <span className="truncate font-medium text-slate-100">{activeCatalyst.title}</span>
           </div>
@@ -601,7 +815,10 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             onSelectEmployee(hit === selectedId ? null : hit);
           }}
         />
-        <PixelCalendarClock week={week} isPlaying={isPlaying} speed={speed} />
+        <PixelCalendarClock
+          simClock={simClock}
+          workingLateCount={presence.workingLate}
+        />
         {!atlasLoaded && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-xs text-slate-400">
             Loading office-bg.png &amp; sprites.png...
@@ -609,7 +826,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         )}
       </div>
 
-      {/* Clean Docked Bottom Pixel Legend & Controls Bar */}
+      {/* Clean Docked Bottom Pixel Legend & Live Presence Bar */}
       <div className="flex h-7 shrink-0 items-center justify-between gap-2 overflow-x-auto border-t border-slate-800/90 bg-[#0b0f17] px-2 no-scrollbar lg:h-9 lg:px-3">
         <div className="flex shrink-0 items-center gap-1.5">
           <button
@@ -638,16 +855,25 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             <span>Zones</span>
           </button>
 
-          <div className="mx-1 hidden h-3.5 w-px bg-slate-800 xl:block" />
+          <div className="mx-1 h-3.5 w-px bg-slate-800" />
 
-          <div className="hidden items-center gap-2 font-mono text-[10px] text-slate-300 xl:flex">
-            <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-sm bg-emerald-400" />
-              Output Bar
+          {/* Live Human Presence Ticker */}
+          <div className="flex items-center gap-2 font-mono text-[9.5px] lg:text-[10px]">
+            <span className="text-emerald-400">
+              {presence.inOffice} IN OFFICE
             </span>
-            <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-sm bg-pink-400" />
-              Optics Pip
+            {presence.workingLate > 0 && (
+              <span className="text-amber-300">
+                {presence.workingLate} LATE
+              </span>
+            )}
+            {presence.sick > 0 && (
+              <span className="text-rose-400">
+                {presence.sick} SICK
+              </span>
+            )}
+            <span className="hidden text-slate-400 sm:inline">
+              {presence.atHome} HOME
             </span>
           </div>
         </div>
@@ -658,7 +884,6 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
           <span className="hidden text-sky-300 sm:inline">? Ask</span>
           <span className="text-yellow-300">💡 Ship</span>
           <span className="hidden text-orange-300 md:inline">☕ Break</span>
-          <span className="hidden text-slate-400 xl:inline">· Click sprite</span>
         </div>
       </div>
 
@@ -689,6 +914,21 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
               {selectedEmployee.archetype}
             </span>
+            {selectedAgent && (
+              <span
+                className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                  selectedAgent.presence === 'sick_ooo'
+                    ? 'bg-rose-500/20 text-rose-300'
+                    : selectedAgent.activity === 'staying_late'
+                    ? 'bg-amber-500/20 text-amber-300'
+                    : selectedAgent.presence === 'off_site'
+                    ? 'bg-slate-700/80 text-slate-300'
+                    : 'bg-sky-500/15 text-sky-300'
+                }`}
+              >
+                {selectedAgent.lifeStatus}
+              </span>
+            )}
             {selectedEmployee.status !== 'active' && (
               <span
                 className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
@@ -777,7 +1017,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
           {selectedEmployee.recentLogs.length > 0 && (
             <div className="mt-2.5 border-t border-slate-800 pt-2">
               <div className="mb-1 font-mono text-[9px] uppercase tracking-wider text-slate-500">
-                Recent Activity (W{week})
+                Recent Activity (W{simClock.week})
               </div>
               <div className="space-y-1">
                 {selectedEmployee.recentLogs.slice(0, 2).map((log, i) => (

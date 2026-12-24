@@ -42,6 +42,8 @@ export const TURN_RESPONSE_SCHEMA = {
               'mentor',
               'coast',
               'rescue_prod',
+              'stay_late',
+              'sick_ooo',
             ],
           },
           channel: {

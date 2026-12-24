@@ -206,8 +206,8 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                       >
                         {m.channel}
                       </span>
-                      <span className="font-mono text-[9px] text-slate-500">
-                        W{m.week}
+                      <span className="font-mono text-[8.5px] text-slate-400">
+                        {m.timestamp}
                       </span>
                     </div>
                   </div>

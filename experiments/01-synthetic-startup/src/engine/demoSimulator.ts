@@ -274,13 +274,13 @@ export function generateDemoWeekTurns(
     });
   }
 
-  // --- 4. Fill remaining slots up to 8 using each active employee's OWN Bank 2 role idioms ---
+  // --- 4. Fill remaining slots up to 7 using each active employee's OWN Bank 2 role idioms ---
   const remainingActive = active
     .filter((e) => !usedActorsThisWeek.has(e.id))
     .sort(() => rng() - 0.5);
 
   for (const emp of remainingActive) {
-    if (turns.length >= 8) break;
+    if (turns.length >= 7) break;
     const roleKey = getRoleKeyForEmployee(emp.id);
     const idioms = DIALOGUE_CORPUS.bank2RoleIdioms[roleKey] ?? [];
     const unusedIdioms = idioms.filter((m) => !usedMessages.has(clampMsg(m)));
@@ -314,8 +314,193 @@ export function generateDemoWeekTurns(
     });
   }
 
+  // --- 5. Realistic Human Life Turns: 1 Sick Day (OOO) + 1 Late-Night Crunch per week ---
+  const sickCandidates = active
+    .filter((e) => !usedActorsThisWeek.has(e.id) && e.id !== 'e01')
+    .sort((a, b) => a.morale - b.morale);
+  if (sickCandidates.length > 0) {
+    const sickEmp = sickCandidates[0];
+    usedActorsThisWeek.add(sickEmp.id);
+    const pick = SICK_OOO_TEMPLATES[(week + sickEmp.id.charCodeAt(1)) % SICK_OOO_TEMPLATES.length];
+    turns.push({
+      employee_id: sickEmp.id,
+      action: 'sick_ooo',
+      channel: pick.channel,
+      message: pick.msg,
+      target_id: 'e01',
+      morale_delta: pick.mor,
+      visibility_delta: pick.vis,
+      output_delta: pick.out,
+      deal_delta: 0,
+    });
+  }
+
+  const lateCandidates = active
+    .filter(
+      (e) =>
+        !usedActorsThisWeek.has(e.id) &&
+        (e.archetype === 'Quiet 10x Builder' ||
+          e.archetype === 'Burnout Risk' ||
+          e.archetype === 'Closer' ||
+          e.archetype === 'Executive')
+    )
+    .sort(() => rng() - 0.5);
+  const lateEmp = lateCandidates[0] ?? active.find((e) => !usedActorsThisWeek.has(e.id));
+  if (lateEmp) {
+    usedActorsThisWeek.add(lateEmp.id);
+    const pick =
+      STAY_LATE_TEMPLATES[(week + lateEmp.id.charCodeAt(2)) % STAY_LATE_TEMPLATES.length];
+    turns.push({
+      employee_id: lateEmp.id,
+      action: 'stay_late',
+      channel: pick.channel,
+      message: pick.msg,
+      target_id: pickTarget(lateEmp.id, lateEmp.allies[0] ?? lateEmp.rivals[0]),
+      morale_delta: pick.mor,
+      visibility_delta: pick.vis,
+      output_delta: pick.out,
+      deal_delta: pick.deal,
+    });
+  }
+
   const promptTokens = 2450 + active.length * 42;
   const outputTokens = turns.length * 98;
 
-  return { turns, promptTokens, outputTokens };
+  return { turns: assignRealisticSchedule(turns, week), promptTokens, outputTokens };
 }
+
+const STAY_LATE_TEMPLATES: Array<{
+  channel: SlackChannel;
+  msg: string;
+  out: number;
+  vis: number;
+  mor: number;
+  deal: number;
+}> = [
+  {
+    channel: '#eng',
+    msg: 'Still in the office at 10:15 PM rewriting the GPU batch scheduler before tomorrow’s enterprise pilot.',
+    out: 7,
+    vis: 1,
+    mor: -5,
+    deal: 25000,
+  },
+  {
+    channel: '#sales',
+    msg: 'Late-night 9:40 PM security questionnaire marathon — enterprise procurement is unblocked for morning.',
+    out: 6,
+    vis: 2,
+    mor: -4,
+    deal: 40000,
+  },
+  {
+    channel: '#eng',
+    msg: '11:05 PM desk glow check-in: patched the streaming token race condition while the floor is empty.',
+    out: 7,
+    vis: 1,
+    mor: -6,
+    deal: 15000,
+  },
+  {
+    channel: '#general',
+    msg: 'Burning midnight oil polishing the Series B board deck & customer metrics. Coffee #4 ☕',
+    out: 5,
+    vis: 4,
+    mor: -3,
+    deal: 20000,
+  },
+];
+
+const SICK_OOO_TEMPLATES: Array<{
+  channel: SlackChannel;
+  msg: string;
+  out: number;
+  vis: number;
+  mor: number;
+}> = [
+  {
+    channel: '#general',
+    msg: 'Woke up with a fever — taking a sick day OOO to recover 🤒 Handed off urgent PRs to the team.',
+    out: -2,
+    vis: -1,
+    mor: 6,
+  },
+  {
+    channel: '#general',
+    msg: 'Out sick today with a brutal cold 🤧 Will be offline resting and back at my desk tomorrow.',
+    out: -2,
+    vis: -1,
+    mor: 6,
+  },
+  {
+    channel: '#watercooler',
+    msg: 'Migraine hit hard this morning — logging off for a sick day. Catch everyone tomorrow!',
+    out: -1,
+    vis: 0,
+    mor: 5,
+  },
+];
+
+/** Assign realistic time-of-day windows based on each action's human context */
+export function assignRealisticSchedule(
+  turns: AgentTurn[],
+  week: number
+): AgentTurn[] {
+  const slots = turns.map((turn, idx) => {
+    let day = idx % 5; // MON..FRI default
+    let hour = 10 + ((idx * 1.7) % 6.5);
+
+    switch (turn.action) {
+      case 'sick_ooo':
+        day = (week + idx) % 4; // MON..THU morning sick callout
+        hour = 8.25 + (idx % 3) * 0.35; // 8:15 - 9:00 AM
+        break;
+      case 'stay_late':
+        day = 1 + ((week + idx) % 4); // TUE..FRI late night
+        hour = 20.25 + ((idx * 0.7) % 2.5); // 8:15 PM - 10:45 PM
+        break;
+      case 'rescue_prod':
+        day = (idx + week) % 6; // Can happen late weekday OR Saturday!
+        hour = day === 5 ? 13.5 : 19.75 + (idx % 3) * 0.75; // 7:45 PM - 9:15 PM
+        break;
+      case 'gossip':
+      case 'coast':
+        day = idx % 5;
+        hour = 12.25 + (idx % 4) * 0.5; // Lunch / afternoon watercooler
+        break;
+      case 'close_deal':
+        day = 1 + (idx % 4);
+        hour = 14.0 + (idx % 4) * 0.75; // 2:00 PM - 4:30 PM calls
+        break;
+      case 'escalate':
+        day = idx % 5;
+        hour = 10.25 + (idx % 3) * 0.5; // Morning exec standup
+        break;
+      case 'slack_theater':
+        day = idx % 5;
+        hour = 15.5 + (idx % 3) * 0.75; // Late afternoon Loom / hype
+        break;
+      case 'ship':
+      case 'mentor':
+      default:
+        day = idx % 5;
+        hour = 10.5 + ((idx * 1.3) % 5.5); // Core working hours
+        break;
+    }
+
+    return {
+      ...turn,
+      preferred_day: turn.preferred_day ?? day,
+      preferred_hour: turn.preferred_hour ?? Number(hour.toFixed(2)),
+    };
+  });
+
+  // Sort chronologically across the week so the live clock fires each turn right on time!
+  return slots.sort(
+    (a, b) =>
+      (a.preferred_day ?? 0) * 24 +
+      (a.preferred_hour ?? 9) -
+      ((b.preferred_day ?? 0) * 24 + (b.preferred_hour ?? 9))
+  );
+}
+

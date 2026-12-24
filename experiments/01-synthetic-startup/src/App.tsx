@@ -6,6 +6,7 @@ import {
   ExecReviewReport,
   MessageArc,
   ScenarioId,
+  SimClock,
   SimulationCost,
   SlackMessage,
 } from './types';
@@ -15,13 +16,17 @@ import {
   SCENARIOS,
 } from './data/roster';
 import { getCatalystForWeek } from './data/catalysts';
-import { generateDemoWeekTurns } from './engine/demoSimulator';
+import {
+  assignRealisticSchedule,
+  generateDemoWeekTurns,
+} from './engine/demoSimulator';
 import { runExecReview } from './engine/reviewEngine';
 import { estimateTurnCostUsd, MODEL_ID } from './engine/cost';
 import { OrgCanvas } from './components/OrgCanvas';
 import { RightPanel } from './components/RightPanel';
 import { ReviewOverlay } from './components/ReviewOverlay';
 import { RotateOverlay } from './components/RotateOverlay';
+import { formatSimTimestamp } from './components/PixelCalendarClock';
 import {
   FastForward,
   FileCheck2,
@@ -35,6 +40,7 @@ import {
 const INITIAL_ARR = 4_200_000;
 const INITIAL_RUNWAY = 18.5;
 const TOTAL_WEEKS = 24;
+const INITIAL_CLOCK: SimClock = { week: 1, dayIndex: 0, hour: 9.15 };
 
 function clamp(n: number, min: number, max: number) {
   return Math.max(min, Math.min(max, n));
@@ -42,7 +48,7 @@ function clamp(n: number, min: number, max: number) {
 
 export function App() {
   const [scenarioId, setScenarioId] = useState<ScenarioId>('baseline');
-  const [week, setWeek] = useState(0);
+  const [simClock, setSimClock] = useState<SimClock>(INITIAL_CLOCK);
   const [isPlaying, setIsPlaying] = useState(true);
   const [speed, setSpeed] = useState<1 | 2 | 4>(1);
   const [employees, setEmployees] = useState<Employee[]>(() => createInitialEmployees());
@@ -82,33 +88,40 @@ export function App() {
     modelName: MODEL_ID,
   });
 
-  // Refs for clean async timers without stale closures
+  // Refs for smooth 60fps continuous simulation clock without stale closures
   const employeesRef = useRef(employees);
   const dealsRef = useRef(deals);
   const messagesRef = useRef(messages);
   const arrRef = useRef(arrUsd);
   const runwayRef = useRef(runwayMonths);
-  const weekRef = useRef(week);
+  const clockRef = useRef<SimClock>(INITIAL_CLOCK);
   const scenarioRef = useRef(scenarioId);
   const isPlayingRef = useRef(isPlaying);
   const speedRef = useRef(speed);
   const hasLiveKeyRef = useRef(hasLiveKey);
   const lastWeekActorsRef = useRef<string[]>([]);
+  const lastReviewRef = useRef<ExecReviewReport | null>(lastReview);
+  const costModelRef = useRef(cost.modelName);
   const runGenerationRef = useRef(0);
-  const isTickRunningRef = useRef(false);
+
+  // Queue of scheduled weekly turns waiting to fire at their exact day/hour
+  const pendingTurnsRef = useRef<AgentTurn[]>([]);
+  const loadedWeekRef = useRef(0);
+  const fetchingWeekRef = useRef(0);
+  const reviewedWeeksRef = useRef<Set<number>>(new Set());
 
   employeesRef.current = employees;
   dealsRef.current = deals;
   messagesRef.current = messages;
   arrRef.current = arrUsd;
   runwayRef.current = runwayMonths;
-  weekRef.current = week;
   scenarioRef.current = scenarioId;
   isPlayingRef.current = isPlaying;
   speedRef.current = speed;
   hasLiveKeyRef.current = hasLiveKey;
+  lastReviewRef.current = lastReview;
+  costModelRef.current = cost.modelName;
 
-  // Check if GEMINI_API_KEY is available on the dev server
   useEffect(() => {
     fetch('/api/status')
       .then((r) => r.json())
@@ -126,173 +139,144 @@ export function App() {
       });
   }, []);
 
-  const resetSimulation = useCallback((nextScenario: ScenarioId) => {
-    runGenerationRef.current += 1;
-    isTickRunningRef.current = false;
-    lastWeekActorsRef.current = [];
-    setScenarioId(nextScenario);
-    scenarioRef.current = nextScenario;
-    setWeek(0);
-    weekRef.current = 0;
-    const freshEmps = createInitialEmployees();
-    setEmployees(freshEmps);
-    employeesRef.current = freshEmps;
-    setDeals(createInitialDeals());
-    setMessages([]);
-    setArcs([]);
-    setArrUsd(INITIAL_ARR);
-    arrRef.current = INITIAL_ARR;
-    setRunwayMonths(INITIAL_RUNWAY);
-    runwayRef.current = INITIAL_RUNWAY;
-    setSelectedId(null);
-    setActiveReview(null);
-    setLastReview(null);
-    setCost((prev) => ({
-      ...prev,
-      promptTokens: 0,
-      outputTokens: 0,
-      estimatedUsd: 0,
-      apiCalls: 0,
-    }));
-    setIsPlaying(true);
-    isPlayingRef.current = true;
-  }, []);
+  const applySingleTurn = useCallback(
+    (turn: AgentTurn, clockSnap: SimClock) => {
+      const now = performance.now();
+      const emps = employeesRef.current;
+      const sender = emps.find((e) => e.id === turn.employee_id);
+      if (!sender || sender.status === 'fired' || sender.status === 'quit') return;
 
-  const applySingleTurn = useCallback((turn: AgentTurn, currentWeek: number) => {
-    const now = performance.now();
-    const emps = employeesRef.current;
-    const sender = emps.find((e) => e.id === turn.employee_id);
-    if (!sender || sender.status === 'fired' || sender.status === 'quit') return;
+      const target =
+        emps.find((e) => e.id === turn.target_id && e.id !== sender.id) ??
+        emps.find((e) => e.id === 'e01' && e.id !== sender.id) ??
+        emps[0];
 
-    const target =
-      emps.find((e) => e.id === turn.target_id && e.id !== sender.id) ??
-      emps.find((e) => e.id === 'e01' && e.id !== sender.id) ??
-      emps[0];
+      const timeStampLabel = formatSimTimestamp(clockSnap);
 
-    // 1. Spawn animated canvas arc
-    const newArc: MessageArc = {
-      id: `${currentWeek}-${sender.id}-${now}-${Math.random().toString(36).slice(2, 6)}`,
-      fromId: sender.id,
-      toId: target.id,
-      channel: turn.channel,
-      action: turn.action,
-      createdAt: now,
-      durationMs: Math.max(950, 1850 / speedRef.current),
-    };
-    setArcs((prev) => [
-      ...prev.filter((a) => now - a.createdAt < a.durationMs + 200),
-      newArc,
-    ]);
+      // 1. Spawn live sprite-sync event arc
+      const newArc: MessageArc = {
+        id: `${clockSnap.week}-${clockSnap.dayIndex}-${sender.id}-${now}-${Math.random()
+          .toString(36)
+          .slice(2, 6)}`,
+        fromId: sender.id,
+        toId: target.id,
+        channel: turn.channel,
+        action: turn.action,
+        message: turn.message,
+        createdAt: now,
+        durationMs: Math.max(1200, 2400 / speedRef.current),
+      };
+      setArcs((prev) => [
+        ...prev.filter((a) => now - a.createdAt < a.durationMs + 400),
+        newArc,
+      ]);
 
-    // 2. Append to Live Slack feed
-    const slackMsg: SlackMessage = {
-      id: newArc.id,
-      week: currentWeek,
-      channel: turn.channel,
-      senderId: sender.id,
-      senderName: sender.name,
-      senderHandle: sender.handle,
-      senderRole: sender.role,
-      senderDept: sender.department,
-      targetId: target.id,
-      action: turn.action,
-      message: turn.message,
-      outputDelta: turn.output_delta,
-      visibilityDelta: turn.visibility_delta,
-      moraleDelta: turn.morale_delta,
-      dealDelta: turn.deal_delta,
-      timestamp: `W${currentWeek}`,
-    };
-    setMessages((prev) => [slackMsg, ...prev].slice(0, 80));
+      // 2. Append to Live Slack feed stamped with exact live simulation day & hour
+      const slackMsg: SlackMessage = {
+        id: newArc.id,
+        week: clockSnap.week,
+        channel: turn.channel,
+        senderId: sender.id,
+        senderName: sender.name,
+        senderHandle: sender.handle,
+        senderRole: sender.role,
+        senderDept: sender.department,
+        targetId: target.id,
+        action: turn.action,
+        message: turn.message,
+        outputDelta: turn.output_delta,
+        visibilityDelta: turn.visibility_delta,
+        moraleDelta: turn.morale_delta,
+        dealDelta: turn.deal_delta,
+        timestamp: `W${clockSnap.week} · ${timeStampLabel}`,
+      };
+      setMessages((prev) => [slackMsg, ...prev].slice(0, 80));
 
-    // 3. Update employee hidden output, visibility, morale, and recent logs
-    setEmployees((prev) => {
-      const next = prev.map((e) => {
-        if (e.id !== sender.id) return e;
-        return {
-          ...e,
-          output: clamp(e.output + turn.output_delta, 5, 100),
-          visibility: clamp(e.visibility + turn.visibility_delta, 5, 100),
-          morale: clamp(e.morale + turn.morale_delta, 5, 100),
-          recentLogs: [
-            {
-              week: currentWeek,
-              channel: turn.channel,
-              message: turn.message,
-              action: turn.action,
-            },
-            ...e.recentLogs,
-          ].slice(0, 6),
-        };
-      });
-      employeesRef.current = next;
-      return next;
-    });
-
-    // 4. Advance CRM pipeline & ARR if deal_delta != 0
-    if (turn.deal_delta !== 0) {
-      setDeals((prev) => {
-        const openDeals = prev.filter(
-          (d) => d.stage !== 'Closed Won' && d.stage !== 'Churned'
-        );
-        if (openDeals.length === 0) return prev;
-        const owned =
-          openDeals.find((d) => d.ownerId === sender.id) ??
-          openDeals[currentWeek % openDeals.length];
-
-        return prev.map((d) => {
-          if (d.id !== owned.id) return d;
-          const progressStep = turn.deal_delta > 0 ? Math.min(22, Math.max(6, Math.round(turn.deal_delta / 3000))) : -12;
-          const nextProg = clamp(d.progress + progressStep, 0, 100);
-          let nextStage = d.stage;
-          if (nextProg >= 100) {
-            nextStage = 'Closed Won';
-          } else if (nextProg <= 5) {
-            nextStage = 'Churned';
-          } else if (nextProg >= 65) {
-            nextStage = 'Negotiation';
-          } else if (nextProg >= 38) {
-            nextStage = 'Demo';
-          } else {
-            nextStage = 'Prospecting';
-          }
+      // 3. Update employee hidden output, visibility, morale, and logs
+      setEmployees((prev) => {
+        const next = prev.map((e) => {
+          if (e.id !== sender.id) return e;
           return {
-            ...d,
-            progress: nextProg,
-            stage: nextStage,
-            lastDelta: turn.deal_delta,
+            ...e,
+            output: clamp(e.output + turn.output_delta, 5, 100),
+            visibility: clamp(e.visibility + turn.visibility_delta, 5, 100),
+            morale: clamp(e.morale + turn.morale_delta, 5, 100),
+            recentLogs: [
+              {
+                week: clockSnap.week,
+                channel: turn.channel,
+                message: turn.message,
+                action: turn.action,
+              },
+              ...e.recentLogs,
+            ].slice(0, 6),
           };
         });
-      });
-
-      setArrUsd((prev) => {
-        const next = Math.max(2_500_000, prev + turn.deal_delta * 0.45);
-        arrRef.current = next;
+        employeesRef.current = next;
         return next;
       });
-    }
-  }, []);
 
-  const executeWeekTick = useCallback(async () => {
-    if (isTickRunningRef.current) return;
-    const nextWeek = weekRef.current + 1;
-    if (nextWeek > TOTAL_WEEKS) {
-      setIsPlaying(false);
+      // 4. Advance CRM pipeline & ARR
+      if (turn.deal_delta !== 0) {
+        setDeals((prev) => {
+          const openDeals = prev.filter(
+            (d) => d.stage !== 'Closed Won' && d.stage !== 'Churned'
+          );
+          if (openDeals.length === 0) return prev;
+          const owned =
+            openDeals.find((d) => d.ownerId === sender.id) ??
+            openDeals[clockSnap.week % openDeals.length];
+
+          return prev.map((d) => {
+            if (d.id !== owned.id) return d;
+            const progressStep =
+              turn.deal_delta > 0
+                ? Math.min(22, Math.max(6, Math.round(turn.deal_delta / 3000)))
+                : -12;
+            const nextProg = clamp(d.progress + progressStep, 0, 100);
+            let nextStage = d.stage;
+            if (nextProg >= 100) nextStage = 'Closed Won';
+            else if (nextProg <= 5) nextStage = 'Churned';
+            else if (nextProg >= 65) nextStage = 'Negotiation';
+            else if (nextProg >= 38) nextStage = 'Demo';
+            else nextStage = 'Prospecting';
+            return {
+              ...d,
+              progress: nextProg,
+              stage: nextStage,
+              lastDelta: turn.deal_delta,
+            };
+          });
+        });
+
+        setArrUsd((prev) => {
+          const next = Math.max(2_500_000, prev + turn.deal_delta * 0.45);
+          arrRef.current = next;
+          return next;
+        });
+      }
+    },
+    []
+  );
+
+  const loadWeekTurns = useCallback(async (targetWeek: number) => {
+    if (
+      targetWeek > TOTAL_WEEKS ||
+      loadedWeekRef.current >= targetWeek ||
+      fetchingWeekRef.current === targetWeek
+    ) {
       return;
     }
 
-    isTickRunningRef.current = true;
+    fetchingWeekRef.current = targetWeek;
     const gen = runGenerationRef.current;
     const activeScenario = scenarioRef.current;
-
-    setWeek(nextWeek);
-    weekRef.current = nextWeek;
 
     let turns: AgentTurn[] = [];
     let promptTokens = 0;
     let outputTokens = 0;
     let usedMode: 'live' | 'demo' = 'demo';
-    let usedModel = cost.modelName;
+    let usedModel = costModelRef.current;
 
     if (hasLiveKeyRef.current) {
       try {
@@ -300,10 +284,13 @@ export function App() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            week: nextWeek,
+            week: targetWeek,
             scenario: SCENARIOS[activeScenario],
-            catalyst: getCatalystForWeek(activeScenario, nextWeek),
-            week12Summary: lastReview?.week === 12 ? lastReview.summary : undefined,
+            catalyst: getCatalystForWeek(activeScenario, targetWeek),
+            week12Summary:
+              lastReviewRef.current?.week === 12
+                ? lastReviewRef.current.summary
+                : undefined,
             employees: employeesRef.current,
             deals: dealsRef.current,
             recentMessages: messagesRef.current.slice(0, 10),
@@ -314,31 +301,34 @@ export function App() {
         });
         const data = await resp.json();
         if (data.mode === 'live' && Array.isArray(data.turns) && data.turns.length > 0) {
-          turns = data.turns;
+          turns = assignRealisticSchedule(data.turns, targetWeek);
           promptTokens = data.promptTokens ?? 1300;
           outputTokens = data.outputTokens ?? 750;
           usedMode = 'live';
           if (typeof data.model === 'string') usedModel = data.model;
         }
       } catch {
-        // Fallback to deterministic demo engine below
+        // Fallback to deterministic demo engine
       }
     }
 
     if (turns.length === 0) {
-      const demo = generateDemoWeekTurns(employeesRef.current, nextWeek, activeScenario);
+      const demo = generateDemoWeekTurns(
+        employeesRef.current,
+        targetWeek,
+        activeScenario
+      );
       turns = demo.turns;
       promptTokens = demo.promptTokens;
       outputTokens = demo.outputTokens;
       usedMode = 'demo';
     }
 
-    if (runGenerationRef.current !== gen) {
-      isTickRunningRef.current = false;
-      return;
-    }
+    if (runGenerationRef.current !== gen) return;
 
     lastWeekActorsRef.current = Array.from(new Set(turns.map((t) => t.employee_id)));
+    loadedWeekRef.current = targetWeek;
+    pendingTurnsRef.current = turns;
 
     setCost((prev) => {
       const p = prev.promptTokens + promptTokens;
@@ -355,60 +345,176 @@ export function App() {
       };
     });
 
-    // Slight weekly runway burn offset by ARR growth
     setRunwayMonths((prev) => {
       const arrLift = arrRef.current > 5_200_000 ? 0.08 : 0;
       const next = clamp(prev - 0.23 + arrLift, 3.0, 24.0);
       runwayRef.current = next;
       return next;
     });
+  }, []);
 
-    // Stream each agent turn smoothly onto the Canvas & Slack feed
-    const stepDelayMs = Math.max(120, Math.round(310 / speedRef.current));
-    for (let i = 0; i < turns.length; i++) {
-      if (runGenerationRef.current !== gen) {
-        isTickRunningRef.current = false;
-        return;
-      }
-      applySingleTurn(turns[i], nextWeek);
-      if (i < turns.length - 1) {
-        await new Promise((r) => setTimeout(r, stepDelayMs));
-      }
-    }
+  const resetSimulation = useCallback(
+    (nextScenario: ScenarioId) => {
+      runGenerationRef.current += 1;
+      loadedWeekRef.current = 0;
+      fetchingWeekRef.current = 0;
+      pendingTurnsRef.current = [];
+      lastWeekActorsRef.current = [];
+      lastReviewRef.current = null;
+      reviewedWeeksRef.current = new Set();
 
-    // Check for Week 12 or Week 24 Exec Review
-    if (runGenerationRef.current === gen && (nextWeek === 12 || nextWeek === 24)) {
-      const { updatedEmployees, report } = runExecReview(
-        employeesRef.current,
-        nextWeek,
-        activeScenario
-      );
-      setEmployees(updatedEmployees);
-      employeesRef.current = updatedEmployees;
-      setLastReview(report);
-      setActiveReview(report);
-      setIsPlaying(false);
-      isPlayingRef.current = false;
-    }
+      setScenarioId(nextScenario);
+      scenarioRef.current = nextScenario;
 
-    isTickRunningRef.current = false;
-  }, [applySingleTurn]);
+      clockRef.current = { ...INITIAL_CLOCK };
+      setSimClock({ ...INITIAL_CLOCK });
 
-  // Auto-run simulation loop (starts immediately on Frame 1!)
+      const freshEmps = createInitialEmployees();
+      setEmployees(freshEmps);
+      employeesRef.current = freshEmps;
+      setDeals(createInitialDeals());
+      setMessages([]);
+      setArcs([]);
+      setArrUsd(INITIAL_ARR);
+      arrRef.current = INITIAL_ARR;
+      setRunwayMonths(INITIAL_RUNWAY);
+      runwayRef.current = INITIAL_RUNWAY;
+      setSelectedId(null);
+      setActiveReview(null);
+      setLastReview(null);
+      setCost((prev) => ({
+        ...prev,
+        promptTokens: 0,
+        outputTokens: 0,
+        estimatedUsd: 0,
+        apiCalls: 0,
+      }));
+      setIsPlaying(true);
+      isPlayingRef.current = true;
+      loadWeekTurns(1);
+    },
+    [loadWeekTurns]
+  );
+
+  // Immediately kick off Week 1 turns on Frame 1
+  useEffect(() => {
+    loadWeekTurns(1);
+  }, [loadWeekTurns]);
+
+  // Unified Continuous 24/7 Day/Night Simulation Clock (never freezes at Friday 5:30 PM!)
   useEffect(() => {
     if (!isPlaying || activeReview) return;
-    if (week >= TOTAL_WEEKS) {
-      setIsPlaying(false);
-      return;
-    }
 
-    const delay = week === 0 ? 180 : Math.max(350, Math.round(950 / speed));
-    const timer = window.setTimeout(() => {
-      executeWeekTick();
-    }, delay);
+    let rafId = 0;
+    let lastMs = performance.now();
+    let lastReactSyncMs = 0;
 
-    return () => window.clearTimeout(timer);
-  }, [isPlaying, week, speed, activeReview, executeWeekTick]);
+    const stepClock = (nowMs: number) => {
+      const dtSec = Math.min(0.1, Math.max(0.001, (nowMs - lastMs) / 1000));
+      lastMs = nowMs;
+
+      const cur = clockRef.current;
+
+      // Smooth Day/Night pacing:
+      // - Active workday & evening crunch (7:30 AM -> 11:15 PM): ~2.4 sim hours/sec @ 1x (~6.5s/day, ~1.6s @ 4x)
+      // - Quiet overnight (11:15 PM -> 7:30 AM): smooth moonlit fast-forward ~12 sim hours/sec @ 1x
+      // - Quiet weekends (SAT/SUN): ~6.5 sim hours/sec @ 1x
+      const isNightQuiet = cur.hour >= 23.25 || cur.hour < 7.5;
+      const isWeekend = cur.dayIndex >= 5;
+      const baseHoursPerSec = isNightQuiet
+        ? 12.0
+        : isWeekend
+        ? 6.5
+        : 2.4;
+
+      let nextHour = cur.hour + dtSec * baseHoursPerSec * speedRef.current;
+      let nextDay = cur.dayIndex;
+      let nextWeek = cur.week;
+
+      if (nextHour >= 24) {
+        nextHour -= 24;
+        nextDay += 1;
+      }
+
+      if (nextDay >= 7) {
+        // Flush any remaining turns from the closing week
+        while (pendingTurnsRef.current.length > 0) {
+          const leftover = pendingTurnsRef.current.shift();
+          if (leftover) applySingleTurn(leftover, cur);
+        }
+
+        // Trigger Week 12 or Week 24 Exec Review at end of Sunday!
+        if (
+          (cur.week === 12 || cur.week === 24) &&
+          !reviewedWeeksRef.current.has(cur.week)
+        ) {
+          reviewedWeeksRef.current.add(cur.week);
+          const { updatedEmployees, report } = runExecReview(
+            employeesRef.current,
+            cur.week as 12 | 24,
+            scenarioRef.current
+          );
+          setEmployees(updatedEmployees);
+          employeesRef.current = updatedEmployees;
+          setLastReview(report);
+          setActiveReview(report);
+          setIsPlaying(false);
+          isPlayingRef.current = false;
+
+          if (cur.week === 12) {
+            clockRef.current = { week: 13, dayIndex: 0, hour: 8.0 };
+            setSimClock({ ...clockRef.current });
+            loadWeekTurns(13);
+          } else {
+            clockRef.current = { week: 24, dayIndex: 6, hour: 23.5 };
+            setSimClock({ ...clockRef.current });
+          }
+          return;
+        }
+
+        nextDay = 0;
+        nextWeek += 1;
+        if (nextWeek > TOTAL_WEEKS) {
+          setIsPlaying(false);
+          isPlayingRef.current = false;
+          return;
+        }
+        loadWeekTurns(nextWeek);
+      }
+
+      const updatedClock: SimClock = {
+        week: nextWeek,
+        dayIndex: nextDay,
+        hour: nextHour,
+      };
+      clockRef.current = updatedClock;
+
+      // Fire any scheduled weekly turns whose (preferred_day, preferred_hour) has been reached!
+      const weekHourNow = updatedClock.dayIndex * 24 + updatedClock.hour;
+      while (pendingTurnsRef.current.length > 0) {
+        const nextTurn = pendingTurnsRef.current[0];
+        const due =
+          (nextTurn.preferred_day ?? 0) * 24 + (nextTurn.preferred_hour ?? 9.5);
+        if (weekHourNow >= due) {
+          pendingTurnsRef.current.shift();
+          applySingleTurn(nextTurn, updatedClock);
+        } else {
+          break;
+        }
+      }
+
+      // Sync React clock state smoothly (~15fps is plenty for 15-min snapped clock & smooth lighting)
+      if (nowMs - lastReactSyncMs >= 66) {
+        lastReactSyncMs = nowMs;
+        setSimClock({ ...updatedClock });
+      }
+
+      rafId = requestAnimationFrame(stepClock);
+    };
+
+    rafId = requestAnimationFrame(stepClock);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPlaying, activeReview, applySingleTurn, loadWeekTurns]);
 
   const activeEmployees = employees.filter(
     (e) => e.status === 'active' || e.status === 'promoted'
@@ -422,6 +528,8 @@ export function App() {
   const isLandscapeMobile =
     viewport.w < 1024 && viewport.h <= 560 && viewport.w >= viewport.h;
   const isCompactPanel = isPortraitMobile || isLandscapeMobile || viewport.h < 620;
+  const isFinished =
+    simClock.week >= TOTAL_WEEKS && reviewedWeeksRef.current.has(24);
 
   const handleToggleFullscreenLandscape = async () => {
     try {
@@ -448,7 +556,7 @@ export function App() {
         <RotateOverlay onDismiss={() => setPortraitDismissed(true)} />
       )}
 
-      {/* Responsive Header: single-row on Desktop & Mobile Landscape, clean 2-row on Mobile Portrait */}
+      {/* Responsive Header */}
       <header
         className={`shrink-0 border-b border-slate-800/90 bg-[#0b0e16] safe-x ${
           isPortraitMobile
@@ -494,7 +602,7 @@ export function App() {
             </div>
           </div>
 
-          {/* Playback Controls (shown inline on row 1 in portrait mode) */}
+          {/* Playback Controls (Portrait row 1) */}
           {isPortraitMobile && (
             <div className="flex shrink-0 items-center gap-1">
               {lastReview && (
@@ -508,7 +616,7 @@ export function App() {
               )}
               <button
                 onClick={() => {
-                  if (week >= TOTAL_WEEKS) resetSimulation(scenarioId);
+                  if (isFinished) resetSimulation(scenarioId);
                   else setIsPlaying((p) => !p);
                 }}
                 className="flex items-center gap-1 rounded-md bg-sky-500 px-2 py-1 text-[11px] font-semibold text-slate-950"
@@ -518,7 +626,7 @@ export function App() {
                 ) : (
                   <Play className="h-3 w-3 fill-current" />
                 )}
-                {isPlaying ? 'Pause' : week >= TOTAL_WEEKS ? 'Replay' : 'Play'}
+                {isPlaying ? 'Pause' : isFinished ? 'Replay' : 'Play'}
               </button>
               <button
                 onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}
@@ -545,7 +653,7 @@ export function App() {
           )}
         </div>
 
-        {/* 4 Preset Scenario 1-Click Rule Toggles (horizontally scrollable on narrow screens) */}
+        {/* 4 Preset Scenario Toggles */}
         <div
           className={`flex items-center gap-1 overflow-x-auto rounded-lg border border-slate-800/90 bg-[#080a10] p-0.5 no-scrollbar ${
             isPortraitMobile ? 'w-full' : 'min-w-0 max-w-full p-1'
@@ -595,7 +703,7 @@ export function App() {
 
             <button
               onClick={() => {
-                if (week >= TOTAL_WEEKS) {
+                if (isFinished) {
                   resetSimulation(scenarioId);
                 } else {
                   setIsPlaying((p) => !p);
@@ -614,7 +722,7 @@ export function App() {
                 <>
                   <Play className="h-3 w-3 fill-current lg:h-3.5 lg:w-3.5" />
                   <span className="hidden sm:inline">
-                    {week >= TOTAL_WEEKS ? 'Replay' : 'Play'}
+                    {isFinished ? 'Replay' : 'Play'}
                   </span>
                 </>
               )}
@@ -650,7 +758,7 @@ export function App() {
         )}
       </header>
 
-      {/* Main Split: 65/35 on Desktop, 62/38 on Mobile Landscape, Stacked 16:9 + Feed on Mobile Portrait */}
+      {/* Main Split */}
       <main
         className={`relative flex min-h-0 flex-1 overflow-hidden ${
           isPortraitMobile ? 'flex-col' : 'flex-row'
@@ -670,11 +778,12 @@ export function App() {
             arcs={arcs}
             selectedId={selectedId}
             onSelectEmployee={setSelectedId}
-            week={week}
+            simClock={simClock}
+            scenarioId={scenarioId}
             isPlaying={isPlaying && !activeReview}
             speed={speed}
             scenarioLabel={SCENARIOS[scenarioId].label}
-            activeCatalyst={week > 0 ? getCatalystForWeek(scenarioId, week) : null}
+            activeCatalyst={getCatalystForWeek(scenarioId, simClock.week)}
           />
         </section>
 
@@ -688,7 +797,7 @@ export function App() {
           }
         >
           <RightPanel
-            week={week}
+            week={simClock.week}
             arrUsd={arrUsd}
             runwayMonths={runwayMonths}
             avgMorale={avgMorale}
