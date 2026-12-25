@@ -24,8 +24,9 @@ When invoked on an experiment folder inside `experiments/`, run the following st
      - Exact model(s) used and estimated cost per run
 
 4. **Output the Gemini Handoff Summary**
-   - End your response with a copy-pasteable 4-line summary formatted for the user's `02_Ship_Log_&_Projects.md` notebook:
+   - End your response with a copy-pasteable 5-line summary formatted for the user's `02_Ship_Log_&_Projects.md` notebook:
      - **Tag & Name:** `[P1-Swarm | P2-CommerceUI | P3-Video | P4-OpenWeight] <Name>`
      - **Stack & Model:** `<tools + model>`
      - **Est. Cost / Run:** `$X.XX`
+     - **Core Finding / What It Proved:** `<1–2 sentences with real numbers or emergent outcomes from running the experiment>`
      - **Key Technical Takeaway / Bug Found:** `<1 sentence>`

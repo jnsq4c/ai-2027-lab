@@ -12,7 +12,8 @@
 
 ## Pillar Tech Stacks (In Priority Order)
 1. **Swarm Simulations (`[P1-Swarm]`):**
-   - Keep runs under **$3** (default to `gemini-3.5-flash-lite` via `@google/genai` and `GEMINI_API_KEY` for bulk agent turns, alongside cheap open-weight APIs like DeepSeek V4.1 Flash / Qwen4-35B-A3B / Gemma 4; frontier models only for optional summarization).
+   - Follow `.agents/skills/scaffold-swarm-sim/SKILL.md` (`scaffold-swarm-sim`) for all new swarm builds: hybrid LLM + procedural hydration (`<$1.00/run`), de-biased Monte Carlo sweeps (`scripts/run-sweep.mjs`), pre-baked `$0.00` frontier replays (`data/replays/` + `scripts/validate-replays.mjs` + clickable `REPLAY $0 / LIVE API` HUD pill), and strict information-asymmetry guardrails.
+   - Default live swarm model: `gemini-3.5-flash-lite` via `@google/genai` (`GEMINI_API_KEY`) for batched strategic turns/reviews (keeping single runs under **$1** and full sweeps under **$3**, alongside cheap open-weight APIs like DeepSeek V4.1 Flash / Qwen4-35B-A3B / Gemma 4; use stronger Gemini models—falling back to `gemini-3-flash-preview` if quota-limited—only for offline pre-baked replays or optional summarization).
    - Enforce strict structured JSON agent outputs (`{ action, message, target_id, state_delta }`) streamed directly into an HTML5 Canvas / WebGL / React Flow visualizer.
 2. **Game-Like Commerce UIs (`[P2-CommerceUI]`):**
    - Default stack: Vite or Next.js + React + Tailwind CSS + shadcn/ui + Framer Motion (plus HTML5 Canvas / Matter.js / Three.js for tactile game feel).
