@@ -1,0 +1,50 @@
+{
+  "image": "emotes.png",
+  "frameWidth": 24,
+  "frameHeight": 24,
+  "columns": 5,
+  "rows": 1,
+  "pixelArt": true,
+  "frames": {
+    "whisper": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24,
+      "label": "Whisper / Gossip Bubble",
+      "trigger": "side_chatter"
+    },
+    "recruiter": {
+      "x": 24,
+      "y": 0,
+      "w": 24,
+      "h": 24,
+      "label": "Recruiter Envelope",
+      "trigger": "resignation_risk"
+    },
+    "p0_fire": {
+      "x": 48,
+      "y": 0,
+      "w": 24,
+      "h": 24,
+      "label": "P0 Fire Alert",
+      "trigger": "incident_fix"
+    },
+    "promotion": {
+      "x": 72,
+      "y": 0,
+      "w": 24,
+      "h": 24,
+      "label": "Champagne Promotion",
+      "trigger": "promoted"
+    },
+    "walkout_box": {
+      "x": 96,
+      "y": 0,
+      "w": 24,
+      "h": 24,
+      "label": "Cardboard Walkout Box",
+      "trigger": "quit_or_fired"
+    }
+  }
+}
