@@ -386,3 +386,113 @@ export interface OfficePresenceCounts {
   sick: number;
   atHome: number;
 }
+
+export interface ReplayTurn extends AgentTurn {
+  preferred_day: number;
+  preferred_hour: number;
+  reactions?: SlackReaction[];
+}
+
+export interface ReplayPrivateDm {
+  id: string;
+  threadId: string;
+  threadLabel: string;
+  participantIds: string[];
+  senderId: string;
+  message: string;
+  category: DmCategory;
+  preferred_day: number;
+  preferred_hour: number;
+}
+
+export interface ReplayRepoEvent {
+  id: string;
+  kind: 'pr_open' | 'pr_review_snark' | 'pr_merge' | 'incident_p0' | 'incident_resolve';
+  repo: RepoName;
+  title: string;
+  authorId: string;
+  reviewerId: string;
+  additions: number;
+  deletions: number;
+  businessTag?: PullRequest['businessTag'];
+  reviewComment: string;
+  severity?: 'P0' | 'P1' | 'P2';
+  uptimeImpact?: number;
+  ticketSpike?: number;
+  preferred_day: number;
+  preferred_hour: number;
+}
+
+export interface ReplayCrmHighlight {
+  id: string;
+  account: string;
+  segment: DealSegment;
+  dealType: DealType;
+  valueUsd: number;
+  fromStage: DealStage;
+  toStage: DealStage;
+  ownerId: string;
+  note: string;
+  preferred_day: number;
+  preferred_hour: number;
+}
+
+export interface ReplayLifecycleEvent {
+  id: string;
+  kind: 'poach_whisper' | 'resignation' | 'new_hire';
+  employeeId: string;
+  poacherCompany?: string;
+  hirePoolIndex?: number;
+  reason: string;
+  publicMessage: string;
+  privateDmMessage: string;
+  dmSenderId: string;
+  dmPartnerId: string;
+  preferred_day: number;
+  preferred_hour: number;
+}
+
+export interface ReplayWeekPacket {
+  week: number;
+  catalystId: number;
+  catalystTitle: string;
+  turns: ReplayTurn[];
+  privateDms: ReplayPrivateDm[];
+  repoEvents: ReplayRepoEvent[];
+  crmHighlights: ReplayCrmHighlight[];
+  lifecycleEvents: ReplayLifecycleEvent[];
+}
+
+export interface ReplayGenerationUsage {
+  promptTokens: number;
+  candidatesTokens: number;
+  thoughtsTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  estimatedUsd: number;
+  apiCalls: number;
+}
+
+export interface ReplaySeedFile {
+  schemaVersion: '2.0.0';
+  scenarioId: ScenarioId;
+  scenarioLabel: string;
+  generatedAt: string;
+  model: string;
+  generationUsage: ReplayGenerationUsage;
+  dayPacing: {
+    workdayStartHour: number;
+    workdayEndHour: number;
+    targetRealMinutesPerWorkdayAt1x: number;
+  };
+  initialMetrics: CompanyMetrics;
+  pipelineSeed: number;
+  initialDealsCount: number;
+  initialOpenPipelineUsd: number;
+  weeks: ReplayWeekPacket[];
+  reviews: {
+    week12: ExecReviewReport;
+    week24: ExecReviewReport;
+  };
+}
+

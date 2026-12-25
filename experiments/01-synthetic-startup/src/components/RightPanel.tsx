@@ -56,6 +56,8 @@ interface RightPanelProps {
   dailyWork: WorkCounters;
   totalWork: WorkCounters;
   cost: SimulationCost;
+  hasLiveKey?: boolean;
+  onToggleMode?: () => void;
   onSelectEmployee: (id: string) => void;
   compactMode?: boolean;
 }
@@ -128,6 +130,8 @@ export const RightPanel: React.FC<RightPanelProps> = ({
   dailyWork,
   totalWork,
   cost,
+  hasLiveKey = false,
+  onToggleMode,
   onSelectEmployee,
   compactMode = false,
 }) => {
@@ -1231,15 +1235,25 @@ export const RightPanel: React.FC<RightPanelProps> = ({
             <Cpu className="h-3 w-3 shrink-0 text-sky-400 lg:h-3.5 lg:w-3.5" />
             <span className="truncate font-semibold text-white">{cost.modelName}</span>
             {!compactMode && (
-              <span
-                className={`shrink-0 rounded px-1 py-0.2 text-[9px] uppercase ${
+              <button
+                type="button"
+                disabled={!hasLiveKey || !onToggleMode}
+                onClick={onToggleMode}
+                title={
+                  hasLiveKey
+                    ? cost.mode === 'live'
+                      ? 'Switch to $0.00 Frontier Demo Replay seed'
+                      : 'Switch to Live Gemini API mode'
+                    : 'Pre-baked $0.00 Frontier Demo Replay seed'
+                }
+                className={`shrink-0 rounded px-1.5 py-0.2 text-[9px] uppercase transition ${
                   cost.mode === 'live'
-                    ? 'bg-emerald-500/20 text-emerald-300'
-                    : 'bg-amber-500/20 text-amber-300'
-                }`}
+                    ? 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30'
+                    : 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30'
+                } ${hasLiveKey && onToggleMode ? 'cursor-pointer ring-1 ring-inset ring-current/30' : 'cursor-default'}`}
               >
-                {cost.mode === 'live' ? 'LIVE API' : 'DEMO REPLAY'}
-              </span>
+                {cost.mode === 'live' ? 'LIVE API' : 'REPLAY $0'}
+              </button>
             )}
           </div>
 

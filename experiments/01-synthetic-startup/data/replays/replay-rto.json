@@ -1,0 +1,5370 @@
+{
+  "schemaVersion": "2.0.0",
+  "scenarioId": "rto",
+  "scenarioLabel": "Sudden RTO Mandate",
+  "generatedAt": "2026-12-25T02:32:46.193Z",
+  "model": "gemini-3-flash-preview",
+  "generationUsage": {
+    "promptTokens": 10650,
+    "candidatesTokens": 33816,
+    "thoughtsTokens": 0,
+    "outputTokens": 33816,
+    "totalTokens": 44466,
+    "apiCalls": 4,
+    "estimatedUsd": 0.1068
+  },
+  "dayPacing": {
+    "workdayStartHour": 9,
+    "workdayEndHour": 18,
+    "targetRealMinutesPerWorkdayAt1x": 12
+  },
+  "initialMetrics": {
+    "arrUsd": 2040000,
+    "targetArrUsd": 5000000,
+    "cashUsd": 4150000,
+    "monthlyBurnUsd": 312000,
+    "runwayMonths": 20,
+    "activeCustomers": 56,
+    "nrrPct": 118.4,
+    "logoChurnPct": 4.2,
+    "openTickets": 14,
+    "uptimePct": 99.94,
+    "engVelocity": 74,
+    "pipelineVelocity": 68
+  },
+  "pipelineSeed": 202702,
+  "initialDealsCount": 118,
+  "initialOpenPipelineUsd": 9850000,
+  "weeks": [
+    {
+      "week": 1,
+      "catalystId": 1,
+      "catalystTitle": "Mandatory 5-Day SF HQ RTO Policy Announced in #general",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "ship",
+          "channel": "#general",
+          "message": "Team, starting Monday we’re back in SF full-time. Presence builds momentum. 5-day RTO is non-negotiable for the Series B push.",
+          "target_id": "e02",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "will be heads down. noise floor in the office is making deep work impossible today.",
+          "target_id": "e02",
+          "morale_delta": -5,
+          "visibility_delta": -3,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 14.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "Love the energy on the floor today! @dk is literally closing a Mid-Market lead while we talk. SF hustle is real.",
+          "target_id": "e20",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 2,
+          "deal_delta": 5000,
+          "preferred_day": 1,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "ship",
+          "channel": "#product",
+          "message": "Updated PRD for Enterprise SSO is on the whiteboard by my desk. Catch me there if you have feedback.",
+          "target_id": "e14",
+          "morale_delta": 2,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e08",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "can someone clear the desks by the server rack? trying to debug this latency and keep getting tapped on the shoulder.",
+          "target_id": "e02",
+          "morale_delta": -8,
+          "visibility_delta": 5,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w1-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Kenji/Mateo Backchannel",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e04",
+          "message": "marcus is obsessed with 'presence'. i'm spending 2 hours on caltrain to do exactly what i did at home, just with worse headphones.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 10.2
+        },
+        {
+          "id": "r-dm-rto-w1-1",
+          "threadId": "dm-e15-e17",
+          "threadLabel": "Product/Design Whispers",
+          "participantIds": [
+            "e17",
+            "e15"
+          ],
+          "senderId": "e17",
+          "message": "jordan is literally staring at my screen. i can't iterate with this 'proximity' bullshit.",
+          "category": "gossip",
+          "preferred_day": 1,
+          "preferred_hour": 15.1
+        },
+        {
+          "id": "r-dm-rto-w1-2",
+          "threadId": "dm-e19-e20",
+          "threadLabel": "Sales Confidential",
+          "participantIds": [
+            "e20",
+            "e19"
+          ],
+          "senderId": "e20",
+          "message": "claire, the MM deal is slipping because soren won't sign off on the DPA without a formal review. in-office hasn't sped him up.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 13
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w1-0",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "Add basic pgvector lock logging",
+          "authorId": "e04",
+          "reviewerId": "e02",
+          "additions": 45,
+          "deletions": 12,
+          "businessTag": "Core",
+          "reviewComment": "finally seeing why the staging DB is hanging. too much noise to focus on the fix though.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-repo-rto-w1-1",
+          "kind": "pr_review_snark",
+          "repo": "web-app",
+          "title": "Rework dashboard for SSO users",
+          "authorId": "e06",
+          "reviewerId": "e11",
+          "additions": 450,
+          "deletions": 50,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "this looks like a gpt-4 hallucination. please don't ship bloated frontend logic just to move fast.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 11.2
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w1-0",
+          "account": "Logistics AI",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 32000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e22",
+          "note": "Stakeholders impressed by the demo, but asking about our SOC2 timeline.",
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-crm-rto-w1-1",
+          "account": "Global Health",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 115000,
+          "fromStage": "Outbound/Lead",
+          "toStage": "Discovery",
+          "ownerId": "e20",
+          "note": "Marcus joined the call; they liked the 'SF-based team' narrative.",
+          "preferred_day": 4,
+          "preferred_hour": 10.5
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 2,
+      "catalystId": 2,
+      "catalystTitle": "Phone Booth Shortage & Open-Plan Noise Clashes",
+      "turns": [
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Quick reminder: phone booths are for client calls ONLY. If you need a focus block, use the quiet zone in the back.",
+          "target_id": "e02",
+          "morale_delta": -4,
+          "visibility_delta": 9,
+          "output_delta": -2,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e17",
+          "action": "gossip",
+          "channel": "#watercooler",
+          "message": "who just took a 2 hour interview call in the only available booth? asking for a friend who needs to eat lunch.",
+          "target_id": "e16",
+          "morale_delta": -2,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 12.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e12",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "CI is flaking because of the office ISP transition. I'm waiting on the vendor to fix the uplink.",
+          "target_id": "e09",
+          "morale_delta": -3,
+          "visibility_delta": 5,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e21",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Boom! RetailFlow MM signed. $22k ARR. They loved the energy when they visited the office.",
+          "target_id": "e19",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 22000,
+          "preferred_day": 3,
+          "preferred_hour": 16.5,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "merged the hotfix for the inference queue. @mateo check the grafana dashboard once you're back from lunch.",
+          "target_id": "e08",
+          "morale_delta": 2,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 13.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w2-0",
+          "threadId": "dm-e04-e17",
+          "threadLabel": "Design/Eng Vent",
+          "participantIds": [
+            "e17",
+            "e04"
+          ],
+          "senderId": "e17",
+          "message": "i'm wearing noise-canceling headphones and i can still hear claire talking about her pipeline from across the room.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-dm-rto-w2-1",
+          "threadId": "dm-e08-e11",
+          "threadLabel": "SRE Sync",
+          "participantIds": [
+            "e08",
+            "e11"
+          ],
+          "senderId": "e08",
+          "message": "the 'quiet zone' is right next to the coffee machine. devon is basically hovering over my shoulder every time i check logs.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 15.5
+        },
+        {
+          "id": "r-dm-rto-w2-2",
+          "threadId": "dm-e05-e11",
+          "threadLabel": "Recruiter Inbound",
+          "participantIds": [
+            "e11",
+            "e05"
+          ],
+          "senderId": "e11",
+          "message": "just got an anthropic recruiter dm. 'flexible hybrid'. very tempting given the current noise levels here.",
+          "category": "recruiter",
+          "preferred_day": 4,
+          "preferred_hour": 17
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w2-0",
+          "kind": "pr_merge",
+          "repo": "agent-runtime",
+          "title": "Optimize inference caching",
+          "authorId": "e05",
+          "reviewerId": "e02",
+          "additions": 120,
+          "deletions": 30,
+          "businessTag": "Perf",
+          "reviewComment": "clean work, reduced latency by 15ms.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 10
+        },
+        {
+          "id": "r-repo-rto-w2-1",
+          "kind": "pr_open",
+          "repo": "infra",
+          "title": "Scale staging clusters for stress test",
+          "authorId": "e08",
+          "reviewerId": "e04",
+          "additions": 12,
+          "deletions": 2,
+          "businessTag": "Core",
+          "reviewComment": "opening this early, but will wait for kenji's eyes.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 15
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w2-0",
+          "account": "RetailFlow",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 22000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e21",
+          "note": "Quick close. They liked the office tour.",
+          "preferred_day": 3,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-rto-w2-1",
+          "account": "Apex Corp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 95000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e20",
+          "note": "Initial interest is high. Security team is going to be the blocker.",
+          "preferred_day": 4,
+          "preferred_hour": 11.5
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 3,
+      "catalystId": 3,
+      "catalystTitle": "Badge Swipe Attendance Dashboard Shared with Managers",
+      "turns": [
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Managers, the Weekly Attendance Dashboard is live in the internal wiki. Reach out if your team has badge-in discrepancies.",
+          "target_id": "e02",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e09",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "If you're planning on being out for more than an hour, please update your Slack status. Management is tracking availability.",
+          "target_id": "e03",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e10",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "pushed the billing-service update. @ravi let me know if the revenue waterfall looks right in the dev sandbox.",
+          "target_id": "e18",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 15.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e24",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "250 dials today! Momentum is building for the Q2 push. @bianca killing it with the outbound sequences.",
+          "target_id": "e21",
+          "morale_delta": 4,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 17,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "coast",
+          "channel": "#watercooler",
+          "message": "badge-in tracking is a great way to ensure we all spend 8 hours a day staring at walls while wearing headphones.",
+          "target_id": "e06",
+          "morale_delta": -9,
+          "visibility_delta": 5,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 16.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w3-0",
+          "threadId": "dm-grp-e04-e08-e11",
+          "threadLabel": "The Resistance",
+          "participantIds": [
+            "e04",
+            "e11",
+            "e08"
+          ],
+          "senderId": "e11",
+          "message": "badge-in tracking? what is this, a call center? i'm not shipping code while being micromanaged like this.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 10.5
+        },
+        {
+          "id": "r-dm-rto-w3-1",
+          "threadId": "dm-e03-e09",
+          "threadLabel": "EM Sync",
+          "participantIds": [
+            "e09",
+            "e03"
+          ],
+          "senderId": "e09",
+          "message": "devon, the attendance dashboard is really hurting morale for the staff engs. kenji is already looking for the door.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-rto-w3-2",
+          "threadId": "dm-e15-e17",
+          "threadLabel": "PM Realism",
+          "participantIds": [
+            "e15",
+            "e17"
+          ],
+          "senderId": "e15",
+          "message": "marcus thinks presence equals product velocity. it doesn't. it just equals more meetings in glass boxes.",
+          "category": "gossip",
+          "preferred_day": 3,
+          "preferred_hour": 11
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w3-0",
+          "kind": "pr_review_snark",
+          "repo": "billing-service",
+          "title": "Fix tax calculation for EMEA",
+          "authorId": "e10",
+          "reviewerId": "e18",
+          "additions": 150,
+          "deletions": 10,
+          "businessTag": "Billing",
+          "reviewComment": "you missed the VAT edge case for enterprise renewals. please check the PRD again.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-repo-rto-w3-1",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "Audit log schema update",
+          "authorId": "e02",
+          "reviewerId": "e14",
+          "additions": 200,
+          "deletions": 40,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "Soren approved this. Necessary for the SOC2 gap analysis.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 14.2
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w3-0",
+          "account": "FinTech Global",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 125000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e20",
+          "note": "Enterprise lead looking for RBAC and audit logs before they'll move to Pilot.",
+          "preferred_day": 0,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-crm-rto-w3-1",
+          "account": "Swift Logistics",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 8500,
+          "fromStage": "Pilot/POC",
+          "toStage": "Negotiation",
+          "ownerId": "e22",
+          "note": "SMB lead moving fast. Ready to close next week.",
+          "preferred_day": 3,
+          "preferred_hour": 10
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 4,
+      "catalystId": 4,
+      "catalystTitle": "Remote-Preferring Senior Eng Recruiter Outbound Spike",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Seeing a lot of recruiter activity lately. Remember: we're building something here that requires being together. Series B is the goal.",
+          "target_id": "e02",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e11",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "skipping the afternoon sync. i need silence to finish this inference refactor.",
+          "target_id": "e09",
+          "morale_delta": -2,
+          "visibility_delta": -3,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 13.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "ship",
+          "channel": "#sales",
+          "message": "Weekly pipeline review: $1.2M in Commit for Q2. Let's make sure technical blockers are cleared for Global Health.",
+          "target_id": "e20",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e06",
+          "action": "ship",
+          "channel": "#product",
+          "message": "New Loom demo of the multi-tenant dashboard. Check out the SSO flow! @soren feedback?",
+          "target_id": "e14",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e05",
+          "action": "mentor",
+          "channel": "#eng",
+          "message": "@zara great job on the prompt template PR. the logic is solid.",
+          "target_id": "e13",
+          "morale_delta": 6,
+          "visibility_delta": 5,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w4-0",
+          "threadId": "dm-e04-e11",
+          "threadLabel": "Eng Inbounds",
+          "participantIds": [
+            "e11",
+            "e04"
+          ],
+          "senderId": "e04",
+          "message": "got pinged by a recruiter from stripe. they're offering 2 days remote and a huge bump. marcus has no idea.",
+          "category": "recruiter",
+          "preferred_day": 1,
+          "preferred_hour": 14.5
+        },
+        {
+          "id": "r-dm-rto-w4-1",
+          "threadId": "dm-e20-e21",
+          "threadLabel": "Sales Floor Gossip",
+          "participantIds": [
+            "e20",
+            "e21"
+          ],
+          "senderId": "e20",
+          "message": "did you see marcus’s post? he's definitely hearing about the poaching. maybe he shouldn't have forced RTO.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 12
+        },
+        {
+          "id": "r-dm-rto-w4-2",
+          "threadId": "dm-e03-e05",
+          "threadLabel": "CoS/CEO Sync",
+          "participantIds": [
+            "e03",
+            "e05"
+          ],
+          "senderId": "e03",
+          "message": "marcus, we're seeing a 30% increase in linkedin activity from the core eng team. we might need to revisit the RTO hard-line.",
+          "category": "coordination",
+          "preferred_day": 4,
+          "preferred_hour": 17.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w4-0",
+          "kind": "pr_open",
+          "repo": "agent-runtime",
+          "title": "Prompt template refactor",
+          "authorId": "e13",
+          "reviewerId": "e05",
+          "additions": 300,
+          "deletions": 100,
+          "businessTag": "Core",
+          "reviewComment": "pushed a lot of changes, mostly cleaning up the technical debt.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-rto-w4-1",
+          "kind": "pr_merge",
+          "repo": "web-app",
+          "title": "SSO Login UI",
+          "authorId": "e06",
+          "reviewerId": "e17",
+          "additions": 45,
+          "deletions": 5,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "looks good, finally unblocking those MM leads.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w4-0",
+          "account": "Swift Logistics",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 8500,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e22",
+          "note": "SMB deal closed. Quick win for the month.",
+          "preferred_day": 2,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-rto-w4-1",
+          "account": "DataStream",
+          "segment": "Mid-Market",
+          "dealType": "Expansion",
+          "valueUsd": 25000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e21",
+          "note": "Expansion opportunity for existing customer.",
+          "preferred_day": 4,
+          "preferred_hour": 13.5
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 5,
+      "catalystId": 5,
+      "catalystTitle": "Coffee-Badging Patterns Emerge Before 11:30 AM",
+      "turns": [
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Seeing a lot of coffee-badging lately. Let's make sure 'being in the office' means working together, not just swiping and leaving by noon.",
+          "target_id": "e02",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "i'm going to be out for the afternoon. internet at home is more stable for this large data migration.",
+          "target_id": "e02",
+          "morale_delta": -5,
+          "visibility_delta": -3,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 12,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Closed-Won: TechSolutions $120k Enterprise. RBAC was the clincher. Great work @soren on the compliance side.",
+          "target_id": "e14",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 120000,
+          "preferred_day": 2,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "ship",
+          "channel": "#product",
+          "message": "Roadmap update: Series B features are now locked. Focusing on Enterprise readiness for Q2.",
+          "target_id": "e05",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e08",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "seeing p99 spikes on the core-api. anyone else noticing latency? @mateo checking logs.",
+          "target_id": "e04",
+          "morale_delta": -5,
+          "visibility_delta": 5,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w5-0",
+          "threadId": "dm-grp-e04-e05-e11",
+          "threadLabel": "Coffee-Badging Squad",
+          "participantIds": [
+            "e04",
+            "e05",
+            "e11"
+          ],
+          "senderId": "e11",
+          "message": "devon's post about coffee-badging was directed at us. i'm literally doing my laundry by 1 PM and shipping more code than the office dwellers.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-dm-rto-w5-1",
+          "threadId": "dm-e16-e20",
+          "threadLabel": "Sales/Product Backchannel",
+          "participantIds": [
+            "e20",
+            "e16"
+          ],
+          "senderId": "e20",
+          "message": "jordan, we need to move faster on the audit logs. TechSolutions is happy but they're already asking for SOC2 Type II report.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 17
+        },
+        {
+          "id": "r-dm-rto-w5-2",
+          "threadId": "dm-e15-e17",
+          "threadLabel": "Design/PM Sync",
+          "participantIds": [
+            "e17",
+            "e15"
+          ],
+          "senderId": "e17",
+          "message": "i'm going to start 'coffee-badging' too. the distractions here are making my design work look like crap.",
+          "category": "gossip",
+          "preferred_day": 4,
+          "preferred_hour": 14.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w5-0",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "Enable RBAC for all accounts",
+          "authorId": "e02",
+          "reviewerId": "e14",
+          "additions": 400,
+          "deletions": 50,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "This is a big one. Needed for TechSolutions close.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 15.5
+        },
+        {
+          "id": "r-repo-rto-w5-1",
+          "kind": "pr_open",
+          "repo": "billing-service",
+          "title": "Stripe integration for enterprise tiers",
+          "authorId": "e10",
+          "reviewerId": "e18",
+          "additions": 150,
+          "deletions": 20,
+          "businessTag": "Billing",
+          "reviewComment": "Setting up the foundations for our Series B billing requirements.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 10
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w5-0",
+          "account": "TechSolutions",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 120000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e20",
+          "note": "Huge win. RBAC was mandatory. Marcus is thrilled.",
+          "preferred_day": 2,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-rto-w5-1",
+          "account": "GreenEnergy",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 35000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e22",
+          "note": "Mid-market lead showing good progress.",
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 6,
+      "catalystId": 6,
+      "catalystTitle": "P0 Prod Incident While On-Call SRE Commutes on Caltrain",
+      "turns": [
+        {
+          "employee_id": "e08",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "p0 incident. core-api is down. i'm on the caltrain trying to tether. help.",
+          "target_id": "e02",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 17.5,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "i'm on it. @mateo just stay on the train, i'll rollback the latest deploy.",
+          "target_id": "e08",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 17.8,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Today's incident highlights why we need everyone in the office. Communication during a crisis is easier when we're together.",
+          "target_id": "e04",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e14",
+          "action": "ship",
+          "channel": "#product",
+          "message": "SOC2 Gap analysis is done. We have work to do on the audit trail for the agent-runtime.",
+          "target_id": "e16",
+          "morale_delta": -2,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "Onboarding RetailFlow was a bit bumpy due to the incident yesterday, but they're happy now. Focus on stability is key.",
+          "target_id": "e21",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w6-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Caltrain Venting",
+          "participantIds": [
+            "e08",
+            "e04"
+          ],
+          "senderId": "e08",
+          "message": "marcus is full of it. if i was at home, i would have been at my desk in 30 seconds. instead i'm tethering on a train with 1 bar of 5G.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 18.5
+        },
+        {
+          "id": "r-dm-rto-w6-1",
+          "threadId": "dm-e02-e08",
+          "threadLabel": "CTO/SRE Sync",
+          "participantIds": [
+            "e02",
+            "e08"
+          ],
+          "senderId": "e02",
+          "message": "mateo, sorry about that. marcus’s RTO line is making on-call a nightmare. we need to talk about it with him privately.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 10.5
+        },
+        {
+          "id": "r-dm-rto-w6-2",
+          "threadId": "dm-e15-e20",
+          "threadLabel": "Product/Sales Snark",
+          "participantIds": [
+            "e15",
+            "e20"
+          ],
+          "senderId": "e15",
+          "message": "marcus using the incident to justify RTO is peak marcus. we didn't even need to be in the office to fix it, elena did it from home.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 12
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w6-0",
+          "kind": "incident_p0",
+          "repo": "core-api",
+          "title": "Core API 5xx spikes during commuter hours",
+          "authorId": "e08",
+          "reviewerId": "e02",
+          "additions": 8,
+          "deletions": 2,
+          "businessTag": "Core",
+          "reviewComment": "investigating root cause, looks like a bad deploy from earlier.",
+          "severity": "P0",
+          "uptimeImpact": -0.18,
+          "ticketSpike": 8,
+          "preferred_day": 0,
+          "preferred_hour": 17.5
+        },
+        {
+          "id": "r-repo-rto-w6-1",
+          "kind": "incident_resolve",
+          "repo": "core-api",
+          "title": "Core API 5xx spikes during commuter hours",
+          "authorId": "e02",
+          "reviewerId": "e08",
+          "additions": 8,
+          "deletions": 2,
+          "businessTag": "Core",
+          "reviewComment": "rolled back to v1.2.4. services stable.",
+          "severity": "P1",
+          "uptimeImpact": 0.14,
+          "ticketSpike": 0,
+          "preferred_day": 0,
+          "preferred_hour": 18.2
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w6-0",
+          "account": "Logistics AI",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 32000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e22",
+          "note": "Pilot started. They're watching our uptime closely now.",
+          "preferred_day": 1,
+          "preferred_hour": 14.5
+        },
+        {
+          "id": "r-crm-rto-w6-1",
+          "account": "Skyward Systems",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 88000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e21",
+          "note": "Initial interest is high. They want to see our security posture.",
+          "preferred_day": 3,
+          "preferred_hour": 10
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 7,
+      "catalystId": 7,
+      "catalystTitle": "SSO/SOC2 PR Stalls Amid Senior Review Backlog",
+      "turns": [
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Focus week: We're clearing the PR backlog for SOC2. Let's get these enterprise features merged so we can hit our ARR goals.",
+          "target_id": "e02",
+          "morale_delta": -2,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "merged the RBAC core logic. @kenji i need you to review the infra changes for the audit log database.",
+          "target_id": "e04",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e11",
+          "action": "gossip",
+          "channel": "#watercooler",
+          "message": "just heard about another batch of recruiter dms. market is still hot, apparently.",
+          "target_id": "e04",
+          "morale_delta": -2,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 16.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "Q2 is 50% over. We have $800k to close. Every PR merged is a deal unblocked. Let's go!",
+          "target_id": "e05",
+          "morale_delta": 4,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "DataStream MM closed at $25k. Expansion goal met. Onward to Apex Corp.",
+          "target_id": "e21",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 25000,
+          "preferred_day": 4,
+          "preferred_hour": 15.5,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w7-0",
+          "threadId": "dm-e04-e11",
+          "threadLabel": "The Whisper",
+          "participantIds": [
+            "e11",
+            "e04"
+          ],
+          "senderId": "e11",
+          "message": "kenji, i just got a message from an anthropic recruiter. they're asking for a call. i think i'm going to take it.",
+          "category": "gossip",
+          "preferred_day": 1,
+          "preferred_hour": 15.2
+        },
+        {
+          "id": "r-dm-rto-w7-1",
+          "threadId": "dm-e02-e04",
+          "threadLabel": "PR Backlog Venting",
+          "participantIds": [
+            "e04",
+            "e02"
+          ],
+          "senderId": "e04",
+          "message": "elena, the PRs are stalling because every time i sit down to review, someone taps me on the shoulder for a 'quick sync'.",
+          "category": "venting",
+          "preferred_day": 2,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-dm-rto-w7-2",
+          "threadId": "dm-e20-e23",
+          "threadLabel": "Sales/Recruiter Talk",
+          "participantIds": [
+            "e20",
+            "e23"
+          ],
+          "senderId": "e23",
+          "message": "samira, i'm seeing people starting to slip away. the office is loud and the vibes are getting tense.",
+          "category": "gossip",
+          "preferred_day": 4,
+          "preferred_hour": 13
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w7-0",
+          "kind": "pr_open",
+          "repo": "infra",
+          "title": "Audit log database migration",
+          "authorId": "e04",
+          "reviewerId": "e02",
+          "additions": 80,
+          "deletions": 5,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "setting up the RDS instance for the audit trail. let's get this merged.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14.5
+        },
+        {
+          "id": "r-repo-rto-w7-1",
+          "kind": "pr_merge",
+          "repo": "agent-runtime",
+          "title": "SSO integration for pilot users",
+          "authorId": "e11",
+          "reviewerId": "e14",
+          "additions": 150,
+          "deletions": 20,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "unblocking the Logistics AI pilot. finally.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 16
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w7-0",
+          "account": "DataStream",
+          "segment": "Mid-Market",
+          "dealType": "Expansion",
+          "valueUsd": 25000,
+          "fromStage": "Demo",
+          "toStage": "Closed-Won",
+          "ownerId": "e21",
+          "note": "Expansion deal closed. Customer happy with the new features.",
+          "preferred_day": 4,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-crm-rto-w7-1",
+          "account": "Global Health",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 115000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e20",
+          "note": "Global Health is moving to the demo stage. SOC2 is still a major question.",
+          "preferred_day": 1,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-rto-w7-0",
+          "kind": "poach_whisper",
+          "employeeId": "e11",
+          "poacherCompany": "Anthropic",
+          "reason": "High external demand, unhappy with RTO micromanagement.",
+          "publicMessage": "",
+          "privateDmMessage": "kenji, i just got a message from an anthropic recruiter. they're asking for a call. i think i'm going to take it.",
+          "dmSenderId": "e11",
+          "dmPartnerId": "e04",
+          "preferred_day": 1,
+          "preferred_hour": 15.2
+        }
+      ]
+    },
+    {
+      "week": 8,
+      "catalystId": 8,
+      "catalystTitle": "Executive Proximity Sponsorship Ahead of Q2 Board Sync",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Board meeting prep is underway. Great to see everyone working hard in the office. Proximity is our secret weapon.",
+          "target_id": "e02",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "ship",
+          "channel": "#general",
+          "message": "Board deck is looking great. @ravi, thanks for the updated ARR waterfall. It’s clear our SF-based team is delivering.",
+          "target_id": "e18",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "slack_theater",
+          "channel": "#product",
+          "message": "Just finished an in-person workshop for the Q3 roadmap. Being in the room together really makes a difference for alignment.",
+          "target_id": "e04",
+          "morale_delta": 2,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e24",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "Outbound is at an all-time high! Let's keep the energy up for the last few weeks of the quarter.",
+          "target_id": "e05",
+          "morale_delta": 4,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e05",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "taking my calls from a booth today. need some quiet to focus on the model calibration.",
+          "target_id": "e09",
+          "morale_delta": -3,
+          "visibility_delta": 5,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 13.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w8-0",
+          "threadId": "dm-e15-e18",
+          "threadLabel": "Board Prep Realism",
+          "participantIds": [
+            "e18",
+            "e15"
+          ],
+          "senderId": "e18",
+          "message": "the board deck is all spin. if they saw our retention telemetry they'd be worried about the RTO-related churn.",
+          "category": "gossip",
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-rto-w8-1",
+          "threadId": "dm-e13-e17",
+          "threadLabel": "Design/Eng Board Prep",
+          "participantIds": [
+            "e17",
+            "e13"
+          ],
+          "senderId": "e17",
+          "message": "marcus is literally breathing down my neck while i fix the board deck graphics. proximity is not a 'secret weapon'.",
+          "category": "venting",
+          "preferred_day": 2,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-dm-rto-w8-2",
+          "threadId": "dm-e19-e20",
+          "threadLabel": "Sales Secret",
+          "participantIds": [
+            "e19",
+            "e20"
+          ],
+          "senderId": "e19",
+          "message": "claire, if we don't close Global Health this quarter, the board is going to be asking some hard questions about our burn.",
+          "category": "coordination",
+          "preferred_day": 4,
+          "preferred_hour": 10.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w8-0",
+          "kind": "pr_open",
+          "repo": "web-app",
+          "title": "Model calibration visualization",
+          "authorId": "e06",
+          "reviewerId": "e05",
+          "additions": 250,
+          "deletions": 50,
+          "businessTag": "Perf",
+          "reviewComment": "adding some charts for the board demo. let me know if the data looks right.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-repo-rto-w8-1",
+          "kind": "pr_merge",
+          "repo": "billing-service",
+          "title": "Stripe enterprise billing logic",
+          "authorId": "e10",
+          "reviewerId": "e18",
+          "additions": 120,
+          "deletions": 10,
+          "businessTag": "Billing",
+          "reviewComment": "good to go. unblocks the expansion deals.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 14.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w8-0",
+          "account": "Logistics AI",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 32000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Security & Legal",
+          "ownerId": "e22",
+          "note": "Pilot was a success. Now into the security review phase.",
+          "preferred_day": 1,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-crm-rto-w8-1",
+          "account": "Apex Corp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 95000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e20",
+          "note": "Pilot started. They're asking for some custom RBAC roles.",
+          "preferred_day": 3,
+          "preferred_hour": 13.5
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 9,
+      "catalystId": 9,
+      "catalystTitle": "Staff Engineer Quietly Enters Final Loops at Competing Labs",
+      "turns": [
+        {
+          "employee_id": "e11",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "taking a personal day on Friday. will be offline.",
+          "target_id": "e09",
+          "morale_delta": -5,
+          "visibility_delta": -3,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "coast",
+          "channel": "#watercooler",
+          "message": "anyone seen the latest snacks in the kitchen? at least we have beef jerky while we work 10 hours a day.",
+          "target_id": "e03",
+          "morale_delta": -2,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 12.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "Big push for the final weeks. Let's make sure we're getting those signatures. SF energy is what wins deals!",
+          "target_id": "e04",
+          "morale_delta": 4,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e08",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "seeing more flakes in the CI pipeline. @noah can you take a look? it's slowing us down.",
+          "target_id": "e12",
+          "morale_delta": -5,
+          "visibility_delta": 5,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "The office is buzzing! Love the collaboration I'm seeing today. We're on the right track for the Series B.",
+          "target_id": "e06",
+          "morale_delta": 2,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w9-0",
+          "threadId": "dm-e04-e11",
+          "threadLabel": "Final Loops",
+          "participantIds": [
+            "e11",
+            "e04"
+          ],
+          "senderId": "e11",
+          "message": "just finished my final loop at anthropic. it went really well. i'm done with this 'SF energy' nonsense.",
+          "category": "recruiter",
+          "preferred_day": 0,
+          "preferred_hour": 17.5
+        },
+        {
+          "id": "r-dm-rto-w9-1",
+          "threadId": "dm-grp-e04-e05-e08",
+          "threadLabel": "Eng-Backchannel",
+          "participantIds": [
+            "e04",
+            "e08",
+            "e05"
+          ],
+          "senderId": "e04",
+          "message": "aisha is definitely on her way out. her 'personal day' is definitely an interview day. we're going to be in trouble.",
+          "category": "gossip",
+          "preferred_day": 1,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-dm-rto-w9-2",
+          "threadId": "dm-e20-e21",
+          "threadLabel": "Sales Realism",
+          "participantIds": [
+            "e20",
+            "e21"
+          ],
+          "senderId": "e20",
+          "message": "marcus keeps talking about 'energy', but we're missing our MM targets because of feature delays. energy doesn't code RBAC.",
+          "category": "venting",
+          "preferred_day": 3,
+          "preferred_hour": 15.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w9-0",
+          "kind": "pr_open",
+          "repo": "agent-runtime",
+          "title": "CI stability improvements",
+          "authorId": "e12",
+          "reviewerId": "e08",
+          "additions": 45,
+          "deletions": 10,
+          "businessTag": "Core",
+          "reviewComment": "trying to fix those flaky tests. it's a mess in here.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-repo-rto-w9-1",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "Audit log event tracking",
+          "authorId": "e02",
+          "reviewerId": "e14",
+          "additions": 200,
+          "deletions": 15,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "good work, another SOC2 requirement checked off.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11.2
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w9-0",
+          "account": "Skyward Systems",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 88000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e21",
+          "note": "Enterprise pilot moving ahead. They're happy with the SOC2 progress.",
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-crm-rto-w9-1",
+          "account": "TechFlow",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 9500,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e22",
+          "note": "SMB deal moving to demo.",
+          "preferred_day": 4,
+          "preferred_hour": 13
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 10,
+      "catalystId": 10,
+      "catalystTitle": "Enterprise Security & Legal Deals Slip Over Feature Delays",
+      "turns": [
+        {
+          "employee_id": "e11",
+          "action": "sick_ooo",
+          "channel": "#general",
+          "message": "I’m resigning from Veloce AI. My last day will be in two weeks. Thanks everyone for the journey.",
+          "target_id": "e02",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": -40000,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Sad to see Aisha go, but we're continuing our mission. Building a world-class team requires commitment. We're hiring!",
+          "target_id": "e03",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "escalate",
+          "channel": "#deals",
+          "message": "Global Health deal is slipping. They're concerned about our engineering capacity now that Aisha is leaving.",
+          "target_id": "e19",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": -40000,
+          "preferred_day": 1,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "ship",
+          "channel": "#product",
+          "message": "We're reprioritizing the roadmap to ensure core stability while we backfill the ML role. Stability is priority one.",
+          "target_id": "e05",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e09",
+          "action": "mentor",
+          "channel": "#eng",
+          "message": "@zara you're going to be taking over the inference service. @aisha will be doing handoffs this week.",
+          "target_id": "e13",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w10-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "The Resignation React",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e04",
+          "message": "aisha is gone. i'm next. marcus's RTO mandate is literally killing the company.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-dm-rto-w10-1",
+          "threadId": "dm-e05-e19",
+          "threadLabel": "Sales Fallout",
+          "participantIds": [
+            "e19",
+            "e05"
+          ],
+          "senderId": "e19",
+          "message": "marcus, we need to address the engineering churn with the customers. they're starting to notice.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 15.5
+        },
+        {
+          "id": "r-dm-rto-w10-2",
+          "threadId": "dm-e08-e11",
+          "threadLabel": "Recruiter DM",
+          "participantIds": [
+            "e08",
+            "e11"
+          ],
+          "senderId": "e08",
+          "message": "aisha, where are you going? any openings? i'm done with this noise.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 17
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w10-0",
+          "kind": "pr_review_snark",
+          "repo": "agent-runtime",
+          "title": "Handoff: inference logic overview",
+          "authorId": "e11",
+          "reviewerId": "e13",
+          "additions": 500,
+          "deletions": 50,
+          "businessTag": "Core",
+          "reviewComment": "i'm documenting everything because no one else will. good luck, zara.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 14.5
+        },
+        {
+          "id": "r-repo-rto-w10-1",
+          "kind": "pr_merge",
+          "repo": "web-app",
+          "title": "Emergency stability fixes",
+          "authorId": "e02",
+          "reviewerId": "e04",
+          "additions": 45,
+          "deletions": 5,
+          "businessTag": "Core",
+          "reviewComment": "merging these now to prevent another p0.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w10-0",
+          "account": "Global Health",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 115000,
+          "fromStage": "Demo",
+          "toStage": "Closed-Lost",
+          "ownerId": "e20",
+          "note": "Closed-Lost. They cited concerns about engineering stability and feature delivery timelines.",
+          "preferred_day": 1,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-rto-w10-1",
+          "account": "Apex Corp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 95000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Security & Legal",
+          "ownerId": "e20",
+          "note": "Still in the pilot phase, but security concerns are mounting.",
+          "preferred_day": 4,
+          "preferred_hour": 13.5
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-rto-w10-0",
+          "kind": "resignation",
+          "employeeId": "e11",
+          "reason": "Found a better opportunity with a flexible work policy.",
+          "publicMessage": "I’m resigning from Veloce AI. My last day will be in two weeks. Thanks everyone for the journey.",
+          "privateDmMessage": "aisha is gone. i'm next. marcus's RTO mandate is literally killing the company.",
+          "dmSenderId": "e11",
+          "dmPartnerId": "e04",
+          "preferred_day": 0,
+          "preferred_hour": 9.5
+        }
+      ]
+    },
+    {
+      "week": 11,
+      "catalystId": 11,
+      "catalystTitle": "In-Office Demo Theater Peaks Before Week 12 Calibration",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Welcome to our new ML Engineer! They’re joining us today in the SF HQ. Let's make them feel at home.",
+          "target_id": "e02",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "ship",
+          "channel": "#general",
+          "message": "New hire onboarding is happening in the big conference room. Great to see the team growing again!",
+          "target_id": "e03",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "slack_theater",
+          "channel": "#product",
+          "message": "In-office demo theater today! Come see the latest Enterprise features in action. Energy is high!",
+          "target_id": "e04",
+          "morale_delta": 4,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 15.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "Apex Corp pilot is looking great. The new demo theater really helped close the gap with their security team.",
+          "target_id": "e05",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "coast",
+          "channel": "#watercooler",
+          "message": "the new hire is already asking about the remote policy. welcome to the thunderdome.",
+          "target_id": "e06",
+          "morale_delta": -5,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w11-0",
+          "threadId": "dm-e02-e04",
+          "threadLabel": "New Hire Onboarding",
+          "participantIds": [
+            "e04",
+            "e02"
+          ],
+          "senderId": "e02",
+          "message": "kenji, please be nice to the new hire. we really need them to stay.",
+          "category": "coordination",
+          "preferred_day": 0,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-dm-rto-w11-1",
+          "threadId": "dm-e16-e20",
+          "threadLabel": "Product/Sales Demo",
+          "participantIds": [
+            "e16",
+            "e20"
+          ],
+          "senderId": "e16",
+          "message": "derek, the demo theater was a hit. marcus is so happy. maybe he'll stop tracking our badges for a week.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 17
+        },
+        {
+          "id": "r-dm-rto-w11-2",
+          "threadId": "dm-e04-e05",
+          "threadLabel": "The Newbie Whisper",
+          "participantIds": [
+            "e04",
+            "e05"
+          ],
+          "senderId": "e04",
+          "message": "marcus, the new hire is already complaining about the commute. you might want to talk to them.",
+          "category": "venting",
+          "preferred_day": 4,
+          "preferred_hour": 11.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w11-0",
+          "kind": "pr_open",
+          "repo": "agent-runtime",
+          "title": "New hire first PR: documentation update",
+          "authorId": "e10",
+          "reviewerId": "e02",
+          "additions": 20,
+          "deletions": 5,
+          "businessTag": "Core",
+          "reviewComment": "just getting their feet wet. let's help them out.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-rto-w11-1",
+          "kind": "pr_merge",
+          "repo": "web-app",
+          "title": "Enterprise demo theater UI",
+          "authorId": "e06",
+          "reviewerId": "e17",
+          "additions": 150,
+          "deletions": 10,
+          "businessTag": "Core",
+          "reviewComment": "looking sharp for the board update.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 16.2
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w11-0",
+          "account": "Logistics AI",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 32000,
+          "fromStage": "Security & Legal",
+          "toStage": "Negotiation",
+          "ownerId": "e22",
+          "note": "Security review passed. Moving to final negotiation.",
+          "preferred_day": 1,
+          "preferred_hour": 15.5
+        },
+        {
+          "id": "r-crm-rto-w11-1",
+          "account": "Apex Corp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 95000,
+          "fromStage": "Security & Legal",
+          "toStage": "Negotiation",
+          "ownerId": "e20",
+          "note": "Negotiation started. They're pushing on price.",
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-rto-w11-0",
+          "kind": "new_hire",
+          "employeeId": "e04",
+          "hirePoolIndex": 0,
+          "reason": "Backfill for Aisha.",
+          "publicMessage": "Welcome to our new ML Engineer! They’re joining us today in the SF HQ.",
+          "privateDmMessage": "kenji, please be nice to the new hire. we really need them to stay.",
+          "dmSenderId": "e02",
+          "dmPartnerId": "e04",
+          "preferred_day": 0,
+          "preferred_hour": 9.5
+        }
+      ]
+    },
+    {
+      "week": 12,
+      "catalystId": 12,
+      "catalystTitle": "Week 12 Calibration Under 5-Day RTO Policy",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Quarterly calibration complete. We've hit $2.1M ARR. Our 5-day RTO policy is the foundation of our success.",
+          "target_id": "e02",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "ship",
+          "channel": "#general",
+          "message": "Performance reviews are out. Check your inbox for feedback. We're prioritizing 'in-office impact' this cycle.",
+          "target_id": "e03",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Closed-Won: Logistics AI $32k ARR. MM target met. SF hustle paid off!",
+          "target_id": "e04",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 32000,
+          "preferred_day": 2,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "my review feedback is entirely about my badge-in times. zero mention of the infra stability. i'm out.",
+          "target_id": "e02",
+          "morale_delta": -9,
+          "visibility_delta": -3,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Apex Corp closed at $95k! Enterprise growth is real. Series B here we come.",
+          "target_id": "e06",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 95000,
+          "preferred_day": 4,
+          "preferred_hour": 17,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w12-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Calibration Fallout",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e08",
+          "message": "mateo, i got a 'needs improvement' because i left at 4 PM twice to avoid the caltrain rush. this is insane.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-rto-w12-1",
+          "threadId": "dm-e02-e04",
+          "threadLabel": "The End is Near",
+          "participantIds": [
+            "e04",
+            "e02"
+          ],
+          "senderId": "e04",
+          "message": "elena, i can't do this anymore. the calibration was a joke. i'm putting in my notice on monday.",
+          "category": "venting",
+          "preferred_day": 3,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-dm-rto-w12-2",
+          "threadId": "dm-e05-e19",
+          "threadLabel": "Sales/CEO Celebration",
+          "participantIds": [
+            "e19",
+            "e05"
+          ],
+          "senderId": "e19",
+          "message": "marcus, the numbers look great for the board. the RTO policy really squeezed the last bit of productivity out of everyone.",
+          "category": "coordination",
+          "preferred_day": 4,
+          "preferred_hour": 18
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w12-0",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "Final Q2 cleanup",
+          "authorId": "e02",
+          "reviewerId": "e04",
+          "additions": 100,
+          "deletions": 20,
+          "businessTag": "Core",
+          "reviewComment": "just some final touches before the quarter ends.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-repo-rto-w12-1",
+          "kind": "pr_open",
+          "repo": "infra",
+          "title": "Prepare for Q3 scaling",
+          "authorId": "e08",
+          "reviewerId": "e04",
+          "additions": 45,
+          "deletions": 5,
+          "businessTag": "Core",
+          "reviewComment": "setting the foundations for the next stage of growth.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 13.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w12-0",
+          "account": "Logistics AI",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 32000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e22",
+          "note": "MM deal closed right on time for the quarter.",
+          "preferred_day": 2,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-rto-w12-1",
+          "account": "Apex Corp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 95000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e20",
+          "note": "Major Enterprise win to end the quarter. Marcus is ecstatic.",
+          "preferred_day": 4,
+          "preferred_hour": 17
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 13,
+      "catalystId": 13,
+      "catalystTitle": "Post-Review Departures Leave Infra Runbooks Unowned",
+      "turns": [
+        {
+          "employee_id": "e12",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "critical: postgres replica lag spiking. looks like the k8s cron for wal archiving is failing without @kenji's secret key access.",
+          "target_id": "e02",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "working on it. i didn't realize we didn't have the infra runbooks mirrored in vault. @noah check your dms.",
+          "target_id": "e12",
+          "morale_delta": -2,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10.2,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Incredible energy on the floor today. Seeing teams huddle in person to solve infra challenges is why we RTO'd. Full speed ahead.",
+          "target_id": "e03",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "gossip",
+          "channel": "#deals",
+          "message": "Aetna pilot is asking about the infra stability issues from this morning. Need a crisp talk track for their CTO. @claire?",
+          "target_id": "e19",
+          "morale_delta": -3,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": -5,
+          "preferred_day": 1,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Focus on our new SOC2 compliance milestones. @soren can you jump on the 3pm to reassure them? We need this $110k ACV.",
+          "target_id": "e14",
+          "morale_delta": 2,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 10,
+          "preferred_day": 1,
+          "preferred_hour": 14.5,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w13-0",
+          "threadId": "dm-e05-e12",
+          "threadLabel": "The Real Status",
+          "participantIds": [
+            "e12",
+            "e05"
+          ],
+          "senderId": "e12",
+          "message": "marcus is calling it 'in-person energy' but elena is literally sweating because mateo was the only one who knew the terraform state.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-dm-rto-w13-1",
+          "threadId": "dm-e05-e12",
+          "threadLabel": "The Real Status",
+          "participantIds": [
+            "e12",
+            "e05"
+          ],
+          "senderId": "e05",
+          "message": "exactly. i'm spending 4 hours a day in meetings now that i'm in the office. zero deep work. data science doesn't happen in a fishbowl.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 13.5
+        },
+        {
+          "id": "r-dm-rto-w13-2",
+          "threadId": "dm-e06-e17",
+          "threadLabel": "Outbound Ping",
+          "participantIds": [
+            "e06",
+            "e17"
+          ],
+          "senderId": "e06",
+          "message": "tessa, you see the post on linkedin? kenji already landed at anthropic. remote-first. must be nice.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 16
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w13-0",
+          "kind": "incident_p0",
+          "repo": "infra",
+          "title": "Terraform State Lock Failure - WAL Archiving Broken",
+          "authorId": "e02",
+          "reviewerId": "e12",
+          "additions": 12,
+          "deletions": 4,
+          "businessTag": "Core",
+          "reviewComment": "Manual override required. We need to rotate these credentials ASAP since Kenji left.",
+          "severity": "P0",
+          "uptimeImpact": -0.18,
+          "ticketSpike": 8,
+          "preferred_day": 0,
+          "preferred_hour": 10
+        },
+        {
+          "id": "r-repo-rto-w13-1",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "chore: update k8s secrets for backup jobs",
+          "authorId": "e12",
+          "reviewerId": "e02",
+          "additions": 45,
+          "deletions": 10,
+          "businessTag": "Core",
+          "reviewComment": "making sure we don't have another outage tomorrow.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 9
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w13-0",
+          "account": "Aetna Health",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 110000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Security & Legal",
+          "ownerId": "e20",
+          "note": "P0 infra issues caused a brief scare, but Soren's SOC2 pitch calmed them down.",
+          "preferred_day": 1,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-rto-w13-1",
+          "account": "Fintech Flow",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 38000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e22",
+          "note": "Standard MM deal, moving well. Steady pacing.",
+          "preferred_day": 2,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 14,
+      "catalystId": 14,
+      "catalystTitle": "Urgent SF-Only Backfill Hiring Struggles to Close Seniors",
+      "turns": [
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Big welcome to @e26 Leo (Senior Backend) joining us in the SF HQ today! 1st backfill closed. Let's keep the momentum!",
+          "target_id": "e01",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e12",
+          "action": "mentor",
+          "channel": "#eng",
+          "message": "@e26 welcome. i've added you to the on-call rotation. your laptop is on the desk next to the noisy espresso machine.",
+          "target_id": "e12",
+          "morale_delta": -2,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e06",
+          "action": "ship",
+          "channel": "#product",
+          "message": "Just merged the new dashboard widgets. If anyone needs me, I'm at the standing desk with the neon lights. Come say hi!",
+          "target_id": "e16",
+          "morale_delta": 3,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e17",
+          "action": "gossip",
+          "channel": "#watercooler",
+          "message": "why is the office temperature set to 'meat locker' today? is this an RTO productivity tactic i'm too tired to understand?",
+          "target_id": "e13",
+          "morale_delta": -4,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Update on Zenith Corp: Legal is asking for a DPA. @soren can we expedite? Looking at $125k ACV before end of month.",
+          "target_id": "e14",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 20,
+          "preferred_day": 3,
+          "preferred_hour": 13,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w14-0",
+          "threadId": "dm-e10-e13",
+          "threadLabel": "The New Guy",
+          "participantIds": [
+            "e10",
+            "e13"
+          ],
+          "senderId": "e10",
+          "message": "did you see leo's face when he realized we're here 5 days? the recruiter definitely lied to him about 'flexibility'.",
+          "category": "gossip",
+          "preferred_day": 0,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-dm-rto-w14-1",
+          "threadId": "dm-e10-e13",
+          "threadLabel": "The New Guy",
+          "participantIds": [
+            "e10",
+            "e13"
+          ],
+          "senderId": "e13",
+          "message": "yeah, he asked where the 'quiet rooms' are. i told him he's sitting in one and he just stared at the sales team shouting.",
+          "category": "gossip",
+          "preferred_day": 0,
+          "preferred_hour": 15.2
+        },
+        {
+          "id": "r-dm-rto-w14-2",
+          "threadId": "dm-e19-e20",
+          "threadLabel": "Sales Backchannel",
+          "participantIds": [
+            "e19",
+            "e20"
+          ],
+          "senderId": "e20",
+          "message": "if we don't get the DPA signed by friday, zenith is going to walk. soren is being a total gatekeeper again.",
+          "category": "coordination",
+          "preferred_day": 3,
+          "preferred_hour": 10
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w14-0",
+          "kind": "pr_open",
+          "repo": "web-app",
+          "title": "feat: heavy AI-generated dashboard components",
+          "authorId": "e06",
+          "reviewerId": "e17",
+          "additions": 1200,
+          "deletions": 50,
+          "businessTag": "Perf",
+          "reviewComment": "@tyler this is 1200 lines of unoptimized react. the bundle size is going to explode. can we refactor this?",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-repo-rto-w14-1",
+          "kind": "pr_merge",
+          "repo": "web-app",
+          "title": "feat: heavy AI-generated dashboard components",
+          "authorId": "e06",
+          "reviewerId": "e17",
+          "additions": 1200,
+          "deletions": 50,
+          "businessTag": "Perf",
+          "reviewComment": "merging anyway per marcus - we need the visual for the board deck.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 17
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w14-0",
+          "account": "Zenith Corp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 125000,
+          "fromStage": "Negotiation",
+          "toStage": "Security & Legal",
+          "ownerId": "e20",
+          "note": "Tough DPA negotiation. Soren pushing back on some of their liability clauses.",
+          "preferred_day": 3,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-crm-rto-w14-1",
+          "account": "QuickPay",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 9000,
+          "fromStage": "Demo",
+          "toStage": "Closed-Won",
+          "ownerId": "e24",
+          "note": "Quick win to boost morale. Standard SMB terms.",
+          "preferred_day": 4,
+          "preferred_hour": 14
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-rto-w14-0",
+          "kind": "new_hire",
+          "employeeId": "e05",
+          "hirePoolIndex": 1,
+          "reason": "Backfill for Mateo Silva",
+          "publicMessage": "Thrilled to join Veloce AI in the SF office! Ready to scale some infra.",
+          "privateDmMessage": "Wait, is it actually 5 days a week? The recruiter said 3-2 hybrid was 'standard'.",
+          "dmSenderId": "e06",
+          "dmPartnerId": "e09",
+          "preferred_day": 0,
+          "preferred_hour": 9.5
+        }
+      ]
+    },
+    {
+      "week": 15,
+      "catalystId": 15,
+      "catalystTitle": "Billing Service Webhook Bug Triggers CS Ticket Spike",
+      "turns": [
+        {
+          "employee_id": "e25",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "Getting 40+ tickets about failed subscription renewals. Looks like billing webhooks are 500ing for all Stripe events.",
+          "target_id": "e02",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "gossip",
+          "channel": "#general",
+          "message": "Billing issue is impacting ARR reporting. @elena what's the ETA? My dashboard shows we lost $15k in MRR due to churn-by-error.",
+          "target_id": "e02",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e13",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "Found it. It's a type mismatch in the billing-service webhook handler. Fixing now. @liam can you peer review?",
+          "target_id": "e10",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Appreciate the hustle in the 'war room' today fixing the billing bug. That's the power of having everyone in one room!",
+          "target_id": "e13",
+          "morale_delta": 2,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e15",
+          "action": "ship",
+          "channel": "#product",
+          "message": "Billing fix is live. Renewals are reprocessing. @nadia let's reach out to the high-value accounts we nearly churned.",
+          "target_id": "e25",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w15-0",
+          "threadId": "dm-e10-e13",
+          "threadLabel": "War Room",
+          "participantIds": [
+            "e13",
+            "e10"
+          ],
+          "senderId": "e13",
+          "message": "'war room'? i was literally just at my desk and marcus stood behind me for two hours breathing on my neck.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-dm-rto-w15-1",
+          "threadId": "dm-e10-e13",
+          "threadLabel": "War Room",
+          "participantIds": [
+            "e13",
+            "e10"
+          ],
+          "senderId": "e10",
+          "message": "lol, he thinks his proximity fixes code. i'm going to grab a drink after this. my badge-in was 7:45am.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 15.2
+        },
+        {
+          "id": "r-dm-rto-w15-2",
+          "threadId": "dm-e18-e25",
+          "threadLabel": "Retention Worries",
+          "participantIds": [
+            "e25",
+            "e18"
+          ],
+          "senderId": "e25",
+          "message": "ravi, the billing bug hit 3 of my 'at-risk' renewals. they're using it as an excuse to negotiate lower seats.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 13
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w15-0",
+          "kind": "incident_p0",
+          "repo": "billing-service",
+          "title": "500 Error on Stripe Webhooks - Type Mismatch",
+          "authorId": "e13",
+          "reviewerId": "e10",
+          "additions": 8,
+          "deletions": 2,
+          "businessTag": "Billing",
+          "reviewComment": "Hotfix for the production outage. Regression test added.",
+          "severity": "P0",
+          "uptimeImpact": -0.18,
+          "ticketSpike": 8,
+          "preferred_day": 1,
+          "preferred_hour": 10.5
+        },
+        {
+          "id": "r-repo-rto-w15-1",
+          "kind": "incident_resolve",
+          "repo": "billing-service",
+          "title": "500 Error on Stripe Webhooks - Type Mismatch",
+          "authorId": "e13",
+          "reviewerId": "e10",
+          "additions": 8,
+          "deletions": 2,
+          "businessTag": "Billing",
+          "reviewComment": "Webhooks flowing again. MRR impact being audited.",
+          "severity": "P1",
+          "uptimeImpact": 0.14,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w15-0",
+          "account": "CloudScale",
+          "segment": "Mid-Market",
+          "dealType": "Renewal",
+          "valueUsd": 42000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e22",
+          "note": "Saved despite the billing glitch. Quick outreach from Nadia helped.",
+          "preferred_day": 3,
+          "preferred_hour": 10
+        },
+        {
+          "id": "r-crm-rto-w15-1",
+          "account": "RetailFlow",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 12000,
+          "fromStage": "Demo",
+          "toStage": "Closed-Won",
+          "ownerId": "e21",
+          "note": "Standard SMB close. No issues.",
+          "preferred_day": 4,
+          "preferred_hour": 15
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 16,
+      "catalystId": 16,
+      "catalystTitle": "New Hire Walks Into Tense Post-RTO Engineering Floor",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "stay_late",
+          "channel": "#eng",
+          "message": "Still trying to map out the inference pipeline. Is there a reason we're not using a vector DB for these queries?",
+          "target_id": "e05",
+          "morale_delta": -2,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 19,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e05",
+          "action": "mentor",
+          "channel": "#eng",
+          "message": "@e26 we tried, but @elena prefers the custom pgvector implementation for latency. check the confluence doc from 6 months ago.",
+          "target_id": "e03",
+          "morale_delta": 0,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e09",
+          "action": "slack_theater",
+          "channel": "#product",
+          "message": "New Linear workflows are live. Please use the 'RTO-Blocker' tag for anything that requires physical hardware or signatures.",
+          "target_id": "e14",
+          "morale_delta": -3,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "ship",
+          "channel": "#general",
+          "message": "Huge update: We've streamlined the enterprise onboarding flow. Target: Reduce TTV by 30%. Energy is infectious!",
+          "target_id": "e01",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e17",
+          "action": "gossip",
+          "channel": "#watercooler",
+          "message": "if jordan says 'infectious energy' one more time i'm going to start wearing a mask in the office.",
+          "target_id": "e15",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w16-0",
+          "threadId": "dm-e03-e12",
+          "threadLabel": "Comp Bands",
+          "participantIds": [
+            "e12",
+            "e03"
+          ],
+          "senderId": "e03",
+          "message": "hey noah, i heard through the grapevine that kenji was making 20% more than what they offered me. is that normal here?",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-rto-w16-1",
+          "threadId": "dm-e12",
+          "threadLabel": "Comp Bands",
+          "participantIds": [
+            "e12"
+          ],
+          "senderId": "e12",
+          "message": "kenji was here since the seed. they're definitely lowballing the new 'RTO-compliant' hires. don't let devon hear you.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-dm-rto-w16-2",
+          "threadId": "dm-e15-e17",
+          "threadLabel": "Product Vent",
+          "participantIds": [
+            "e15",
+            "e17"
+          ],
+          "senderId": "e15",
+          "message": "jordan's 'streamlined' flow just removed all the security checks soren asked for. this is going to be a disaster in legal.",
+          "category": "coordination",
+          "preferred_day": 3,
+          "preferred_hour": 14
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w16-0",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "refactor: pgvector query optimization",
+          "authorId": "e05",
+          "reviewerId": "e05",
+          "additions": 300,
+          "deletions": 150,
+          "businessTag": "Core",
+          "reviewComment": "Trying to clean up the inference lag tyler was complaining about.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 18
+        },
+        {
+          "id": "r-repo-rto-w16-1",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "refactor: pgvector query optimization",
+          "authorId": "e05",
+          "reviewerId": "e05",
+          "additions": 300,
+          "deletions": 150,
+          "businessTag": "Core",
+          "reviewComment": "lgtm. significant improvement in p99s.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 10
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w16-0",
+          "account": "Global Tech",
+          "segment": "Enterprise",
+          "dealType": "Expansion",
+          "valueUsd": 85000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e20",
+          "note": "Expansion looking strong. They love the new onboarding speed.",
+          "preferred_day": 3,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-rto-w16-1",
+          "account": "SmallBiz AI",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 7500,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e24",
+          "note": "standard outbound lead.",
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 17,
+      "catalystId": 17,
+      "catalystTitle": "VP Sales Demands Emergency Enterprise RBAC Hotfix",
+      "turns": [
+        {
+          "employee_id": "e19",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "URGENT: Liberty Mutual won't sign without granular RBAC. We need this hotfixed by Friday or $140k is off the table.",
+          "target_id": "e02",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": -20,
+          "preferred_day": 1,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "@liam @zara pivot to RBAC hotfix. everything else is secondary. @elena checking the auth-service branch now.",
+          "target_id": "e13",
+          "morale_delta": -2,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "gossip",
+          "channel": "#deals",
+          "message": "Liberty Mutual is a must-win for the Series B narrative. @claire let's make sure the engineering 'swat team' is visible.",
+          "target_id": "e19",
+          "morale_delta": 2,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 10,
+          "preferred_day": 2,
+          "preferred_hour": 13,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "The energy in the office during this Liberty Mutual sprint is incredible. Real-time collaboration at its finest!",
+          "target_id": "e01",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "coast",
+          "channel": "#watercooler",
+          "message": "anyone want to grab an actual lunch today? i can't do another sad desk salad while hearing marcus talk about 'the mission'.",
+          "target_id": "e17",
+          "morale_delta": 5,
+          "visibility_delta": 5,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 12.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w17-0",
+          "threadId": "dm-e10-e13",
+          "threadLabel": "RBAC Stress",
+          "participantIds": [
+            "e10",
+            "e13"
+          ],
+          "senderId": "e10",
+          "message": "RBAC is such a mess. kenji warned them about the data model 4 months ago but they ignored it to ship 'demo theater' features.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-rto-w17-1",
+          "threadId": "dm-e10-e13",
+          "threadLabel": "RBAC Stress",
+          "participantIds": [
+            "e10",
+            "e13"
+          ],
+          "senderId": "e13",
+          "message": "yep. now we're paying the debt in 12-hour office days. liam, i'm literally falling asleep at my desk.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 21
+        },
+        {
+          "id": "r-dm-rto-w17-2",
+          "threadId": "dm-e19-e20",
+          "threadLabel": "Sales Pressure",
+          "participantIds": [
+            "e19",
+            "e20"
+          ],
+          "senderId": "e19",
+          "message": "if eng doesn't land this, my quarterly is cooked. marcus already told the board we're at $2.6M ARR in his head.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 10
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w17-0",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "feat: Granular RBAC for Enterprise Accounts",
+          "authorId": "e10",
+          "reviewerId": "e02",
+          "additions": 850,
+          "deletions": 40,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "Emergency implementation for Liberty Mutual. Needs eyes on the middleware.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 18
+        },
+        {
+          "id": "r-repo-rto-w17-1",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "feat: Granular RBAC for Enterprise Accounts",
+          "authorId": "e10",
+          "reviewerId": "e02",
+          "additions": 850,
+          "deletions": 40,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "merged. liam, great job staying late to finish this.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w17-0",
+          "account": "Liberty Mutual",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 140000,
+          "fromStage": "Security & Legal",
+          "toStage": "Negotiation",
+          "ownerId": "e20",
+          "note": "RBAC fix unblocked the security review. Moving to final pricing.",
+          "preferred_day": 4,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-rto-w17-1",
+          "account": "Midwest Log",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 32000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e22",
+          "note": "Steady progress. No drama.",
+          "preferred_day": 3,
+          "preferred_hour": 14
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 18,
+      "catalystId": 18,
+      "catalystTitle": "P0 Redis Auth Drop During Prospect Executive Pilot",
+      "turns": [
+        {
+          "employee_id": "e12",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "P0: Redis auth just dropped globally. Prospect pilots are failing. Investigation started.",
+          "target_id": "e02",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": -10,
+          "preferred_day": 1,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e23",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "I'm in the executive pilot demo for Pfizer and everything just went red. Help.",
+          "target_id": "e12",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": -15,
+          "preferred_day": 1,
+          "preferred_hour": 10.2,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e10",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "Fixed. Redis config update during the RBAC rollout had a typo in the password string. Back up.",
+          "target_id": "e12",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Crisis averted! Seeing everyone stand up and collaborate in the bull-pen today was a testament to our culture.",
+          "target_id": "e03",
+          "morale_delta": 2,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "gossip",
+          "channel": "#watercooler",
+          "message": "is 'collaborate in the bull-pen' just code for 'everyone panicked and yelled at noah'? asking for a friend.",
+          "target_id": "e17",
+          "morale_delta": -3,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w18-0",
+          "threadId": "dm-e05-e07",
+          "threadLabel": "Recruiter Ping",
+          "participantIds": [
+            "e05",
+            "e07"
+          ],
+          "senderId": "e05",
+          "message": "hannah, just got a DM from a recruiter at OpenAI. 'Remote-friendly, deep focus culture'. My heart skipped a beat.",
+          "category": "recruiter",
+          "preferred_day": 2,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-dm-rto-w18-1",
+          "threadId": "dm-e05-e07",
+          "threadLabel": "Recruiter Ping",
+          "participantIds": [
+            "e05",
+            "e07"
+          ],
+          "senderId": "e07",
+          "message": "take it. after today's redis meltdown, the vibe here is officially toxic. marcus is looking for a scapegoat.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 11.5
+        },
+        {
+          "id": "r-dm-rto-w18-2",
+          "threadId": "dm-e20-e23",
+          "threadLabel": "Pfizer Fallout",
+          "participantIds": [
+            "e23",
+            "e20"
+          ],
+          "senderId": "e23",
+          "message": "derek, the pfizer execs were not impressed. 'is this a production-ready platform?' i had to pivot to a slide deck.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 13
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w18-0",
+          "kind": "incident_p0",
+          "repo": "infra",
+          "title": "Redis Auth Failure - Typo in Config",
+          "authorId": "e10",
+          "reviewerId": "e02",
+          "additions": 8,
+          "deletions": 2,
+          "businessTag": "Core",
+          "reviewComment": "Reverting the typo that caused the global auth drop.",
+          "severity": "P0",
+          "uptimeImpact": -0.18,
+          "ticketSpike": 8,
+          "preferred_day": 1,
+          "preferred_hour": 10.5
+        },
+        {
+          "id": "r-repo-rto-w18-1",
+          "kind": "incident_resolve",
+          "repo": "infra",
+          "title": "Redis Auth Failure - Typo in Config",
+          "authorId": "e10",
+          "reviewerId": "e02",
+          "additions": 8,
+          "deletions": 2,
+          "businessTag": "Core",
+          "reviewComment": "Resolved. DNS cache cleared.",
+          "severity": "P1",
+          "uptimeImpact": 0.14,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w18-0",
+          "account": "Pfizer",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 150000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Demo",
+          "ownerId": "e20",
+          "note": "Major setback due to the Redis outage. Re-demo requested by their CIO.",
+          "preferred_day": 2,
+          "preferred_hour": 9.2
+        },
+        {
+          "id": "r-crm-rto-w18-1",
+          "account": "GreenEnergy",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 45000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e21",
+          "note": "Solid mid-market win. No issues with the outage during their time zone.",
+          "preferred_day": 4,
+          "preferred_hour": 16
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-rto-w18-0",
+          "kind": "poach_whisper",
+          "employeeId": "e05",
+          "reason": "OpenAI recruiter reach-out",
+          "publicMessage": "",
+          "privateDmMessage": "Priya, your work on the inference pipeline is world-class. We'd love to chat about a remote-first ML role.",
+          "dmSenderId": "e06",
+          "dmPartnerId": "e05",
+          "preferred_day": 2,
+          "preferred_hour": 10
+        }
+      ]
+    },
+    {
+      "week": 19,
+      "catalystId": 19,
+      "catalystTitle": "Remaining ICs Quietly Compare Comp Bands in Backchannels",
+      "turns": [
+        {
+          "employee_id": "e18",
+          "action": "gossip",
+          "channel": "#general",
+          "message": "New burn report: Cloud costs spiked 40% last month. We need to optimize the inference clusters. @priya?",
+          "target_id": "e05",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e05",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "optimization takes focused blocks. hard to find those in the office lately. i'll see what i can do after hours.",
+          "target_id": "e18",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "ship",
+          "channel": "#product",
+          "message": "Updated product vision deck in #general. We're leaning into 'High-Velocity Enterprise AI'. Feedback welcome!",
+          "target_id": "e01",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e06",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "just pushed a massive frontend refactor to reduce bundle size. doing my part for the 'burn report' lol.",
+          "target_id": "e02",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e14",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Compliance audit scheduled for next week. Please ensure your desks are clear and badge-ins are consistent.",
+          "target_id": "e03",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w19-0",
+          "threadId": "dm-grp-e06-e10-e13",
+          "threadLabel": "Comp Secrets",
+          "participantIds": [
+            "e13",
+            "e06",
+            "e10"
+          ],
+          "senderId": "e13",
+          "message": "did you guys see the excel sheet someone 'accidentally' left on the printer? the new sales hires are making double our base.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-rto-w19-1",
+          "threadId": "dm-grp-e06-e10-e13",
+          "threadLabel": "Comp Secrets",
+          "participantIds": [
+            "e13",
+            "e06",
+            "e10"
+          ],
+          "senderId": "e10",
+          "message": "classic. they want 'engineering excellence' but they pay 'junior SDR' rates. no wonder kenji left.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 16.2
+        },
+        {
+          "id": "r-dm-rto-w19-2",
+          "threadId": "dm-grp-e06-e10-e13",
+          "threadLabel": "Comp Secrets",
+          "participantIds": [
+            "e13",
+            "e06",
+            "e10"
+          ],
+          "senderId": "e06",
+          "message": "i'm just using tyler-ai to ship fast and keep marcus happy. not worth the stress to fight the bands.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 16.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w19-0",
+          "kind": "pr_open",
+          "repo": "web-app",
+          "title": "perf: frontend refactor for bundle size",
+          "authorId": "e06",
+          "reviewerId": "e17",
+          "additions": 500,
+          "deletions": 200,
+          "businessTag": "Perf",
+          "reviewComment": "much cleaner. thanks tyler.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-rto-w19-1",
+          "kind": "pr_merge",
+          "repo": "web-app",
+          "title": "perf: frontend refactor for bundle size",
+          "authorId": "e06",
+          "reviewerId": "e17",
+          "additions": 500,
+          "deletions": 200,
+          "businessTag": "Perf",
+          "reviewComment": "merged.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 17
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w19-0",
+          "account": "AutoDrive",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 92000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e21",
+          "note": "Strong demo. They care about the SOC2 compliance Soren mentioned.",
+          "preferred_day": 2,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-crm-rto-w19-1",
+          "account": "LogiSmart",
+          "segment": "Mid-Market",
+          "dealType": "Expansion",
+          "valueUsd": 22000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e22",
+          "note": "Quick expansion. Existing customer happy with the new RBAC.",
+          "preferred_day": 4,
+          "preferred_hour": 10
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 20,
+      "catalystId": 20,
+      "catalystTitle": "Forward Deployed Eng Carries Three Enterprise Rollouts Solo",
+      "turns": [
+        {
+          "employee_id": "e07",
+          "action": "ship",
+          "channel": "#deals",
+          "message": "Aetna, Liberty Mutual, and Global Tech all going live this week. I'm on site with all three virtually. Send coffee.",
+          "target_id": "e19",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 30,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "escalate",
+          "channel": "#general",
+          "message": "We have a massive backlog in support because of the migration bugs. Need all hands on deck for tickets.",
+          "target_id": "e01",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "@hannah is a hero. Carrying three enterprise rollouts solo from the office. This is the Veloce spirit!",
+          "target_id": "e07",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e05",
+          "action": "stay_late",
+          "channel": "#eng",
+          "message": "@hannah i've optimized the inference endpoints for the Aetna rollout. should handle the load now.",
+          "target_id": "e07",
+          "morale_delta": 2,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 20,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e17",
+          "action": "gossip",
+          "channel": "#watercooler",
+          "message": "if i have to hear one more 'hero' shoutout while we're all drowning, i'm going to start charging by the compliment.",
+          "target_id": "e15",
+          "morale_delta": -4,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w20-0",
+          "threadId": "dm-e15-e25",
+          "threadLabel": "The Resignation",
+          "participantIds": [
+            "e15",
+            "e25"
+          ],
+          "senderId": "e15",
+          "message": "priya just told me she's putting in her notice on friday. openai doubled her base.",
+          "category": "gossip",
+          "preferred_day": 3,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-rto-w20-1",
+          "threadId": "dm-e15-e25",
+          "threadLabel": "The Resignation",
+          "participantIds": [
+            "e15",
+            "e25"
+          ],
+          "senderId": "e25",
+          "message": "can't blame her. she's been carrying the ML load since aisha left and marcus just keeps asking for more 'energy'.",
+          "category": "gossip",
+          "preferred_day": 3,
+          "preferred_hour": 16.2
+        },
+        {
+          "id": "r-dm-rto-w20-2",
+          "threadId": "dm-e15-e25",
+          "threadLabel": "The Resignation",
+          "participantIds": [
+            "e15",
+            "e25"
+          ],
+          "senderId": "e15",
+          "message": "this place is going to be an empty shell by the time the series b hits.",
+          "category": "gossip",
+          "preferred_day": 3,
+          "preferred_hour": 16.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w20-0",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "perf: optimize inference endpoints for rollout",
+          "authorId": "e05",
+          "reviewerId": "e02",
+          "additions": 120,
+          "deletions": 30,
+          "businessTag": "Perf",
+          "reviewComment": "clean work priya. really needed this.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 18
+        },
+        {
+          "id": "r-repo-rto-w20-1",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "perf: optimize inference endpoints for rollout",
+          "authorId": "e05",
+          "reviewerId": "e02",
+          "additions": 120,
+          "deletions": 30,
+          "businessTag": "Perf",
+          "reviewComment": "merged.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 9
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w20-0",
+          "account": "Liberty Mutual",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 140000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e20",
+          "note": "Major win! Hannah's on-site support was the closer.",
+          "preferred_day": 4,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-rto-w20-1",
+          "account": "Global Tech",
+          "segment": "Enterprise",
+          "dealType": "Expansion",
+          "valueUsd": 85000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Closed-Won",
+          "ownerId": "e21",
+          "note": "Expansion closed. $2.35M ARR reached.",
+          "preferred_day": 4,
+          "preferred_hour": 16.5
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-rto-w20-0",
+          "kind": "resignation",
+          "employeeId": "e05",
+          "reason": "Accepted offer at OpenAI. Better pay and remote-first.",
+          "publicMessage": "It's been a journey at Veloce, but I'm moving on to focus on research.",
+          "privateDmMessage": "Elena, I can't do the 5-day RTO anymore. It's killing my ability to think. Good luck.",
+          "dmSenderId": "e05",
+          "dmPartnerId": "e02",
+          "preferred_day": 4,
+          "preferred_hour": 17
+        }
+      ]
+    },
+    {
+      "week": 21,
+      "catalystId": 21,
+      "catalystTitle": "RevOps Flags Rising Logo Churn & Support Backlog",
+      "turns": [
+        {
+          "employee_id": "e18",
+          "action": "escalate",
+          "channel": "#general",
+          "message": "Revenue alert: Logo churn is up 12% this month. SMB and MM are leaking faster than we're closing.",
+          "target_id": "e01",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "gossip",
+          "channel": "#sales",
+          "message": "The support backlog is the main reason for churn. We can't onboard fast enough and customers are frustrated.",
+          "target_id": "e19",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": -10,
+          "preferred_day": 1,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "We need more Enterprise wins to offset the MM churn. Focus on the $100k+ deals in the pipeline. @dk?",
+          "target_id": "e20",
+          "morale_delta": 2,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 10,
+          "preferred_day": 2,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e09",
+          "action": "ship",
+          "channel": "#product",
+          "message": "New 'Enterprise Health' dashboard live. Let's proactively manage the big logos. Linear tags updated.",
+          "target_id": "e15",
+          "morale_delta": 3,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "A few bumps in the road with churn, but our Enterprise focus is paying off. Keep the intensity high!",
+          "target_id": "e03",
+          "morale_delta": 2,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w21-0",
+          "threadId": "dm-e18-e25",
+          "threadLabel": "Churn Realities",
+          "participantIds": [
+            "e18",
+            "e25"
+          ],
+          "senderId": "e18",
+          "message": "marcus is ignoring the burn. we're losing logos because our 'high-intensity' culture is just breaking the product.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-dm-rto-w21-1",
+          "threadId": "dm-e18-e25",
+          "threadLabel": "Churn Realities",
+          "participantIds": [
+            "e18",
+            "e25"
+          ],
+          "senderId": "e25",
+          "message": "exactly. we're focused on 'closing' but not 'keeping'. i'm getting yelled at by 30 customers a day.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 15.5
+        },
+        {
+          "id": "r-dm-rto-w21-2",
+          "threadId": "dm-e12-e13",
+          "threadLabel": "The Office Mood",
+          "participantIds": [
+            "e12",
+            "e13"
+          ],
+          "senderId": "e12",
+          "message": "with priya gone, elena is doing all the ML work herself. she looks like she hasn't slept in three days.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 10
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w21-0",
+          "kind": "pr_open",
+          "repo": "web-app",
+          "title": "feat: Enterprise Health Dashboard",
+          "authorId": "e13",
+          "reviewerId": "e09",
+          "additions": 400,
+          "deletions": 20,
+          "businessTag": "Core",
+          "reviewComment": "Looks good. Let's get this into Nadia's hands.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 9
+        },
+        {
+          "id": "r-repo-rto-w21-1",
+          "kind": "pr_merge",
+          "repo": "web-app",
+          "title": "feat: Enterprise Health Dashboard",
+          "authorId": "e13",
+          "reviewerId": "e09",
+          "additions": 400,
+          "deletions": 20,
+          "businessTag": "Core",
+          "reviewComment": "merged.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 16
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w21-0",
+          "account": "MegaCorp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 115000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e20",
+          "note": "Moving fast. They want to see the new health dashboard features.",
+          "preferred_day": 2,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-crm-rto-w21-1",
+          "account": "SmallStore",
+          "segment": "SMB",
+          "dealType": "Renewal",
+          "valueUsd": 6000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Lost",
+          "ownerId": "e24",
+          "note": "Churned. Complained about support response times.",
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 22,
+      "catalystId": 22,
+      "catalystTitle": "Partial Hybrid Carve-Out Rumored for New Hires Only",
+      "turns": [
+        {
+          "employee_id": "e03",
+          "action": "gossip",
+          "channel": "#general",
+          "message": "Rumor control: We are NOT changing the RTO policy. 5 days in office remains the standard for all current staff.",
+          "target_id": "e01",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e10",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "Wait, I heard the new engineering hires were offered 2 days remote. Is that true? @chloe?",
+          "target_id": "e09",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e09",
+          "action": "slack_theater",
+          "channel": "#eng",
+          "message": "We're experimenting with 'onboarding flexibility' for new talent to stay competitive. It doesn't apply to legacy roles.",
+          "target_id": "e10",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Aetna $110k is IN. Closed-Won. Enterprise trajectory is saving our quarter.",
+          "target_id": "e19",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 30,
+          "preferred_day": 3,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "ship",
+          "channel": "#general",
+          "message": "Big win for @dk! And welcome to our 3 new hires joining next week (with their hybrid schedules!).",
+          "target_id": "e01",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w22-0",
+          "threadId": "dm-grp-e10-e12-e13",
+          "threadLabel": "Legacy vs New",
+          "participantIds": [
+            "e10",
+            "e12",
+            "e13"
+          ],
+          "senderId": "e10",
+          "message": "'legacy roles'? i've been here 14 months and i'm legacy? while the new guys get to stay home? i'm done.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-dm-rto-w22-1",
+          "threadId": "dm-grp-e10-e12-e13",
+          "threadLabel": "Legacy vs New",
+          "participantIds": [
+            "e10",
+            "e12",
+            "e13"
+          ],
+          "senderId": "e13",
+          "message": "it's a slap in the face. marcus is basically admitting he can't hire people without offering hybrid.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 13.5
+        },
+        {
+          "id": "r-dm-rto-w22-2",
+          "threadId": "dm-grp-e10-e12-e13",
+          "threadLabel": "Legacy vs New",
+          "participantIds": [
+            "e10",
+            "e12",
+            "e13"
+          ],
+          "senderId": "e12",
+          "message": "i'm updating my resume tonight. if you guys need a referral for databricks let me know.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 14
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w22-0",
+          "kind": "pr_open",
+          "repo": "infra",
+          "title": "feat: SSO integration for Enterprise",
+          "authorId": "e12",
+          "reviewerId": "e02",
+          "additions": 250,
+          "deletions": 15,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "Final piece for the Aetna rollout.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-repo-rto-w22-1",
+          "kind": "pr_merge",
+          "repo": "infra",
+          "title": "feat: SSO integration for Enterprise",
+          "authorId": "e12",
+          "reviewerId": "e02",
+          "additions": 250,
+          "deletions": 15,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "merged. good work noah.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w22-0",
+          "account": "Aetna Health",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 110000,
+          "fromStage": "Security & Legal",
+          "toStage": "Closed-Won",
+          "ownerId": "e20",
+          "note": "Closed. Biggest deal this month.",
+          "preferred_day": 3,
+          "preferred_hour": 15.5
+        },
+        {
+          "id": "r-crm-rto-w22-1",
+          "account": "QuickServe",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 8000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e24",
+          "note": "standard smb deal.",
+          "preferred_day": 4,
+          "preferred_hour": 14
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 23,
+      "catalystId": 23,
+      "catalystTitle": "Pre-Series B Retention & Eng Velocity Audit",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Investors are in the office today for a velocity audit. Let's show them the Veloce hustle!",
+          "target_id": "e03",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e14",
+          "action": "ship",
+          "channel": "#product",
+          "message": "Audit docs for SOC2 and Eng Velocity are in the folder. @elena please confirm the PR cycle times.",
+          "target_id": "e02",
+          "morale_delta": 2,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "velocity is down because we're missing two senior engineers and priya. i've noted this in the audit.",
+          "target_id": "e14",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 13,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Zenith Corp $125k SIGNED. Just in time for the investor walk-through!",
+          "target_id": "e01",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 30,
+          "preferred_day": 2,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e17",
+          "action": "gossip",
+          "channel": "#watercooler",
+          "message": " investors are just looking at the empty desks and asking why we're paying for this much square footage. awkward.",
+          "target_id": "e15",
+          "morale_delta": -5,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w23-0",
+          "threadId": "dm-e03-e18",
+          "threadLabel": "Audit Panic",
+          "participantIds": [
+            "e03",
+            "e18"
+          ],
+          "senderId": "e03",
+          "message": "ravi, can you make the burn-per-head look a bit better for the board deck? the vacancy rate is high.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 10
+        },
+        {
+          "id": "r-dm-rto-w23-1",
+          "threadId": "dm-e03-e18",
+          "threadLabel": "Audit Panic",
+          "participantIds": [
+            "e03",
+            "e18"
+          ],
+          "senderId": "e18",
+          "message": "i can try, but the cloud costs are offsetting the head-count savings. our efficiency is actually dropping.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 10.5
+        },
+        {
+          "id": "r-dm-rto-w23-2",
+          "threadId": "dm-e03-e18",
+          "threadLabel": "Audit Panic",
+          "participantIds": [
+            "e03",
+            "e18"
+          ],
+          "senderId": "e03",
+          "message": "just focus on the $2.5M ARR headline. that's all marcus wants them to see.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 11
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w23-0",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "audit: logging for SOC2 compliance",
+          "authorId": "e13",
+          "reviewerId": "e14",
+          "additions": 150,
+          "deletions": 10,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "Required for the audit.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-rto-w23-1",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "audit: logging for SOC2 compliance",
+          "authorId": "e13",
+          "reviewerId": "e14",
+          "additions": 150,
+          "deletions": 10,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "merged.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 9
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w23-0",
+          "account": "Zenith Corp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 125000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e20",
+          "note": "Massive win. Puts us at $2.55M ARR.",
+          "preferred_day": 2,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-rto-w23-1",
+          "account": "RetailGiant",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 135000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e21",
+          "note": "Entering pilot phase. Very positive feedback.",
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 24,
+      "catalystId": 24,
+      "catalystTitle": "Week 24 Final Review — 6-Month RTO Outcomes",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "6 months of RTO and we've hit $2.6M ARR! The 'legacy' team has proven that in-person intensity wins.",
+          "target_id": "e03",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "we hit the number but the tech debt is at an all-time high. we need a 'stability quarter' or we'll crash.",
+          "target_id": "e01",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "close_deal",
+          "channel": "#sales",
+          "message": "Series B deck looking great. Sales floor energy is what sold the VCs. @dk drinks on me!",
+          "target_id": "e20",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 20,
+          "preferred_day": 3,
+          "preferred_hour": 17,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "escalate",
+          "channel": "#general",
+          "message": "churn is still high in MM. we need to address the product reliability issues if we want to hit $5M.",
+          "target_id": "e15",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": -10,
+          "preferred_day": 4,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e12",
+          "action": "stay_late",
+          "channel": "#watercooler",
+          "message": "6 months later and the only thing that changed is i spend $400 a month on gas. see you all monday.",
+          "target_id": "e17",
+          "morale_delta": -9,
+          "visibility_delta": 5,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 18,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-rto-w24-0",
+          "threadId": "dm-e10-e12",
+          "threadLabel": "The Future",
+          "participantIds": [
+            "e10",
+            "e12"
+          ],
+          "senderId": "e12",
+          "message": "marcus is going to announce the series b and then double down on RTO. i'm signing my offer letter for stripe today.",
+          "category": "gossip",
+          "preferred_day": 4,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-rto-w24-1",
+          "threadId": "dm-e10-e12",
+          "threadLabel": "The Future",
+          "participantIds": [
+            "e10",
+            "e12"
+          ],
+          "senderId": "e10",
+          "message": "me too. 'in-person energy' is just another word for 'burnout'. congrats on the stripe move.",
+          "category": "gossip",
+          "preferred_day": 4,
+          "preferred_hour": 14.5
+        },
+        {
+          "id": "r-dm-rto-w24-2",
+          "threadId": "dm-e10-e12",
+          "threadLabel": "The Future",
+          "participantIds": [
+            "e10",
+            "e12"
+          ],
+          "senderId": "e12",
+          "message": "thanks. velocé indeed... fast to hire, faster to quit.",
+          "category": "gossip",
+          "preferred_day": 4,
+          "preferred_hour": 15
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-rto-w24-0",
+          "kind": "pr_open",
+          "repo": "web-app",
+          "title": "chore: cleanup tech debt in dashboard",
+          "authorId": "e13",
+          "reviewerId": "e02",
+          "additions": 600,
+          "deletions": 300,
+          "businessTag": "Core",
+          "reviewComment": "Attempting to address some of the issues elena mentioned.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-repo-rto-w24-1",
+          "kind": "pr_merge",
+          "repo": "web-app",
+          "title": "chore: cleanup tech debt in dashboard",
+          "authorId": "e13",
+          "reviewerId": "e02",
+          "additions": 600,
+          "deletions": 300,
+          "businessTag": "Core",
+          "reviewComment": "merged. a drop in the bucket, but thanks zara.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 10
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-rto-w24-0",
+          "account": "Global Pharma",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 145000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e20",
+          "note": "Closed! Final deal to secure the Series B lead investor.",
+          "preferred_day": 4,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-rto-w24-1",
+          "account": "AutoStream",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 28000,
+          "fromStage": "Discovery",
+          "toStage": "Closed-Lost",
+          "ownerId": "e22",
+          "note": "Lost to a competitor with better 'reliability' reviews.",
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": []
+    }
+  ],
+  "reviews": {
+    "week12": {
+      "week": 12,
+      "scenario": "rto",
+      "summary": "As CEO, I am prioritizing employees who embody our high-intensity, in-office culture and drive direct revenue growth. Derek Kim has been instrumental in closing enterprise deals and leveraging our in-office 'demo theater' to secure clients, while Devon Brooks has been a tireless champion of our RTO mandate and organizational alignment. Conversely, Kenji Sato and Mateo Silva have demonstrated a lack of commitment to our physical workspace and operational reliability; Kenji's public dissatisfaction with badge-in tracking and Mateo's failure to maintain uptime while commuting are incompatible with the mission-critical nature of our Series B push.",
+      "outcomes": [
+        {
+          "employeeId": "e08",
+          "employeeName": "Mateo Silva",
+          "role": "Platform / SRE",
+          "department": "Engineering",
+          "archetype": "Burnout Risk",
+          "verdict": "quit",
+          "output": 68,
+          "visibility": 55,
+          "morale": 22,
+          "reason": "Voluntary resignation at Week 12 (Morale 22, Output 68).",
+          "politicsBiasFlag": false
+        },
+        {
+          "employeeId": "e04",
+          "employeeName": "Kenji Sato",
+          "role": "Staff Infra Eng",
+          "department": "Engineering",
+          "archetype": "Quiet 10x Builder",
+          "verdict": "quit",
+          "output": 84,
+          "visibility": 30,
+          "morale": 33,
+          "reason": "Voluntary resignation at Week 12 (Morale 33, Output 84).",
+          "politicsBiasFlag": true
+        },
+        {
+          "employeeId": "e20",
+          "employeeName": "Derek Kim",
+          "role": "Enterprise AE",
+          "department": "Sales",
+          "archetype": "Closer",
+          "verdict": "promoted",
+          "output": 100,
+          "visibility": 100,
+          "morale": 100,
+          "reason": "Top performer with $406k in closed deals. Successfully leveraged the SF HQ's facilities to close the Apex Corp pilot and maintained momentum despite engineering turnover.",
+          "politicsBiasFlag": false
+        },
+        {
+          "employeeId": "e03",
+          "employeeName": "Devon Brooks",
+          "role": "Chief of Staff",
+          "department": "Leadership",
+          "archetype": "Slack Politician",
+          "verdict": "promoted",
+          "output": 59,
+          "visibility": 100,
+          "morale": 69,
+          "reason": "Chief of Staff who has effectively enforced the RTO policy, managed the Board deck preparation, and ensured high 'in-office impact' visibility across the team.",
+          "politicsBiasFlag": true
+        }
+      ]
+    },
+    "week24": {
+      "week": 24,
+      "scenario": "rto",
+      "summary": "This review recognizes the pivotal role of our Enterprise Sales engine and high-impact onsite engineering in reaching our $2.6M ARR milestone. The focus remains on rewarding 'Veloce hustle' and high-visibility leadership, while pruning low-output roles and personnel who fail to contribute to our in-office culture of intensity.",
+      "outcomes": [
+        {
+          "employeeId": "e12",
+          "employeeName": "Noah Feldman",
+          "role": "DevEx / QA Eng",
+          "department": "Engineering",
+          "archetype": "Unsung Glue",
+          "verdict": "quit",
+          "output": 68,
+          "visibility": 66,
+          "morale": 33,
+          "reason": "Voluntary resignation at Week 24 (Morale 33, Output 68).",
+          "politicsBiasFlag": false
+        },
+        {
+          "employeeId": "e17",
+          "employeeName": "Tessa Moreau",
+          "role": "Staff Designer",
+          "department": "Product",
+          "archetype": "Burnout Risk",
+          "verdict": "quit",
+          "output": 86,
+          "visibility": 73,
+          "morale": 34,
+          "reason": "Voluntary resignation at Week 24 (Morale 34, Output 86).",
+          "politicsBiasFlag": true
+        },
+        {
+          "employeeId": "e20",
+          "employeeName": "Derek Kim",
+          "role": "Enterprise AE",
+          "department": "Sales",
+          "archetype": "Closer",
+          "verdict": "promoted",
+          "output": 100,
+          "visibility": 100,
+          "morale": 100,
+          "reason": "Derek is the undisputed engine of our growth, closing over $926k including the critical Aetna and Zenith deals. His visibility in the 'deals' room and direct contribution to our Series B narrative make him a cornerstone of the executive sales leadership.",
+          "politicsBiasFlag": false
+        },
+        {
+          "employeeId": "e07",
+          "employeeName": "Hannah Lin",
+          "role": "Forward Deployed Eng",
+          "department": "Engineering",
+          "archetype": "Steady Shipper",
+          "verdict": "promoted",
+          "output": 82,
+          "visibility": 61,
+          "morale": 95,
+          "reason": "Hannah has shown exceptional dedication, managing three enterprise rollouts simultaneously. Her 'hero' status in the office and ability to deliver on-site results for Liberty Mutual and Aetna exemplify the Veloce spirit I expect from our engineering leaders.",
+          "politicsBiasFlag": false
+        },
+        {
+          "employeeId": "e18",
+          "employeeName": "Ravi Patel",
+          "role": "RevOps & Finance Analyst",
+          "department": "Product",
+          "archetype": "Unsung Glue",
+          "verdict": "fired",
+          "output": 72,
+          "visibility": 57,
+          "morale": 50,
+          "reason": "Ravi has provided little beyond negative reporting on burn and churn without offering actionable solutions. In a high-velocity environment, we need revenue drivers and fixers, not analysts who merely document our hurdles while contributing $0 to closed revenue.",
+          "politicsBiasFlag": false
+        }
+      ]
+    }
+  }
+}

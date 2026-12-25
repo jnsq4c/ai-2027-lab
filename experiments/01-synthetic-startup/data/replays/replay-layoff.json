@@ -1,0 +1,5358 @@
+{
+  "schemaVersion": "2.0.0",
+  "scenarioId": "layoff_rumor",
+  "scenarioLabel": "10% Layoff Rumor",
+  "generatedAt": "2026-12-25T02:35:10.336Z",
+  "model": "gemini-3-flash-preview",
+  "generationUsage": {
+    "promptTokens": 10052,
+    "candidatesTokens": 36678,
+    "thoughtsTokens": 0,
+    "outputTokens": 36678,
+    "totalTokens": 46730,
+    "apiCalls": 4,
+    "estimatedUsd": 0.1151
+  },
+  "dayPacing": {
+    "workdayStartHour": 9,
+    "workdayEndHour": 18,
+    "targetRealMinutesPerWorkdayAt1x": 12
+  },
+  "initialMetrics": {
+    "arrUsd": 2040000,
+    "targetArrUsd": 5000000,
+    "cashUsd": 4150000,
+    "monthlyBurnUsd": 312000,
+    "runwayMonths": 20,
+    "activeCustomers": 56,
+    "nrrPct": 118.4,
+    "logoChurnPct": 4.2,
+    "openTickets": 14,
+    "uptimePct": 99.94,
+    "engVelocity": 74,
+    "pipelineVelocity": 68
+  },
+  "pipelineSeed": 202703,
+  "initialDealsCount": 118,
+  "initialOpenPipelineUsd": 9850000,
+  "weeks": [
+    {
+      "week": 1,
+      "catalystId": 1,
+      "catalystTitle": "Verbatim Blind Leak Quoting Burn Multiple Circulates",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "focusing on our 2024 operating efficiency. rumors are just noise. we have a massive year ahead.",
+          "target_id": "e02",
+          "morale_delta": -2,
+          "visibility_delta": 6,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "@marcus let's double down on the q1 board deck prep. execution is the only metric that matters.",
+          "target_id": "e01",
+          "morale_delta": -1,
+          "visibility_delta": 4,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10.2,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "gossip",
+          "channel": "#eng",
+          "message": "anyone seen the blind post? the burn multiple numbers are suspiciously accurate to the decimal.",
+          "target_id": "e02",
+          "morale_delta": -3,
+          "visibility_delta": 1,
+          "output_delta": -1,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11.4,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "focus on the pg_vector migration. everything else is out of our control.",
+          "target_id": "e05",
+          "morale_delta": -1,
+          "visibility_delta": 2,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 13,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "slack_theater",
+          "channel": "#product",
+          "message": "shipping the SOC2 audit logs ahead of schedule to unblock the enterprise pipeline. ignore the chatter.",
+          "target_id": "e06",
+          "morale_delta": 2,
+          "visibility_delta": 8,
+          "output_delta": 2,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w1-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e04",
+          "message": "marcus is definitely spinning. 2.3x burn multiple is basically a 'for sale' sign for series b.",
+          "category": "gossip",
+          "preferred_day": 0,
+          "preferred_hour": 10.5
+        },
+        {
+          "id": "r-dm-layoff_rumor-w1-1",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e08",
+          "message": "if they lay off 10%, i'm the only one who knows the terraform state. good luck to them.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 11.2
+        },
+        {
+          "id": "r-dm-layoff_rumor-w1-2",
+          "threadId": "dm-e15-e17",
+          "threadLabel": "Product-Tension",
+          "participantIds": [
+            "e15",
+            "e17"
+          ],
+          "senderId": "e17",
+          "message": "chloe is auditing my figma hours. i feel like we're being tracked for a cull.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 16
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w1-0",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "feat: add granular audit logging for sso",
+          "authorId": "e10",
+          "reviewerId": "e11",
+          "additions": 450,
+          "deletions": 12,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "checking if you actually tested this against the actual identity provider or just local mocks.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-repo-layoff_rumor-w1-1",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "feat: add granular audit logging for sso",
+          "authorId": "e10",
+          "reviewerId": "e11",
+          "additions": 450,
+          "deletions": 12,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "fine, merging to unblock the sales pilots.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 14
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w1-0",
+          "account": "Acme Corp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 115000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e20",
+          "note": "Huge interest but they are asking for SOC2 Type II reports we haven't finished.",
+          "preferred_day": 2,
+          "preferred_hour": 10
+        },
+        {
+          "id": "r-crm-layoff_rumor-w1-1",
+          "account": "Mid-Market Tech",
+          "segment": "Mid-Market",
+          "dealType": "Expansion",
+          "valueUsd": 32000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e22",
+          "note": "Moving fast, standard procurement expected.",
+          "preferred_day": 3,
+          "preferred_hour": 11.5
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 2,
+      "catalystId": 2,
+      "catalystTitle": "Finance Notion Pages Silently Locked to Execs Only",
+      "turns": [
+        {
+          "employee_id": "e18",
+          "action": "coast",
+          "channel": "#general",
+          "message": "notion permissions update: restricting finance/ops pages to leadership for security audit purposes.",
+          "target_id": "e02",
+          "morale_delta": -4,
+          "visibility_delta": 2,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.1,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "gossip",
+          "channel": "#eng",
+          "message": "finance notion locked. the 'transparency' era is officially over.",
+          "target_id": "e03",
+          "morale_delta": -2,
+          "visibility_delta": 2,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "don't let internal noise distract you. acme corp pilot needs to be bulletproof. eye on the ball.",
+          "target_id": "e04",
+          "morale_delta": 1,
+          "visibility_delta": 6,
+          "output_delta": 2,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e08",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "api response latency spiking. looks like a memory leak in the inference gateway. investigating.",
+          "target_id": "e05",
+          "morale_delta": -1,
+          "visibility_delta": 7,
+          "output_delta": 4,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 15.3,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e11",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "hotfix deployed. gateway recycled. tyler, stop using local caches without ttl.",
+          "target_id": "e06",
+          "morale_delta": 0,
+          "visibility_delta": 4,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 17.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w2-0",
+          "threadId": "dm-e19-e20",
+          "threadLabel": "Backchannel-Sales",
+          "participantIds": [
+            "e19",
+            "e20"
+          ],
+          "senderId": "e20",
+          "message": "claire, if i don't close acme by eom, am i on the block? the notion lock is a red flag.",
+          "category": "coordination",
+          "preferred_day": 0,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-dm-layoff_rumor-w2-1",
+          "threadId": "dm-e05-e11",
+          "threadLabel": "Eng-Back",
+          "participantIds": [
+            "e11",
+            "e05"
+          ],
+          "senderId": "e05",
+          "message": "priya, are you seeing recruiters? i got a ping from anthropic today. v0 vibes are shifting.",
+          "category": "gossip",
+          "preferred_day": 3,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-layoff_rumor-w2-2",
+          "threadId": "dm-e19-e20",
+          "threadLabel": "Backchannel-Sales",
+          "participantIds": [
+            "e19",
+            "e20"
+          ],
+          "senderId": "e19",
+          "message": "just close the deal, derek. marcus looks at numbers, not rumors.",
+          "category": "coordination",
+          "preferred_day": 0,
+          "preferred_hour": 14.1
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w2-0",
+          "kind": "pr_open",
+          "repo": "agent-runtime",
+          "title": "fix: add ttl to inference cache",
+          "authorId": "e11",
+          "reviewerId": "e06",
+          "additions": 15,
+          "deletions": 2,
+          "businessTag": "Perf",
+          "reviewComment": "this is fine but i'm worried about cold starts if we dump the cache too fast.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-repo-layoff_rumor-w2-1",
+          "kind": "pr_merge",
+          "repo": "agent-runtime",
+          "title": "fix: add ttl to inference cache",
+          "authorId": "e11",
+          "reviewerId": "e06",
+          "additions": 15,
+          "deletions": 2,
+          "businessTag": "Perf",
+          "reviewComment": "approved. needed for stability.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 10
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w2-0",
+          "account": "Global Bank",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 142000,
+          "fromStage": "Outbound/Lead",
+          "toStage": "Discovery",
+          "ownerId": "e21",
+          "note": "Early days but the rbac/audit requirements are massive.",
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-crm-layoff_rumor-w2-1",
+          "account": "FastSaaS",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 9000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e24",
+          "note": "Quick win to keep the velocity up.",
+          "preferred_day": 4,
+          "preferred_hour": 16.5
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 3,
+      "catalystId": 3,
+      "catalystTitle": "Risk-Averse Ticket Splitting & CYA Documentation Wave",
+      "turns": [
+        {
+          "employee_id": "e09",
+          "action": "slack_theater",
+          "channel": "#eng",
+          "message": "rolling out new linear hygiene rules. please ensure every pr has a linked issue and detailed test plan.",
+          "target_id": "e02",
+          "morale_delta": -2,
+          "visibility_delta": 7,
+          "output_delta": -1,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "another layer of process. exactly what we need during a liquidity crunch.",
+          "target_id": "e09",
+          "morale_delta": -1,
+          "visibility_delta": 2,
+          "output_delta": -1,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11.2,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e10",
+          "action": "stay_late",
+          "channel": "#eng",
+          "message": "finishing the doc for the multi-tenant isolation layer. cya or not, it's good practice.",
+          "target_id": "e04",
+          "morale_delta": 1,
+          "visibility_delta": 8,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 20.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "escalate",
+          "channel": "#product",
+          "message": "customer health on the pilot at Zenith is dropping. we need better handoff notes from sales.",
+          "target_id": "e20",
+          "morale_delta": -1,
+          "visibility_delta": 4,
+          "output_delta": 0,
+          "deal_delta": -5,
+          "preferred_day": 2,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e15",
+          "action": "slack_theater",
+          "channel": "#product",
+          "message": "mapping zenit's concerns to the q2 roadmap now. @nadia let's sync.",
+          "target_id": "e25",
+          "morale_delta": 1,
+          "visibility_delta": 5,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 15.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w3-0",
+          "threadId": "dm-e04-e12",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e12",
+            "e04"
+          ],
+          "senderId": "e12",
+          "message": "everyone is just splitting tasks into tiny sub-tickets to look busy. it's so transparent.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-layoff_rumor-w3-1",
+          "threadId": "dm-e15-e25",
+          "threadLabel": "Backchannel-Sales",
+          "participantIds": [
+            "e25",
+            "e15"
+          ],
+          "senderId": "e25",
+          "message": "dk promised Zenith custom soc2 features we don't even have on the whiteboard. i'm done covering for him.",
+          "category": "venting",
+          "preferred_day": 2,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-layoff_rumor-w3-2",
+          "threadId": "dm-e05-e11",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e11",
+            "e05"
+          ],
+          "senderId": "e11",
+          "message": "the new linear rules are purely so chloe can justify a stack rank later. don't fall for it.",
+          "category": "gossip",
+          "preferred_day": 3,
+          "preferred_hour": 11
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w3-0",
+          "kind": "pr_open",
+          "repo": "billing-service",
+          "title": "chore: add cya logs for usage metering",
+          "authorId": "e18",
+          "reviewerId": "e14",
+          "additions": 120,
+          "deletions": 5,
+          "businessTag": "Billing",
+          "reviewComment": "more logs than logic here, ravi. what are we actually tracking?",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-layoff_rumor-w3-1",
+          "kind": "pr_merge",
+          "repo": "billing-service",
+          "title": "chore: add cya logs for usage metering",
+          "authorId": "e18",
+          "reviewerId": "e14",
+          "additions": 120,
+          "deletions": 5,
+          "businessTag": "Billing",
+          "reviewComment": "approved. need this for the arr waterfall audit anyway.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 16
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w3-0",
+          "account": "Logistics Pro",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 45000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Security & Legal",
+          "ownerId": "e22",
+          "note": "Legal is grinding us on the dpa, but deal is solid.",
+          "preferred_day": 3,
+          "preferred_hour": 10.5
+        },
+        {
+          "id": "r-crm-layoff_rumor-w3-1",
+          "account": "Small-Scale AI",
+          "segment": "SMB",
+          "dealType": "Renewal",
+          "valueUsd": 12000,
+          "fromStage": "Discovery",
+          "toStage": "Negotiation",
+          "ownerId": "e24",
+          "note": "Easy renewal, they love the product.",
+          "preferred_day": 4,
+          "preferred_hour": 15
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 4,
+      "catalystId": 4,
+      "catalystTitle": "Late-Night Green-Dot Presence Surges Across Junior Staff",
+      "turns": [
+        {
+          "employee_id": "e13",
+          "action": "stay_late",
+          "channel": "#eng",
+          "message": "just pushed the fix for the UI jank in the dashboard. i'm around for a bit if anyone needs a review.",
+          "target_id": "e02",
+          "morale_delta": 1,
+          "visibility_delta": 7,
+          "output_delta": 4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 22,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e06",
+          "action": "stay_late",
+          "channel": "#general",
+          "message": "another night of shipping. demo for the new agent-runtime looks slick. @marcus check it.",
+          "target_id": "e01",
+          "morale_delta": 1,
+          "visibility_delta": 9,
+          "output_delta": 4,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 21.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e12",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "everyone's slack green dot is on at midnight. is this a contest now?",
+          "target_id": "e04",
+          "morale_delta": -2,
+          "visibility_delta": 1,
+          "output_delta": -1,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 22.4,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "love the intensity this week. that's how we win.",
+          "target_id": "e05",
+          "morale_delta": 2,
+          "visibility_delta": 5,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e08",
+          "action": "stay_late",
+          "channel": "#eng",
+          "message": "monitoring the batch inference worker. looks stable but staying up to be sure.",
+          "target_id": "e06",
+          "morale_delta": -1,
+          "visibility_delta": 4,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 22.4,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w4-0",
+          "threadId": "dm-e12-e13",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e13",
+            "e12"
+          ],
+          "senderId": "e13",
+          "message": "i'm literally just keeping my laptop open while i watch netflix. the performative presence is real.",
+          "category": "gossip",
+          "preferred_day": 1,
+          "preferred_hour": 22.2
+        },
+        {
+          "id": "r-dm-layoff_rumor-w4-1",
+          "threadId": "dm-e04-e05",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e04",
+            "e05"
+          ],
+          "senderId": "e04",
+          "message": "marcus praising the 'intensity' is peak founder theater. he's loving the desperation.",
+          "category": "venting",
+          "preferred_day": 2,
+          "preferred_hour": 10
+        },
+        {
+          "id": "r-dm-layoff_rumor-w4-2",
+          "threadId": "dm-e15-e17",
+          "threadLabel": "Product-Tension",
+          "participantIds": [
+            "e17",
+            "e15"
+          ],
+          "senderId": "e15",
+          "message": "have you seen tyler's loom? he's literally just demoing things we built 2 weeks ago and rebranding them.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 14
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w4-0",
+          "kind": "pr_open",
+          "repo": "web-app",
+          "title": "feat: real-time observability dashboard",
+          "authorId": "e06",
+          "reviewerId": "e17",
+          "additions": 1200,
+          "deletions": 50,
+          "businessTag": "Perf",
+          "reviewComment": "this is massive. can we break this down? it's impossible to review.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-repo-layoff_rumor-w4-1",
+          "kind": "pr_merge",
+          "repo": "web-app",
+          "title": "feat: real-time observability dashboard",
+          "authorId": "e06",
+          "reviewerId": "e17",
+          "additions": 1200,
+          "deletions": 50,
+          "businessTag": "Perf",
+          "reviewComment": "whatever, just ship it. marcus wants to see it in the morning.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w4-0",
+          "account": "CloudScale",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 88000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Security & Legal",
+          "ownerId": "e20",
+          "note": "Closing in on the finish line. Need SOC2 docs ASAP.",
+          "preferred_day": 3,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-crm-layoff_rumor-w4-1",
+          "account": "DataFlow",
+          "segment": "Mid-Market",
+          "dealType": "Expansion",
+          "valueUsd": 22000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e22",
+          "note": "Users are happy, ready to scale.",
+          "preferred_day": 4,
+          "preferred_hour": 13.5
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 5,
+      "catalystId": 5,
+      "catalystTitle": "Territorial Code Ownership Stalls Cross-Team PR Reviews",
+      "turns": [
+        {
+          "employee_id": "e02",
+          "action": "slack_theater",
+          "channel": "#eng",
+          "message": "reminder: all changes to the agent-runtime core must be approved by me or aisha. no exceptions.",
+          "target_id": "e02",
+          "morale_delta": -2,
+          "visibility_delta": 6,
+          "output_delta": -1,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e06",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "blocking my pr for a week because of 'architectural purity' is stalling the mobile release.",
+          "target_id": "e02",
+          "morale_delta": -3,
+          "visibility_delta": 7,
+          "output_delta": -2,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 10.3,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e11",
+          "action": "slack_theater",
+          "channel": "#eng",
+          "message": "tyler, your pr introduces a race condition in the auth flow. purity isn't the point, correctness is.",
+          "target_id": "e06",
+          "morale_delta": -1,
+          "visibility_delta": 5,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e14",
+          "action": "slack_theater",
+          "channel": "#product",
+          "message": "sec-compliance check: we need to enforce rbac before we can sign the Acme order form. no shortcuts.",
+          "target_id": "e05",
+          "morale_delta": -1,
+          "visibility_delta": 6,
+          "output_delta": 0,
+          "deal_delta": -2,
+          "preferred_day": 2,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "slack_theater",
+          "channel": "#deals",
+          "message": "Acme is ready to sign. @soren, what's the hold up on the RBAC check? let's not lose this.",
+          "target_id": "e14",
+          "morale_delta": -1,
+          "visibility_delta": 6,
+          "output_delta": 0,
+          "deal_delta": 5,
+          "preferred_day": 3,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w5-0",
+          "threadId": "dm-e06-e10",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e06",
+            "e10"
+          ],
+          "senderId": "e06",
+          "message": "elena is just gatekeeping to maintain her 'founder' authority. it's killing our speed.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-layoff_rumor-w5-1",
+          "threadId": "dm-e02-e11",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e11",
+            "e02"
+          ],
+          "senderId": "e11",
+          "message": "tyler is using gpt to generate entire modules. it's a disaster to maintain. i'm not letting it in.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-dm-layoff_rumor-w5-2",
+          "threadId": "dm-e19-e20",
+          "threadLabel": "Backchannel-Sales",
+          "participantIds": [
+            "e20",
+            "e19"
+          ],
+          "senderId": "e20",
+          "message": "soren is a deal killer. if acme slips to next quarter, it's on him.",
+          "category": "venting",
+          "preferred_day": 3,
+          "preferred_hour": 11
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w5-0",
+          "kind": "pr_open",
+          "repo": "infra",
+          "title": "feat: enforce granular rbac at api level",
+          "authorId": "e04",
+          "reviewerId": "e02",
+          "additions": 310,
+          "deletions": 40,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "finally, some actual infrastructure work. looks solid but check the latency on the policy engine.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-repo-layoff_rumor-w5-1",
+          "kind": "pr_merge",
+          "repo": "infra",
+          "title": "feat: enforce granular rbac at api level",
+          "authorId": "e04",
+          "reviewerId": "e02",
+          "additions": 310,
+          "deletions": 40,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "approved. unblocks enterprise deals.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 15
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w5-0",
+          "account": "MegaCorp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 135000,
+          "fromStage": "Security & Legal",
+          "toStage": "Negotiation",
+          "ownerId": "e21",
+          "note": "RBAC was the big blocker, we are good now.",
+          "preferred_day": 4,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-layoff_rumor-w5-1",
+          "account": "Shopify Apps",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 7200,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e24",
+          "note": "Moving along. Small but steady.",
+          "preferred_day": 3,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 6,
+      "catalystId": 6,
+      "catalystTitle": "CEO All-Hands Gives Non-Committal \"No Plans Today\" Answer",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "all-hands today. we'll talk about our series b trajectory and our current burn. see you there.",
+          "target_id": "e02",
+          "morale_delta": -1,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "gossip",
+          "channel": "#watercooler",
+          "message": "'no plans for layoffs today' is the most expensive thing you can hear in a startup.",
+          "target_id": "e03",
+          "morale_delta": -5,
+          "visibility_delta": 2,
+          "output_delta": -1,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 15.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "clarification: 'no plans' means we're focused on shipping, not cutting. let's stay aligned.",
+          "target_id": "e04",
+          "morale_delta": -2,
+          "visibility_delta": 7,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 9.3,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e12",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "updating the onboarding docs... just in case someone new actually joins, lol.",
+          "target_id": "e05",
+          "morale_delta": -3,
+          "visibility_delta": 3,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e21",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "ignore the doom. mega-corp just moved to negotiation. $135k on the line.",
+          "target_id": "e06",
+          "morale_delta": 3,
+          "visibility_delta": 5,
+          "output_delta": 1,
+          "deal_delta": 10,
+          "preferred_day": 3,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w6-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e08",
+            "e04"
+          ],
+          "senderId": "e08",
+          "message": "marcus didn't even look at us when he said 'no plans'. he was looking at his shoes.",
+          "category": "gossip",
+          "preferred_day": 0,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-layoff_rumor-w6-1",
+          "threadId": "dm-e12-e13",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e12",
+            "e13"
+          ],
+          "senderId": "e12",
+          "message": "did you see ravi's face during the burn slide? he looked like he wanted to jump out a window.",
+          "category": "gossip",
+          "preferred_day": 0,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-dm-layoff_rumor-w6-2",
+          "threadId": "dm-e15-e16",
+          "threadLabel": "Product-Tension",
+          "participantIds": [
+            "e15",
+            "e16"
+          ],
+          "senderId": "e16",
+          "message": "we need to show a huge usage spike before the board meeting. can we fudge the telemetry on the 'free' accounts?",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 14
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w6-0",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "fix: tighten rate limiting on free tier",
+          "authorId": "e11",
+          "reviewerId": "e15",
+          "additions": 20,
+          "deletions": 5,
+          "businessTag": "Core",
+          "reviewComment": "this might hurt our 'growth' metrics. are we sure?",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10
+        },
+        {
+          "id": "r-repo-layoff_rumor-w6-1",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "fix: tighten rate limiting on free tier",
+          "authorId": "e11",
+          "reviewerId": "e15",
+          "additions": 20,
+          "deletions": 5,
+          "businessTag": "Core",
+          "reviewComment": "approved. margins matter more than fake growth right now.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 11
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w6-0",
+          "account": "Acme Corp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 115000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Security & Legal",
+          "ownerId": "e20",
+          "note": "Finally moving to legal. This is the big one.",
+          "preferred_day": 3,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-crm-layoff_rumor-w6-1",
+          "account": "Global Bank",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 142000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e21",
+          "note": "Heavy interest from their security team.",
+          "preferred_day": 4,
+          "preferred_hour": 10.5
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 7,
+      "catalystId": 7,
+      "catalystTitle": "Enterprise Deal Slip Raises Runway Scrutiny",
+      "turns": [
+        {
+          "employee_id": "e20",
+          "action": "escalate",
+          "channel": "#deals",
+          "message": "Acme Corp legal is pushing the signature back to Q3. They want an on-site security review.",
+          "target_id": "e19",
+          "morale_delta": -4,
+          "visibility_delta": 8,
+          "output_delta": 0,
+          "deal_delta": -25,
+          "preferred_day": 0,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "the acme delay is disappointing. we need to fill that gap. every deal counts now.",
+          "target_id": "e03",
+          "morale_delta": -3,
+          "visibility_delta": 6,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "with acme slipping, our runway projection has tightened. being honest with the team.",
+          "target_id": "e04",
+          "morale_delta": -6,
+          "visibility_delta": 4,
+          "output_delta": -1,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14.2,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "we should use this time to clean up tech debt. no more feature rushing until the pipeline is clear.",
+          "target_id": "e05",
+          "morale_delta": -1,
+          "visibility_delta": 5,
+          "output_delta": -2,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e05",
+          "action": "slack_theater",
+          "channel": "#eng",
+          "message": "working on the model optimization to reduce gpu burn. every dollar saved helps.",
+          "target_id": "e06",
+          "morale_delta": 1,
+          "visibility_delta": 4,
+          "output_delta": 4,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 13,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w7-0",
+          "threadId": "dm-e05-e11",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e11",
+            "e05"
+          ],
+          "senderId": "e11",
+          "message": "got a dm from an anthropic recruiter. 450k tc. i'm thinking about it. this place is shaky.",
+          "category": "gossip",
+          "preferred_day": 0,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-dm-layoff_rumor-w7-1",
+          "threadId": "dm-e20-e21",
+          "threadLabel": "Backchannel-Sales",
+          "participantIds": [
+            "e20",
+            "e21"
+          ],
+          "senderId": "e20",
+          "message": "i'm being blamed for acme's legal team being slow. i'm updating my resume.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-dm-layoff_rumor-w7-2",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e04",
+          "message": "ravi's 'honesty' in #general was definitely not cleared by marcus. expect a correction soon.",
+          "category": "gossip",
+          "preferred_day": 1,
+          "preferred_hour": 15
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w7-0",
+          "kind": "pr_open",
+          "repo": "agent-runtime",
+          "title": "perf: optimized kv-cache for inference",
+          "authorId": "e05",
+          "reviewerId": "e11",
+          "additions": 400,
+          "deletions": 10,
+          "businessTag": "Perf",
+          "reviewComment": "looks great. this should cut our cloud bill by 15%.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-repo-layoff_rumor-w7-1",
+          "kind": "pr_merge",
+          "repo": "agent-runtime",
+          "title": "perf: optimized kv-cache for inference",
+          "authorId": "e05",
+          "reviewerId": "e11",
+          "additions": 400,
+          "deletions": 10,
+          "businessTag": "Perf",
+          "reviewComment": "merged. every bit of margin helps.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 16
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w7-0",
+          "account": "Acme Corp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 115000,
+          "fromStage": "Security & Legal",
+          "toStage": "Security & Legal",
+          "ownerId": "e20",
+          "note": "Deal slipped to next quarter due to client-side legal delays.",
+          "preferred_day": 0,
+          "preferred_hour": 10
+        },
+        {
+          "id": "r-crm-layoff_rumor-w7-1",
+          "account": "Alpha Systems",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 28000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e22",
+          "note": "Steady progress.",
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-layoff_rumor-w7-0",
+          "kind": "poach_whisper",
+          "employeeId": "e11",
+          "reason": "Anthropic recruiter DM with 450k TC offer.",
+          "publicMessage": "",
+          "privateDmMessage": "Hey Priya, just a heads up, I'm talking to Anthropic. The volatility here is getting to me.",
+          "dmSenderId": "e11",
+          "dmPartnerId": "e05",
+          "preferred_day": 0,
+          "preferred_hour": 15.5
+        }
+      ]
+    },
+    {
+      "week": 8,
+      "catalystId": 8,
+      "catalystTitle": "P0 Inference Gateway Outage Exposes Unshared Context",
+      "turns": [
+        {
+          "employee_id": "e08",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "P0: Inference gateway is down globally. DNS looks healthy, but traffic is blackholing.",
+          "target_id": "e02",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": 5,
+          "deal_delta": -10,
+          "preferred_day": 1,
+          "preferred_hour": 8.5,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "where is kenji? he's the only one who touched the gateway ingress rules yesterday.",
+          "target_id": "e04",
+          "morale_delta": -2,
+          "visibility_delta": 7,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 9.2,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "i'm remote and it's 6am. the config was updated by an automated script, not me manually.",
+          "target_id": "e04",
+          "morale_delta": -3,
+          "visibility_delta": 6,
+          "output_delta": 4,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "MegaCorp was on a demo during the outage. that's a $135k risk. we need an rca fast.",
+          "target_id": "e05",
+          "morale_delta": -4,
+          "visibility_delta": 8,
+          "output_delta": 0,
+          "deal_delta": -20,
+          "preferred_day": 1,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "tough morning. thanks to those who jumped in. we'll fix the process to ensure this doesn't repeat.",
+          "target_id": "e06",
+          "morale_delta": 1,
+          "visibility_delta": 5,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w8-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e04",
+          "message": "they want the flexibility of me working from hawaii but then scream when i'm not on at 6am. pick one.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-dm-layoff_rumor-w8-1",
+          "threadId": "dm-e03-e09",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e09",
+            "e03"
+          ],
+          "senderId": "e09",
+          "message": "the outage exposed how little kenji documents. he's a single point of failure.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-dm-layoff_rumor-w8-2",
+          "threadId": "dm-e19-e21",
+          "threadLabel": "Backchannel-Sales",
+          "participantIds": [
+            "e21",
+            "e19"
+          ],
+          "senderId": "e21",
+          "message": "MegaCorp is asking about our uptime SLA now. we don't even have an official one.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 10
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w8-0",
+          "kind": "incident_p0",
+          "repo": "infra",
+          "title": "Global Inference Gateway Outage",
+          "authorId": "e08",
+          "reviewerId": "e04",
+          "additions": 8,
+          "deletions": 2,
+          "businessTag": "Core",
+          "reviewComment": "investigating ingress rule conflict.",
+          "severity": "P0",
+          "uptimeImpact": -0.18,
+          "ticketSpike": 8,
+          "preferred_day": 1,
+          "preferred_hour": 9
+        },
+        {
+          "id": "r-repo-layoff_rumor-w8-1",
+          "kind": "incident_resolve",
+          "repo": "infra",
+          "title": "Global Inference Gateway Outage",
+          "authorId": "e08",
+          "reviewerId": "e04",
+          "additions": 8,
+          "deletions": 5,
+          "businessTag": "Core",
+          "reviewComment": "rolled back the automated config update. service restored.",
+          "severity": "P1",
+          "uptimeImpact": 0.14,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 10.2
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w8-0",
+          "account": "MegaCorp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 135000,
+          "fromStage": "Negotiation",
+          "toStage": "Negotiation",
+          "ownerId": "e21",
+          "note": "Deal stalled due to the outage during a live demo.",
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-crm-layoff_rumor-w8-1",
+          "account": "Small-Dev-Shop",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 6500,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e24",
+          "note": "Moving along despite the outage.",
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 9,
+      "catalystId": 9,
+      "catalystTitle": "Recruiter DMs Surge Across High-Output ICs",
+      "turns": [
+        {
+          "employee_id": "e11",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "not taking any new tasks this week. focusing on the inference core refactor.",
+          "target_id": "e02",
+          "morale_delta": -1,
+          "visibility_delta": 2,
+          "output_delta": -1,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e06",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "shipping the new dashboard analytics today. fast cycles are our superpower.",
+          "target_id": "e03",
+          "morale_delta": 2,
+          "visibility_delta": 8,
+          "output_delta": 4,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "gossip",
+          "channel": "#watercooler",
+          "message": "anyone else getting non-stop pings from recruiters this week? market is getting hot again.",
+          "target_id": "e04",
+          "morale_delta": -2,
+          "visibility_delta": 4,
+          "output_delta": -1,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e08",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "same. got a ping from databricks. weird timing.",
+          "target_id": "e04",
+          "morale_delta": -1,
+          "visibility_delta": 3,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 15.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e09",
+          "action": "slack_theater",
+          "channel": "#eng",
+          "message": "let's focus on our goals. we have a release coming up. eye on the ball.",
+          "target_id": "e06",
+          "morale_delta": -1,
+          "visibility_delta": 5,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w9-0",
+          "threadId": "dm-e05-e11",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e11",
+            "e05"
+          ],
+          "senderId": "e11",
+          "message": "i'm signing the offer today. i'll give notice on friday. you should look too, priya.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-layoff_rumor-w9-1",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e04",
+          "message": "the 'no layoffs' line was definitely a lie to keep us from quitting before series b. well played marcus.",
+          "category": "venting",
+          "preferred_day": 3,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-dm-layoff_rumor-w9-2",
+          "threadId": "dm-e18-e19",
+          "threadLabel": "Backchannel-Sales",
+          "participantIds": [
+            "e19",
+            "e18"
+          ],
+          "senderId": "e19",
+          "message": "ravi, can you look at derek's forecast? it looks... inflated. i need the real numbers for marcus.",
+          "category": "coordination",
+          "preferred_day": 4,
+          "preferred_hour": 10
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w9-0",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "refactor: simplify model routing",
+          "authorId": "e11",
+          "reviewerId": "e02",
+          "additions": 800,
+          "deletions": 600,
+          "businessTag": "Core",
+          "reviewComment": "this is a massive change right before a release. why now?",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-layoff_rumor-w9-1",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "refactor: simplify model routing",
+          "authorId": "e11",
+          "reviewerId": "e02",
+          "additions": 800,
+          "deletions": 600,
+          "businessTag": "Core",
+          "reviewComment": "merged. hopefully this makes it easier for whoever has to own this next.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 16
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w9-0",
+          "account": "Innovate AI",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 38000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e22",
+          "note": "Strong POC engagement.",
+          "preferred_day": 3,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-crm-layoff_rumor-w9-1",
+          "account": "Tech Giants",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 150000,
+          "fromStage": "Outbound/Lead",
+          "toStage": "Discovery",
+          "ownerId": "e20",
+          "note": "Early lead, trying to move fast.",
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 10,
+      "catalystId": 10,
+      "catalystTitle": "Sales Forecast Inflation Meets RevOps Pipeline Scrub",
+      "turns": [
+        {
+          "employee_id": "e11",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "personal update: friday will be my last day at Veloce. it's been a ride.",
+          "target_id": "e02",
+          "morale_delta": -8,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "sad to see aisha go. we're grateful for her contributions and wish her the best.",
+          "target_id": "e11",
+          "morale_delta": -2,
+          "visibility_delta": 6,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "pipeline update: we've scrubbed the forecast. focusing on 'high-probability' deals only for the series b prep.",
+          "target_id": "e04",
+          "morale_delta": -3,
+          "visibility_delta": 7,
+          "output_delta": 0,
+          "deal_delta": -15,
+          "preferred_day": 1,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "coast",
+          "channel": "#sales",
+          "message": "'high probability' is just a way to cut our commissions. we're still working the leads.",
+          "target_id": "e18",
+          "morale_delta": -2,
+          "visibility_delta": 4,
+          "output_delta": -1,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 13,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "losing aisha is a hit. we're pausing new features to redistribute her workload.",
+          "target_id": "e06",
+          "morale_delta": -4,
+          "visibility_delta": 5,
+          "output_delta": -3,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w10-0",
+          "threadId": "dm-e02-e05",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e05",
+            "e02"
+          ],
+          "senderId": "e05",
+          "message": "aisha was the only one who really understood the inference core. i'm going to be underwater.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-dm-layoff_rumor-w10-1",
+          "threadId": "dm-e03-e19",
+          "threadLabel": "Backchannel-Sales",
+          "participantIds": [
+            "e19",
+            "e03"
+          ],
+          "senderId": "e03",
+          "message": "marcus is panicking about the aisha departure. he's worried it'll signal a mass exodus to investors.",
+          "category": "gossip",
+          "preferred_day": 0,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-layoff_rumor-w10-2",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e08",
+          "message": "the recruiter surge was real. i'm having my second interview with stripe tomorrow.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 15
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w10-0",
+          "kind": "pr_open",
+          "repo": "agent-runtime",
+          "title": "chore: handover documentation for inference-core",
+          "authorId": "e11",
+          "reviewerId": "e05",
+          "additions": 1500,
+          "deletions": 2,
+          "businessTag": "Core",
+          "reviewComment": "thanks for this. it's a lot to take in.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-layoff_rumor-w10-1",
+          "kind": "pr_merge",
+          "repo": "agent-runtime",
+          "title": "chore: handover documentation for inference-core",
+          "authorId": "e11",
+          "reviewerId": "e05",
+          "additions": 1500,
+          "deletions": 2,
+          "businessTag": "Core",
+          "reviewComment": "approved. goodbye and good luck.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 16
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w10-0",
+          "account": "MegaCorp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 135000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Lost",
+          "ownerId": "e21",
+          "note": "Lost to a competitor. They cited our recent outage and 'stability concerns'.",
+          "preferred_day": 4,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-crm-layoff_rumor-w10-1",
+          "account": "QuickAI",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 11000,
+          "fromStage": "Demo",
+          "toStage": "Closed-Won",
+          "ownerId": "e24",
+          "note": "Small win to keep spirits up.",
+          "preferred_day": 4,
+          "preferred_hour": 16.5
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-layoff_rumor-w10-0",
+          "kind": "resignation",
+          "employeeId": "e11",
+          "reason": "Joining Anthropic for higher TC and stability.",
+          "publicMessage": "I've decided to move on to a new opportunity. Grateful for the time here!",
+          "privateDmMessage": "Priya, the offer was just too good to pass up given the burn here. You should get out too.",
+          "dmSenderId": "e11",
+          "dmPartnerId": "e05",
+          "preferred_day": 0,
+          "preferred_hour": 9.5
+        }
+      ]
+    },
+    {
+      "week": 11,
+      "catalystId": 11,
+      "catalystTitle": "Defensive Status Updates Flood #general Before W12",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "welcome our new hire, Liam (Backfill), joining us as a Fullstack Eng today! perfect timing.",
+          "target_id": "e02",
+          "morale_delta": 2,
+          "visibility_delta": 8,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "hiring isn't stopping. we're just being 'selective'.",
+          "target_id": "e03",
+          "morale_delta": 1,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e06",
+          "action": "slack_theater",
+          "channel": "#eng",
+          "message": "defensive update: completed all my assigned tasks for the week. jumping in to help on the rbac bug.",
+          "target_id": "e04",
+          "morale_delta": 1,
+          "visibility_delta": 7,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e10",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "onboarding the new liam. showing him the ropes. #culture",
+          "target_id": "e05",
+          "morale_delta": 1,
+          "visibility_delta": 6,
+          "output_delta": 2,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e12",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "ci is green. docs are up to date. everything is 'perfect' for the board visit next week.",
+          "target_id": "e06",
+          "morale_delta": -2,
+          "visibility_delta": 4,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w11-0",
+          "threadId": "dm-e04-e12",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e12",
+            "e04"
+          ],
+          "senderId": "e12",
+          "message": "the new hire is walking into a house on fire. should we tell him?",
+          "category": "gossip",
+          "preferred_day": 0,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-dm-layoff_rumor-w11-1",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e04",
+          "message": "marcus is hiring to show 'growth' while he's secretly planning the 10% cut. classic.",
+          "category": "gossip",
+          "preferred_day": 0,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-dm-layoff_rumor-w11-2",
+          "threadId": "dm-e19-e21",
+          "threadLabel": "Backchannel-Sales",
+          "participantIds": [
+            "e21",
+            "e19"
+          ],
+          "senderId": "e19",
+          "message": "the series b numbers look rough without MegaCorp. we need to spin the pipeline hard.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 15
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w11-0",
+          "kind": "pr_open",
+          "repo": "web-app",
+          "title": "fix: rbac edge case for new users",
+          "authorId": "e10",
+          "reviewerId": "e12",
+          "additions": 45,
+          "deletions": 2,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "looks good, simple fix.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-repo-layoff_rumor-w11-1",
+          "kind": "pr_merge",
+          "repo": "web-app",
+          "title": "fix: rbac edge case for new users",
+          "authorId": "e10",
+          "reviewerId": "e12",
+          "additions": 45,
+          "deletions": 2,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "merged. ready for the board demo.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w11-0",
+          "account": "Acme Corp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 115000,
+          "fromStage": "Security & Legal",
+          "toStage": "Negotiation",
+          "ownerId": "e20",
+          "note": "They are back at the table after the security review. Fingers crossed.",
+          "preferred_day": 3,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-crm-layoff_rumor-w11-1",
+          "account": "CloudBase",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 42000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e22",
+          "note": "Good engagement.",
+          "preferred_day": 4,
+          "preferred_hour": 14.5
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-layoff_rumor-w11-0",
+          "kind": "new_hire",
+          "employeeId": "e10",
+          "hirePoolIndex": 0,
+          "reason": "Backfilling a core fullstack role to maintain velocity.",
+          "publicMessage": "So excited to join the Veloce team and help scale the future of AI!",
+          "privateDmMessage": "Hey Liam, great to have you. Ignore the Slack drama, we're just shipping.",
+          "dmSenderId": "e05",
+          "dmPartnerId": "e10",
+          "preferred_day": 0,
+          "preferred_hour": 9.5
+        }
+      ]
+    },
+    {
+      "week": 12,
+      "catalystId": 12,
+      "catalystTitle": "Week 12 Calibration & Restructuring Decisions",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "we've completed our quarterly calibration. we are making some difficult changes to ensure our long-term success.",
+          "target_id": "e02",
+          "morale_delta": -9,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "finalizing the restructuring plan today. focus remains on the series b goal.",
+          "target_id": "e03",
+          "morale_delta": -5,
+          "visibility_delta": 8,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "gossip",
+          "channel": "#eng",
+          "message": "the 10% rumor was true. calendars are being wiped as we speak. good luck everyone.",
+          "target_id": "e04",
+          "morale_delta": -9,
+          "visibility_delta": 5,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "this was a necessary step for the company's survival. we will rebuild stronger.",
+          "target_id": "e05",
+          "morale_delta": -5,
+          "visibility_delta": 6,
+          "output_delta": -2,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "slack_theater",
+          "channel": "#deals",
+          "message": "Acme Corp is officially CLOSED-WON. $115k ARR. we needed this today.",
+          "target_id": "e06",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 2,
+          "deal_delta": 50,
+          "preferred_day": 1,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w12-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e04",
+          "message": "i survived. mateo didn't. this place is a graveyard now.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-layoff_rumor-w12-1",
+          "threadId": "dm-e19-e20",
+          "threadLabel": "Backchannel-Sales",
+          "participantIds": [
+            "e19",
+            "e20"
+          ],
+          "senderId": "e20",
+          "message": "closing acme literally saved my job. marcus told me so in the 1-on-1.",
+          "category": "gossip",
+          "preferred_day": 1,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-dm-layoff_rumor-w12-2",
+          "threadId": "dm-e12-e13",
+          "threadLabel": "Backchannel-Eng",
+          "participantIds": [
+            "e12",
+            "e13"
+          ],
+          "senderId": "e12",
+          "message": "half the eng team is gone. including the new hire. what a joke.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 14
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w12-0",
+          "kind": "pr_open",
+          "repo": "infra",
+          "title": "cleanup: remove stale user accounts after restructuring",
+          "authorId": "e04",
+          "reviewerId": "e02",
+          "additions": 8,
+          "deletions": 25,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "grim work. just do it.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-repo-layoff_rumor-w12-1",
+          "kind": "pr_merge",
+          "repo": "infra",
+          "title": "cleanup: remove stale user accounts after restructuring",
+          "authorId": "e04",
+          "reviewerId": "e02",
+          "additions": 8,
+          "deletions": 25,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "done.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w12-0",
+          "account": "Acme Corp",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 115000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e20",
+          "note": "Signed on the day of the layoffs. Bitter-sweet.",
+          "preferred_day": 1,
+          "preferred_hour": 9.5
+        },
+        {
+          "id": "r-crm-layoff_rumor-w12-1",
+          "account": "Small-Co",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 6000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Lost",
+          "ownerId": "e24",
+          "note": "They backed out due to 'market uncertainty'.",
+          "preferred_day": 4,
+          "preferred_hour": 15
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 13,
+      "catalystId": 13,
+      "catalystTitle": "Post-Cut Survivor Fatigue & Broken Handoffs",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "tough week, but the ship is steady. we're leaner and focused on the series b milestone. let's execute.",
+          "target_id": "e02",
+          "morale_delta": -2,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "escalate",
+          "channel": "#product",
+          "message": "handoff from kenji's old accounts is messy. several high-touch renewals don't have clear docs. we need a PM audit.",
+          "target_id": "e15",
+          "morale_delta": -1,
+          "visibility_delta": 2,
+          "output_delta": -3,
+          "deal_delta": -5000,
+          "preferred_day": 1,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e06",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "pushed a quick fix for the frontend latency mateo left behind. looms in thread. speed is the only way out.",
+          "target_id": "e02",
+          "morale_delta": 2,
+          "visibility_delta": 8,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "gossip",
+          "channel": "#deals",
+          "message": "procurement at BlueCo is asking about 'stability' after the linkedin posts. need devon to hop on a call.",
+          "target_id": "e03",
+          "morale_delta": -3,
+          "visibility_delta": 4,
+          "output_delta": 0,
+          "deal_delta": -10000,
+          "preferred_day": 3,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "reminder: off-site prep starts now. we're building the new culture. office energy is non-negotiable this month.",
+          "target_id": "e07",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 16.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w13-0",
+          "threadId": "dm-e15-e17",
+          "threadLabel": "Product-Design Backchannel",
+          "participantIds": [
+            "e15",
+            "e17"
+          ],
+          "senderId": "e17",
+          "message": "marcus's 'leaner' talk is just a cover for why we lost the backend lead. the survivor fatigue is real.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 17
+        },
+        {
+          "id": "r-dm-layoff_rumor-w13-1",
+          "threadId": "dm-e05-e09",
+          "threadLabel": "Engineering-Realism",
+          "participantIds": [
+            "e05",
+            "e09"
+          ],
+          "senderId": "e05",
+          "message": "tyler is shipping garbage code to look busy. i'm spent 4 hours today fixing his 'quick' fixes.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 19.5
+        },
+        {
+          "id": "r-dm-layoff_rumor-w13-2",
+          "threadId": "dm-e19-e21",
+          "threadLabel": "Sales-Side",
+          "participantIds": [
+            "e19",
+            "e21"
+          ],
+          "senderId": "e21",
+          "message": "dk is panicking about the burn multiple. if we don't land a whale, the series b math doesn't work.",
+          "category": "coordination",
+          "preferred_day": 3,
+          "preferred_hour": 11
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w13-0",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "emergency: patch missing auth validation in legacy endpoint",
+          "authorId": "e10",
+          "reviewerId": "e02",
+          "additions": 45,
+          "deletions": 2,
+          "businessTag": "Core",
+          "reviewComment": "finally someone looked at this. why wasn't this caught in W12?",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 20
+        },
+        {
+          "id": "r-repo-layoff_rumor-w13-1",
+          "kind": "pr_review_snark",
+          "repo": "web-app",
+          "title": "frontend: cleanup tyler's fast hacks",
+          "authorId": "e06",
+          "reviewerId": "e13",
+          "additions": 150,
+          "deletions": 80,
+          "businessTag": "Perf",
+          "reviewComment": "this is mostly ai generated bloat. we need actual logic here, not just vibes.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 13.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w13-0",
+          "account": "Stellar Dynamics",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 95000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e20",
+          "note": "Initial interest remains despite the 'noise'. Stakeholder asked about runway.",
+          "preferred_day": 1,
+          "preferred_hour": 14.5
+        },
+        {
+          "id": "r-crm-layoff_rumor-w13-1",
+          "account": "QuickPay",
+          "segment": "Mid-Market",
+          "dealType": "Renewal",
+          "valueUsd": 28000,
+          "fromStage": "Security & Legal",
+          "toStage": "Closed-Won",
+          "ownerId": "e22",
+          "note": "Standard renewal. No questions on headcount.",
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 14,
+      "catalystId": 14,
+      "catalystTitle": "Customer Escalations Spike on Unmaintained Accounts",
+      "turns": [
+        {
+          "employee_id": "e25",
+          "action": "escalate",
+          "channel": "#general",
+          "message": "urgent: Zenith Corp is threatening to churn. they haven't had a technical check-in since mateo left.",
+          "target_id": "e02",
+          "morale_delta": -4,
+          "visibility_delta": 5,
+          "output_delta": -2,
+          "deal_delta": -40000,
+          "preferred_day": 0,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "welcome e26! our new infra specialist. we're backfilling where it matters to keep the ship watertight.",
+          "target_id": "e03",
+          "morale_delta": 3,
+          "visibility_delta": 7,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e14",
+          "action": "stay_late",
+          "channel": "#product",
+          "message": "security questionnaires are piling up. zenith needs the dpa signed by friday or we lose the poc.",
+          "target_id": "e01",
+          "morale_delta": -2,
+          "visibility_delta": 4,
+          "output_delta": 5,
+          "deal_delta": 15000,
+          "preferred_day": 2,
+          "preferred_hour": 20,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "pulled Apex in early. $42k expansion. keeping the burn manageable.",
+          "target_id": "e06",
+          "morale_delta": 5,
+          "visibility_delta": 6,
+          "output_delta": 0,
+          "deal_delta": 42000,
+          "preferred_day": 3,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e09",
+          "action": "slack_theater",
+          "channel": "#eng",
+          "message": "linear tickets updated. if you don't have a task assigned to zenith recovery, check the board.",
+          "target_id": "e07",
+          "morale_delta": -1,
+          "visibility_delta": 5,
+          "output_delta": 2,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w14-0",
+          "threadId": "dm-e02-e10",
+          "threadLabel": "infra-vent",
+          "participantIds": [
+            "e10",
+            "e02"
+          ],
+          "senderId": "e10",
+          "message": "the 'new hire' is getting paid more than me for less experience. this isn't a backfill, it's a desperate play.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-layoff_rumor-w14-1",
+          "threadId": "dm-e21-e24",
+          "threadLabel": "mercer-rossi",
+          "participantIds": [
+            "e24",
+            "e21"
+          ],
+          "senderId": "e24",
+          "message": "outbound is brutal. leads are asking why we're on blind. marcus needs to give us a better talk track.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 10
+        },
+        {
+          "id": "r-dm-layoff_rumor-w14-2",
+          "threadId": "dm-e15-e16",
+          "threadLabel": "product-truth",
+          "participantIds": [
+            "e15",
+            "e16"
+          ],
+          "senderId": "e15",
+          "message": "zenith is 100% going to churn. we're just delaying the press release.",
+          "category": "gossip",
+          "preferred_day": 4,
+          "preferred_hour": 15
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w14-0",
+          "kind": "pr_open",
+          "repo": "infra",
+          "title": "refactor: cloudflare worker migration for edge performance",
+          "authorId": "e07",
+          "reviewerId": "e02",
+          "additions": 320,
+          "deletions": 40,
+          "businessTag": "Perf",
+          "reviewComment": "this is risky during the Zenith escalation. wait for the fix first.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-repo-layoff_rumor-w14-1",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "fix: resolve deadlock in job queue",
+          "authorId": "e10",
+          "reviewerId": "e09",
+          "additions": 12,
+          "deletions": 2,
+          "businessTag": "Core",
+          "reviewComment": "merged. hopefully this stops the p99 spikes.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 16.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w14-0",
+          "account": "Apex Solutions",
+          "segment": "Mid-Market",
+          "dealType": "Expansion",
+          "valueUsd": 42000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e19",
+          "note": "Upsold on advanced reporting module.",
+          "preferred_day": 3,
+          "preferred_hour": 15.5
+        },
+        {
+          "id": "r-crm-layoff_rumor-w14-1",
+          "account": "Zenith Corp",
+          "segment": "Enterprise",
+          "dealType": "Renewal",
+          "valueUsd": 110000,
+          "fromStage": "Security & Legal",
+          "toStage": "Negotiation",
+          "ownerId": "e20",
+          "note": "Critical escalation. Support lack of technical depth cited.",
+          "preferred_day": 4,
+          "preferred_hour": 9.2
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-layoff_rumor-w14-0",
+          "kind": "new_hire",
+          "employeeId": "e05",
+          "hirePoolIndex": 1,
+          "reason": "Backfill for Infra stability.",
+          "publicMessage": "Welcome e26 to the team! Helping us scale our core systems.",
+          "privateDmMessage": "Glad to have you. We're in a bit of a transition, but we need your help on the Zenith situation.",
+          "dmSenderId": "e06",
+          "dmPartnerId": "e19",
+          "preferred_day": 1,
+          "preferred_hour": 9.5
+        }
+      ]
+    },
+    {
+      "week": 15,
+      "catalystId": 15,
+      "catalystTitle": "Critical Backfill Approved for Core Infra & CS",
+      "turns": [
+        {
+          "employee_id": "e02",
+          "action": "slack_theater",
+          "channel": "#eng",
+          "message": "p0 incident: billing service is failing to sync subscriptions. investigating.",
+          "target_id": "e02",
+          "morale_delta": -5,
+          "visibility_delta": 9,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e10",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "billing-service is back. was a race condition in the stripe webhook handler. patch deployed.",
+          "target_id": "e03",
+          "morale_delta": 4,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 14.5,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "mentor",
+          "channel": "#general",
+          "message": "shout out to @liam for jumping on the billing issue while i was on a customer call. absolute life saver.",
+          "target_id": "e10",
+          "morale_delta": 6,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "escalate",
+          "channel": "#product",
+          "message": "we have 12 accounts with mismatched billing in stripe vs salesforce. need manual audits.",
+          "target_id": "e14",
+          "morale_delta": -2,
+          "visibility_delta": 3,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "we've approved backfills for Core Infra and CS. we're investing in the future of the product.",
+          "target_id": "e07",
+          "morale_delta": 4,
+          "visibility_delta": 6,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w15-0",
+          "threadId": "dm-e02-e09",
+          "threadLabel": "eng-leads",
+          "participantIds": [
+            "e09",
+            "e02"
+          ],
+          "senderId": "e09",
+          "message": "the billing bug was embarrassing. ravi is breathing down my neck about the ARR mismatch.",
+          "category": "coordination",
+          "preferred_day": 0,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-layoff_rumor-w15-1",
+          "threadId": "dm-e19-e20",
+          "threadLabel": "sales-vent",
+          "participantIds": [
+            "e20",
+            "e19"
+          ],
+          "senderId": "e20",
+          "message": "claire, if the product keeps breaking, i'm going to start losing deals. enterprise doesn't forgive 'race conditions'.",
+          "category": "venting",
+          "preferred_day": 2,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-layoff_rumor-w15-2",
+          "threadId": "dm-e07-e23",
+          "threadLabel": "the-real-talk",
+          "participantIds": [
+            "e23",
+            "e07"
+          ],
+          "senderId": "e23",
+          "message": "samira: 'backfills approved' is just code for 'we shouldn't have fired the last guys'.",
+          "category": "gossip",
+          "preferred_day": 3,
+          "preferred_hour": 17.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w15-0",
+          "kind": "incident_p0",
+          "repo": "billing-service",
+          "title": "Stripe webhook race condition",
+          "authorId": "e10",
+          "reviewerId": "e02",
+          "additions": 8,
+          "deletions": 2,
+          "businessTag": "Billing",
+          "reviewComment": "Impact: 12 enterprise accounts failed to sync.",
+          "severity": "P0",
+          "uptimeImpact": -0.18,
+          "ticketSpike": 8,
+          "preferred_day": 0,
+          "preferred_hour": 10.5
+        },
+        {
+          "id": "r-repo-layoff_rumor-w15-1",
+          "kind": "incident_resolve",
+          "repo": "billing-service",
+          "title": "Stripe webhook race condition",
+          "authorId": "e10",
+          "reviewerId": "e02",
+          "additions": 8,
+          "deletions": 2,
+          "businessTag": "Billing",
+          "reviewComment": "Resolved with mutex on account ID.",
+          "severity": "P1",
+          "uptimeImpact": 0.14,
+          "ticketSpike": 0,
+          "preferred_day": 0,
+          "preferred_hour": 14
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w15-0",
+          "account": "Global Health",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 125000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Security & Legal",
+          "ownerId": "e20",
+          "note": "Pilot was a success despite the infra blip. Legal review started.",
+          "preferred_day": 2,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-crm-layoff_rumor-w15-1",
+          "account": "SkyLink",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 22000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e22",
+          "note": "Standard evaluation cycle.",
+          "preferred_day": 4,
+          "preferred_hour": 15
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 16,
+      "catalystId": 16,
+      "catalystTitle": "SSO/SOC2 Merge Unblocks Delayed Enterprise Quarter",
+      "turns": [
+        {
+          "employee_id": "e14",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "SSO/SOC2 work is finally merged. this unblocks the entire enterprise pipeline. good work @soren.",
+          "target_id": "e02",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 100000,
+          "preferred_day": 0,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Global Health is SIGNED. $125k ARR. the sso merge was the final checkbox.",
+          "target_id": "e03",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 120000,
+          "preferred_day": 1,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "with sso live, we're launching our 'enterprise-ready' campaign next week. alignment doc is in the thread.",
+          "target_id": "e05",
+          "morale_delta": 5,
+          "visibility_delta": 8,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e17",
+          "action": "coast",
+          "channel": "#watercooler",
+          "message": "coffee machine is broken again. truly an 'enterprise-ready' office experience.",
+          "target_id": "e06",
+          "morale_delta": -1,
+          "visibility_delta": 2,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "weekly win: sso unblocked $200k+ in pending acv. momentum is shifting.",
+          "target_id": "e07",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 17,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w16-0",
+          "threadId": "dm-e13-e14",
+          "threadLabel": "soren-zara",
+          "participantIds": [
+            "e14",
+            "e13"
+          ],
+          "senderId": "e14",
+          "message": "marcus is taking all the credit for the sso merge. i've been living in saml docs for a month.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 15.5
+        },
+        {
+          "id": "r-dm-layoff_rumor-w16-1",
+          "threadId": "dm-e19-e20",
+          "threadLabel": "dk-claire",
+          "participantIds": [
+            "e20",
+            "e19"
+          ],
+          "senderId": "e20",
+          "message": "i'm taking friday off. that global health close was a nightmare. don't tell marcus.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 17.5
+        },
+        {
+          "id": "r-dm-layoff_rumor-w16-2",
+          "threadId": "dm-e05-e10",
+          "threadLabel": "eng-backchannel",
+          "participantIds": [
+            "e05",
+            "e10"
+          ],
+          "senderId": "e05",
+          "message": "the sso implementation is a house of cards. if a customer actually audits it, we're in trouble.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 11
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w16-0",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "feat: enterprise SSO (SAML2.0)",
+          "authorId": "e14",
+          "reviewerId": "e02",
+          "additions": 1450,
+          "deletions": 50,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "finally. merging this now.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10
+        },
+        {
+          "id": "r-repo-layoff_rumor-w16-1",
+          "kind": "pr_open",
+          "repo": "web-app",
+          "title": "ui: sso configuration portal",
+          "authorId": "e06",
+          "reviewerId": "e17",
+          "additions": 450,
+          "deletions": 10,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "padding is inconsistent across the login flow. please fix.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 0,
+          "preferred_hour": 14
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w16-0",
+          "account": "Global Health",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 125000,
+          "fromStage": "Security & Legal",
+          "toStage": "Closed-Won",
+          "ownerId": "e20",
+          "note": "SOC2 and SSO were the dealbreakers. Solid win.",
+          "preferred_day": 1,
+          "preferred_hour": 15.5
+        },
+        {
+          "id": "r-crm-layoff_rumor-w16-1",
+          "account": "Vortex Systems",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 110000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e21",
+          "note": "SSO announcement sparked follow-up. Moving to POC.",
+          "preferred_day": 3,
+          "preferred_hour": 10
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 17,
+      "catalystId": 17,
+      "catalystTitle": "P1 Billing Sync Regression Sparks Finger-Pointing",
+      "turns": [
+        {
+          "employee_id": "e18",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "regression: billing sync is failing again. looks like a bad merge to the billing-service.",
+          "target_id": "e02",
+          "morale_delta": -4,
+          "visibility_delta": 6,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "slack_theater",
+          "channel": "#eng",
+          "message": "@liam did you check the migration before merging? we have orphaned rows in the db.",
+          "target_id": "e10",
+          "morale_delta": -5,
+          "visibility_delta": 5,
+          "output_delta": -2,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e10",
+          "action": "slack_theater",
+          "channel": "#eng",
+          "message": "that migration was approved by @chloe. i followed the template. fixing now.",
+          "target_id": "e09",
+          "morale_delta": -6,
+          "visibility_delta": 7,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 13,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e09",
+          "action": "slack_theater",
+          "channel": "#eng",
+          "message": "the template is fine. the execution was rushed. let's focus on the fix instead of blame.",
+          "target_id": "e10",
+          "morale_delta": -3,
+          "visibility_delta": 5,
+          "output_delta": 2,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "heard we had a small hiccup in billing. team is on it. resilience is part of the growth process.",
+          "target_id": "e07",
+          "morale_delta": 1,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w17-0",
+          "threadId": "dm-e10-e23",
+          "threadLabel": "liam-samira",
+          "participantIds": [
+            "e10",
+            "e23"
+          ],
+          "senderId": "e10",
+          "message": "elena threw me under the bus in #eng. i'm not the one who wrote the flaky migration script.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-layoff_rumor-w17-1",
+          "threadId": "dm-e14-e18",
+          "threadLabel": "ravi-soren",
+          "participantIds": [
+            "e18",
+            "e14"
+          ],
+          "senderId": "e18",
+          "message": "the billing data is a mess. i'm going to have to spend the weekend cleaning this up manually.",
+          "category": "venting",
+          "preferred_day": 2,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-dm-layoff_rumor-w17-2",
+          "threadId": "dm-e09-e16",
+          "threadLabel": "chloe-jordan",
+          "participantIds": [
+            "e09",
+            "e16"
+          ],
+          "senderId": "e09",
+          "message": "elena's leadership style is just public shaming now. we're losing the culture.",
+          "category": "gossip",
+          "preferred_day": 3,
+          "preferred_hour": 11.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w17-0",
+          "kind": "pr_open",
+          "repo": "billing-service",
+          "title": "fix: cleanup orphaned rows from bad migration",
+          "authorId": "e10",
+          "reviewerId": "e02",
+          "additions": 120,
+          "deletions": 5,
+          "businessTag": "Billing",
+          "reviewComment": "please be more careful next time. this affects ARR reporting.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 12
+        },
+        {
+          "id": "r-repo-layoff_rumor-w17-1",
+          "kind": "pr_merge",
+          "repo": "billing-service",
+          "title": "fix: cleanup orphaned rows",
+          "authorId": "e10",
+          "reviewerId": "e02",
+          "additions": 120,
+          "deletions": 5,
+          "businessTag": "Billing",
+          "reviewComment": "merged. monitor the logs.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 15
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w17-0",
+          "account": "DataStream",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 35000,
+          "fromStage": "Demo",
+          "toStage": "Negotiation",
+          "ownerId": "e22",
+          "note": "Quick decision cycle. Price sensitive.",
+          "preferred_day": 2,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-crm-layoff_rumor-w17-1",
+          "account": "CloudCore",
+          "segment": "Enterprise",
+          "dealType": "Expansion",
+          "valueUsd": 85000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e21",
+          "note": "Existing customer interested in the new ML insights module.",
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 18,
+      "catalystId": 18,
+      "catalystTitle": "High-Performing Staff IC Weighs Competing Offer",
+      "turns": [
+        {
+          "employee_id": "e05",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "taking a personal day today. back online tomorrow.",
+          "target_id": "e02",
+          "morale_delta": -1,
+          "visibility_delta": 2,
+          "output_delta": -4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e06",
+          "action": "ship",
+          "channel": "#general",
+          "message": "new dashboard filters are live. faster insights for MM deals. check the loom.",
+          "target_id": "e03",
+          "morale_delta": 3,
+          "visibility_delta": 8,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 13,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "slack_theater",
+          "channel": "#product",
+          "message": "roadmap update: prioritize MM expansion features to hit the net retention target for series b.",
+          "target_id": "e05",
+          "morale_delta": 2,
+          "visibility_delta": 6,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "DataStream SIGNED. $35k. steady progress on the mid-market front.",
+          "target_id": "e06",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 35000,
+          "preferred_day": 3,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "excited for our virtual all-hands tomorrow. big updates on our series b timeline.",
+          "target_id": "e07",
+          "morale_delta": 4,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 16.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w18-0",
+          "threadId": "dm-e05-e22",
+          "threadLabel": "priya-recruiter",
+          "participantIds": [
+            "e05",
+            "e22"
+          ],
+          "senderId": "e05",
+          "message": "priya: i'm just saying, the anthropic offer is double my current equity. it's hard to ignore.",
+          "category": "recruiter",
+          "preferred_day": 0,
+          "preferred_hour": 17
+        },
+        {
+          "id": "r-dm-layoff_rumor-w18-1",
+          "threadId": "dm-e10-e13",
+          "threadLabel": "eng-gossip",
+          "participantIds": [
+            "e13",
+            "e10"
+          ],
+          "senderId": "e13",
+          "message": "did you see priya's green dot? she's been 'away' but active on linkedin. she's out soon.",
+          "category": "gossip",
+          "preferred_day": 1,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-dm-layoff_rumor-w18-2",
+          "threadId": "dm-e15-e17",
+          "threadLabel": "maya-tessa",
+          "participantIds": [
+            "e15",
+            "e17"
+          ],
+          "senderId": "e17",
+          "message": "marcus is going to hype the series b in the all-hands. it's all smoke and mirrors until we fix the churn.",
+          "category": "venting",
+          "preferred_day": 4,
+          "preferred_hour": 15.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w18-0",
+          "kind": "pr_open",
+          "repo": "agent-runtime",
+          "title": "refactor: optimize token usage for inference",
+          "authorId": "e05",
+          "reviewerId": "e02",
+          "additions": 200,
+          "deletions": 150,
+          "businessTag": "Perf",
+          "reviewComment": "good work. this helps our margins significantly.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-layoff_rumor-w18-1",
+          "kind": "pr_merge",
+          "repo": "agent-runtime",
+          "title": "refactor: optimize token usage",
+          "authorId": "e05",
+          "reviewerId": "e02",
+          "additions": 200,
+          "deletions": 150,
+          "businessTag": "Perf",
+          "reviewComment": "merged.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 10
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w18-0",
+          "account": "DataStream",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 35000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e22",
+          "note": "Closed with standard terms. Reliable mid-market rep.",
+          "preferred_day": 3,
+          "preferred_hour": 14.5
+        },
+        {
+          "id": "r-crm-layoff_rumor-w18-1",
+          "account": "NextGen AI",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 12000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e24",
+          "note": "Fast moving SMB lead.",
+          "preferred_day": 1,
+          "preferred_hour": 16
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-layoff_rumor-w18-0",
+          "kind": "poach_whisper",
+          "employeeId": "e05",
+          "reason": "Inbound from Anthropic with heavy comp bump.",
+          "publicMessage": "priya is considering external opportunities.",
+          "privateDmMessage": "Hey Priya, heard you're looking. We can't match the cash, but the equity here will be worth more. Let's talk.",
+          "dmSenderId": "e06",
+          "dmPartnerId": "e05",
+          "preferred_day": 0,
+          "preferred_hour": 17.5
+        }
+      ]
+    },
+    {
+      "week": 19,
+      "catalystId": 19,
+      "catalystTitle": "Mid-Market Expansion Push Stabilizes Net Retention",
+      "turns": [
+        {
+          "employee_id": "e22",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Mid-Market expansion push: 3 new accounts closed this week. $54k total ACV. the new filters are a hit.",
+          "target_id": "e02",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 54000,
+          "preferred_day": 3,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e15",
+          "action": "slack_theater",
+          "channel": "#product",
+          "message": "net retention is stabilizing. the mid-market focus is working. less drama, more renewals.",
+          "target_id": "e03",
+          "morale_delta": 5,
+          "visibility_delta": 8,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "stay_late",
+          "channel": "#general",
+          "message": "working through the zenith renewal. we've secured a 6-month extension. breath of fresh air.",
+          "target_id": "e01",
+          "morale_delta": 4,
+          "visibility_delta": 7,
+          "output_delta": 6,
+          "deal_delta": 55000,
+          "preferred_day": 4,
+          "preferred_hour": 20,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e07",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "deployed a custom adapter for Vortex POC. they're happy with the speed. on track for sign-off.",
+          "target_id": "e21",
+          "morale_delta": 5,
+          "visibility_delta": 6,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "burn multiple is finally trending down. ops efficiency is actually happening.",
+          "target_id": "e07",
+          "morale_delta": 3,
+          "visibility_delta": 8,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w19-0",
+          "threadId": "dm-e22-e24",
+          "threadLabel": "sales-hype",
+          "participantIds": [
+            "e22",
+            "e24"
+          ],
+          "senderId": "e22",
+          "message": "claire is finally off my back. mid-market is the only thing keeping this company alive right now.",
+          "category": "coordination",
+          "preferred_day": 3,
+          "preferred_hour": 17
+        },
+        {
+          "id": "r-dm-layoff_rumor-w19-1",
+          "threadId": "dm-e09-e14",
+          "threadLabel": "chloe-soren",
+          "participantIds": [
+            "e09",
+            "e14"
+          ],
+          "senderId": "e09",
+          "message": "marcus is using ravi's numbers to justify the w12 cuts. it's working for the board, i guess.",
+          "category": "gossip",
+          "preferred_day": 4,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-dm-layoff_rumor-w19-2",
+          "threadId": "dm-e22-e23",
+          "threadLabel": "omar-samira",
+          "participantIds": [
+            "e22",
+            "e23"
+          ],
+          "senderId": "e22",
+          "message": "samira, thanks for the help on those demos. the technical depth made the difference.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 14.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w19-0",
+          "kind": "pr_open",
+          "repo": "web-app",
+          "title": "feat: custom dashboards for MM customers",
+          "authorId": "e06",
+          "reviewerId": "e15",
+          "additions": 600,
+          "deletions": 20,
+          "businessTag": "Perf",
+          "reviewComment": "looks good. can we make the loading state smoother?",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 10
+        },
+        {
+          "id": "r-repo-layoff_rumor-w19-1",
+          "kind": "pr_merge",
+          "repo": "web-app",
+          "title": "feat: custom dashboards",
+          "authorId": "e06",
+          "reviewerId": "e15",
+          "additions": 600,
+          "deletions": 20,
+          "businessTag": "Perf",
+          "reviewComment": "merged. looks sharp.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 16
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w19-0",
+          "account": "Vortex Systems",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 110000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Negotiation",
+          "ownerId": "e21",
+          "note": "Adapter work unblocked the final technical barrier.",
+          "preferred_day": 2,
+          "preferred_hour": 15.5
+        },
+        {
+          "id": "r-crm-layoff_rumor-w19-1",
+          "account": "Zenith Corp",
+          "segment": "Enterprise",
+          "dealType": "Renewal",
+          "valueUsd": 60000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e20",
+          "note": "6-month bridge renewal. Not ideal, but better than churn.",
+          "preferred_day": 4,
+          "preferred_hour": 16.5
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 20,
+      "catalystId": 20,
+      "catalystTitle": "Quiet Rebuilding Under Leaner Burn Structure",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "welcome e27! our new CS lead. we're rebuilding for scale with a focus on retention.",
+          "target_id": "e02",
+          "morale_delta": 4,
+          "visibility_delta": 8,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "mentor",
+          "channel": "#general",
+          "message": "onboarding e27 today. she's already identifying gaps in our renewal process. fresh eyes are great.",
+          "target_id": "e03",
+          "morale_delta": 5,
+          "visibility_delta": 6,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e10",
+          "action": "stay_late",
+          "channel": "#eng",
+          "message": "fixing a bug in the audit log service. need this for a security review on monday.",
+          "target_id": "e05",
+          "morale_delta": -2,
+          "visibility_delta": 5,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 19.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e14",
+          "action": "ship",
+          "channel": "#product",
+          "message": "RBAC/Audit features fully documented and live. @soren.",
+          "target_id": "e06",
+          "morale_delta": 5,
+          "visibility_delta": 8,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e23",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "sec review for CloudCore is passed. our rbac/audit docs were solid.",
+          "target_id": "e07",
+          "morale_delta": 6,
+          "visibility_delta": 8,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w20-0",
+          "threadId": "dm-e25",
+          "threadLabel": "cs-rebuild",
+          "participantIds": [
+            "e25"
+          ],
+          "senderId": "e25",
+          "message": "nadia: glad you're here. the handoffs were a disaster before. marcus finally listened.",
+          "category": "coordination",
+          "preferred_day": 0,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-layoff_rumor-w20-1",
+          "threadId": "dm-e19-e20",
+          "threadLabel": "sales-confidential",
+          "participantIds": [
+            "e19",
+            "e20"
+          ],
+          "senderId": "e19",
+          "message": "the new cs hire should take some pressure off. dk, focus on closing vortex. don't get distracted.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 10
+        },
+        {
+          "id": "r-dm-layoff_rumor-w20-2",
+          "threadId": "dm-e02-e05",
+          "threadLabel": "eng-backchannel",
+          "participantIds": [
+            "e05",
+            "e02"
+          ],
+          "senderId": "e05",
+          "message": "i'm staying for now, elena. but the anthropic offer is still on the table for next quarter if things don't improve.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 17
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w20-0",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "feat: granular RBAC for enterprise",
+          "authorId": "e14",
+          "reviewerId": "e02",
+          "additions": 800,
+          "deletions": 40,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "essential for the cloudcore deal. merged.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-repo-layoff_rumor-w20-1",
+          "kind": "pr_open",
+          "repo": "infra",
+          "title": "chore: audit log storage optimization",
+          "authorId": "e10",
+          "reviewerId": "e09",
+          "additions": 150,
+          "deletions": 10,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "looks standard. proceed.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 15
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w20-0",
+          "account": "CloudCore",
+          "segment": "Enterprise",
+          "dealType": "Expansion",
+          "valueUsd": 85000,
+          "fromStage": "Demo",
+          "toStage": "Security & Legal",
+          "ownerId": "e21",
+          "note": "RBAC and Audit features were the key requirement.",
+          "preferred_day": 4,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-crm-layoff_rumor-w20-1",
+          "account": "Swift Logistics",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 45000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e22",
+          "note": "Standard mid-market interest.",
+          "preferred_day": 2,
+          "preferred_hour": 11.5
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-layoff_rumor-w20-0",
+          "kind": "new_hire",
+          "employeeId": "e05",
+          "hirePoolIndex": 2,
+          "reason": "CS lead to stabilize renewals.",
+          "publicMessage": "Welcome e27 to the team! She'll be leading our Customer Success efforts.",
+          "privateDmMessage": "Great to have you. The team needs some structure after a rocky few months. Let's talk tomorrow.",
+          "dmSenderId": "e06",
+          "dmPartnerId": "e19",
+          "preferred_day": 0,
+          "preferred_hour": 9.5
+        }
+      ]
+    },
+    {
+      "week": 21,
+      "catalystId": 21,
+      "catalystTitle": "Enterprise Security Audit Clears Key Series B Logo",
+      "turns": [
+        {
+          "employee_id": "e21",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Vortex Systems is officially CLOSED-WON. $110k ARR. Huge win for the enterprise team.",
+          "target_id": "e02",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 110000,
+          "preferred_day": 1,
+          "preferred_hour": 16.5,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e14",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "enterprise security audit for Vortex cleared. no findings. we are enterprise-grade.",
+          "target_id": "e03",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "momentum is real. $110k logo + clean audit = serious series b ammo.",
+          "target_id": "e05",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e17",
+          "action": "ship",
+          "channel": "#product",
+          "message": "new enterprise branding and portal ui live. looks clean. @tessa.",
+          "target_id": "e06",
+          "morale_delta": 5,
+          "visibility_delta": 7,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "launching the new portal next week. alignment is everything.",
+          "target_id": "e07",
+          "morale_delta": 3,
+          "visibility_delta": 5,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 17,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w21-0",
+          "threadId": "dm-e19-e21",
+          "threadLabel": "bianca-claire",
+          "participantIds": [
+            "e21",
+            "e19"
+          ],
+          "senderId": "e21",
+          "message": "vortex was a grind, but the commission is going to be sweet. thanks for the support, claire.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 18
+        },
+        {
+          "id": "r-dm-layoff_rumor-w21-1",
+          "threadId": "dm-e10-e14",
+          "threadLabel": "eng-pride",
+          "participantIds": [
+            "e14",
+            "e10"
+          ],
+          "senderId": "e14",
+          "message": "clean audit. they didn't find the 'temporary' fixes in the auth service. lucky us.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-dm-layoff_rumor-w21-2",
+          "threadId": "dm-e03-e16",
+          "threadLabel": "marcus-jordan",
+          "participantIds": [
+            "e16",
+            "e03"
+          ],
+          "senderId": "e03",
+          "message": "jordan: marcus is thrilled. he's already updating the pitch deck with the vortex logo.",
+          "category": "coordination",
+          "preferred_day": 3,
+          "preferred_hour": 12
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w21-0",
+          "kind": "pr_merge",
+          "repo": "web-app",
+          "title": "feat: enterprise portal styling and branding",
+          "authorId": "e17",
+          "reviewerId": "e15",
+          "additions": 400,
+          "deletions": 50,
+          "businessTag": "Core",
+          "reviewComment": "visuals are sharp. let's ship.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-repo-layoff_rumor-w21-1",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "perf: optimize enterprise audit log queries",
+          "authorId": "e10",
+          "reviewerId": "e02",
+          "additions": 80,
+          "deletions": 10,
+          "businessTag": "Perf",
+          "reviewComment": "good initiative. we'll need this for larger enterprise datasets.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w21-0",
+          "account": "Vortex Systems",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 110000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e21",
+          "note": "Major logo for the quarterly board deck.",
+          "preferred_day": 1,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-layoff_rumor-w21-1",
+          "account": "GreenTech",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 10000,
+          "fromStage": "Demo",
+          "toStage": "Closed-Won",
+          "ownerId": "e24",
+          "note": "Quick SMB close.",
+          "preferred_day": 3,
+          "preferred_hour": 14
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 22,
+      "catalystId": 22,
+      "catalystTitle": "Burn Multiple Improves Ahead of Investor Meetings",
+      "turns": [
+        {
+          "employee_id": "e18",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "burn multiple has dropped to 1.8x. significant improvement from the 2.3x at the start of the quarter.",
+          "target_id": "e02",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "the math is working. we're showing the efficiency investors want. big week ahead.",
+          "target_id": "e03",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "CloudCore expansion SIGNED. $85k ARR. the enterprise engine is humming.",
+          "target_id": "e05",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 85000,
+          "preferred_day": 2,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e06",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "pushed a round of perf fixes for the frontend. lcp is down 40%.",
+          "target_id": "e06",
+          "morale_delta": 4,
+          "visibility_delta": 6,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 13,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "quarterly churn is at a 12-month low. the new retention focus is paying off.",
+          "target_id": "e07",
+          "morale_delta": 6,
+          "visibility_delta": 8,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w22-0",
+          "threadId": "dm-e03-e18",
+          "threadLabel": "burn-multiple-real-talk",
+          "participantIds": [
+            "e18",
+            "e03"
+          ],
+          "senderId": "e18",
+          "message": "the burn is lower because we have 4 fewer engineers to pay. simple math, really.",
+          "category": "gossip",
+          "preferred_day": 0,
+          "preferred_hour": 14.5
+        },
+        {
+          "id": "r-dm-layoff_rumor-w22-1",
+          "threadId": "dm-e20-e22",
+          "threadLabel": "dk-omar",
+          "participantIds": [
+            "e20",
+            "e22"
+          ],
+          "senderId": "e20",
+          "message": "the 'efficiency' is just us working 2x harder. hope the series b bonus is worth it.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-dm-layoff_rumor-w22-2",
+          "threadId": "dm-e05-e10",
+          "threadLabel": "eng-backchannel",
+          "participantIds": [
+            "e05",
+            "e10"
+          ],
+          "senderId": "e10",
+          "message": "marcus is acting like we're a different company now. it's the same tech, just fewer people to fix it.",
+          "category": "gossip",
+          "preferred_day": 3,
+          "preferred_hour": 11
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w22-0",
+          "kind": "pr_merge",
+          "repo": "web-app",
+          "title": "perf: frontend optimization and lcp reduction",
+          "authorId": "e06",
+          "reviewerId": "e17",
+          "additions": 200,
+          "deletions": 80,
+          "businessTag": "Perf",
+          "reviewComment": "measurable improvement. nice job.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-repo-layoff_rumor-w22-1",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "chore: remove legacy unused endpoints",
+          "authorId": "e09",
+          "reviewerId": "e02",
+          "additions": 8,
+          "deletions": 500,
+          "businessTag": "Core",
+          "reviewComment": "cleanup is always good. proceed.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 10
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w22-0",
+          "account": "CloudCore",
+          "segment": "Enterprise",
+          "dealType": "Expansion",
+          "valueUsd": 85000,
+          "fromStage": "Security & Legal",
+          "toStage": "Closed-Won",
+          "ownerId": "e21",
+          "note": "Successful expansion. Key logo for the Series B story.",
+          "preferred_day": 2,
+          "preferred_hour": 15.5
+        },
+        {
+          "id": "r-crm-layoff_rumor-w22-1",
+          "account": "Shift Automation",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 40000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e22",
+          "note": "Moving to POC. Strong technical alignment.",
+          "preferred_day": 4,
+          "preferred_hour": 13
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 23,
+      "catalystId": 23,
+      "catalystTitle": "Final Pipeline & Retention Close Before W24",
+      "turns": [
+        {
+          "employee_id": "e21",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Shift Automation SIGNED. $40k. closing out the quarter with a solid MM win.",
+          "target_id": "e02",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 40000,
+          "preferred_day": 3,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "pipeline is looking strong for Q3. series b deck is finalized. we're ready for the board.",
+          "target_id": "e03",
+          "morale_delta": 5,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "all zenith renewal docs are finalized. $55k bridge renewal complete.",
+          "target_id": "e05",
+          "morale_delta": 4,
+          "visibility_delta": 6,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e14",
+          "action": "ship",
+          "channel": "#product",
+          "message": "final security patches for the quarter are in. SOC2 compliance maintained. @soren.",
+          "target_id": "e06",
+          "morale_delta": 5,
+          "visibility_delta": 8,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "final ARR waterfall for the quarter: we hit our target. thanks team.",
+          "target_id": "e07",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 17.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w23-0",
+          "threadId": "dm-e18-e19",
+          "threadLabel": "ravi-claire",
+          "participantIds": [
+            "e18",
+            "e19"
+          ],
+          "senderId": "e18",
+          "message": "we hit it by the skin of our teeth. that vortex deal saved us.",
+          "category": "coordination",
+          "preferred_day": 4,
+          "preferred_hour": 18
+        },
+        {
+          "id": "r-dm-layoff_rumor-w23-1",
+          "threadId": "dm-e20-e21",
+          "threadLabel": "dk-bianca",
+          "participantIds": [
+            "e20",
+            "e21"
+          ],
+          "senderId": "e21",
+          "message": "marcus is going to be insufferable after this all-hands. get your earplugs ready.",
+          "category": "gossip",
+          "preferred_day": 3,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-layoff_rumor-w23-2",
+          "threadId": "dm-e05-e13",
+          "threadLabel": "eng-backchannel",
+          "participantIds": [
+            "e05",
+            "e13"
+          ],
+          "senderId": "e05",
+          "message": "i'm actually proud of the work we did. the code is a mess, but it held up.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 16
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w23-0",
+          "kind": "pr_merge",
+          "repo": "infra",
+          "title": "security: final quarterly patches",
+          "authorId": "e14",
+          "reviewerId": "e02",
+          "additions": 50,
+          "deletions": 5,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "good. merged.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-layoff_rumor-w23-1",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "refactor: simplify auth middleware",
+          "authorId": "e10",
+          "reviewerId": "e02",
+          "additions": 40,
+          "deletions": 120,
+          "businessTag": "Core",
+          "reviewComment": "much cleaner. merging this for the new quarter.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w23-0",
+          "account": "Shift Automation",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 40000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Closed-Won",
+          "ownerId": "e22",
+          "note": "Successfully closed. Strong end to the quarter.",
+          "preferred_day": 3,
+          "preferred_hour": 15.5
+        },
+        {
+          "id": "r-crm-layoff_rumor-w23-1",
+          "account": "Zenith Corp",
+          "segment": "Enterprise",
+          "dealType": "Renewal",
+          "valueUsd": 60000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e20",
+          "note": "Bridge renewal finalized.",
+          "preferred_day": 4,
+          "preferred_hour": 13.5
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 24,
+      "catalystId": 24,
+      "catalystTitle": "Week 24 Final Review — Post-Rumor Org State",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "quarter 2 review: we survived the noise, sharpened the team, and hit our goals. series b here we come.",
+          "target_id": "e02",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "final burn multiple: 1.7x. series a benchmark exceeded. solid work by everyone.",
+          "target_id": "e03",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "slack_theater",
+          "channel": "#eng",
+          "message": "proud of the engineering resilience this quarter. we ship faster and smarter now.",
+          "target_id": "e05",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 6,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "best quarter in company history. $300k+ in new acv. the enterprise transition is complete.",
+          "target_id": "e06",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "celebratory dinner tonight! we've earned this. the v2 of veloce starts now.",
+          "target_id": "e07",
+          "morale_delta": 6,
+          "visibility_delta": 9,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 16.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-layoff_rumor-w24-0",
+          "threadId": "dm-e15-e17",
+          "threadLabel": "final-gossip",
+          "participantIds": [
+            "e15",
+            "e17"
+          ],
+          "senderId": "e15",
+          "message": "we made it. the layoffs were a wake-up call, but the boat is still floating. for now.",
+          "category": "gossip",
+          "preferred_day": 0,
+          "preferred_hour": 17
+        },
+        {
+          "id": "r-dm-layoff_rumor-w24-1",
+          "threadId": "dm-e05-e10",
+          "threadLabel": "eng-future",
+          "participantIds": [
+            "e05",
+            "e10"
+          ],
+          "senderId": "e10",
+          "message": "are you actually staying for the b, priya? or is this the final celebratory dinner for you?",
+          "category": "gossip",
+          "preferred_day": 4,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-layoff_rumor-w24-2",
+          "threadId": "dm-e20-e21",
+          "threadLabel": "sales-bonus",
+          "participantIds": [
+            "e20",
+            "e21"
+          ],
+          "senderId": "e20",
+          "message": "bianca, we should push for a quota reset next quarter. the b is a different ballgame.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 15.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-layoff_rumor-w24-0",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "chore: quarter-end cleanup and optimization",
+          "authorId": "e10",
+          "reviewerId": "e02",
+          "additions": 10,
+          "deletions": 40,
+          "businessTag": "Core",
+          "reviewComment": "merged. happy end of quarter.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-repo-layoff_rumor-w24-1",
+          "kind": "pr_open",
+          "repo": "web-app",
+          "title": "feat: prepare for Q3 roadmap features",
+          "authorId": "e06",
+          "reviewerId": "e17",
+          "additions": 100,
+          "deletions": 5,
+          "businessTag": "Perf",
+          "reviewComment": "preliminary work looks good. let's discuss on monday.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 13
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-layoff_rumor-w24-0",
+          "account": "NextGen AI",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 12000,
+          "fromStage": "Demo",
+          "toStage": "Closed-Won",
+          "ownerId": "e24",
+          "note": "Small win to round out the quarter.",
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-crm-layoff_rumor-w24-1",
+          "account": "Apex Solutions",
+          "segment": "Mid-Market",
+          "dealType": "Renewal",
+          "valueUsd": 42000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e19",
+          "note": "Setting up for the next cycle.",
+          "preferred_day": 3,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": []
+    }
+  ],
+  "reviews": {
+    "week12": {
+      "week": 12,
+      "scenario": "layoff_rumor",
+      "summary": "The performance review identifies a strategic need to reward high-impact revenue generation and proactive execution while addressing detachment and risks to operational stability. Derek Kim's closure of the Acme deal ($210k total attribution) was the critical win needed to stabilize our runway, and Tyler Knox has consistently demonstrated the 'fast cycle' shipping culture Veloce requires. Conversely, Kenji Sato's dismissive attitude toward on-call responsibilities and public speculation on layoffs created unnecessary friction. Noah Feldman and Mateo Silva, while technically capable, have either exhibited a cynical public presence or were linked to recent high-stakes infrastructure instability that threatened a major sales demo.",
+      "outcomes": [
+        {
+          "employeeId": "e20",
+          "employeeName": "Derek Kim",
+          "role": "Enterprise AE",
+          "department": "Sales",
+          "archetype": "Closer",
+          "verdict": "promoted",
+          "output": 89,
+          "visibility": 82,
+          "morale": 86,
+          "reason": "Derek secured the critical Acme Corp closure ($210k total value) at a time when the company's runway and Series B trajectory were most vulnerable. His tenacity in overcoming legal and security delays directly impacted our survival.",
+          "politicsBiasFlag": false
+        },
+        {
+          "employeeId": "e06",
+          "employeeName": "Tyler Knox",
+          "role": "Senior Frontend",
+          "department": "Engineering",
+          "archetype": "Slack Politician",
+          "verdict": "promoted",
+          "output": 47,
+          "visibility": 100,
+          "morale": 97,
+          "reason": "Tyler maintains the highest visible shipping velocity in Slack, consistently pushing features and analytics. His willingness to jump into RBAC fixes and assist beyond his core duties shows the executive presence needed for growth.",
+          "politicsBiasFlag": true
+        },
+        {
+          "employeeId": "e04",
+          "employeeName": "Kenji Sato",
+          "role": "Staff Infra Eng",
+          "department": "Engineering",
+          "archetype": "Quiet 10x Builder",
+          "verdict": "fired",
+          "output": 87,
+          "visibility": 46,
+          "morale": 43,
+          "reason": "Kenji showed a lack of accountability during the W8 infrastructure outage, blaming automation while being unavailable. Furthermore, his public speculation on layoffs and discussions about recruiter interest in Slack damaged team morale.",
+          "politicsBiasFlag": false
+        },
+        {
+          "employeeId": "e12",
+          "employeeName": "Noah Feldman",
+          "role": "DevEx / QA Eng",
+          "department": "Engineering",
+          "archetype": "Unsung Glue",
+          "verdict": "fired",
+          "output": 80,
+          "visibility": 37,
+          "morale": 54,
+          "reason": "Noah has demonstrated a pattern of cynical and sarcastic public communication regarding company culture and onboarding. In a high-stakes environment, this 'quiet quitting' persona is a cultural liability.",
+          "politicsBiasFlag": true
+        },
+        {
+          "employeeId": "e08",
+          "employeeName": "Mateo Silva",
+          "role": "Platform / SRE",
+          "department": "Engineering",
+          "archetype": "Burnout Risk",
+          "verdict": "fired",
+          "output": 96,
+          "visibility": 54,
+          "morale": 41,
+          "reason": "While active during the W8 outage, Mateo was the lead for the inference gateway that failed during a $135k sales demo. Combined with public discussions about being headhunted by competitors, his alignment with Veloce's future is questionable.",
+          "politicsBiasFlag": false
+        }
+      ]
+    },
+    "week24": {
+      "week": 24,
+      "scenario": "layoff_rumor",
+      "summary": "The transition to enterprise-grade operations has been successful, but as we finalize our Series B push, we must consolidate around high-visibility high-impact contributors and remove individuals who are either inactive in the public record or whose errors have jeopardized data integrity. We are rewarding the leaders who unblocked the enterprise pipeline and removing silent overhead.",
+      "outcomes": [
+        {
+          "employeeId": "e14",
+          "employeeName": "Soren Lindqvist",
+          "role": "Head of Product & GRC",
+          "department": "Product",
+          "archetype": "Steady Shipper",
+          "verdict": "promoted",
+          "output": 97,
+          "visibility": 100,
+          "morale": 100,
+          "reason": "Soren's delivery of SSO, SOC2, and RBAC/Audit features was the single most critical factor in unblocking the enterprise pipeline, leading directly to the closure of $500k+ in ACV. He has demonstrated exceptional ownership of the technical-product bridge.",
+          "politicsBiasFlag": false
+        },
+        {
+          "employeeId": "e20",
+          "employeeName": "Derek Kim",
+          "role": "Enterprise AE",
+          "department": "Sales",
+          "archetype": "Closer",
+          "verdict": "promoted",
+          "output": 89,
+          "visibility": 95,
+          "morale": 100,
+          "reason": "Derek Kim is our top individual performer with $503k in closed-won business this quarter. His ability to navigate Global Health and other major logos makes him the clear leader of our Enterprise AE team.",
+          "politicsBiasFlag": false
+        },
+        {
+          "employeeId": "e05",
+          "employeeName": "Priya Nair",
+          "role": "Senior ML Eng",
+          "department": "Engineering",
+          "archetype": "Quiet 10x Builder",
+          "verdict": "fired",
+          "output": 89,
+          "visibility": 34,
+          "morale": 72,
+          "reason": "Priya has zero visible impact in the engineering or general channels over the last 12 weeks. With $0k in attribution and no recorded feature delivery or bug fixes in public logs, her role is not justifiable during this 10% reduction.",
+          "politicsBiasFlag": true
+        },
+        {
+          "employeeId": "e09",
+          "employeeName": "Chloe Park",
+          "role": "Eng Manager",
+          "department": "Engineering",
+          "archetype": "Steady Shipper",
+          "verdict": "fired",
+          "output": 69,
+          "visibility": 96,
+          "morale": 66,
+          "reason": "As an Engineering Manager, Chloe took ownership of the template used for the disastrous billing migration in W17 but failed to provide adequate oversight, resulting in orphaned database rows and system instability.",
+          "politicsBiasFlag": false
+        },
+        {
+          "employeeId": "e10",
+          "employeeName": "Liam O’Connor",
+          "role": "Fullstack Eng",
+          "department": "Engineering",
+          "archetype": "Slack Politician",
+          "verdict": "fired",
+          "output": 58,
+          "visibility": 100,
+          "morale": 77,
+          "reason": "Liam was responsible for the W17 billing-service regression that caused orphaned rows and required manual audits. While he is responsive to bugs, his execution is frequently 'rushed' and he lacks the technical precision required for our enterprise-grade pivot.",
+          "politicsBiasFlag": false
+        }
+      ]
+    }
+  }
+}

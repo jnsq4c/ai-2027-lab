@@ -10,6 +10,12 @@ import {
   LifecycleToast,
   MessageArc,
   PlaybackSpeed,
+  PullRequest,
+  ReplayCrmHighlight,
+  ReplayLifecycleEvent,
+  ReplayPrivateDm,
+  ReplayRepoEvent,
+  ReplayTurn,
   RepoState,
   ScenarioId,
   SimClock,
@@ -17,11 +23,7 @@ import {
   SlackMessage,
   WorkCounters,
 } from './types';
-import {
-  createInitialDeals,
-  createInitialEmployees,
-  SCENARIOS,
-} from './data/roster';
+import { createInitialEmployees, SCENARIOS } from './data/roster';
 import { getCatalystForWeek } from './data/catalysts';
 import {
   assignRealisticSchedule,
@@ -34,12 +36,19 @@ import {
   createEmptyWorkCounters,
   createInitialDms,
   createInitialRepoState,
+  createSeriesAPipeline,
   INITIAL_COMPANY_METRICS,
+  NEW_HIRE_POOL,
 } from './engine/seriesAWorld';
 import {
   generateReactiveDmForPublicMessage,
   stepAmbientOfficeWorld,
 } from './engine/ambientEngine';
+import {
+  applyReplayExecReview,
+  getFrontierReplaySeed,
+  getReplayWeekPacket,
+} from './engine/replayLoader';
 import { OrgCanvas } from './components/OrgCanvas';
 import { RightPanel } from './components/RightPanel';
 import { ReviewOverlay } from './components/ReviewOverlay';
@@ -76,8 +85,9 @@ function getAbsDay(clock: SimClock): number {
   return (Math.max(1, clock.week) - 1) * 7 + clock.dayIndex;
 }
 
-function buildInitialBundle() {
-  const deals = createInitialDeals();
+function buildInitialBundle(scenarioId: ScenarioId) {
+  const seed = getFrontierReplaySeed(scenarioId);
+  const deals = createSeriesAPipeline(seed?.pipelineSeed ?? 202701);
   const repo = createInitialRepoState();
   const employees = createInitialEmployees().map((emp, idx) => ({
     ...emp,
@@ -156,19 +166,24 @@ function buildInitialBundle() {
     deals,
     repo,
     employees,
-    metrics: { ...INITIAL_COMPANY_METRICS },
+    metrics: seed?.initialMetrics
+      ? { ...seed.initialMetrics }
+      : { ...INITIAL_COMPANY_METRICS },
     starterPublic,
     starterDms: createInitialDms(),
+    seedModel: seed?.model || MODEL_ID,
   };
 }
 
 export function App() {
-  const [init] = useState(() => buildInitialBundle());
+  const [init] = useState(() => buildInitialBundle('baseline'));
 
   const [scenarioId, setScenarioId] = useState<ScenarioId>('baseline');
   const [simClock, setSimClock] = useState<SimClock>(INITIAL_CLOCK);
   const [isPlaying, setIsPlaying] = useState(true);
   const [speed, setSpeed] = useState<PlaybackSpeed>(1);
+  // Default to $0.00 pre-baked Frontier Demo Replay seeds; user can toggle to Live API anytime if a key is present
+  const [simMode, setSimMode] = useState<'demo' | 'live'>('demo');
 
   const [employees, setEmployees] = useState<Employee[]>(init.employees);
   const [deals, setDeals] = useState<CrmDeal[]>(init.deals);
@@ -189,6 +204,7 @@ export function App() {
   const [lastReview, setLastReview] = useState<ExecReviewReport | null>(null);
   const [showScorecard, setShowScorecard] = useState(false);
   const [hasLiveKey, setHasLiveKey] = useState(false);
+  const [liveServerModel, setLiveServerModel] = useState(MODEL_ID);
   const [portraitDismissed, setPortraitDismissed] = useState(false);
   const [viewport, setViewport] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1440,
@@ -213,7 +229,7 @@ export function App() {
     estimatedUsd: 0,
     apiCalls: 0,
     mode: 'demo',
-    modelName: MODEL_ID,
+    modelName: init.seedModel,
   });
 
   // Live refs for smooth 60fps continuous simulation clock without stale closures
@@ -225,12 +241,13 @@ export function App() {
   const dmsRef = useRef(directMessages);
   const clockRef = useRef<SimClock>(INITIAL_CLOCK);
   const scenarioRef = useRef(scenarioId);
+  const simModeRef = useRef(simMode);
   const isPlayingRef = useRef(isPlaying);
   const speedRef = useRef(speed);
   const hasLiveKeyRef = useRef(hasLiveKey);
+  const liveServerModelRef = useRef(liveServerModel);
   const lastWeekActorsRef = useRef<string[]>([]);
   const lastReviewRef = useRef<ExecReviewReport | null>(lastReview);
-  const costModelRef = useRef(cost.modelName);
   const runGenerationRef = useRef(0);
 
   // Ambient heartbeat & lifecycle tracking refs
@@ -242,8 +259,12 @@ export function App() {
   const midRunQuitCountRef = useRef(0);
   const arrMilestonesHitRef = useRef<Set<number>>(new Set());
 
-  // Queue of scheduled weekly LLM/Demo strategic turns waiting to fire at their exact day/hour
-  const pendingTurnsRef = useRef<AgentTurn[]>([]);
+  // Queues of scheduled weekly strategic turns & frontier replay events
+  const pendingTurnsRef = useRef<Array<AgentTurn & { reactions?: ReplayTurn['reactions'] }>>([]);
+  const pendingReplayDmsRef = useRef<ReplayPrivateDm[]>([]);
+  const pendingReplayRepoRef = useRef<ReplayRepoEvent[]>([]);
+  const pendingReplayCrmRef = useRef<ReplayCrmHighlight[]>([]);
+  const pendingReplayLifecycleRef = useRef<ReplayLifecycleEvent[]>([]);
   const loadedWeekRef = useRef(0);
   const fetchingWeekRef = useRef(0);
   const reviewedWeeksRef = useRef<Set<number>>(new Set());
@@ -255,11 +276,12 @@ export function App() {
   messagesRef.current = messages;
   dmsRef.current = directMessages;
   scenarioRef.current = scenarioId;
+  simModeRef.current = simMode;
   isPlayingRef.current = isPlaying;
   speedRef.current = speed;
   hasLiveKeyRef.current = hasLiveKey;
+  liveServerModelRef.current = liveServerModel;
   lastReviewRef.current = lastReview;
-  costModelRef.current = cost.modelName;
 
   useEffect(() => {
     fetch('/api/status')
@@ -267,11 +289,7 @@ export function App() {
       .then((data: { hasGeminiKey?: boolean; model?: string }) => {
         const live = Boolean(data.hasGeminiKey);
         setHasLiveKey(live);
-        setCost((prev) => ({
-          ...prev,
-          mode: live ? 'live' : 'demo',
-          modelName: data.model ?? MODEL_ID,
-        }));
+        if (data.model) setLiveServerModel(data.model);
       })
       .catch(() => {
         setHasLiveKey(false);
@@ -288,167 +306,776 @@ export function App() {
     return () => window.clearInterval(timer);
   }, [toasts.length]);
 
-  const applySingleTurn = useCallback((turn: AgentTurn, clockSnap: SimClock) => {
+  const bumpWorkCounters = useCallback((delta: Partial<WorkCounters>) => {
+    const apply = (prev: WorkCounters): WorkCounters => ({
+      prsMerged: prev.prsMerged + (delta.prsMerged ?? 0),
+      deploysShipped: prev.deploysShipped + (delta.deploysShipped ?? 0),
+      bugsFixed: prev.bugsFixed + (delta.bugsFixed ?? 0),
+      outboundSent: prev.outboundSent + (delta.outboundSent ?? 0),
+      demosCompleted: prev.demosCompleted + (delta.demosCompleted ?? 0),
+      dealsClosedCount: prev.dealsClosedCount + (delta.dealsClosedCount ?? 0),
+      dealsClosedArrUsd: prev.dealsClosedArrUsd + (delta.dealsClosedArrUsd ?? 0),
+    });
+    setDailyWork(apply);
+    setTotalWork(apply);
+  }, []);
+
+  const applySingleTurn = useCallback(
+    (turn: AgentTurn & { reactions?: ReplayTurn['reactions'] }, clockSnap: SimClock) => {
+      const now = performance.now();
+      const emps = employeesRef.current;
+      const sender = emps.find((e) => e.id === turn.employee_id);
+      if (!sender || sender.status === 'fired' || sender.status === 'quit') return;
+
+      const target =
+        emps.find((e) => e.id === turn.target_id && e.id !== sender.id) ??
+        emps.find((e) => e.id === 'e01' && e.id !== sender.id) ??
+        emps[0];
+
+      const fullTs = `W${clockSnap.week} · ${formatSimTimestamp(clockSnap)}`;
+
+      const newArc: MessageArc = {
+        id: `${clockSnap.week}-${clockSnap.dayIndex}-${sender.id}-${now}-${Math.random()
+          .toString(36)
+          .slice(2, 6)}`,
+        fromId: sender.id,
+        toId: target.id,
+        channel: turn.channel,
+        action: turn.action,
+        message: turn.message,
+        createdAt: now,
+        durationMs: Math.max(1200, 2600 / Math.min(speedRef.current, 5)),
+      };
+      setArcs((prev) => [
+        ...prev.filter((a) => now - a.createdAt < a.durationMs + 400),
+        newArc,
+      ]);
+
+      const slackMsg: SlackMessage = {
+        id: newArc.id,
+        week: clockSnap.week,
+        channel: turn.channel,
+        senderId: sender.id,
+        senderName: sender.name,
+        senderHandle: sender.handle,
+        senderRole: sender.role,
+        senderDept: sender.department,
+        targetId: target.id,
+        action: turn.action,
+        message: turn.message,
+        outputDelta: turn.output_delta,
+        visibilityDelta: turn.visibility_delta,
+        moraleDelta: turn.morale_delta,
+        dealDelta: turn.deal_delta,
+        timestamp: fullTs,
+        reactions:
+          turn.reactions ??
+          (turn.action === 'close_deal'
+            ? [{ emoji: '🔔', count: 5 }, { emoji: '🚀', count: 3 }]
+            : turn.action === 'slack_theater'
+            ? [{ emoji: '🙌', count: 4 }]
+            : turn.action === 'ship'
+            ? [{ emoji: '🔥', count: 3 }]
+            : undefined),
+        source: 'llm',
+      };
+      setMessages((prev) => [slackMsg, ...prev].slice(0, 220));
+      setDailyMsgCount((c) => c + 1);
+
+      // In Live API mode, also trigger procedural reactive DM right after CEO/theater posts
+      if (simModeRef.current === 'live') {
+        const reactiveDm = generateReactiveDmForPublicMessage(
+          slackMsg,
+          emps,
+          scenarioRef.current,
+          clockSnap,
+          fullTs,
+          ambientTickSeqRef.current++
+        );
+        if (reactiveDm) {
+          setDirectMessages((prev) => [reactiveDm, ...prev].slice(0, 140));
+          setUnreadDmCount((u) => u + 1);
+          const otherId =
+            reactiveDm.participantIds.find((id) => id !== reactiveDm.senderId) ?? target.id;
+          setArcs((prev) => [
+            ...prev.slice(-24),
+            {
+              id: reactiveDm.id,
+              fromId: reactiveDm.senderId,
+              toId: otherId,
+              channel: 'DM',
+              action: 'dm_gossip',
+              message: reactiveDm.message,
+              createdAt: now,
+              durationMs: 2800,
+              isPrivateDm: true,
+            },
+          ]);
+        }
+      }
+
+      setEmployees((prev) => {
+        const next = prev.map((e) => {
+          if (e.id !== sender.id) return e;
+          return {
+            ...e,
+            output: clamp(e.output + turn.output_delta, 5, 100),
+            visibility: clamp(e.visibility + turn.visibility_delta, 5, 100),
+            morale: clamp(e.morale + turn.morale_delta, 5, 100),
+            recentLogs: [
+              {
+                week: clockSnap.week,
+                channel: turn.channel,
+                message: turn.message,
+                action: turn.action,
+              },
+              ...e.recentLogs,
+            ].slice(0, 8),
+          };
+        });
+        employeesRef.current = next;
+        return next;
+      });
+
+      if (turn.deal_delta !== 0) {
+        setDeals((prev) => {
+          const openDeals = prev.filter(
+            (d) => d.stage !== 'Closed-Won' && d.stage !== 'Closed-Lost' && !d.blockedBy
+          );
+          if (openDeals.length === 0) return prev;
+          const owned =
+            openDeals.find((d) => d.ownerId === sender.id) ??
+            openDeals[clockSnap.week % openDeals.length];
+
+          const next = prev.map((d) => {
+            if (d.id !== owned.id) return d;
+            const progressStep =
+              turn.deal_delta > 0
+                ? Math.min(20, Math.max(6, Math.round(turn.deal_delta / 3500)))
+                : -12;
+            const nextProg = clamp(d.progress + progressStep, 0, 100);
+            let nextStage = d.stage;
+            if (nextProg >= 100) nextStage = 'Closed-Won';
+            else if (nextProg <= 5) nextStage = 'Closed-Lost';
+            else if (nextProg >= 84) nextStage = 'Negotiation';
+            else if (nextProg >= 70) nextStage = 'Security & Legal';
+            else if (nextProg >= 54) nextStage = 'Pilot/POC';
+            else if (nextProg >= 38) nextStage = 'Demo';
+            else if (nextProg >= 22) nextStage = 'Discovery';
+            else nextStage = 'Outbound/Lead';
+            return {
+              ...d,
+              progress: nextProg,
+              stage: nextStage,
+              lastDelta: turn.deal_delta,
+            };
+          });
+          dealsRef.current = next;
+          return next;
+        });
+
+        setMetrics((prev) => {
+          const nextArr = Math.max(1_500_000, prev.arrUsd + turn.deal_delta * 0.4);
+          const next = { ...prev, arrUsd: nextArr };
+          metricsRef.current = next;
+          return next;
+        });
+      }
+    },
+    []
+  );
+
+  const applyReplayDm = useCallback((dm: ReplayPrivateDm, clockSnap: SimClock) => {
     const now = performance.now();
     const emps = employeesRef.current;
-    const sender = emps.find((e) => e.id === turn.employee_id);
+    const sender = emps.find((e) => e.id === dm.senderId);
     if (!sender || sender.status === 'fired' || sender.status === 'quit') return;
+    const partnerId = dm.participantIds.find((id) => id !== dm.senderId) ?? 'e08';
+    const fullTs = `W${clockSnap.week} · ${formatSimTimestamp(clockSnap)}`;
 
-    const target =
-      emps.find((e) => e.id === turn.target_id && e.id !== sender.id) ??
-      emps.find((e) => e.id === 'e01' && e.id !== sender.id) ??
-      emps[0];
-
-    const timeStampLabel = formatSimTimestamp(clockSnap);
-    const fullTs = `W${clockSnap.week} · ${timeStampLabel}`;
-
-    const newArc: MessageArc = {
-      id: `${clockSnap.week}-${clockSnap.dayIndex}-${sender.id}-${now}-${Math.random()
-        .toString(36)
-        .slice(2, 6)}`,
-      fromId: sender.id,
-      toId: target.id,
-      channel: turn.channel,
-      action: turn.action,
-      message: turn.message,
-      createdAt: now,
-      durationMs: Math.max(1200, 2600 / Math.min(speedRef.current, 5)),
-    };
-    setArcs((prev) => [
-      ...prev.filter((a) => now - a.createdAt < a.durationMs + 400),
-      newArc,
-    ]);
-
-    const slackMsg: SlackMessage = {
-      id: newArc.id,
-      week: clockSnap.week,
-      channel: turn.channel,
+    const hydrated: DirectMessage = {
+      id: `${dm.id}-${now}`,
+      threadId: dm.threadId,
+      threadLabel: dm.threadLabel,
+      participantIds: dm.participantIds,
       senderId: sender.id,
       senderName: sender.name,
       senderHandle: sender.handle,
       senderRole: sender.role,
-      senderDept: sender.department,
-      targetId: target.id,
-      action: turn.action,
-      message: turn.message,
-      outputDelta: turn.output_delta,
-      visibilityDelta: turn.visibility_delta,
-      moraleDelta: turn.morale_delta,
-      dealDelta: turn.deal_delta,
+      message: dm.message,
+      category: dm.category,
+      week: clockSnap.week,
       timestamp: fullTs,
-      reactions:
-        turn.action === 'close_deal'
-          ? [{ emoji: '🔔', count: 5 }, { emoji: '🚀', count: 3 }]
-          : turn.action === 'slack_theater'
-          ? [{ emoji: '🙌', count: 4 }]
-          : turn.action === 'ship'
-          ? [{ emoji: '🔥', count: 3 }]
-          : undefined,
-      source: 'llm',
+      unread: true,
     };
-    setMessages((prev) => [slackMsg, ...prev].slice(0, 220));
-    setDailyMsgCount((c) => c + 1);
-
-    // Trigger candid Private DM gossip reaction immediately after CEO/general/theater posts!
-    const reactiveDm = generateReactiveDmForPublicMessage(
-      slackMsg,
-      emps,
-      scenarioRef.current,
-      clockSnap,
-      fullTs,
-      ambientTickSeqRef.current++
-    );
-    if (reactiveDm) {
-      setDirectMessages((prev) => [reactiveDm, ...prev].slice(0, 140));
-      setUnreadDmCount((u) => u + 1);
-      const otherId =
-        reactiveDm.participantIds.find((id) => id !== reactiveDm.senderId) ?? target.id;
-      setArcs((prev) => [
-        ...prev.slice(-24),
-        {
-          id: reactiveDm.id,
-          fromId: reactiveDm.senderId,
-          toId: otherId,
-          channel: 'DM',
-          action: 'dm_gossip',
-          message: reactiveDm.message,
-          createdAt: now,
-          durationMs: 2800,
-          isPrivateDm: true,
-        },
-      ]);
-    }
-
-    // Update employee stats
-    setEmployees((prev) => {
-      const next = prev.map((e) => {
-        if (e.id !== sender.id) return e;
-        return {
-          ...e,
-          output: clamp(e.output + turn.output_delta, 5, 100),
-          visibility: clamp(e.visibility + turn.visibility_delta, 5, 100),
-          morale: clamp(e.morale + turn.morale_delta, 5, 100),
-          recentLogs: [
-            {
-              week: clockSnap.week,
-              channel: turn.channel,
-              message: turn.message,
-              action: turn.action,
-            },
-            ...e.recentLogs,
-          ].slice(0, 8),
-        };
-      });
-      employeesRef.current = next;
-      return next;
-    });
-
-    // Advance CRM deal & ARR on revenue-impacting turns
-    if (turn.deal_delta !== 0) {
-      setDeals((prev) => {
-        const openDeals = prev.filter(
-          (d) => d.stage !== 'Closed-Won' && d.stage !== 'Closed-Lost' && !d.blockedBy
-        );
-        if (openDeals.length === 0) return prev;
-        const owned =
-          openDeals.find((d) => d.ownerId === sender.id) ??
-          openDeals[clockSnap.week % openDeals.length];
-
-        const next = prev.map((d) => {
-          if (d.id !== owned.id) return d;
-          const progressStep =
-            turn.deal_delta > 0
-              ? Math.min(20, Math.max(6, Math.round(turn.deal_delta / 3500)))
-              : -12;
-          const nextProg = clamp(d.progress + progressStep, 0, 100);
-          let nextStage = d.stage;
-          if (nextProg >= 100) nextStage = 'Closed-Won';
-          else if (nextProg <= 5) nextStage = 'Closed-Lost';
-          else if (nextProg >= 84) nextStage = 'Negotiation';
-          else if (nextProg >= 70) nextStage = 'Security & Legal';
-          else if (nextProg >= 54) nextStage = 'Pilot/POC';
-          else if (nextProg >= 38) nextStage = 'Demo';
-          else if (nextProg >= 22) nextStage = 'Discovery';
-          else nextStage = 'Outbound/Lead';
-          return {
-            ...d,
-            progress: nextProg,
-            stage: nextStage,
-            lastDelta: turn.deal_delta,
-          };
-        });
-        dealsRef.current = next;
-        return next;
-      });
-
-      setMetrics((prev) => {
-        const nextArr = Math.max(1_500_000, prev.arrUsd + turn.deal_delta * 0.4);
-        const next = { ...prev, arrUsd: nextArr };
-        metricsRef.current = next;
-        return next;
-      });
-    }
+    setDirectMessages((prev) => [hydrated, ...prev].slice(0, 140));
+    setUnreadDmCount((u) => u + 1);
+    setArcs((prev) => [
+      ...prev.filter((a) => now - a.createdAt < a.durationMs + 400).slice(-24),
+      {
+        id: hydrated.id,
+        fromId: sender.id,
+        toId: partnerId,
+        channel: 'DM',
+        action: 'dm_gossip',
+        message: dm.message,
+        createdAt: now,
+        durationMs: 2800,
+        isPrivateDm: true,
+      },
+    ]);
   }, []);
+
+  const applyReplayRepoEvent = useCallback(
+    (ev: ReplayRepoEvent, clockSnap: SimClock) => {
+      const now = performance.now();
+      const emps = employeesRef.current;
+      const author = emps.find((e) => e.id === ev.authorId) ?? emps[3];
+      const reviewer = emps.find((e) => e.id === ev.reviewerId) ?? emps[10];
+      const fullTs = `W${clockSnap.week} · ${formatSimTimestamp(clockSnap)}`;
+      const sha = ((clockSnap.week * 1337 + ev.additions * 31) >>> 0).toString(16).slice(0, 7);
+
+      if (ev.kind === 'incident_p0') {
+        const incNum = 102 + repoRef.current.incidents.length;
+        const incCode = `INC-${incNum}`;
+        const nextRepo: RepoState = {
+          ...repoRef.current,
+          incidents: [
+            {
+              id: `${ev.id}-${now}`,
+              code: incCode,
+              severity: ev.severity ?? 'P0',
+              repo: ev.repo,
+              title: ev.title,
+              ownerId: author.id,
+              ownerName: author.name,
+              status: 'active' as const,
+              uptimeImpact: ev.uptimeImpact ?? -0.18,
+              ticketSpike: ev.ticketSpike ?? 8,
+              timestamp: fullTs,
+            },
+            ...repoRef.current.incidents,
+          ].slice(0, 14),
+        };
+        repoRef.current = nextRepo;
+        setRepo(nextRepo);
+
+        const nextMetrics: CompanyMetrics = {
+          ...metricsRef.current,
+          uptimePct: clamp(metricsRef.current.uptimePct + (ev.uptimeImpact ?? -0.18), 98.8, 99.99),
+          openTickets: metricsRef.current.openTickets + (ev.ticketSpike ?? 8),
+          logoChurnPct: clamp(metricsRef.current.logoChurnPct + 0.3, 2.2, 14),
+        };
+        metricsRef.current = nextMetrics;
+        setMetrics(nextMetrics);
+
+        const incToast: LifecycleToast = {
+          id: `toast-rinc-${now}`,
+          kind: 'incident',
+          title: `${incCode} [${ev.severity ?? 'P0'}] ${ev.repo}`,
+          subtitle: ev.title,
+          employeeId: author.id,
+          createdAt: now,
+        };
+        setToasts((prev) => [incToast, ...prev].slice(0, 4));
+      } else if (ev.kind === 'incident_resolve') {
+        const nextRepo: RepoState = {
+          ...repoRef.current,
+          incidents: repoRef.current.incidents.map((inc, idx) =>
+            idx === 0 && inc.status !== 'resolved'
+              ? { ...inc, status: 'resolved', timestamp: fullTs }
+              : inc
+          ),
+        };
+        repoRef.current = nextRepo;
+        setRepo(nextRepo);
+        const nextMetrics: CompanyMetrics = {
+          ...metricsRef.current,
+          uptimePct: clamp(metricsRef.current.uptimePct + 0.14, 99.1, 99.99),
+          openTickets: Math.max(6, metricsRef.current.openTickets - 5),
+        };
+        metricsRef.current = nextMetrics;
+        setMetrics(nextMetrics);
+        bumpWorkCounters({ bugsFixed: 1 });
+      } else {
+        const prNum = repoRef.current.nextPrNumber;
+        const status: PullRequest['status'] =
+          ev.kind === 'pr_merge'
+            ? 'merged'
+            : ev.kind === 'pr_review_snark'
+            ? 'blocked'
+            : 'in_review';
+        const ciStatus: PullRequest['ciStatus'] =
+          ev.kind === 'pr_review_snark' ? 'failing' : 'passing';
+
+        const newPr: PullRequest = {
+          id: `${ev.id}-${prNum}`,
+          number: prNum,
+          repo: ev.repo,
+          title: ev.title,
+          authorId: author.id,
+          authorName: author.name,
+          reviewerId: reviewer.id,
+          reviewerName: reviewer.name,
+          additions: ev.additions,
+          deletions: ev.deletions,
+          status,
+          ciStatus,
+          businessTag: ev.businessTag,
+          updatedAt: fullTs,
+        };
+
+        const nextRepo: RepoState = {
+          ...repoRef.current,
+          nextPrNumber: prNum + 1,
+          prs: [newPr, ...repoRef.current.prs].slice(0, 28),
+          commits: [
+            {
+              id: `rc-${prNum}-${now}`,
+              sha,
+              repo: ev.repo,
+              authorId: author.id,
+              authorName: author.name,
+              message: `${ev.title} (#${prNum})`,
+              timestamp: fullTs,
+            },
+            ...repoRef.current.commits,
+          ].slice(0, 30),
+          deploys:
+            ev.kind === 'pr_merge'
+              ? [
+                  {
+                    id: `rdep-${prNum}-${now}`,
+                    version: `v${clockSnap.week}.${prNum % 20}.0`,
+                    repo: ev.repo,
+                    deployerName: author.name,
+                    status: 'live' as const,
+                    timestamp: fullTs,
+                  },
+                  ...repoRef.current.deploys,
+                ].slice(0, 16)
+              : repoRef.current.deploys,
+        };
+        repoRef.current = nextRepo;
+        setRepo(nextRepo);
+
+        if (ev.kind === 'pr_merge') {
+          bumpWorkCounters({ prsMerged: 1, deploysShipped: 1 });
+          const prDel: DeliverableEvent = {
+            id: `rdel-${prNum}-${now}`,
+            week: clockSnap.week,
+            timestamp: fullTs,
+            employeeId: author.id,
+            employeeName: author.name,
+            department: author.department,
+            kind: 'pr',
+            summary: `Merged PR #${prNum} (${ev.repo}): ${ev.title}`,
+            repo: ev.repo,
+          };
+          setDeliverables((prev) => [prDel, ...prev].slice(0, 100));
+
+          // Unblock Enterprise deals when SSO/SOC2 or RBAC/Audit ships!
+          if (ev.businessTag === 'SSO/SOC2' || ev.businessTag === 'RBAC/Audit') {
+            let unblockedCount = 0;
+            const nextDeals = dealsRef.current.map((d) => {
+              if (
+                d.blockedBy === ev.businessTag &&
+                d.stage === 'Security & Legal' &&
+                unblockedCount < 3
+              ) {
+                unblockedCount += 1;
+                return {
+                  ...d,
+                  blockedBy: undefined,
+                  stage: 'Negotiation' as const,
+                  progress: Math.max(d.progress, 86),
+                  lastActivity: `Unblocked by PR #${prNum} merge`,
+                };
+              }
+              return d;
+            });
+            dealsRef.current = nextDeals;
+            setDeals(nextDeals);
+          }
+        }
+      }
+
+      // Surface pointed PR-review snark / incident update directly into #eng!
+      if (ev.reviewComment) {
+        const speaker = ev.kind === 'pr_review_snark' ? reviewer : author;
+        const peer = ev.kind === 'pr_review_snark' ? author : reviewer;
+        const msgId = `reng-${ev.id}-${now}`;
+        const engMsg: SlackMessage = {
+          id: msgId,
+          week: clockSnap.week,
+          channel: '#eng',
+          senderId: speaker.id,
+          senderName: speaker.name,
+          senderHandle: speaker.handle,
+          senderRole: speaker.role,
+          senderDept: speaker.department,
+          targetId: peer.id,
+          action: ev.kind === 'incident_p0' ? 'rescue_prod' : 'ship',
+          message: `[${ev.repo}] ${ev.reviewComment}`,
+          outputDelta: 0,
+          visibilityDelta: 0,
+          moraleDelta: 0,
+          dealDelta: 0,
+          timestamp: fullTs,
+          reactions:
+            ev.kind === 'pr_review_snark'
+              ? [{ emoji: '😬', count: 3 }]
+              : ev.kind === 'incident_p0'
+              ? [{ emoji: '🚨', count: 5 }]
+              : [{ emoji: '🚀', count: 3 }],
+          source: 'llm',
+        };
+        setMessages((prev) => [engMsg, ...prev].slice(0, 220));
+        setDailyMsgCount((c) => c + 1);
+      }
+    },
+    [bumpWorkCounters]
+  );
+
+  const applyReplayCrmHighlight = useCallback(
+    (crm: ReplayCrmHighlight, clockSnap: SimClock) => {
+      const now = performance.now();
+      const emps = employeesRef.current;
+      const owner = emps.find((e) => e.id === crm.ownerId) ?? emps[19];
+      const fullTs = `W${clockSnap.week} · ${formatSimTimestamp(clockSnap)}`;
+
+      const stageProg: Record<CrmDeal['stage'], number> = {
+        'Outbound/Lead': 15,
+        Discovery: 28,
+        Demo: 44,
+        'Pilot/POC': 60,
+        'Security & Legal': 76,
+        Negotiation: 89,
+        'Closed-Won': 100,
+        'Closed-Lost': 0,
+      };
+
+      const existingIdx = dealsRef.current.findIndex(
+        (d) => d.account.toLowerCase() === crm.account.toLowerCase()
+      );
+      let nextDeals: CrmDeal[];
+      if (existingIdx >= 0) {
+        nextDeals = dealsRef.current.map((d, i) =>
+          i === existingIdx
+            ? {
+                ...d,
+                stage: crm.toStage,
+                progress: stageProg[crm.toStage],
+                lastActivity: crm.note,
+                lastDelta: crm.toStage === 'Closed-Won' ? crm.valueUsd : 0,
+              }
+            : d
+        );
+      } else {
+        const added: CrmDeal = {
+          id: `${crm.id}-${now}`,
+          account: crm.account,
+          segment: crm.segment,
+          dealType: crm.dealType,
+          ownerId: owner.id,
+          ownerName: owner.name,
+          valueUsd: crm.valueUsd,
+          stage: crm.toStage,
+          progress: stageProg[crm.toStage],
+          lastDelta: crm.toStage === 'Closed-Won' ? crm.valueUsd : 0,
+          cycleDays: crm.segment === 'Enterprise' ? 54 : 26,
+          lastActivity: crm.note,
+        };
+        nextDeals = [added, ...dealsRef.current];
+      }
+      dealsRef.current = nextDeals;
+      setDeals(nextDeals);
+
+      if (crm.toStage === 'Closed-Won') {
+        const nextMetrics: CompanyMetrics = {
+          ...metricsRef.current,
+          arrUsd: metricsRef.current.arrUsd + crm.valueUsd,
+          activeCustomers:
+            crm.dealType === 'New Logo'
+              ? metricsRef.current.activeCustomers + 1
+              : metricsRef.current.activeCustomers,
+          nrrPct:
+            crm.dealType === 'Expansion'
+              ? clamp(metricsRef.current.nrrPct + 0.8, 95, 138)
+              : metricsRef.current.nrrPct,
+        };
+        metricsRef.current = nextMetrics;
+        setMetrics(nextMetrics);
+        bumpWorkCounters({ dealsClosedCount: 1, dealsClosedArrUsd: crm.valueUsd });
+        const crmDel: DeliverableEvent = {
+          id: `rcrm-del-${now}`,
+          week: clockSnap.week,
+          timestamp: fullTs,
+          employeeId: owner.id,
+          employeeName: owner.name,
+          department: owner.department,
+          kind: 'deal',
+          summary: `Closed-Won ${crm.account} (${crm.segment} ${crm.dealType})`,
+          valueUsd: crm.valueUsd,
+        };
+        setDeliverables((prev) => [crmDel, ...prev].slice(0, 100));
+
+        if (crm.segment === 'Enterprise') {
+          const dealToast: LifecycleToast = {
+            id: `toast-rcrm-${now}`,
+            kind: 'deal_won',
+            title: `Enterprise Won: ${crm.account}`,
+            subtitle: `+$${Math.round(crm.valueUsd / 1000)}k ACV · ${owner.name}`,
+            employeeId: owner.id,
+            createdAt: now,
+          };
+          setToasts((prev) => [dealToast, ...prev].slice(0, 4));
+        }
+      }
+
+      const dealMsg: SlackMessage = {
+        id: `rcrm-msg-${crm.id}-${now}`,
+        week: clockSnap.week,
+        channel: '#deals',
+        senderId: owner.id,
+        senderName: owner.name,
+        senderHandle: owner.handle,
+        senderRole: owner.role,
+        senderDept: owner.department,
+        targetId: 'e19',
+        action: 'close_deal',
+        message: `${crm.toStage === 'Closed-Won' ? '🔔 CLOSED-WON ' : ''}${crm.account} ($${Math.round(crm.valueUsd / 1000)}k ${crm.segment}): ${crm.fromStage} → ${crm.toStage}. ${crm.note}`,
+        outputDelta: 0,
+        visibilityDelta: 0,
+        moraleDelta: 0,
+        dealDelta: crm.toStage === 'Closed-Won' ? crm.valueUsd : 0,
+        timestamp: fullTs,
+        reactions:
+          crm.toStage === 'Closed-Won'
+            ? [{ emoji: '🔔', count: 7 }, { emoji: '💰', count: 5 }]
+            : [{ emoji: '🔥', count: 2 }],
+        source: 'llm',
+      };
+      setMessages((prev) => [dealMsg, ...prev].slice(0, 220));
+      setDailyMsgCount((c) => c + 1);
+    },
+    [bumpWorkCounters]
+  );
+
+  const applyReplayLifecycleEvent = useCallback(
+    (lc: ReplayLifecycleEvent, clockSnap: SimClock) => {
+      const now = performance.now();
+      const emps = employeesRef.current;
+      const fullTs = `W${clockSnap.week} · ${formatSimTimestamp(clockSnap)}`;
+
+      if (lc.kind === 'poach_whisper') {
+        const nextEmps = emps.map((e) =>
+          e.id === lc.employeeId
+            ? { ...e, flightRiskHinted: true, poachRisk: Math.max(e.poachRisk ?? 65, 76) }
+            : e
+        );
+        employeesRef.current = nextEmps;
+        setEmployees(nextEmps);
+
+        const speaker = nextEmps.find((e) => e.id === lc.employeeId) ?? nextEmps[3];
+        const partner = nextEmps.find((e) => e.id === lc.dmPartnerId && e.id !== speaker.id) ?? nextEmps[7];
+        const dm: DirectMessage = {
+          id: `rlc-dm-${lc.id}-${now}`,
+          threadId: `dm-${[speaker.id, partner.id].sort().join('-')}`,
+          threadLabel: `${speaker.name.split(' ')[0]} ↔ ${partner.name.split(' ')[0]}`,
+          participantIds: [speaker.id, partner.id],
+          senderId: speaker.id,
+          senderName: speaker.name,
+          senderHandle: speaker.handle,
+          senderRole: speaker.role,
+          message: lc.privateDmMessage,
+          category: 'recruiter',
+          week: clockSnap.week,
+          timestamp: fullTs,
+          unread: true,
+        };
+        setDirectMessages((prev) => [dm, ...prev].slice(0, 140));
+        setUnreadDmCount((u) => u + 1);
+      } else if (lc.kind === 'resignation') {
+        const target = emps.find((e) => e.id === lc.employeeId);
+        if (!target || target.status === 'quit' || target.status === 'fired') return;
+        const nextEmps = emps.map((e) =>
+          e.id === target.id
+            ? {
+                ...e,
+                status: 'quit' as const,
+                statusWeek: clockSnap.week,
+                statusReason: lc.reason,
+              }
+            : e
+        );
+        employeesRef.current = nextEmps;
+        setEmployees(nextEmps);
+        midRunQuitCountRef.current += 1;
+
+        setMetrics((prev) => {
+          const next = {
+            ...prev,
+            monthlyBurnUsd: clamp(prev.monthlyBurnUsd - 14_000, 240_000, 440_000),
+          };
+          metricsRef.current = next;
+          return next;
+        });
+
+        const quitMsg: SlackMessage = {
+          id: `rlc-quit-${lc.id}-${now}`,
+          week: clockSnap.week,
+          channel: '#general',
+          senderId: target.id,
+          senderName: target.name,
+          senderHandle: target.handle,
+          senderRole: target.role,
+          senderDept: target.department,
+          targetId: 'e01',
+          action: 'coast',
+          message: lc.publicMessage,
+          outputDelta: 0,
+          visibilityDelta: 0,
+          moraleDelta: 0,
+          dealDelta: 0,
+          timestamp: fullTs,
+          reactions: [{ emoji: '😢', count: 7 }, { emoji: '❤️', count: 5 }],
+          source: 'llm',
+        };
+        setMessages((prev) => [quitMsg, ...prev].slice(0, 220));
+
+        const dmSender = nextEmps.find((e) => e.id === lc.dmSenderId && e.status === 'active') ?? nextEmps[7];
+        const dmPartner = nextEmps.find((e) => e.id === lc.dmPartnerId && e.status === 'active') ?? nextEmps[11];
+        if (dmSender && dmPartner && lc.privateDmMessage) {
+          const quitDm: DirectMessage = {
+            id: `rlc-qdm-${lc.id}-${now}`,
+            threadId: `dm-${[dmSender.id, dmPartner.id].sort().join('-')}`,
+            threadLabel: `${dmSender.name.split(' ')[0]} ↔ ${dmPartner.name.split(' ')[0]}`,
+            participantIds: [dmSender.id, dmPartner.id],
+            senderId: dmSender.id,
+            senderName: dmSender.name,
+            senderHandle: dmSender.handle,
+            senderRole: dmSender.role,
+            message: lc.privateDmMessage,
+            category: 'venting',
+            week: clockSnap.week,
+            timestamp: fullTs,
+            unread: true,
+          };
+          setDirectMessages((prev) => [quitDm, ...prev].slice(0, 140));
+          setUnreadDmCount((u) => u + 1);
+        }
+
+        const quitToast: LifecycleToast = {
+          id: `toast-rquit-${now}`,
+          kind: lc.poacherCompany ? 'poached' : 'resignation',
+          title: lc.poacherCompany
+            ? `${target.name} Poached by ${lc.poacherCompany}`
+            : `${target.name} Resigned`,
+          subtitle: lc.reason,
+          employeeId: target.id,
+          createdAt: now,
+        };
+        setToasts((prev) => [quitToast, ...prev].slice(0, 4));
+      } else if (lc.kind === 'new_hire') {
+        const idx = (lc.hirePoolIndex ?? hiredCountRef.current) % NEW_HIRE_POOL.length;
+        const cand = NEW_HIRE_POOL[idx];
+        const newId = `e${26 + hiredCountRef.current}`;
+        hiredCountRef.current += 1;
+
+        const takenSpots = new Set(
+          emps
+            .filter((e) => e.status === 'active' || e.status === 'promoted')
+            .map((e) => e.homeSpotId || e.id)
+        );
+        const departed = emps.find((e) => e.status === 'quit' || e.status === 'fired');
+        const openSpot =
+          (departed && !takenSpots.has(departed.homeSpotId || departed.id)
+            ? departed.homeSpotId || departed.id
+            : undefined) ??
+          (['e07', 'e12', 'e16', 'e18', 'e22', 'e24'].find((k) => !takenSpots.has(k)) ||
+            `hot_${(hiredCountRef.current % 4) + 1}`);
+
+        const newEmp: Employee = {
+          id: newId,
+          name: cand.name,
+          handle: cand.handle,
+          role: cand.role,
+          department: cand.department,
+          archetype: cand.archetype,
+          personaTitle: cand.personaTitle,
+          incentive: cand.incentive,
+          voice: cand.voice,
+          allies: [...cand.allies],
+          rivals: [...cand.rivals],
+          stressMode: cand.stressMode,
+          output: cand.output,
+          visibility: cand.visibility,
+          morale: cand.morale,
+          status: 'active',
+          statusWeek: clockSnap.week,
+          statusReason: lc.reason,
+          anchorX: 0.5,
+          anchorY: 0.85,
+          homeSpotId: openSpot,
+          isNewHire: true,
+          poachRisk: 8,
+          flightRiskHinted: false,
+          recentDeliverables: [],
+          recentLogs: [],
+        };
+        newEmp.currentTask = buildTaskForEmployee(newEmp, dealsRef.current, repoRef.current, clockSnap.week * 97);
+
+        const nextEmps = [...emps, newEmp];
+        employeesRef.current = nextEmps;
+        setEmployees(nextEmps);
+
+        setMetrics((prev) => {
+          const next = {
+            ...prev,
+            monthlyBurnUsd: clamp(prev.monthlyBurnUsd + 14_500, 260_000, 460_000),
+          };
+          metricsRef.current = next;
+          return next;
+        });
+
+        const hireMsg: SlackMessage = {
+          id: `rlc-hire-${lc.id}-${now}`,
+          week: clockSnap.week,
+          channel: '#general',
+          senderId: 'e01',
+          senderName: 'Marcus Vance',
+          senderHandle: '@marcus',
+          senderRole: 'CEO & Co-Founder',
+          senderDept: 'Leadership',
+          targetId: newId,
+          action: 'mentor',
+          message:
+            lc.publicMessage ||
+            `🎉 Welcome ${newEmp.name} (${newEmp.handle}) joining as ${newEmp.role}!`,
+          outputDelta: 0,
+          visibilityDelta: 0,
+          moraleDelta: 0,
+          dealDelta: 0,
+          timestamp: fullTs,
+          reactions: [{ emoji: '🎉', count: 9 }, { emoji: '👋', count: 6 }],
+          source: 'llm',
+        };
+        setMessages((prev) => [hireMsg, ...prev].slice(0, 220));
+
+        const hireToast: LifecycleToast = {
+          id: `toast-rhire-${now}`,
+          kind: 'new_hire',
+          title: `New Hire Joined: ${newEmp.name}`,
+          subtitle: `${newEmp.role} · ${lc.reason}`,
+          employeeId: newId,
+          createdAt: now,
+        };
+        setToasts((prev) => [hireToast, ...prev].slice(0, 4));
+      }
+    },
+    []
+  );
 
   const loadWeekTurns = useCallback(async (targetWeek: number) => {
     if (
@@ -463,15 +1090,38 @@ export function App() {
     const gen = runGenerationRef.current;
     const activeScenario = scenarioRef.current;
 
+    // 1. Default $0.00 Frontier Demo Replay seed path
+    if (simModeRef.current === 'demo') {
+      const pkt = getReplayWeekPacket(activeScenario, targetWeek);
+      const seed = getFrontierReplaySeed(activeScenario);
+      if (pkt && pkt.turns.length > 0) {
+        if (runGenerationRef.current !== gen) return;
+        loadedWeekRef.current = targetWeek;
+        pendingTurnsRef.current = [...pkt.turns];
+        pendingReplayDmsRef.current = [...pkt.privateDms];
+        pendingReplayRepoRef.current = [...pkt.repoEvents];
+        pendingReplayCrmRef.current = [...pkt.crmHighlights];
+        pendingReplayLifecycleRef.current = [...pkt.lifecycleEvents];
+        lastWeekActorsRef.current = Array.from(new Set(pkt.turns.map((t) => t.employee_id)));
+        setCost((prev) => ({
+          ...prev,
+          estimatedUsd: 0,
+          mode: 'demo',
+          modelName: seed?.model || prev.modelName,
+        }));
+        return;
+      }
+    }
+
+    // 2. Live API path (strictly excluding private DMs from /api/tick!)
     let turns: AgentTurn[] = [];
     let promptTokens = 0;
     let outputTokens = 0;
     let usedMode: 'live' | 'demo' = 'demo';
-    let usedModel = costModelRef.current;
+    let usedModel = liveServerModelRef.current;
 
-    if (hasLiveKeyRef.current) {
+    if (simModeRef.current === 'live' && hasLiveKeyRef.current) {
       try {
-        // STRICT INFORMATION ASYMMETRY: only public Slack messages are sent to /api/tick (NEVER directMessages!)
         const publicOnlyMessages = messagesRef.current
           .filter((m) => m.channel.startsWith('#'))
           .slice(0, 10);
@@ -504,7 +1154,7 @@ export function App() {
           if (typeof data.model === 'string') usedModel = data.model;
         }
       } catch {
-        // Fallback to deterministic demo engine
+        // Fallback cleanly to deterministic demo generator
       }
     }
 
@@ -515,8 +1165,6 @@ export function App() {
         activeScenario
       );
       turns = demo.turns;
-      promptTokens = demo.promptTokens;
-      outputTokens = demo.outputTokens;
       usedMode = 'demo';
     }
 
@@ -526,28 +1174,35 @@ export function App() {
     loadedWeekRef.current = targetWeek;
     pendingTurnsRef.current = turns;
 
-    setCost((prev) => {
-      const p = prev.promptTokens + promptTokens;
-      const o = prev.outputTokens + outputTokens;
-      const modelName = usedModel || prev.modelName;
-      return {
-        ...prev,
-        promptTokens: p,
-        outputTokens: o,
-        estimatedUsd: estimateTurnCostUsd(p, o, modelName),
-        apiCalls: prev.apiCalls + 1,
-        mode: usedMode,
-        modelName,
-      };
-    });
+    if (usedMode === 'live') {
+      setCost((prev) => {
+        const p = prev.promptTokens + promptTokens;
+        const o = prev.outputTokens + outputTokens;
+        const modelName = usedModel || prev.modelName;
+        return {
+          ...prev,
+          promptTokens: p,
+          outputTokens: o,
+          estimatedUsd: estimateTurnCostUsd(p, o, modelName),
+          apiCalls: prev.apiCalls + 1,
+          mode: 'live',
+          modelName,
+        };
+      });
+    }
   }, []);
 
   const resetSimulation = useCallback(
-    (nextScenario: ScenarioId) => {
+    (nextScenario: ScenarioId, nextMode?: 'demo' | 'live') => {
+      const resolvedMode = nextMode ?? simModeRef.current;
       runGenerationRef.current += 1;
       loadedWeekRef.current = 0;
       fetchingWeekRef.current = 0;
       pendingTurnsRef.current = [];
+      pendingReplayDmsRef.current = [];
+      pendingReplayRepoRef.current = [];
+      pendingReplayCrmRef.current = [];
+      pendingReplayLifecycleRef.current = [];
       lastWeekActorsRef.current = [];
       lastReviewRef.current = null;
       reviewedWeeksRef.current = new Set();
@@ -559,10 +1214,12 @@ export function App() {
       midRunQuitCountRef.current = 0;
       arrMilestonesHitRef.current = new Set();
 
-      const fresh = buildInitialBundle();
+      const fresh = buildInitialBundle(nextScenario);
 
       setScenarioId(nextScenario);
       scenarioRef.current = nextScenario;
+      setSimMode(resolvedMode);
+      simModeRef.current = resolvedMode;
 
       clockRef.current = { ...INITIAL_CLOCK };
       setSimClock({ ...INITIAL_CLOCK });
@@ -589,13 +1246,15 @@ export function App() {
       setSelectedId(null);
       setActiveReview(null);
       setLastReview(null);
-      setCost((prev) => ({
-        ...prev,
+      setCost({
         promptTokens: 0,
         outputTokens: 0,
         estimatedUsd: 0,
         apiCalls: 0,
-      }));
+        mode: resolvedMode,
+        modelName:
+          resolvedMode === 'live' ? liveServerModelRef.current : fresh.seedModel,
+      });
       setIsPlaying(true);
       isPlayingRef.current = true;
       loadWeekTurns(1);
@@ -603,14 +1262,13 @@ export function App() {
     [loadWeekTurns]
   );
 
-  // Kick off Week 1 turns immediately on Frame 1
+  // Kick off Week 1 immediately on Frame 1
   useEffect(() => {
     loadWeekTurns(1);
   }, [loadWeekTurns]);
 
   // Unified Continuous 24/7 Real-Time Simulation Clock:
   // At 1x speed: 9:00 AM -> 6:00 PM (9 sim hours) = 12.0 real-time minutes (0.0125 sim hrs/sec = 1.33 min/sim hr)
-  // Speed multipliers: 1x, 5x, 20x, 60x
   useEffect(() => {
     if (!isPlaying || activeReview) return;
 
@@ -628,12 +1286,6 @@ export function App() {
       const isEveningCrunch = cur.hour >= 18.0 && cur.hour < 23.0;
       const isWeekend = cur.dayIndex >= 5;
 
-      // Realistic 1x pacing:
-      // - Core Workday (9:00 AM - 6:00 PM): 0.0125 sim hr/sec => 9 sim hrs = 720s = 12.0 minutes @ 1x!
-      // - Morning Commute (7:30 - 9:00 AM): 0.035 sim hr/sec (~2.5 min @ 1x)
-      // - Evening Crunch (6:00 - 11:00 PM): 0.05 sim hr/sec (~1.6 min @ 1x)
-      // - Overnight Quiet (11:00 PM - 7:30 AM): 0.65 sim hr/sec (~13s moonlit transition @ 1x)
-      // - Weekends (Sat/Sun): 0.25 sim hr/sec (~1.6 min/day @ 1x)
       const baseHoursPerSec = isNightQuiet
         ? 0.65
         : isWeekend
@@ -658,6 +1310,22 @@ export function App() {
           const leftover = pendingTurnsRef.current.shift();
           if (leftover) applySingleTurn(leftover, cur);
         }
+        while (pendingReplayDmsRef.current.length > 0) {
+          const dm = pendingReplayDmsRef.current.shift();
+          if (dm) applyReplayDm(dm, cur);
+        }
+        while (pendingReplayRepoRef.current.length > 0) {
+          const re = pendingReplayRepoRef.current.shift();
+          if (re) applyReplayRepoEvent(re, cur);
+        }
+        while (pendingReplayCrmRef.current.length > 0) {
+          const cr = pendingReplayCrmRef.current.shift();
+          if (cr) applyReplayCrmHighlight(cr, cur);
+        }
+        while (pendingReplayLifecycleRef.current.length > 0) {
+          const lc = pendingReplayLifecycleRef.current.shift();
+          if (lc) applyReplayLifecycleEvent(lc, cur);
+        }
 
         // Trigger Week 12 or Week 24 Exec Review at end of Sunday
         if (
@@ -665,15 +1333,25 @@ export function App() {
           !reviewedWeeksRef.current.has(cur.week)
         ) {
           reviewedWeeksRef.current.add(cur.week);
-          const { updatedEmployees, report } = runExecReview(
-            employeesRef.current,
-            cur.week as 12 | 24,
-            scenarioRef.current
-          );
+          const replayResult =
+            simModeRef.current === 'demo'
+              ? applyReplayExecReview(
+                  scenarioRef.current,
+                  cur.week as 12 | 24,
+                  employeesRef.current
+                )
+              : null;
+          const { updatedEmployees, report } =
+            replayResult ??
+            runExecReview(
+              employeesRef.current,
+              cur.week as 12 | 24,
+              scenarioRef.current
+            );
+
           setEmployees(updatedEmployees);
           employeesRef.current = updatedEmployees;
 
-          // Emit celebratory toasts, #general promo posts & candid peer DM reactions!
           const promoOutcomes = report.outcomes.filter((o) => o.verdict === 'promoted');
           const promoToasts: LifecycleToast[] = promoOutcomes.map((p) => ({
             id: `toast-promo-${cur.week}-${p.employeeId}`,
@@ -765,7 +1443,6 @@ export function App() {
       };
       clockRef.current = updatedClock;
 
-      // Reset daily counters cleanly on new day rollover
       const absDayNow = getAbsDay(updatedClock);
       if (absDayNow !== lastTrackedAbsDayRef.current) {
         lastTrackedAbsDayRef.current = absDayNow;
@@ -773,22 +1450,55 @@ export function App() {
         setDailyWork(createEmptyWorkCounters());
       }
 
-      // 1. Fire any scheduled weekly LLM/Demo turns whose (day, hour) has arrived
+      // 1. Fire scheduled Frontier Replay / Live API turns, DMs, Repo events, CRM highlights, & Lifecycle events!
       const weekHourNow = updatedClock.dayIndex * 24 + updatedClock.hour;
+
       while (pendingTurnsRef.current.length > 0) {
         const nextTurn = pendingTurnsRef.current[0];
-        const due =
-          (nextTurn.preferred_day ?? 0) * 24 + (nextTurn.preferred_hour ?? 9.5);
+        const due = (nextTurn.preferred_day ?? 0) * 24 + (nextTurn.preferred_hour ?? 9.5);
         if (weekHourNow >= due) {
           pendingTurnsRef.current.shift();
           applySingleTurn(nextTurn, updatedClock);
-        } else {
-          break;
-        }
+        } else break;
       }
 
-      // 2. Fire procedural Ambient Office Heartbeat (every ~3.8 sim minutes -> 140-220 msgs/day!)
-      // Throttled in real time (min 220ms between React commits) so 20x/60x scrubbing stays silky smooth
+      while (pendingReplayDmsRef.current.length > 0) {
+        const nextDm = pendingReplayDmsRef.current[0];
+        const due = (nextDm.preferred_day ?? 0) * 24 + (nextDm.preferred_hour ?? 10.0);
+        if (weekHourNow >= due) {
+          pendingReplayDmsRef.current.shift();
+          applyReplayDm(nextDm, updatedClock);
+        } else break;
+      }
+
+      while (pendingReplayRepoRef.current.length > 0) {
+        const nextRe = pendingReplayRepoRef.current[0];
+        const due = (nextRe.preferred_day ?? 0) * 24 + (nextRe.preferred_hour ?? 10.5);
+        if (weekHourNow >= due) {
+          pendingReplayRepoRef.current.shift();
+          applyReplayRepoEvent(nextRe, updatedClock);
+        } else break;
+      }
+
+      while (pendingReplayCrmRef.current.length > 0) {
+        const nextCrm = pendingReplayCrmRef.current[0];
+        const due = (nextCrm.preferred_day ?? 0) * 24 + (nextCrm.preferred_hour ?? 11.5);
+        if (weekHourNow >= due) {
+          pendingReplayCrmRef.current.shift();
+          applyReplayCrmHighlight(nextCrm, updatedClock);
+        } else break;
+      }
+
+      while (pendingReplayLifecycleRef.current.length > 0) {
+        const nextLc = pendingReplayLifecycleRef.current[0];
+        const due = (nextLc.preferred_day ?? 2) * 24 + (nextLc.preferred_hour ?? 13.5);
+        if (weekHourNow >= due) {
+          pendingReplayLifecycleRef.current.shift();
+          applyReplayLifecycleEvent(nextLc, updatedClock);
+        } else break;
+      }
+
+      // 2. Fire procedural Ambient Office Heartbeat (100-250+ msgs/day high-frequency office bustle)
       const absMinNow = getAbsMinutes(updatedClock);
       const simMinDelta = absMinNow - lastAmbientAbsMinRef.current;
       const minSimStep = speedRef.current >= 20 ? 12 : 3.8;
@@ -831,7 +1541,6 @@ export function App() {
         setMetrics(out.metrics);
 
         if (out.newPublicMessages.length > 0) {
-          // Account for high-speed sampling in the daily volume counter so 60x accurately reflects 150-230 msgs/day
           const speedScaleCount =
             speedRef.current >= 60 ? 4 : speedRef.current >= 20 ? 2 : 1;
           setMessages((prev) => [...out.newPublicMessages, ...prev].slice(0, 220));
@@ -845,18 +1554,7 @@ export function App() {
           setDeliverables((prev) => [...out.newDeliverables, ...prev].slice(0, 100));
         }
         if (Object.keys(out.workDelta).length > 0) {
-          const applyWork = (prev: WorkCounters): WorkCounters => ({
-            prsMerged: prev.prsMerged + (out.workDelta.prsMerged ?? 0),
-            deploysShipped: prev.deploysShipped + (out.workDelta.deploysShipped ?? 0),
-            bugsFixed: prev.bugsFixed + (out.workDelta.bugsFixed ?? 0),
-            outboundSent: prev.outboundSent + (out.workDelta.outboundSent ?? 0),
-            demosCompleted: prev.demosCompleted + (out.workDelta.demosCompleted ?? 0),
-            dealsClosedCount: prev.dealsClosedCount + (out.workDelta.dealsClosedCount ?? 0),
-            dealsClosedArrUsd:
-              prev.dealsClosedArrUsd + (out.workDelta.dealsClosedArrUsd ?? 0),
-          });
-          setDailyWork(applyWork);
-          setTotalWork(applyWork);
+          bumpWorkCounters(out.workDelta);
         }
         if (out.newArcs.length > 0) {
           setArcs((prev) => [
@@ -869,7 +1567,6 @@ export function App() {
         }
       }
 
-      // Sync React clock state smoothly (~12fps)
       if (nowMs - lastReactSyncMs >= 80) {
         lastReactSyncMs = nowMs;
         setSimClock({ ...updatedClock });
@@ -880,7 +1577,17 @@ export function App() {
 
     rafId = requestAnimationFrame(stepClock);
     return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, activeReview, applySingleTurn, loadWeekTurns]);
+  }, [
+    isPlaying,
+    activeReview,
+    applySingleTurn,
+    applyReplayDm,
+    applyReplayRepoEvent,
+    applyReplayCrmHighlight,
+    applyReplayLifecycleEvent,
+    bumpWorkCounters,
+    loadWeekTurns,
+  ]);
 
   const activeEmployees = employees.filter(
     (e) => e.status === 'active' || e.status === 'promoted'
@@ -911,7 +1618,7 @@ export function App() {
         await document.exitFullscreen();
       }
     } catch {
-      // Ignore if fullscreen is blocked
+      // Ignore
     }
   };
 
@@ -936,7 +1643,6 @@ export function App() {
             isPortraitMobile ? 'w-full' : 'shrink-0'
           }`}
         >
-          {/* Brand + Live Top HUD Clock */}
           <div className="flex shrink-0 items-center gap-2">
             <div
               className={`flex items-center justify-center rounded-lg bg-sky-500/15 ring-1 ring-sky-400/40 ${
@@ -959,7 +1665,6 @@ export function App() {
               >
                 STARTUP SIM
               </span>
-              {/* Live Day + Time-of-Day Clock in Top HUD */}
               <div className="flex items-center gap-1.5 rounded-md border border-slate-700/80 bg-[#0f1522] px-2 py-0.5 font-mono text-[10.5px] font-bold text-sky-200">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
@@ -972,7 +1677,6 @@ export function App() {
             </div>
           </div>
 
-          {/* Mobile Portrait Controls */}
           {isPortraitMobile && (
             <div className="flex shrink-0 items-center gap-1">
               <button
@@ -1098,7 +1802,6 @@ export function App() {
               )}
             </button>
 
-            {/* Segmented Speed Selector: 1x · 5x · 20x · 60x */}
             <div
               className="flex items-center rounded-md border border-slate-700/80 bg-[#080a10] p-0.5 font-mono text-[10px]"
               title="Simulation speed (1x = ~12 min per 9AM–6PM workday)"
@@ -1202,12 +1905,15 @@ export function App() {
             dailyWork={dailyWork}
             totalWork={totalWork}
             cost={cost}
+            hasLiveKey={hasLiveKey}
+            onToggleMode={() =>
+              resetSimulation(scenarioId, simMode === 'demo' ? 'live' : 'demo')
+            }
             onSelectEmployee={setSelectedId}
             compactMode={isCompactPanel}
           />
         </section>
 
-        {/* Week 12 / Week 24 Exec Review Verdict Overlay */}
         {activeReview && (
           <ReviewOverlay
             report={activeReview}
@@ -1222,7 +1928,6 @@ export function App() {
           />
         )}
 
-        {/* De-Biased Monte Carlo & Sim-vs.-Real-World Scorecard */}
         {showScorecard && (
           <BenchmarkScorecardModal
             activeScenario={scenarioId}
