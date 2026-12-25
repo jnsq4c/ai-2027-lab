@@ -9,15 +9,26 @@ interface PixelCalendarClockProps {
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN'] as const;
 const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] as const;
 
+const DAYS_TITLE = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+
 export function formatSimTimestamp(clock: SimClock): string {
   const day = DAYS[clock.dayIndex % 7];
   const totalMin = Math.floor(clock.hour * 60);
-  const snapped = Math.floor(totalMin / 15) * 15;
-  const h24 = Math.floor(snapped / 60) % 24;
-  const min = snapped % 60;
+  const h24 = Math.floor(totalMin / 60) % 24;
+  const min = totalMin % 60;
   const ampm = h24 >= 12 ? 'PM' : 'AM';
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
   return `${day} ${h12}:${min.toString().padStart(2, '0')} ${ampm}`;
+}
+
+export function formatTopHudClock(clock: SimClock): string {
+  const day = DAYS_TITLE[clock.dayIndex % 7];
+  const totalMin = Math.floor(clock.hour * 60);
+  const h24 = Math.floor(totalMin / 60) % 24;
+  const min = totalMin % 60;
+  const ampm = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `Week ${clock.week} · ${day} ${h12}:${min.toString().padStart(2, '0')} ${ampm}`;
 }
 
 /**
@@ -37,9 +48,8 @@ export const PixelCalendarClock: React.FC<PixelCalendarClockProps> = ({
   const dayOfMonth = (weekOfMonth - 1) * 7 + (simClock.dayIndex % 7) + 1;
 
   const totalMin = Math.floor(simClock.hour * 60);
-  const snapped = Math.floor(totalMin / 15) * 15;
-  const h24 = Math.floor(snapped / 60) % 24;
-  const minute = snapped % 60;
+  const h24 = Math.floor(totalMin / 60) % 24;
+  const minute = totalMin % 60;
   const ampm = h24 >= 12 ? 'PM' : 'AM';
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
   const timeStr = `${h12}:${minute.toString().padStart(2, '0')} ${ampm}`;

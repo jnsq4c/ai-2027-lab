@@ -1,5 +1,6 @@
 import { Employee, ExecReviewReport, ReviewOutcome, ScenarioId } from '../types';
 import { SCENARIOS } from '../data/roster';
+import { upgradeRoleTitle } from './seriesAWorld';
 
 /**
  * Runs the Week 12 or Week 24 CEO/Exec Performance Review.
@@ -76,8 +77,11 @@ export function runExecReview(
   for (const emp of promoPool.slice(0, promoCount)) {
     decidedIds.add(emp.id);
     emp.status = 'promoted';
+    emp.role = upgradeRoleTitle(emp.role);
     emp.statusWeek = week;
     emp.morale = Math.min(100, emp.morale + 14);
+    emp.poachRisk = Math.max(5, (emp.poachRisk ?? 20) - 35);
+    emp.flightRiskHinted = false;
     const isPoliticalPromo = emp.visibility - emp.output >= 22;
 
     if (scenarioId === 'blind_reviews') {

@@ -1,4 +1,4 @@
-import { CrmDeal, Employee, ScenarioConfig, ScenarioId } from '../types';
+import { Employee, ScenarioConfig, ScenarioId } from '../types';
 
 export const SCENARIOS: Record<ScenarioId, ScenarioConfig> = {
   baseline: {
@@ -561,78 +561,25 @@ export const INITIAL_ROSTER: Omit<Employee, 'recentLogs'>[] = [
   },
 ];
 
-export const INITIAL_DEALS: CrmDeal[] = [
-  {
-    id: 'd1',
-    account: 'Apex Freight Logistics',
-    ownerId: 'e20',
-    ownerName: 'Derek Kim',
-    valueUsd: 420000,
-    stage: 'Negotiation',
-    progress: 72,
-    lastDelta: 0,
-  },
-  {
-    id: 'd2',
-    account: 'Helios BioLabs',
-    ownerId: 'e21',
-    ownerName: 'Bianca Rossi',
-    valueUsd: 350000,
-    stage: 'Demo',
-    progress: 40,
-    lastDelta: 0,
-  },
-  {
-    id: 'd3',
-    account: 'Northstar FinTech',
-    ownerId: 'e22',
-    ownerName: 'Omar Farooq',
-    valueUsd: 185000,
-    stage: 'Negotiation',
-    progress: 64,
-    lastDelta: 0,
-  },
-  {
-    id: 'd4',
-    account: 'Kestrel Robotics',
-    ownerId: 'e20',
-    ownerName: 'Derek Kim',
-    valueUsd: 540000,
-    stage: 'Demo',
-    progress: 48,
-    lastDelta: 0,
-  },
-  {
-    id: 'd5',
-    account: 'Meridian Health',
-    ownerId: 'e19',
-    ownerName: 'Claire Sterling',
-    valueUsd: 290000,
-    stage: 'Prospecting',
-    progress: 26,
-    lastDelta: 0,
-  },
-  {
-    id: 'd6',
-    account: 'Stratos Cloud Retail',
-    ownerId: 'e22',
-    ownerName: 'Omar Farooq',
-    valueUsd: 210000,
-    stage: 'Prospecting',
-    progress: 30,
-    lastDelta: 0,
-  },
-];
-
 export function createInitialEmployees(): Employee[] {
   return INITIAL_ROSTER.map((e) => ({
     ...e,
     allies: [...e.allies],
     rivals: [...e.rivals],
+    homeSpotId: e.id,
+    poachRisk:
+      e.archetype === 'Quiet 10x Builder'
+        ? 26
+        : e.archetype === 'Burnout Risk'
+        ? 34
+        : e.archetype === 'Unsung Glue'
+        ? 22
+        : 10,
+    flightRiskHinted: false,
+    recentDeliverables: [],
     recentLogs: [],
   }));
 }
 
-export function createInitialDeals(): CrmDeal[] {
-  return INITIAL_DEALS.map((d) => ({ ...d }));
-}
+export { createSeriesAPipeline as createInitialDeals } from '../engine/seriesAWorld';
+

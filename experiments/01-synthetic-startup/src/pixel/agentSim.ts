@@ -2,6 +2,7 @@ import {
   Employee,
   MessageArc,
   OfficePresenceCounts,
+  PlaybackSpeed,
   ScenarioId,
   SimClock,
   SlackChannel,
@@ -16,6 +17,8 @@ import {
 } from './officeWaypoints';
 import { EmoteKey } from './spriteAtlas';
 
+export type EmoteOrWhisper = EmoteKey | 'whisper';
+
 export type AgentActivity =
   | 'working'
   | 'staying_late'
@@ -23,6 +26,9 @@ export type AgentActivity =
   | 'meeting'
   | 'sales_call'
   | 'break'
+  | 'desk_dropin'
+  | 'huddle'
+  | 'onboarding'
   | 'commuting_in'
   | 'commuting_out'
   | 'leaving_company';
@@ -60,9 +66,9 @@ export interface AgentEntity {
   sickUntilAbsDay: number;
   /** Active Slack sync highlight */
   slackPulseUntil: number;
-  slackChannel: SlackChannel | null;
+  slackChannel: SlackChannel | 'DM' | null;
   slackPreview: string;
-  emote: EmoteKey | null;
+  emote: EmoteOrWhisper | null;
   emoteUntil: number;
   holdUntil: number;
   lastStatus: Employee['status'];
@@ -112,18 +118,22 @@ export interface OfficeWorldState {
   cursor: number;
   lastLunchAbsDay: number;
   lastDayResetAbsDay: number;
+  nextDropInMs: number;
+  nextHuddleMs: number;
   presenceCounts: OfficePresenceCounts;
 }
 
 /**
  * Additive roster sprinkle: 1 employee per matching role uses sprites-2.png
- * while the remaining 21 employees stay on their existing sprites.png appearances.
+ * while the remaining employees use sprites.png role variants.
  */
 export const SPRITES2_ROLE_MAP: Record<string, number> = {
   e02: 0, // Elena Rostova (CTO & Co-Founder) -> Row 0 Female Founder
   e05: 1, // Priya Nair (Senior ML Eng) -> Row 1 Female Software Engineer
   e22: 2, // Omar Farooq (Mid-Market AE) -> Row 2 Bearded Male Sales Rep
   e15: 3, // Maya Chen (Senior PM) -> Row 3 Female Product Manager
+  e27: 2, // Growth/backfill sprinkle
+  e29: 1,
 };
 
 const DOG_SPOTS: Array<{ x: number; y: number }> = [
@@ -154,6 +164,11 @@ export function roleRowForDepartment(dept: Employee['department']): number {
   }
 }
 
+function getHomeSpotForEmployee(emp: Employee): Spot {
+  const key = emp.homeSpotId || emp.id;
+  return EMPLOYEE_HOME_SPOTS[key] ?? EMPLOYEE_HOME_SPOTS[emp.id] ?? ACTIVITY_SPOTS.hallwayChat[0];
+}
+
 function getAbsDay(clock: SimClock): number {
   return (Math.max(1, clock.week) - 1) * 7 + clock.dayIndex;
 }
@@ -164,50 +179,50 @@ function computeSchedule(emp: Employee): {
   worksWeekends: boolean;
 } {
   const num = parseInt(emp.id.slice(1), 10) || 1;
-  const jitter = ((num * 37) % 10) * 0.08; // 0..0.72h spread so commutes look organic
+  const jitter = ((num * 37) % 10) * 0.08;
 
   switch (emp.archetype) {
     case 'Quiet 10x Builder':
       return {
         arriveHour: 8.2 + jitter * 0.7,
-        departHour: 21.2 + jitter * 1.4, // Stays late shipping!
+        departHour: 21.0 + jitter * 1.3,
         worksWeekends: num % 2 === 0,
       };
     case 'Burnout Risk':
       return {
         arriveHour: 8.1 + jitter * 0.6,
-        departHour: 22.0 + jitter * 1.2, // Chronically overworked late nights
+        departHour: 21.8 + jitter * 1.2,
         worksWeekends: true,
       };
     case 'Executive':
       return {
         arriveHour: 8.2 + jitter * 0.5,
-        departHour: 20.5 + jitter * 1.3,
+        departHour: 20.4 + jitter * 1.2,
         worksWeekends: true,
       };
     case 'Closer':
       return {
-        arriveHour: 8.6 + jitter * 0.7,
-        departHour: 19.6 + jitter * 1.1,
+        arriveHour: 8.5 + jitter * 0.7,
+        departHour: 19.5 + jitter * 1.1,
         worksWeekends: false,
       };
     case 'Slack Politician':
       return {
-        arriveHour: 9.2 + jitter * 0.8,
-        departHour: 17.5 + jitter * 0.9, // Leaves promptly after afternoon Looms
+        arriveHour: 9.05 + jitter * 0.6,
+        departHour: 17.6 + jitter * 0.9,
         worksWeekends: false,
       };
     case 'Unsung Glue':
       return {
-        arriveHour: 8.5 + jitter * 0.6,
-        departHour: 19.8 + jitter * 1.0,
+        arriveHour: 8.4 + jitter * 0.6,
+        departHour: 19.6 + jitter * 1.0,
         worksWeekends: num % 3 === 0,
       };
     case 'Steady Shipper':
     default:
       return {
-        arriveHour: 8.7 + jitter * 0.7,
-        departHour: 18.0 + jitter * 0.9,
+        arriveHour: 8.6 + jitter * 0.7,
+        departHour: 18.1 + jitter * 0.9,
         worksWeekends: false,
       };
   }
@@ -232,7 +247,7 @@ function dispatchAgent(
   dest: Spot,
   activity: AgentActivity,
   lifeStatus: string,
-  emote: EmoteKey | null,
+  emote: EmoteOrWhisper | null,
   nowMs: number,
   holdMs: number
 ) {
@@ -248,22 +263,22 @@ function dispatchAgent(
   ag.isMoving = ag.path.length > 0;
   if (emote) {
     ag.emote = emote;
-    ag.emoteUntil = nowMs + Math.max(2600, holdMs);
+    ag.emoteUntil = nowMs + Math.max(3200, holdMs);
   }
   ag.holdUntil = nowMs + holdMs;
 }
 
-function startCommuteIn(world: OfficeWorldState, empId: string, nowMs: number) {
-  const ag = world.agents.get(empId);
+function startCommuteIn(world: OfficeWorldState, emp: Employee, nowMs: number) {
+  const ag = world.agents.get(emp.id);
   if (!ag) return;
-  const home = EMPLOYEE_HOME_SPOTS[empId] ?? ACTIVITY_SPOTS.hallwayChat[0];
+  const home = getHomeSpotForEmployee(emp);
   const spawn = ACTIVITY_SPOTS.entranceSpawn;
-  ag.x = spawn.x + ((parseInt(empId.slice(1), 10) % 3) - 1) * 0.012;
+  ag.x = spawn.x + ((parseInt(emp.id.slice(1), 10) % 3) - 1) * 0.012;
   ag.y = spawn.y;
   ag.currentNodeId = spawn.entryNode;
   ag.presence = 'commuting_in';
   ag.seatedBehindFurniture = false;
-  dispatchAgent(world, empId, home, 'commuting_in', 'Commuting to Office', null, nowMs, 2000);
+  dispatchAgent(world, emp.id, home, 'commuting_in', 'Commuting to Office', null, nowMs, 2000);
 }
 
 function startCommuteOut(
@@ -287,6 +302,86 @@ function startCommuteOut(
     nowMs,
     999999
   );
+}
+
+function triggerDeskDropIn(
+  world: OfficeWorldState,
+  visitor: Employee,
+  host: Employee,
+  emote: EmoteOrWhisper,
+  hostEmote: EmoteOrWhisper,
+  reasonLabel: string,
+  nowMs: number,
+  holdMs: number
+) {
+  const vAg = world.agents.get(visitor.id);
+  const hAg = world.agents.get(host.id);
+  if (!vAg || !hAg) return;
+  if (vAg.presence !== 'in_office' || hAg.presence !== 'in_office') return;
+
+  const offsetX = hAg.x > 0.5 ? -0.036 : 0.036;
+  const offsetY = hAg.y > 0.78 ? -0.018 : 0.018;
+  const dropSpot: Spot = {
+    x: Math.max(0.06, Math.min(0.94, hAg.x + offsetX)),
+    y: Math.max(0.28, Math.min(0.93, hAg.y + offsetY)),
+    facing: offsetX > 0 ? 'left' : 'right',
+    zone: 'hallway',
+    entryNode: hAg.currentNodeId,
+  };
+
+  dispatchAgent(
+    world,
+    visitor.id,
+    dropSpot,
+    'desk_dropin',
+    `${reasonLabel} w/ ${host.name.split(' ')[0]}`,
+    emote,
+    nowMs,
+    holdMs
+  );
+
+  // Host turns toward visitor and shows complementary emote bubble!
+  if (!hAg.isMoving) {
+    hAg.facing = offsetX > 0 ? 'right' : 'left';
+    hAg.emote = hostEmote;
+    hAg.emoteUntil = nowMs + holdMs;
+    hAg.lifeStatus = `Chatting w/ ${visitor.name.split(' ')[0]}`;
+  }
+}
+
+function triggerSpontaneousHuddle(
+  world: OfficeWorldState,
+  participants: Employee[],
+  zoneKey: 'meetingPod' | 'boardroom' | 'espressoLunch' | 'lounge' | 'hallwayChat',
+  label: string,
+  emote: EmoteOrWhisper,
+  nowMs: number,
+  holdMs: number
+) {
+  const spots = ACTIVITY_SPOTS[zoneKey];
+  const count = Math.min(participants.length, spots.length);
+  for (let i = 0; i < count; i++) {
+    const p = participants[i];
+    const spot = spots[i];
+    const peerEmote: EmoteOrWhisper =
+      i === 0
+        ? emote
+        : emote === 'whisper'
+        ? 'whisper'
+        : i % 2 === 1
+        ? '?'
+        : 'lightbulb';
+    dispatchAgent(
+      world,
+      p.id,
+      spot,
+      'huddle',
+      label,
+      peerEmote,
+      nowMs,
+      holdMs + i * 700
+    );
+  }
 }
 
 function spawnDoorDash(
@@ -322,17 +417,19 @@ export function createOfficeWorldState(employees: Employee[]): OfficeWorldState 
   const now = performance.now();
 
   for (const emp of employees) {
-    const home = EMPLOYEE_HOME_SPOTS[emp.id] ?? ACTIVITY_SPOTS.hallwayChat[0];
+    const home = getHomeSpotForEmployee(emp);
     const sched = computeSchedule(emp);
 
-    // On Frame 1 (MON 9:15 AM), late-arriving folks are actively commuting in while others are at desks!
-    const isCommutingFrame1 = sched.arriveHour >= 9.2;
+    // On Frame 1 (MON 9:12 AM), a couple of folks are walking in while the rest are already bustling
+    const isCommutingFrame1 = sched.arriveHour >= 9.15;
     const spawn = ACTIVITY_SPOTS.entranceSpawn;
 
     agents.set(emp.id, {
       id: emp.id,
       x: isCommutingFrame1 ? spawn.x : home.x,
-      y: isCommutingFrame1 ? spawn.y - ((parseInt(emp.id.slice(1), 10) % 4) * 0.04) : home.y,
+      y: isCommutingFrame1
+        ? spawn.y - ((parseInt(emp.id.slice(1), 10) % 4) * 0.04)
+        : home.y,
       facing: isCommutingFrame1 ? 'back' : home.facing,
       endFacing: home.facing,
       currentNodeId: isCommutingFrame1 ? 'v_south' : home.entryNode,
@@ -379,7 +476,7 @@ export function createOfficeWorldState(employees: Employee[]): OfficeWorldState 
       targetY: DOG_SPOTS[0].y,
       facing: 'left',
       sleeping: true,
-      nextStateChangeMs: now + 4500,
+      nextStateChangeMs: now + 4000,
     },
     cat: {
       x: CAT_SPOTS[0].x,
@@ -388,23 +485,44 @@ export function createOfficeWorldState(employees: Employee[]): OfficeWorldState 
       path: [],
       facing: 'right',
       sleeping: false,
-      nextStateChangeMs: now + 1200,
+      nextStateChangeMs: now + 1000,
       spotIndex: 0,
     },
     processedArcIds: new Set(),
     cursor: 0,
     lastLunchAbsDay: -1,
     lastDayResetAbsDay: 0,
+    nextDropInMs: now + 3500,
+    nextHuddleMs: now + 8000,
     presenceCounts: { inOffice: 25, workingLate: 0, sick: 0, atHome: 0 },
   };
 
-  // Start Frame 1 commuters walking up the concrete aisle to their desks!
+  // Start Frame 1 commuters walking up the concrete aisle to their desks
   for (const emp of employees) {
     const ag = world.agents.get(emp.id);
     if (ag && ag.presence === 'commuting_in') {
-      const home = EMPLOYEE_HOME_SPOTS[emp.id] ?? ACTIVITY_SPOTS.hallwayChat[0];
+      const home = getHomeSpotForEmployee(emp);
       dispatchAgent(world, emp.id, home, 'commuting_in', 'Commuting to Office', 'coffee', now, 2500);
     }
+  }
+
+  // Frame 1 immediate live motion: kick off a desk drop-in (Kenji -> Mateo) and a Glass Pod huddle!
+  const kenji = employees.find((e) => e.id === 'e04');
+  const mateo = employees.find((e) => e.id === 'e08');
+  if (kenji && mateo) {
+    triggerDeskDropIn(world, kenji, mateo, 'whisper', '?', 'PR #418 Drop-In', now, 14000);
+  }
+  const huddlePair = employees.filter((e) => e.id === 'e15' || e.id === 'e17');
+  if (huddlePair.length === 2) {
+    triggerSpontaneousHuddle(
+      world,
+      huddlePair,
+      'meetingPod',
+      'Design Sync · Glass Pod',
+      'lightbulb',
+      now,
+      15000
+    );
   }
 
   // Start Orange Tabby Cat strolling on Frame 1
@@ -423,6 +541,7 @@ export function syncWorldWithSimulation(
   arcs: MessageArc[],
   simClock: SimClock,
   scenarioId: ScenarioId,
+  simSpeed: PlaybackSpeed,
   nowMs: number
 ) {
   const absDay = getAbsDay(simClock);
@@ -430,10 +549,85 @@ export function syncWorldWithSimulation(
   const isWeekend = simClock.dayIndex >= 5;
 
   // Detect scenario reset
-  if (simClock.week === 1 && simClock.dayIndex === 0 && hour < 9.35 && world.processedArcIds.size > 0) {
+  if (
+    simClock.week === 1 &&
+    simClock.dayIndex === 0 &&
+    hour < 9.25 &&
+    world.processedArcIds.size > 0 &&
+    employees.length <= 25
+  ) {
     const fresh = createOfficeWorldState(employees);
     Object.assign(world, fresh);
     return;
+  }
+
+  // 0. Spawn newly hired employees walking in through the entrance -> onboarding huddle!
+  for (const emp of employees) {
+    if (!world.agents.has(emp.id)) {
+      const sched = computeSchedule(emp);
+      const spawn = ACTIVITY_SPOTS.entranceSpawn;
+      world.agents.set(emp.id, {
+        id: emp.id,
+        x: spawn.x,
+        y: spawn.y,
+        facing: 'back',
+        endFacing: 'right',
+        currentNodeId: spawn.entryNode,
+        path: [],
+        isMoving: true,
+        seatedBehindFurniture: false,
+        presence: 'in_office',
+        activity: 'onboarding',
+        lifeStatus: 'New Hire · Onboarding Huddle',
+        arriveHour: sched.arriveHour,
+        departHour: sched.departHour,
+        worksWeekends: sched.worksWeekends,
+        lateUntilHour: 0,
+        sickUntilAbsDay: -1,
+        slackPulseUntil: nowMs + 6000,
+        slackChannel: '#general',
+        slackPreview: `Welcome ${emp.name}!`,
+        emote: 'lightbulb',
+        emoteUntil: nowMs + 14000,
+        holdUntil: nowMs + 14000,
+        lastStatus: emp.status,
+      });
+
+      const onboardHold = Math.max(4000, 16000 / Math.min(simSpeed, 5));
+      const podSpot = ACTIVITY_SPOTS.meetingPod[0];
+      dispatchAgent(
+        world,
+        emp.id,
+        podSpot,
+        'onboarding',
+        'New Hire · Onboarding Huddle',
+        'lightbulb',
+        nowMs,
+        onboardHold
+      );
+
+      // Invite a welcoming teammate (CEO or dept manager) to greet them in the Glass Pod
+      const greeter =
+        employees.find(
+          (e) =>
+            e.id !== emp.id &&
+            (e.status === 'active' || e.status === 'promoted') &&
+            (e.department === emp.department || e.id === 'e01') &&
+            world.agents.get(e.id)?.presence === 'in_office'
+        ) ?? employees.find((e) => e.id === 'e01');
+      if (greeter) {
+        dispatchAgent(
+          world,
+          greeter.id,
+          ACTIVITY_SPOTS.meetingPod[1],
+          'huddle',
+          `Onboarding ${emp.name.split(' ')[0]}`,
+          'coffee',
+          nowMs,
+          onboardHold
+        );
+      }
+    }
   }
 
   // Reset daily overtime flags at midnight & clear any straggling late commuters cleanly
@@ -449,7 +643,7 @@ export function syncWorldWithSimulation(
     }
   }
 
-  // 1. Exec Review status transitions (Promoted / Fired / Quit)
+  // 1. Exec Review & Mid-Run Lifecycle status transitions (Promoted / Fired / Quit / Poached)
   for (const emp of employees) {
     const ag = world.agents.get(emp.id);
     if (!ag) continue;
@@ -457,8 +651,8 @@ export function syncWorldWithSimulation(
       ag.lastStatus = emp.status;
       if (emp.status === 'promoted') {
         ag.emote = '$$';
-        ag.emoteUntil = nowMs + 6000;
-        ag.lifeStatus = 'Promoted! 🎉';
+        ag.emoteUntil = nowMs + 8000;
+        ag.lifeStatus = `Promoted to ${emp.role}! 🎉`;
       } else if (emp.status === 'fired' || emp.status === 'quit') {
         if (ag.presence === 'off_site' || ag.presence === 'sick_ooo') {
           ag.presence = 'departed_company';
@@ -469,7 +663,7 @@ export function syncWorldWithSimulation(
             emp.id,
             ACTIVITY_SPOTS.entranceSpawn,
             'leaving_company',
-            emp.status === 'fired' ? 'Packing Desk (Laid Off)' : 'Walking Out (Quit)',
+            emp.status === 'fired' ? 'Packing Desk (Laid Off)' : 'Packing Up · Resigned',
             '!',
             nowMs,
             999999
@@ -479,26 +673,28 @@ export function syncWorldWithSimulation(
     }
   }
 
-  // 2. Wire incoming Slack/Simulation Actions 1:1 to exact sprite movements & emotes!
+  const holdScale = simSpeed === 1 ? 1.0 : simSpeed === 5 ? 0.55 : simSpeed === 20 ? 0.28 : 0.16;
+
+  // 2. Wire incoming Slack/DM/Simulation Actions 1:1 to exact sprite movements & emotes!
   for (const arc of arcs) {
     if (world.processedArcIds.has(arc.id)) continue;
     world.processedArcIds.add(arc.id);
-    if (world.processedArcIds.size > 240) {
+    if (world.processedArcIds.size > 320) {
       const first = world.processedArcIds.values().next().value;
       if (first) world.processedArcIds.delete(first);
     }
 
     const fromEmp = employees.find((e) => e.id === arc.fromId);
+    const toEmp = employees.find((e) => e.id === arc.toId);
     const ag = world.agents.get(arc.fromId);
     if (!fromEmp || !ag || fromEmp.status === 'fired' || fromEmp.status === 'quit') continue;
 
-    // Trigger live Slack sync indicator on this sprite!
+    // Trigger live Slack/DM sync pulse on this sprite
     ag.slackPulseUntil = nowMs + 3400;
     ag.slackChannel = arc.channel;
     ag.slackPreview =
       arc.message.length > 34 ? `${arc.message.slice(0, 32)}…` : arc.message;
 
-    // Handle Sick Day / OOO action directly
     if (arc.action === 'sick_ooo') {
       ag.sickUntilAbsDay = absDay + 1;
       if (ag.presence === 'in_office' || ag.presence === 'commuting_in') {
@@ -510,10 +706,9 @@ export function syncWorldWithSimulation(
       continue;
     }
 
-    // If they're active in a work/Slack action during evening or daytime and happened to be off_site, bring them into the office!
     if (ag.presence === 'off_site' || ag.presence === 'commuting_out') {
       if (hour >= 7.5 && hour <= 23.0) {
-        startCommuteIn(world, arc.fromId, nowMs);
+        startCommuteIn(world, fromEmp, nowMs);
       } else {
         continue;
       }
@@ -522,37 +717,68 @@ export function syncWorldWithSimulation(
 
     world.cursor = (world.cursor + 1) % 1000;
     const c = world.cursor;
-    const home = EMPLOYEE_HOME_SPOTS[arc.fromId];
+    const home = getHomeSpotForEmployee(fromEmp);
+
+    // Private DM gossip / whisper -> Desk drop-in or Lounge huddle with whisper bubble!
+    if (arc.isPrivateDm || arc.action === 'dm_gossip') {
+      if (toEmp && toEmp.id !== fromEmp.id) {
+        const toAg = world.agents.get(toEmp.id);
+        if (toAg && toAg.presence === 'in_office' && !ag.isMoving && ag.activity === 'working') {
+          const duration = Math.round((12000 + (c % 10) * 1100) * holdScale);
+          if (c % 2 === 0) {
+            triggerDeskDropIn(
+              world,
+              fromEmp,
+              toEmp,
+              'whisper',
+              'whisper',
+              'Private Whisper',
+              nowMs,
+              duration
+            );
+          } else {
+            triggerSpontaneousHuddle(
+              world,
+              [fromEmp, toEmp],
+              c % 4 === 1 ? 'lounge' : 'espressoLunch',
+              'Side-Channel Chat',
+              'whisper',
+              nowMs,
+              duration
+            );
+          }
+        } else {
+          ag.emote = 'whisper';
+          ag.emoteUntil = nowMs + 4200;
+        }
+      }
+      continue;
+    }
+
+    // Only relocate idle/working employees on ambient chatter so ongoing huddles don't thrash
+    const isBusyInHuddle =
+      ag.activity === 'huddle' || ag.activity === 'onboarding' || ag.activity === 'desk_dropin';
 
     switch (arc.action) {
       case 'stay_late': {
         ag.lateUntilHour = Math.max(ag.lateUntilHour, Math.min(23.5, Math.max(hour + 1.8, 22.5)));
-        if (home) {
-          dispatchAgent(
-            world,
-            arc.fromId,
-            home,
-            'staying_late',
-            'Staying Late · Overtime',
-            'coffee',
-            nowMs,
-            5200
-          );
-        }
+        dispatchAgent(
+          world,
+          arc.fromId,
+          home,
+          'staying_late',
+          'Staying Late · Overtime',
+          'coffee',
+          nowMs,
+          5200 * holdScale
+        );
         break;
       }
       case 'ship': {
-        if (home) {
-          dispatchAgent(
-            world,
-            arc.fromId,
-            home,
-            'working',
-            `Shipping Code (${arc.channel})`,
-            'lightbulb',
-            nowMs,
-            4500
-          );
+        if (!isBusyInHuddle) {
+          ag.emote = 'lightbulb';
+          ag.emoteUntil = nowMs + 3800;
+          ag.lifeStatus = `Shipping (${arc.channel})`;
         }
         break;
       }
@@ -560,7 +786,19 @@ export function syncWorldWithSimulation(
         if (hour >= 18) {
           ag.lateUntilHour = Math.max(ag.lateUntilHour, Math.min(23.5, hour + 1.8));
         }
-        if (home) {
+        // Pull owner + 1 eng ally into boardroom or desk rescue
+        if (c % 2 === 0 && toEmp && world.agents.get(toEmp.id)?.presence === 'in_office') {
+          triggerDeskDropIn(
+            world,
+            fromEmp,
+            toEmp,
+            '!',
+            '!',
+            'Incident Triage',
+            nowMs,
+            13000 * holdScale
+          );
+        } else {
           dispatchAgent(
             world,
             arc.fromId,
@@ -569,113 +807,192 @@ export function syncWorldWithSimulation(
             'Rescuing Prod Incident',
             '!',
             nowMs,
-            4800
+            6000 * holdScale
           );
         }
         break;
       }
       case 'close_deal': {
-        const spot =
-          c % 2 === 0
-            ? ACTIVITY_SPOTS.phoneBooths[c % ACTIVITY_SPOTS.phoneBooths.length]
-            : ACTIVITY_SPOTS.meetingPod[c % ACTIVITY_SPOTS.meetingPod.length];
-        dispatchAgent(
-          world,
-          arc.fromId,
-          spot,
-          'sales_call',
-          'On Sales Call · Closing Deal',
-          '$$',
-          nowMs,
-          5200
-        );
+        if (!isBusyInHuddle) {
+          const spot =
+            c % 2 === 0
+              ? ACTIVITY_SPOTS.phoneBooths[c % ACTIVITY_SPOTS.phoneBooths.length]
+              : ACTIVITY_SPOTS.meetingPod[c % ACTIVITY_SPOTS.meetingPod.length];
+          dispatchAgent(
+            world,
+            arc.fromId,
+            spot,
+            'sales_call',
+            'On Sales Call · Closing Deal',
+            '$$',
+            nowMs,
+            11000 * holdScale
+          );
+        }
         break;
       }
       case 'escalate': {
-        const spot = ACTIVITY_SPOTS.boardroom[c % ACTIVITY_SPOTS.boardroom.length];
-        dispatchAgent(
-          world,
-          arc.fromId,
-          spot,
-          'meeting',
-          'Exec Sync · Moss Boardroom',
-          '!',
-          nowMs,
-          5000
-        );
+        if (!isBusyInHuddle) {
+          const spot = ACTIVITY_SPOTS.boardroom[c % ACTIVITY_SPOTS.boardroom.length];
+          dispatchAgent(
+            world,
+            arc.fromId,
+            spot,
+            'meeting',
+            'Exec Sync · Moss Boardroom',
+            '!',
+            nowMs,
+            12000 * holdScale
+          );
+        }
         break;
       }
       case 'slack_theater': {
-        // Politician leaves desk to perform in hallway or boardroom!
-        const spot =
-          c % 2 === 0
-            ? ACTIVITY_SPOTS.hallwayChat[c % ACTIVITY_SPOTS.hallwayChat.length]
-            : ACTIVITY_SPOTS.boardroom[c % ACTIVITY_SPOTS.boardroom.length];
-        dispatchAgent(
-          world,
-          arc.fromId,
-          spot,
-          'talking',
-          `Posting Hype (${arc.channel})`,
-          c % 3 === 0 ? '!' : 'lightbulb',
-          nowMs,
-          4800
-        );
+        if (!isBusyInHuddle) {
+          const spot =
+            c % 2 === 0
+              ? ACTIVITY_SPOTS.hallwayChat[c % ACTIVITY_SPOTS.hallwayChat.length]
+              : ACTIVITY_SPOTS.boardroom[c % ACTIVITY_SPOTS.boardroom.length];
+          dispatchAgent(
+            world,
+            arc.fromId,
+            spot,
+            'talking',
+            `Posting Hype (${arc.channel})`,
+            c % 3 === 0 ? '!' : 'lightbulb',
+            nowMs,
+            9500 * holdScale
+          );
+        }
         break;
       }
       case 'gossip':
       case 'coast': {
-        const useCafe = arc.channel === '#watercooler' && c % 2 === 0;
-        const list = useCafe ? ACTIVITY_SPOTS.espressoLunch : ACTIVITY_SPOTS.lounge;
-        const spot = list[c % list.length];
-        const emote: EmoteKey = useCafe ? (c % 4 === 0 ? 'lunch' : 'coffee') : '?';
-        dispatchAgent(
-          world,
-          arc.fromId,
-          spot,
-          'break',
-          useCafe ? 'Coffee Chat · Espresso Bar' : 'Watercooler Chat · Lounge',
-          emote,
-          nowMs,
-          5000
-        );
-        break;
-      }
-      case 'mentor': {
-        // Physically walk over to target employee's spot to pair / talk face-to-face!
-        const targetAg = world.agents.get(arc.toId);
-        if (targetAg && targetAg.presence === 'in_office') {
-          const offsetX = targetAg.x > 0.5 ? -0.032 : 0.032;
-          const meetSpot: Spot = {
-            x: Math.max(0.06, Math.min(0.94, targetAg.x + offsetX)),
-            y: Math.max(0.28, Math.min(0.92, targetAg.y + 0.01)),
-            facing: offsetX > 0 ? 'left' : 'right',
-            zone: 'hallway',
-            entryNode: targetAg.currentNodeId,
-          };
+        if (!isBusyInHuddle) {
+          const useCafe = c % 2 === 0;
+          const list = useCafe ? ACTIVITY_SPOTS.espressoLunch : ACTIVITY_SPOTS.lounge;
+          const spot = list[c % list.length];
+          const emote: EmoteOrWhisper = useCafe ? (c % 4 === 0 ? 'lunch' : 'coffee') : 'whisper';
           dispatchAgent(
             world,
             arc.fromId,
-            meetSpot,
-            'talking',
-            'Pairing / Mentoring',
-            'lightbulb',
+            spot,
+            'break',
+            useCafe ? 'Coffee Chat · Espresso Bar' : 'Lounge Gossip',
+            emote,
             nowMs,
-            4600
+            12000 * holdScale
           );
-          targetAg.emote = '?';
-          targetAg.emoteUntil = nowMs + 3200;
-        } else {
-          const spot = ACTIVITY_SPOTS.meetingPod[c % ACTIVITY_SPOTS.meetingPod.length];
-          dispatchAgent(world, arc.fromId, spot, 'talking', '1:1 Sync · Meeting Pod', 'lightbulb', nowMs, 4600);
+        }
+        break;
+      }
+      case 'mentor': {
+        if (toEmp && !isBusyInHuddle) {
+          triggerDeskDropIn(
+            world,
+            fromEmp,
+            toEmp,
+            'lightbulb',
+            '?',
+            'Pairing / Review',
+            nowMs,
+            15000 * holdScale
+          );
         }
         break;
       }
     }
   }
 
-  // 3. Real Human Daily Rhythm: Commute In -> Lunch Rush + DoorDash -> Go Home / Stay Late
-  // Lunch Rush + DoorDash delivery at 12:00 PM on weekdays!
+  // 3. Autonomous Desk-Side Drop-Ins & Spontaneous 2-4 Person Huddles during active workday!
+  const isWorkdayActive = !isWeekend && hour >= 9.0 && hour <= 18.5;
+  if (isWorkdayActive) {
+    const idleInOffice = employees.filter((e) => {
+      const a = world.agents.get(e.id);
+      return (
+        a &&
+        a.presence === 'in_office' &&
+        !a.isMoving &&
+        a.activity === 'working' &&
+        (e.status === 'active' || e.status === 'promoted')
+      );
+    });
+
+    // A) Desk-Side Drop-In (10-25 seconds face-to-face at 1x)
+    if (nowMs >= world.nextDropInMs && idleInOffice.length >= 2) {
+      const interval = Math.max(2200, (6500 + (world.cursor % 5) * 900) * holdScale);
+      world.nextDropInMs = nowMs + interval;
+      world.cursor = (world.cursor + 1) % 1000;
+
+      const visitor = idleInOffice[world.cursor % idleInOffice.length];
+      // Prefer an ally or same-department teammate
+      const host =
+        idleInOffice.find(
+          (e) => e.id !== visitor.id && visitor.allies.includes(e.handle)
+        ) ??
+        idleInOffice.find(
+          (e) => e.id !== visitor.id && e.department === visitor.department
+        ) ??
+        idleInOffice[(world.cursor + 3) % idleInOffice.length];
+
+      if (host && host.id !== visitor.id) {
+        const dropEmotes: Array<{
+          v: EmoteOrWhisper;
+          h: EmoteOrWhisper;
+          label: string;
+        }> = [
+          { v: '?', h: 'lightbulb', label: 'PR Review Drop-In' },
+          { v: 'lightbulb', h: '?', label: 'Quick Architecture Chat' },
+          { v: '$$', h: '!', label: 'Deal Strategy Drop-In' },
+          { v: 'whisper', h: 'whisper', label: 'Desk-Side Whisper' },
+          { v: 'coffee', h: '?', label: 'Quick Desk Check-In' },
+        ];
+        const pick = dropEmotes[world.cursor % dropEmotes.length];
+        const holdDuration = Math.round((11000 + (world.cursor % 14) * 1000) * holdScale);
+        triggerDeskDropIn(world, visitor, host, pick.v, pick.h, pick.label, nowMs, holdDuration);
+      }
+    }
+
+    // B) Spontaneous 2-4 Person Huddle in Glass Pod, Moss Boardroom, Espresso Bar, Lounge, or Hallway
+    if (nowMs >= world.nextHuddleMs && idleInOffice.length >= 4) {
+      const interval = Math.max(3500, (12500 + (world.cursor % 6) * 1100) * holdScale);
+      world.nextHuddleMs = nowMs + interval;
+      world.cursor = (world.cursor + 7) % 1000;
+
+      const huddleConfigs: Array<{
+        zone: 'meetingPod' | 'boardroom' | 'espressoLunch' | 'lounge' | 'hallwayChat';
+        label: string;
+        emote: EmoteOrWhisper;
+        size: number;
+      }> = [
+        { zone: 'meetingPod', label: 'PR & Spec Huddle · Glass Pod', emote: 'lightbulb', size: 3 },
+        { zone: 'boardroom', label: 'Deal War Room · Boardroom', emote: '$$', size: 3 },
+        { zone: 'espressoLunch', label: 'Espresso Bar Sync', emote: 'coffee', size: 3 },
+        { zone: 'lounge', label: 'Gossip Huddle · Lounge', emote: 'whisper', size: 3 },
+        { zone: 'hallwayChat', label: 'Hallway Standup', emote: '?', size: 2 },
+      ];
+      const cfg = huddleConfigs[world.cursor % huddleConfigs.length];
+      const chosen: Employee[] = [];
+      for (let i = 0; i < Math.min(cfg.size, idleInOffice.length); i++) {
+        chosen.push(idleInOffice[(world.cursor + i * 3) % idleInOffice.length]);
+      }
+      const uniqueChosen = Array.from(new Map(chosen.map((e) => [e.id, e])).values());
+      if (uniqueChosen.length >= 2) {
+        const holdDuration = Math.round((14000 + (world.cursor % 10) * 1100) * holdScale);
+        triggerSpontaneousHuddle(
+          world,
+          uniqueChosen,
+          cfg.zone,
+          cfg.label,
+          cfg.emote,
+          nowMs,
+          holdDuration
+        );
+      }
+    }
+  }
+
+  // 4. Lunch Rush + DoorDash delivery at 12:00 PM on weekdays
   if (!isWeekend && hour >= 11.9 && hour < 13.0 && world.lastLunchAbsDay !== absDay) {
     world.lastLunchAbsDay = absDay;
     if (!world.courier.active) {
@@ -689,7 +1006,8 @@ export function syncWorldWithSimulation(
     for (let i = 0; i < Math.min(4, inOfficeEmps.length); i++) {
       const diner = inOfficeEmps[(absDay * 3 + i * 5) % inOfficeEmps.length];
       if (!diner) continue;
-      const spot = ACTIVITY_SPOTS.espressoLunch[(absDay + i) % ACTIVITY_SPOTS.espressoLunch.length];
+      const spot =
+        ACTIVITY_SPOTS.espressoLunch[(absDay + i) % ACTIVITY_SPOTS.espressoLunch.length];
       dispatchAgent(
         world,
         diner.id,
@@ -698,12 +1016,12 @@ export function syncWorldWithSimulation(
         'Lunch Break · Espresso Bar',
         i % 2 === 0 ? 'lunch' : 'coffee',
         nowMs,
-        4200
+        14000 * holdScale
       );
     }
   }
 
-  // Commute In & Commute Out lifecycle checks for all 25 employees
+  // 5. Commute In & Commute Out lifecycle checks for all active employees
   let inOffice = 0;
   let workingLate = 0;
   let sick = 0;
@@ -714,7 +1032,6 @@ export function syncWorldWithSimulation(
     if (!ag || emp.status === 'fired' || emp.status === 'quit') continue;
     if (ag.presence === 'departed_company') continue;
 
-    // Check sick recovery
     if (ag.sickUntilAbsDay > absDay) {
       if (ag.presence === 'in_office' || ag.presence === 'commuting_in') {
         startCommuteOut(world, emp.id, 'Heading Home (Sick)', nowMs, true);
@@ -729,7 +1046,6 @@ export function syncWorldWithSimulation(
       ag.lifeStatus = 'Recovered · At Home';
     }
 
-    // Should this human be in the office right now?
     const rtoWeekendSelfie =
       isWeekend && scenarioId === 'rto' && emp.archetype === 'Slack Politician';
     const worksToday = !isWeekend || ag.worksWeekends || rtoWeekendSelfie;
@@ -740,14 +1056,17 @@ export function syncWorldWithSimulation(
     const shouldBeAtWork = worksToday && hour >= dayArrive && hour < effectiveDepart;
 
     if (shouldBeAtWork && ag.presence === 'off_site') {
-      startCommuteIn(world, emp.id, nowMs);
+      startCommuteIn(world, emp, nowMs);
     } else if (!shouldBeAtWork && (ag.presence === 'in_office' || ag.presence === 'commuting_in')) {
       const label =
-        hour >= 20 ? 'Heading Home (Late Shift)' : isWeekend ? 'Leaving Weekend Crunch' : 'Heading Home';
+        hour >= 20
+          ? 'Heading Home (Late Shift)'
+          : isWeekend
+          ? 'Leaving Weekend Crunch'
+          : 'Heading Home';
       startCommuteOut(world, emp.id, label, nowMs, false);
     }
 
-    // Update live label when staying late after 6:30 PM
     if (ag.presence === 'in_office' && hour >= 18.5 && ag.activity === 'working') {
       ag.activity = 'staying_late';
       ag.lifeStatus = 'Staying Late · Startup Crunch';
@@ -756,7 +1075,6 @@ export function syncWorldWithSimulation(
       ag.lifeStatus = 'Working at Desk';
     }
 
-    // Presence tallies for HUD
     if (ag.presence === 'in_office' || ag.presence === 'commuting_in') {
       inOffice++;
       if (hour >= 18.5) workingLate++;
@@ -779,16 +1097,17 @@ export function stepOfficeWorld(
   world: OfficeWorldState,
   employees: Employee[],
   simClock: SimClock,
-  simSpeed: 1 | 2 | 4,
+  simSpeed: PlaybackSpeed,
   dtSec: number,
   nowMs: number
 ) {
-  // Scale character walking speed proportionally with playback speed so commutes clear cleanly even at 4x
-  const speedMult = simSpeed === 4 ? 3.8 : simSpeed === 2 ? 2.0 : 1.0;
-  const walkSpeed = 0.21 * speedMult;
+  // Smoothly scale character walk speed across 1x, 5x, 20x, 60x without teleport jitter
+  const speedMult =
+    simSpeed === 60 ? 9.5 : simSpeed === 20 ? 5.2 : simSpeed === 5 ? 2.4 : 1.0;
+  const walkSpeed = 0.16 * speedMult;
   const isNight = simClock.hour >= 21 || simClock.hour < 7.5;
 
-  // 1. Step all 25 employees
+  // 1. Step all employees
   for (const emp of employees) {
     const ag = world.agents.get(emp.id);
     if (
@@ -855,20 +1174,18 @@ export function stepOfficeWorld(
       ag.activity !== 'commuting_out' &&
       nowMs > ag.holdUntil
     ) {
-      const home = EMPLOYEE_HOME_SPOTS[emp.id];
-      if (home) {
-        const late = simClock.hour >= 18.5;
-        dispatchAgent(
-          world,
-          emp.id,
-          home,
-          late ? 'staying_late' : 'working',
-          late ? 'Staying Late · Startup Crunch' : 'Working at Desk',
-          null,
-          nowMs,
-          3000
-        );
-      }
+      const home = getHomeSpotForEmployee(emp);
+      const late = simClock.hour >= 18.5;
+      dispatchAgent(
+        world,
+        emp.id,
+        home,
+        late ? 'staying_late' : 'working',
+        late ? 'Staying Late · Startup Crunch' : 'Working at Desk',
+        null,
+        nowMs,
+        3000
+      );
     }
   }
 
@@ -903,7 +1220,7 @@ export function stepOfficeWorld(
         if (dd.path.length === 0) {
           if (dd.phase === 'entering') {
             dd.phase = 'dropping';
-            dd.pauseUntil = nowMs + 1800 / speedMult;
+            dd.pauseUntil = nowMs + 2200 / Math.min(speedMult, 4);
           } else {
             dd.active = false;
           }
@@ -916,7 +1233,7 @@ export function stepOfficeWorld(
     }
   }
 
-  // 3. Step Office Dog (sleeps peacefully at night; roams & naps in lounge by day)
+  // 3. Step Office Dog
   const dog = world.dog;
   if (isNight) {
     dog.sleeping = true;
@@ -932,7 +1249,7 @@ export function stepOfficeWorld(
     const dy = dog.targetY - dog.y;
     const dist = Math.hypot(dx, dy * (9 / 16));
     if (Math.abs(dx) > 0.002) dog.facing = dx >= 0 ? 'right' : 'left';
-    const step = 0.05 * speedMult * dtSec;
+    const step = 0.045 * Math.min(speedMult, 4) * dtSec;
     if (dist <= step || dist < 0.003) {
       dog.x = dog.targetX;
       dog.y = dog.targetY;
@@ -945,7 +1262,7 @@ export function stepOfficeWorld(
     }
   }
 
-  // 4. Step Orange Tabby Office Cat (curls up to sleep at night; wanders sunny spots by day)
+  // 4. Step Orange Tabby Office Cat
   const cat = world.cat;
   if (isNight && cat.path.length === 0) {
     cat.sleeping = true;
@@ -964,7 +1281,7 @@ export function stepOfficeWorld(
     const dy = next.y - cat.y;
     const dist = Math.hypot(dx, dy * (9 / 16));
     if (Math.abs(dx) > 0.002) cat.facing = dx >= 0 ? 'right' : 'left';
-    const step = 0.075 * speedMult * dtSec;
+    const step = 0.065 * Math.min(speedMult, 4) * dtSec;
     if (dist <= step || dist < 0.003) {
       cat.x = next.x;
       cat.y = next.y;

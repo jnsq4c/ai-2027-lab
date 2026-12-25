@@ -1,10 +1,18 @@
 export type Department = 'Leadership' | 'Engineering' | 'Product' | 'Sales';
 
-export type SlackChannel = '#general' | '#eng' | '#sales' | '#watercooler';
+export type SlackChannel =
+  | '#general'
+  | '#eng'
+  | '#sales'
+  | '#product'
+  | '#deals'
+  | '#watercooler';
 
 export type EmployeeStatus = 'active' | 'promoted' | 'quit' | 'fired';
 
 export type ScenarioId = 'baseline' | 'rto' | 'layoff_rumor' | 'blind_reviews';
+
+export type PlaybackSpeed = 1 | 5 | 20 | 60;
 
 export type Archetype =
   | 'Quiet 10x Builder'
@@ -14,6 +22,47 @@ export type Archetype =
   | 'Executive'
   | 'Closer'
   | 'Unsung Glue';
+
+export type DeliverableKind =
+  | 'pr'
+  | 'deploy'
+  | 'bugfix'
+  | 'outbound'
+  | 'demo'
+  | 'deal'
+  | 'design'
+  | 'ops';
+
+export interface EmployeeTask {
+  id: string;
+  title: string;
+  kind: DeliverableKind;
+  progress: number; // 0..100
+  linkedId?: string;
+}
+
+export interface DeliverableEvent {
+  id: string;
+  week: number;
+  timestamp: string;
+  employeeId: string;
+  employeeName: string;
+  department: Department;
+  kind: DeliverableKind;
+  summary: string;
+  valueUsd?: number;
+  repo?: RepoName;
+}
+
+export interface WorkCounters {
+  prsMerged: number;
+  deploysShipped: number;
+  bugsFixed: number;
+  outboundSent: number;
+  demosCompleted: number;
+  dealsClosedCount: number;
+  dealsClosedArrUsd: number;
+}
 
 export interface Employee {
   id: string;
@@ -41,12 +90,24 @@ export interface Employee {
   /** Morale / anti-burnout score (0-100) */
   morale: number;
   status: EmployeeStatus;
-  /** Week when status changed (e.g. 12 or 24) */
+  /** Week when status changed (e.g. 12 or 24 or mid-run poach/hire) */
   statusWeek?: number;
   statusReason?: string;
   /** Normalized anchor coordinates [0..1] for the office org graph */
   anchorX: number;
   anchorY: number;
+  /** Assigned home spot key (allows backfills to claim open desks cleanly) */
+  homeSpotId?: string;
+  /** True if spawned mid-simulation as a new hire / backfill */
+  isNewHire?: boolean;
+  /** External poaching / recruiter risk (0-100) */
+  poachRisk?: number;
+  /** True once employee starts hinting about recruiter offers in private DMs */
+  flightRiskHinted?: boolean;
+  /** Live task with real-time progress */
+  currentTask?: EmployeeTask;
+  /** Recent deliverables completed by this employee */
+  recentDeliverables?: DeliverableEvent[];
   /** Recent action messages for inspector */
   recentLogs: { week: number; channel: SlackChannel; message: string; action: string }[];
 }
@@ -95,6 +156,11 @@ export interface AgentTurn {
   preferred_hour?: number;
 }
 
+export interface SlackReaction {
+  emoji: string;
+  count: number;
+}
+
 export interface SlackMessage {
   id: string;
   week: number;
@@ -112,19 +178,151 @@ export interface SlackMessage {
   moraleDelta: number;
   dealDelta: number;
   timestamp: string;
+  reactions?: SlackReaction[];
+  threadRef?: string;
+  source?: 'llm' | 'ambient' | 'system';
 }
 
-export type DealStage = 'Prospecting' | 'Demo' | 'Negotiation' | 'Closed Won' | 'Churned';
+export type DmCategory = 'gossip' | 'venting' | 'coordination' | 'recruiter';
+
+export interface DirectMessage {
+  id: string;
+  threadId: string;
+  threadLabel: string;
+  participantIds: string[];
+  senderId: string;
+  senderName: string;
+  senderHandle: string;
+  senderRole: string;
+  message: string;
+  category: DmCategory;
+  week: number;
+  timestamp: string;
+  unread?: boolean;
+}
+
+export type DealSegment = 'Enterprise' | 'Mid-Market' | 'SMB';
+
+export type DealType = 'New Logo' | 'Expansion' | 'Renewal';
+
+export type DealStage =
+  | 'Outbound/Lead'
+  | 'Discovery'
+  | 'Demo'
+  | 'Pilot/POC'
+  | 'Security & Legal'
+  | 'Negotiation'
+  | 'Closed-Won'
+  | 'Closed-Lost';
 
 export interface CrmDeal {
   id: string;
   account: string;
+  segment: DealSegment;
+  dealType: DealType;
   ownerId: string;
   ownerName: string;
   valueUsd: number;
   stage: DealStage;
   progress: number; // 0-100
   lastDelta: number;
+  cycleDays: number;
+  /** If set, deal is blocked in Security & Legal or Pilot until an eng PR ships */
+  blockedBy?: string;
+  lastActivity?: string;
+}
+
+export type RepoName =
+  | 'core-api'
+  | 'web-app'
+  | 'billing-service'
+  | 'agent-runtime'
+  | 'infra';
+
+export type PrStatus = 'open' | 'in_review' | 'merged' | 'blocked';
+export type CiStatus = 'passing' | 'failing' | 'running';
+
+export interface PullRequest {
+  id: string;
+  number: number;
+  repo: RepoName;
+  title: string;
+  authorId: string;
+  authorName: string;
+  reviewerId: string;
+  reviewerName: string;
+  additions: number;
+  deletions: number;
+  status: PrStatus;
+  ciStatus: CiStatus;
+  /** E.g. 'SSO/SOC2' -> merging unblocks stalled Enterprise deals */
+  businessTag?: 'SSO/SOC2' | 'RBAC/Audit' | 'Billing' | 'Perf' | 'Core';
+  updatedAt: string;
+}
+
+export interface RepoCommit {
+  id: string;
+  sha: string;
+  repo: RepoName;
+  authorId: string;
+  authorName: string;
+  message: string;
+  timestamp: string;
+}
+
+export interface RepoDeploy {
+  id: string;
+  version: string;
+  repo: RepoName;
+  deployerName: string;
+  status: 'live' | 'rolling_back';
+  timestamp: string;
+}
+
+export interface RepoIncident {
+  id: string;
+  code: string;
+  severity: 'P0' | 'P1' | 'P2';
+  repo: RepoName;
+  title: string;
+  ownerId: string;
+  ownerName: string;
+  status: 'active' | 'mitigating' | 'resolved';
+  uptimeImpact: number; // e.g. -0.18%
+  ticketSpike: number;
+  timestamp: string;
+}
+
+export interface RepoState {
+  prs: PullRequest[];
+  commits: RepoCommit[];
+  deploys: RepoDeploy[];
+  incidents: RepoIncident[];
+  nextPrNumber: number;
+}
+
+export interface CompanyMetrics {
+  arrUsd: number;
+  targetArrUsd: number;
+  cashUsd: number;
+  monthlyBurnUsd: number;
+  runwayMonths: number;
+  activeCustomers: number;
+  nrrPct: number;
+  logoChurnPct: number;
+  openTickets: number;
+  uptimePct: number;
+  engVelocity: number; // 0..100 index
+  pipelineVelocity: number; // 0..100 index
+}
+
+export interface LifecycleToast {
+  id: string;
+  kind: 'promotion' | 'resignation' | 'poached' | 'new_hire' | 'incident' | 'deal_won';
+  title: string;
+  subtitle: string;
+  employeeId?: string;
+  createdAt: number;
 }
 
 export interface ReviewOutcome {
@@ -173,12 +371,13 @@ export interface MessageArc {
   id: string;
   fromId: string;
   toId: string;
-  channel: SlackChannel;
-  action: AgentTurn['action'];
+  channel: SlackChannel | 'DM';
+  action: AgentTurn['action'] | 'dm_gossip' | 'huddle' | 'desk_dropin';
   message: string;
   createdAt: number;
   durationMs: number;
   label?: string;
+  isPrivateDm?: boolean;
 }
 
 export interface OfficePresenceCounts {

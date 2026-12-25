@@ -8,7 +8,7 @@ const CORPUS = JSON.parse(
   fs.readFileSync(path.join(__dirname, 'data', 'dialogue_corpus.json'), 'utf8')
 );
 
-export const DEFAULT_MODEL = process.env.GEMINI_MODEL?.trim() || 'gemini-helium';
+export const DEFAULT_MODEL = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
 
 let cachedUseVertexAi = null;
 
@@ -48,7 +48,7 @@ export const TURN_RESPONSE_SCHEMA = {
           },
           channel: {
             type: Type.STRING,
-            enum: ['#general', '#eng', '#sales', '#watercooler'],
+            enum: ['#general', '#eng', '#sales', '#product', '#deals', '#watercooler'],
           },
           message: { type: Type.STRING },
           target_id: { type: Type.STRING },
@@ -209,14 +209,22 @@ export function buildWeeklyPrompt(payload) {
     )
     .join('\n');
 
-  const dealsSummary = (payload.deals || [])
+  const allDeals = payload.deals || [];
+  const openDeals = allDeals.filter((d) => d.stage !== 'Closed-Won' && d.stage !== 'Closed-Lost');
+  const openPipeM = (openDeals.reduce((s, d) => s + (d.valueUsd || 0), 0) / 1e6).toFixed(2);
+  const topLateDeals = [...openDeals]
+    .sort((a, b) => (b.progress || 0) - (a.progress || 0))
+    .slice(0, 6)
     .map(
       (d) =>
-        `${d.account} ($${Math.round(d.valueUsd / 1000)}k, ${d.stage} ${d.progress}%, owner:${d.ownerName})`
+        `${d.account} ($${Math.round(d.valueUsd / 1000)}k ${d.segment || ''}, ${d.stage}${d.blockedBy ? ` [blocked:${d.blockedBy}]` : ''}, owner:${d.ownerName})`
     )
     .join(' | ');
+  const dealsSummary = `${openDeals.length} open opps ($${openPipeM}M pipeline). Spotlight: ${topLateDeals}`;
 
+  // STRICT INFORMATION ASYMMETRY: only public Slack channels are ever passed to the LLM CEO/org tick (private DMs are strictly excluded).
   const recentSlack = (payload.recentMessages || [])
+    .filter((m) => typeof m.channel === 'string' && m.channel.startsWith('#'))
     .slice(0, 8)
     .map((m) => `W${m.week} ${m.channel} ${m.senderName} (${m.senderHandle || ''}): "${m.message}"`)
     .join('\n');
@@ -256,7 +264,7 @@ export function buildWeeklyPrompt(payload) {
       ? `SCENARIO (Blind Output-Only Reviews): Calibration weights 100% Actual Output. Quiet builders gain morale (+2 to +5), while Goodhart's Law triggers PR-splitting & cursor boilerplate pumping that clogs senior review queues.`
       : `SCENARIO (Baseline Series A Politics): 68% Visibility / 32% Output review weight. Glue work stays invisible; Visibility PMs & Hero Firefighters capture #general credit; Burnout Risks & CS Lead absorb silent churn and 2am pages.`;
 
-  return `Simulate Week ${week}/24 of "Veloce AI" (25-person Series A AI startup, $${(payload.arrUsd / 1e6).toFixed(2)}M ARR toward ~$10M Series B bar, ${payload.runwayMonths.toFixed(1)}mo runway, ~52% AI gross margin).
+  return `Simulate Week ${week}/24 of "Veloce AI" (${activeEmployees.length}-person Series A AI startup, $${(payload.arrUsd / 1e6).toFixed(2)}M ARR toward $5M+ Series B bar, ${payload.runwayMonths.toFixed(1)}mo runway).
 Active Scenario: ${scenario.label} — ${scenario.description}
 Current Arc Phase: ${slice.phaseLabel}
 ${scenarioGuidance}
@@ -325,10 +333,10 @@ async function generateWithAutoAuth(apiKey, requestParams) {
 }
 
 export const MODEL_FALLBACK_CHAIN = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
   'gemini-helium',
   'gemini-4-hydrogen',
-  'gemini-3.8-flash',
-  'gemini-3.5-flash-lite',
 ];
 
 function buildModelConfig(model, options = {}) {

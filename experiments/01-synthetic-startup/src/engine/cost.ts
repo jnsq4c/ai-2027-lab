@@ -3,7 +3,7 @@
  * - gemini-helium: $1.50 input / $7.50 output (default — high-entropy persona coherence)
  * - gemini-3.5-flash-lite: $0.30 input / $2.50 output (ultra-low-cost fallback)
  */
-export const MODEL_ID = 'gemini-helium';
+export const MODEL_ID = 'gemini-3.5-flash-lite';
 
 export const MODEL_PRICING_PER_MILLION: Record<string, { input: number; output: number }> = {
   'gemini-helium': { input: 1.50, output: 7.50 },

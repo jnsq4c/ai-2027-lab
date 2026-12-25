@@ -196,6 +196,12 @@ export const EMPLOYEE_HOME_SPOTS: Record<string, Spot> = {
   e23: { x: 0.770, y: 0.828, facing: 'left', zone: 'lounge', entryNode: 'lounge_north' },
   e24: { x: 0.945, y: 0.855, facing: 'left', zone: 'lounge', entryNode: 'lounge_center' },
   e25: { x: 0.602, y: 0.735, facing: 'left', zone: 'reception', entryNode: 'reception_front', seatedBehindFurniture: true },
+
+  // Extra hot-desk spots for mid-run growth hires above 25 headcount
+  hot_1: { x: 0.220, y: 0.340, facing: 'front', zone: 'eng_top_left', entryNode: 'eng_top_aisle' },
+  hot_2: { x: 0.768, y: 0.432, facing: 'back', zone: 'espresso_lunch', entryNode: 'cafe_center' },
+  hot_3: { x: 0.280, y: 0.865, facing: 'front', zone: 'dev_bottom_left', entryNode: 'dev_bl_entry' },
+  hot_4: { x: 0.820, y: 0.835, facing: 'left', zone: 'lounge', entryNode: 'lounge_north' },
 };
 
 /** Dynamic destination hotspots for simulation events */
