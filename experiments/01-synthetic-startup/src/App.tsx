@@ -110,7 +110,7 @@ function buildInitialBundle(scenarioId: ScenarioId) {
       targetId: 'e19',
       action: 'escalate',
       message:
-        'Morning team — $2.04M ARR with $10M+ open pipe. Unblocking Enterprise SSO/SOC2 this sprint is our #1 unlock for Series B.',
+        'Morning team — $2.04M ARR with $10M+ open pipe and huge momentum going into Series B. Let’s keep our bias for action high and unblock SSO/SOC2 this sprint.',
       outputDelta: 0,
       visibilityDelta: 0,
       moraleDelta: 0,
@@ -134,7 +134,7 @@ function buildInitialBundle(scenarioId: ScenarioId) {
       targetId: 'e11',
       action: 'ship',
       message:
-        'PR #418 (core-api) SAML SSO + SOC2 audit log middleware is green on CI — @aisha ready for final review when you have 10m.',
+        'pr #418 (core-api) saml sso + soc2 audit log middleware is green — @aisha ptal when you have 10m',
       outputDelta: 0,
       visibilityDelta: 0,
       moraleDelta: 0,
@@ -155,7 +155,7 @@ function buildInitialBundle(scenarioId: ScenarioId) {
       targetId: 'e04',
       action: 'close_deal',
       message:
-        '3 Enterprise Security & Legal deals ($340k+ combined) waiting on PR #418 merge — ready to push to Negotiation ASAP!',
+        '3 enterprise security deals ($340k+ total) waiting on pr #418 — once that ships we are locked in for negotiation, let’s go',
       outputDelta: 0,
       visibilityDelta: 0,
       moraleDelta: 0,

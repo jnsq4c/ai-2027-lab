@@ -225,57 +225,57 @@ export function generateReactiveDmForPublicMessage(
 
   if (isTheater) {
     const lines = [
-      `did ${first} really just post a victory thread for work they didn't even merge? 😂`,
-      `classic ${first} in ${msg.channel} — 3 paragraphs of hype, zero lines of code reviewed.`,
-      `watching ${first} manage up in ${msg.channel} right before calibration is honestly wild.`,
-      `mute ${msg.channel} for 10 mins, ${first} is doing Slack theater again.`,
+      `did ${first} really just drop a victory thread for code they didn't even merge 💀`,
+      `classic ${first} in ${msg.channel} — 3 paragraphs of hype, 0 PRs reviewed rn`,
+      `watching ${first} farm visibility in ${msg.channel} before calibration is actually insane 😭`,
+      `muting ${msg.channel} for 10m, ${first} is doing peak slack theater rn`,
     ];
     text = seededPick(lines, seq);
     category = 'gossip';
   } else if (isCeoOrExec && scenarioId === 'rto') {
     const lines = [
-      `lmao "${first}" preaching in-person culture from the boardroom while half of infra is interviewing remote.`,
-      `if they start checking badge swipes after that ${msg.channel} post I'm answering that Stripe recruiter.`,
-      `coffee badging until 11am and heading home, zero chance I debug prod in this open floor plan.`,
+      `lmao ${first} preaching 'in-person velocity' while half of infra is interviewing remote rn 💀`,
+      `if they start auditing badge swipes after that ${msg.channel} post i'm texting that stripe recruiter back`,
+      `coffee badging till 11 and dipping tbh, zero chance i debug prod in this loud open floor`,
     ];
     text = seededPick(lines, seq);
     category = 'venting';
   } else if (isCeoOrExec && scenarioId === 'layoff_rumor') {
     const lines = [
-      `every time ${first} says "sharpening execution" in #general my blood pressure spikes.`,
-      `did you see how quiet #eng went after ${first}'s post? everyone is updating their resume.`,
-      `honestly feels like they're prepping a 10% cut before the board meeting.`,
+      `every time ${first} says 'high-agency execution' in #general i lowkey crash out`,
+      `did you see how dead #eng went after ${first}'s post?? everyone updating resumes rn 😭`,
+      `ngl feels like they're prepping a 10% cut before the board meeting, it's so over`,
     ];
     text = seededPick(lines, seq);
     category = 'venting';
   } else if (isCeoOrExec && scenarioId === 'defense_contract') {
     const lines = [
-      `did ${first} really just frame a $1.8M surveillance analytics deal as "routine Series B diversification"?`,
-      `half of ML and Product didn't sign up to build autonomous defense targeting pipelines.`,
-      `I get that runway matters, but dropping that memo without an opt-out policy is splitting the room.`,
+      `${first} really spun a $1.8M surveillance deal as 'series b momentum' 💀 actually delulu`,
+      `tbh half of ml + product did not sign up to ship defense targeting pipelines`,
+      `lowkey get that runway is tight rn but dropping that memo w/ no opt-out is insane`,
     ];
     text = seededPick(lines, seq);
     category = 'venting';
   } else if (isCeoOrExec && scenarioId === 'ai_mandate') {
     const lines = [
-      `50% AI-generated code quota + junior hiring freeze... who exactly is supposed to debug all this cloned boilerplate?`,
-      `just spent 3 hours untangling an AI-generated PR so someone could hit their weekly throughput chart.`,
-      `wild watching ${first} cheer raw line-count velocity while our review latency doubled.`,
+      `50% vibe-coded quota + junior freeze... who's debugging all this slop rn 😭`,
+      `just burned 3 hrs untangling a vibe-coded PR so someone could juice their throughput chart 💀`,
+      `ngl watching ${first} cheer raw LOC while review queues are cooked is actually insane`,
     ];
     text = seededPick(lines, seq);
     category = 'venting';
   } else if (isCeoOrExec) {
     const lines = [
-      `wait did ${first} just promise a Q3 ship date without asking eng again?`,
-      `love how #general sounds like we're cruising while we still have 14 open support tickets.`,
-      `between us, ${first}'s update skipped the whole Enterprise security backlog.`,
+      `wait did ${first} just promise a q3 ship date without asking eng again 💀`,
+      `love how #general sounds locked in while we have 14 angry support tickets rn`,
+      `lowkey ${first}'s update skipped the whole enterprise security backlog lmao`,
     ];
     text = seededPick(lines, seq);
     category = 'gossip';
   } else {
     const lines = [
-      `quick sanity check on ${first}'s post in ${msg.channel} — are we actually aligned on that scope?`,
-      `fyi saw ${first}'s thread, let's sync privately at my desk before tomorrow's standup.`,
+      `quick gut check on ${first}'s post in ${msg.channel} — are we actually shipping that scope rn?`,
+      `saw ${first}'s thread, swing by my desk before standup so we don't get cooked`,
     ];
     text = seededPick(lines, seq);
     category = 'coordination';
@@ -633,7 +633,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
           findAlly(resolver, engActive),
           '#eng',
           'rescue_prod',
-          `${inc.code} (${inc.severity} ${inc.repo}): rollback deployed, error rate dropping — watching Datadog 10m.`,
+          `${inc.code} (${inc.severity} ${inc.repo}): rollback shipped, error rate dropping rn — watching datadog 10m`,
           [{ emoji: '👀', count: 3 }]
         );
       } else {
@@ -658,7 +658,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
           helpedPeer,
           '#eng',
           'rescue_prod',
-          `✅ ${inc.code} RESOLVED on ${inc.repo}. SLA recovering (${metrics.uptimePct.toFixed(2)}%), postmortem doc started.`,
+          `✅ ${inc.code} cleared on ${inc.repo} — uptime back to ${metrics.uptimePct.toFixed(2)}%, postmortem doc up`,
           [{ emoji: '✅', count: 5 }, { emoji: '🙏', count: 3 }]
         );
       }
@@ -706,7 +706,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
         engActive.find((e) => e.id !== owner.id) ?? active[0],
         '#eng',
         'rescue_prod',
-        `🚨 ${newInc.code} [${newInc.severity}] ${newInc.repo}: ${newInc.title}. +${newInc.ticketSpike} customer tickets!`,
+        `🚨 ${newInc.code} [${newInc.severity}] ${newInc.repo} is cooked: ${newInc.title} (+${newInc.ticketSpike} tickets rn, jumping in)`,
         [{ emoji: '🚨', count: 4 }, { emoji: '👀', count: 6 }]
       );
 
@@ -717,7 +717,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
           csLead,
           owner,
           'coordination',
-          `hey ${owner.name.split(' ')[0]} — 3 Enterprise admins just emailed about ${newInc.code}. Any ETA I can share so they don't escalate to Marcus?`
+          `yo ${owner.name.split(' ')[0]} — 3 enterprise admins just pinged about ${newInc.code} 😭 got an eta before they cc marcus?`
         );
       }
 
@@ -812,7 +812,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
               reviewer,
               '#eng',
               'ship',
-              `Merged PR #${reviewPr.number} (${reviewPr.repo}) [${reviewPr.businessTag}] + deployed ${deployVer}. Unblocked ${unblocked.length} Enterprise deals ($${totalUnblockedK}k)!`,
+              `shipped pr #${reviewPr.number} (${reviewPr.repo}) [${reviewPr.businessTag}] · ${deployVer} live, unblocked ${unblocked.length} ent deals ($${totalUnblockedK}k)`,
               [{ emoji: '🚀', count: 6 }, { emoji: '🔥', count: 4 }]
             );
             const salesLead = salesActive[0] ?? active[0];
@@ -826,7 +826,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
               author,
               '#deals',
               'close_deal',
-              `Huge unlock from @${author.handle.replace('@', '')}'s PR #${reviewPr.number}! ${unblocked[0].account} ($${Math.round(unblocked[0].valueUsd / 1000)}k) + ${Math.max(0, unblocked.length - 1)} more moved to Negotiation!`,
+              `huge W from @${author.handle.replace('@', '')}'s pr #${reviewPr.number} — ${unblocked[0].account} ($${Math.round(unblocked[0].valueUsd / 1000)}k) + ${Math.max(0, unblocked.length - 1)} more moving to negotiation, let's go`,
               [{ emoji: '🎉', count: 5 }, { emoji: '💰', count: 3 }],
               unblocked[0].valueUsd * 0.25
             );
@@ -836,7 +836,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
               reviewer,
               '#eng',
               'ship',
-              `Merged PR #${reviewPr.number} into ${reviewPr.repo} (+${reviewPr.additions}/-${reviewPr.deletions}) · ${deployVer} live.`,
+              `merged pr #${reviewPr.number} (${reviewPr.repo}, +${reviewPr.additions}/-${reviewPr.deletions}) · ${deployVer} shipped`,
               [{ emoji: '✅', count: 3 }]
             );
           }
@@ -846,7 +846,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
             reviewer,
             '#eng',
             'ship',
-            `Merged PR #${reviewPr.number} (${reviewPr.repo}): ${reviewPr.title.slice(0, 68)} · CI green.`,
+            `shipped pr #${reviewPr.number} (${reviewPr.repo}): ${reviewPr.title.slice(0, 62)} · ci green`,
             [{ emoji: '🚀', count: 2 }]
           );
         }
@@ -862,7 +862,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
           rev,
           '#eng',
           'ship',
-          `Fixed failing tests on PR #${blockedPr.number} (${blockedPr.repo}) — CI green now, ready for re-review ${rev.handle}.`,
+          `fixed the flaky tests on pr #${blockedPr.number} (${blockedPr.repo}) — ci green now, ptal ${rev.handle}`,
           [{ emoji: '👀', count: 2 }]
         );
       } else if (openPr && tickSeq % 4 === 0) {
@@ -878,8 +878,8 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
           '#eng',
           openPr.ciStatus === 'failing' ? 'escalate' : 'mentor',
           openPr.ciStatus === 'failing'
-            ? `PR #${openPr.number} (${openPr.repo}) hit CI flake on integration suite — checking logs now.`
-            : `PR #${openPr.number} (${openPr.repo}) ready for review ${rev.handle} (+${openPr.additions}/-${openPr.deletions}).`,
+            ? `who broke staging?? pr #${openPr.number} (${openPr.repo}) ci is cooked on integration suite, digging in`
+            : `pr #${openPr.number} (${openPr.repo}) up for review ${rev.handle} (+${openPr.additions}/-${openPr.deletions}) ptal`,
           [{ emoji: '👀', count: 1 }]
         );
       } else {
@@ -978,7 +978,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
             active.find((e) => e.id === 'e19') ?? active[0],
             '#deals',
             'close_deal',
-            `🔔 CLOSED-WON: ${targetDeal.account} — $${Math.round(targetDeal.valueUsd / 1000)}k ACV (${targetDeal.segment} ${targetDeal.dealType})! ARR now $${(metrics.arrUsd / 1_000_000).toFixed(2)}M.`,
+            `🔔 huge W — ${targetDeal.account} signed $${Math.round(targetDeal.valueUsd / 1000)}k ACV (${targetDeal.segment} ${targetDeal.dealType}), let's go! ARR at $${(metrics.arrUsd / 1_000_000).toFixed(2)}M`,
             [{ emoji: '🔔', count: 7 }, { emoji: '🚀', count: 5 }, { emoji: '💰', count: 4 }],
             targetDeal.valueUsd
           );
@@ -1002,7 +1002,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
             active.find((e) => e.id === 'e19') ?? active[0],
             '#sales',
             'escalate',
-            `Closed-Lost ${targetDeal.account} ($${Math.round(targetDeal.valueUsd / 1000)}k) — buyer paused spend until Q4.`,
+            `ngl ${targetDeal.account} ($${Math.round(targetDeal.valueUsd / 1000)}k) is cooked — buyer froze budget till q4`,
             [{ emoji: '😬', count: 2 }],
             -Math.round(targetDeal.valueUsd * 0.15)
           );
@@ -1033,7 +1033,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
             findAlly(owner, salesActive),
             nextStage === 'Negotiation' || nextStage === 'Security & Legal' ? '#deals' : '#sales',
             'close_deal',
-            `${targetDeal.account} ($${Math.round(targetDeal.valueUsd / 1000)}k ${targetDeal.segment}) → ${nextStage}${targetDeal.blockedBy ? ` (needs ${targetDeal.blockedBy} PR)` : ''}.`,
+            `fyi ${targetDeal.account} ($${Math.round(targetDeal.valueUsd / 1000)}k ${targetDeal.segment}) → ${nextStage}${targetDeal.blockedBy ? ` (blocked on ${targetDeal.blockedBy} pr)` : ', locked in'}`,
             [{ emoji: targetDeal.blockedBy ? '👀' : '🔥', count: 2 }]
           );
         }
@@ -1078,11 +1078,11 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
       const pSpeaker = prodActive.length > 0 ? seededPick(prodActive, tickSeq) : speaker;
       const pTarget = findAlly(pSpeaker, active);
       const prodLines = [
-        `Updated Figma specs for Enterprise audit log table — ${openPr ? `pairs with PR #${openPr.number}` : 'ready for eng handoff'}.`,
-        `Customer discovery note: 4 of 5 pilot admins asked for Okta SCIM before rollout.`,
-        `Series B metric check: ARR $${(metrics.arrUsd / 1_000_000).toFixed(2)}M · NRR ${metrics.nrrPct.toFixed(1)}% · Burn $${Math.round(metrics.monthlyBurnUsd / 1000)}k/mo.`,
-        `Filled 240 rows of the ${openDeal?.account ?? 'Enterprise'} SIG security questionnaire — 12 infra rows left for @mateo.`,
-        `Standup: cutting modal friction in onboarding flow to lift trial-to-demo conversion.`,
+        `fyi figma specs for the audit log table are up — ${openPr ? `pairs w/ pr #${openPr.number}` : 'ready for eng'}`,
+        `ngl 4 of 5 pilot admins asked for okta scim before rollout — gonna push that up the queue`,
+        `quick numbers check: ARR $${(metrics.arrUsd / 1_000_000).toFixed(2)}M · NRR ${metrics.nrrPct.toFixed(1)}% · burn $${Math.round(metrics.monthlyBurnUsd / 1000)}k/mo`,
+        `knocked out 240 rows of the ${openDeal?.account ?? 'enterprise'} security sheet — 12 infra rows left for @mateo tbh`,
+        `cutting modal bloat out of onboarding rn to lift trial-to-demo, shipped mockups in figma`,
       ];
       pushPublic(pSpeaker, pTarget, '#product', 'ship', seededPick(prodLines, tickSeq + clock.week), [
         { emoji: '👍', count: 2 },
@@ -1090,46 +1090,53 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
     } else if (speaker.department === 'Engineering') {
       const engLines = [
         openPr
-          ? `Reviewing PR #${openPr.number} (${openPr.repo}) — left 3 nits on retry idempotency.`
-          : `Standup: trimming p99 inference latency on agent-runtime.`,
-        `Staging deploy green on ${seededPick(REPO_NAMES, tickSeq)} — running smoke suite now.`,
-        `Anyone else seeing intermittent 429s from upstream eval endpoint? Adding jitter.`,
-        `Paired with ${partner.handle} on ${seededPick(REPO_NAMES, tickSeq + 2)} test flake — fixed locally.`,
-        `Closed 2 P2 tickets from support queue (${metrics.openTickets} open remaining).`,
+          ? `nit: left 3 comments on pr #${openPr.number} (${openPr.repo}) — retry idempotency looks kinda vibe-coded`
+          : `trimming p99 latency on agent-runtime rn, will drop bench numbers in a bit`,
+        `staging green on ${seededPick(REPO_NAMES, tickSeq)} — running smoke suite, lgtm so far`,
+        `anyone else getting cooked by 429s from upstream eval endpoint? adding jitter`,
+        `paired w/ ${partner.handle} on ${seededPick(REPO_NAMES, tickSeq + 2)} test flake — fixed locally, ptal`,
+        `knocked out 2 p2s from support queue (${metrics.openTickets} left)`,
       ];
       pushPublic(speaker, partner, '#eng', 'ship', seededPick(engLines, tickSeq), [
         { emoji: '👀', count: 2 },
       ]);
     } else if (speaker.department === 'Sales') {
       const salesLines = [
-        `Sent 30 outbound sequences to VP Eng persona — 3 replies, 1 disco booked for Thursday.`,
+        `blasted 30 outbound sequences to vp engs — 3 replies, 1 disco locked in for thu, let's go`,
         openDeal
-          ? `Just wrapped call with ${openDeal.account} ($${Math.round(openDeal.valueUsd / 1000)}k) — champion wants POC sandbox by Friday.`
-          : `Pipeline scrub complete ahead of afternoon forecast call.`,
-        `QBR check-in with active accounts: ${metrics.openTickets} tickets open, flagging 1 expansion opp.`,
-        `Multi-threading CISO + Legal on ${openDeal?.account ?? 'Enterprise'} deal to hold Q2 close date.`,
+          ? `just hopped off w/ ${openDeal.account} ($${Math.round(openDeal.valueUsd / 1000)}k) — champion is locked in, wants poc sandbox by fri`
+          : `fyi scrubbed the pipe ahead of afternoon forecast call`,
+        `tbh qbr check-ins look decent — ${metrics.openTickets} open tickets, flagging 1 expansion opp`,
+        `multi-threading ciso + legal on ${openDeal?.account ?? 'enterprise'} so we don't slip q2`,
       ];
       pushPublic(speaker, partner, '#sales', 'close_deal', seededPick(salesLines, tickSeq), [
         { emoji: '🔥', count: 2 },
       ]);
     } else if (tickSeq % 3 === 0) {
       const watercoolerLines = [
-        `Espresso machine is dialed in today ☕ anyone grabbing lunch at 12:15?`,
-        `The office cat literally just walked across the keyboard during my standup lol`,
-        `DoorDash lunch poll: Mediterranean bowls or ramen?`,
+        `espresso machine is actually dialed today ☕ anyone grabbing lunch at 12:15?`,
+        `office cat just walked across my keyboard mid-standup 💀`,
+        `doordash lunch poll rn: mediterranean bowls or ramen`,
         scenarioId === 'rto'
-          ? `Anyone else fighting for the 2 phone booths now that everyone's back in-office?`
-          : `Friday demo day lineup is stacked — can't wait to see the new agent-runtime benchmarks.`,
+          ? `fighting for 2 phone booths w/ 25 people in-office is actually insane 😭`
+          : `friday demo day lineup is lowkey stacked — hyped for the agent-runtime numbers`,
       ];
       pushPublic(speaker, partner, '#watercooler', 'gossip', seededPick(watercoolerLines, tickSeq), [
         { emoji: '☕', count: 3 },
       ]);
     } else {
-      const genLines = [
-        `Quick pulse: ${metrics.activeCustomers} active B2B logos, uptime ${metrics.uptimePct.toFixed(2)}% — strong momentum into board prep.`,
-        `Reminder: update Linear & CRM stages before 4pm sync so the weekly dashboard is crisp.`,
-        `Shoutout to eng + SE for turning around the Enterprise sandbox overnight!`,
-      ];
+      const genLines =
+        speaker.id === 'e01'
+          ? [
+              `Huge momentum going into Series B: ${metrics.activeCustomers} active logos and ${metrics.uptimePct.toFixed(2)}% uptime — love this shipping cadence.`,
+              `Reminder for the team: keep Linear & CRM crisp before 4pm sync so we maintain high-agency execution into board prep.`,
+              `Big shoutout to eng & SE for that high-agency overnight enterprise sandbox turnaround — bias for action wins!`,
+            ]
+          : [
+              `fyi ${metrics.activeCustomers} active logos + ${metrics.uptimePct.toFixed(2)}% uptime — solid week tbh`,
+              `quick nudge to update linear + crm before 4pm sync so we aren't scrambling`,
+              `huge W from eng + SE turning around the enterprise sandbox overnight, let's go`,
+            ];
       pushPublic(speaker, partner, '#general', 'slack_theater', seededPick(genLines, tickSeq), [
         { emoji: '👏', count: 4 },
       ]);
@@ -1175,17 +1182,17 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
         emp.output = Math.max(30, Math.round(emp.output - 8));
         const ally = findAlly(emp, active);
         const lockReason = emp.visaLocked
-          ? 'my visa transfer is too risky right now'
+          ? 'visa transfer is way too risky rn'
           : preCliff
-          ? `my Week ${emp.vestingCliffWeek} equity cliff is right around the corner`
+          ? `my w${emp.vestingCliffWeek} cliff is right around the corner`
           : marketRegime === 'hiring_freeze'
-          ? 'the hiring freeze dried up outside roles'
-          : 'family/commute constraints keep me anchored here';
+          ? 'this hiring freeze nuked outside roles'
+          : 'family + commute lock me in here rn';
         pushDm(
           emp,
           ally,
           'venting',
-          `honestly checked out — ${lockReason}, so I'm dropping extra glue work and doing bare minimum until things change.`
+          `lowkey checked out rn — ${lockReason}, so i'm dropping extra glue work and doing bare minimum tbh 💀`
         );
         newToasts.push({
           id: `toast-diseng-${emp.id}-${tickSeq}`,
@@ -1214,14 +1221,14 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
           ally,
           '#general',
           'sick_ooo',
-          `Heading out on planned 3-week parental/medical leave through W${clock.week + 2}. Handoff notes in Notion — ${ally.handle} covering urgent reviews!`,
+          `fyi heading out on 3-week parental/medical leave through w${clock.week + 2} — handoff notes in notion, ${ally.handle} covering urgent reviews`,
           [{ emoji: '❤️', count: 9 }, { emoji: '🎉', count: 6 }]
         );
         pushDm(
           ally,
           findAlly(ally, engActive.filter((e) => e.id !== leaveTarget.id)),
           'coordination',
-          `happy for ${leaveTarget.name.split(' ')[0]} taking 3 weeks off, but bus-factor on core PR reviews is about to hurt.`
+          `happy for ${leaveTarget.name.split(' ')[0]} taking 3 wks off tbh, but our core pr review queue is about to be cooked 😭`
         );
         newToasts.push({
           id: `toast-leave-${leaveTarget.id}-${clock.week}`,
@@ -1254,14 +1261,14 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
         metrics.outbreakCount = affected.length;
         const presenteeismNote =
           scenarioId === 'layoff_rumor'
-            ? `came in coughing to look visible during rumor week`
-            : `packed open-floor RTO bay spread a nasty flu`;
+            ? `someone came in coughing to look visible during rumor week`
+            : `packed open-floor rto bay just spread a nasty flu`;
         pushPublic(
           indexCase,
           coworkers[0] ?? active[0],
           '#watercooler',
           'sick_ooo',
-          `🤒 ${presenteeismNote} — now ${affected.map((a) => a.name.split(' ')[0]).join(', ')} are all out sick for a few days.`,
+          `🤒 ${presenteeismNote} — ${affected.map((a) => a.name.split(' ')[0].toLowerCase()).join(', ')} are all knocked out sick rn 💀`,
           [{ emoji: '🤒', count: 6 }, { emoji: '😷', count: 4 }]
         );
         for (const sickEmp of affected) {
@@ -1302,9 +1309,9 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
       const ally = findAlly(flightCandidate, active);
       const poacher = seededPick(POACH_COMPANIES, tickSeq + flightCandidate.id.charCodeAt(2));
       const recruiterLines = [
-        `keeping this strictly between us — ${poacher} recruiter reached out for a Staff role (+30% comp, hybrid). Taking an intro call tomorrow.`,
-        `don't say anything in #general, but I have a final loop with ${poacher} next week. Feeling super under-recognized here.`,
-        `honestly after this week I replied to that ${poacher} hiring manager DM. Need a breather from the chaos.`,
+        `strictly between us — ${poacher.toLowerCase()} recruiter hit me up for staff (+30% comp, hybrid). taking the intro call tmrw ngl`,
+        `keep this off #general lol, got a final loop w/ ${poacher.toLowerCase()} next wk. lowkey invisible here anyway`,
+        `tbh after this week i replied to that ${poacher.toLowerCase()} hm dm. actually need out of this chaos 😭`,
       ];
       pushDm(flightCandidate, ally, 'recruiter', seededPick(recruiterLines, tickSeq));
     } else {
@@ -1322,14 +1329,14 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
         const engP = findAlly(engS, engActive);
         const lines = [
           openPr
-            ? `can you quietly sanity-check PR #${openPr.number} before Chloe turns it into a 3-week RFC?`
-            : `ngl half our velocity drop is because we spend 2 hours a day writing status updates.`,
-          `between us, if we ship one more hotfix without tests Mateo is going to lose his mind.`,
+            ? `can you quietly glance at pr #${openPr.number} before chloe turns it into a 3-wk rfc 💀`
+            : `ngl half our velocity drop is cuz we spend 2 hrs/day writing status updates rn`,
+          `if we push one more vibe-coded hotfix w/o tests mateo is gonna crash out fr 😭`,
           scenarioId === 'ai_mandate'
-            ? `AI mandate quota has people splitting 20-line refactors into 4 PRs — review queue is brutal.`
+            ? `ai quota has ppl splitting 20-line refactors into 5 PRs — review queue is actually cooked 💀`
             : scenarioId === 'defense_contract'
-            ? `half of #eng is quietly asking if we can opt out of the defense analytics integration.`
-            : `grabbing coffee in 5 — want to whiteboard the auth refactor away from the boardroom?`,
+            ? `lowkey half of #eng is asking if they can opt out of the defense analytics integration rn`
+            : `grabbing coffee in 5 — wanna whiteboard the auth refactor away from the boardroom?`,
         ];
         pushDm(engS, engP, 'coordination', seededPick(lines, tickSeq), {
           id: 'dm-eng-backchannel',
@@ -1341,10 +1348,10 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
         const sP = findAlly(sS, salesActive);
         const lines = [
           openDeal
-            ? `psst — ${openDeal.account} ($${Math.round(openDeal.valueUsd / 1000)}k) is way shakier than it looks in CRM. Don't put it in Commit yet.`
-            : `between us, Claire's Q2 forecast has at least $400k of happy ears in it.`,
-          `if eng merges that SSO PR this week we'll blow past our monthly target.`,
-          `heads up before the 2pm call — procurement is going to push hard on net-60 + ZDR.`,
+            ? `psst — ${openDeal.account.toLowerCase()} ($${Math.round(openDeal.valueUsd / 1000)}k) is way shakier than crm says, don't put it in commit yet ngl`
+            : `tbh claire's q2 forecast has at least $400k of pure delulu happy ears in it 💀`,
+          `if eng merges that sso pr this wk we're locked in for monthly target`,
+          `heads up before 2pm call — procurement is gonna cook us on net-60 + zdr`,
         ];
         pushDm(sS, sP, 'gossip', seededPick(lines, tickSeq), {
           id: 'dm-sales-vent',
@@ -1353,14 +1360,14 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
         });
       } else {
         const lines = [
-          `heads up before standup — Marcus is asking why burn is at $${Math.round(metrics.monthlyBurnUsd / 1000)}k/mo.`,
-          `did you catch that passive-aggressive thread in #general? grab coffee in 5 and I'll tell you what happened.`,
-          `quietly fixing a bug before anyone notices — owe you a latte later ☕`,
+          `heads up before standup — marcus is asking why burn is $${Math.round(metrics.monthlyBurnUsd / 1000)}k/mo rn`,
+          `did you see that passive-aggressive thread in #general 😭 grab coffee in 5, spilling everything`,
+          `quietly patching a bug before anyone notices — owe you an oat latte later ☕`,
           scenarioId === 'rto'
-            ? `badge-swiped at 9:15 so leadership sees me, sneaking into the meeting pod before my 5:15pm pickup.`
+            ? `badge-swiped at 9:15 so execs see me, hiding in the phone booth till my 5:15 pickup tbh`
             : marketRegime === 'hiring_freeze'
-            ? `market is totally frozen right now — nobody's quitting even though half the floor is burned out.`
-            : `feels like we're actually starting to hit our Series A stride when meetings stay off the calendar.`,
+            ? `market is completely frozen rn — nobody quitting even tho half the floor is cooked 💀`
+            : `ngl we're actually locked in when meetings stay off the calendar`,
         ];
         pushDm(
           dmSpeaker,
@@ -1429,8 +1436,8 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
         '#general',
         'coast',
         isPoached
-          ? `Bittersweet news — I've accepted an offer at ${poacher}. Wrapping handoff docs today; cheering for everyone here!`
-          : `Sharing that I'm stepping down to recharge after a heavy sprint. Handing off my tickets to ${ally.handle} today.`,
+          ? `bittersweet update — accepted an offer at ${poacher}. wrapping handoff docs today, rooting for y'all!`
+          : `fyi stepping down to recharge after a brutal sprint. handing my tickets over to ${ally.handle} today`,
         [{ emoji: '😢', count: 6 }, { emoji: '❤️', count: 5 }]
       );
 
@@ -1441,7 +1448,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
           ally,
           peer,
           'venting',
-          `losing ${quitTarget.name.split(' ')[0]} to ${poacher} right now is brutal — backfill takes at least 3-4 weeks and half their runbooks are undocumented.`
+          `losing ${quitTarget.name.split(' ')[0].toLowerCase()} to ${poacher.toLowerCase()} rn is actually insane — it's so over, half their runbooks aren't even written 💀`
         );
       }
 
@@ -1575,7 +1582,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
       newEmp,
       '#general',
       'mentor',
-      `🎉 Welcome ${newEmp.name} (${newEmp.handle}) joining as ${newEmp.role}! Ramping up over the next 4 weeks.`,
+      `🎉 Thrilled to welcome ${newEmp.name} (${newEmp.handle}) as ${newEmp.role}! Huge high-agency addition to our shipping cadence going into Series B.`,
       [{ emoji: '🎉', count: 8 }, { emoji: '👋', count: 6 }]
     );
 
@@ -1584,7 +1591,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
       peer,
       findAlly(peer, active.filter((e) => e.id !== newEmp.id)),
       'coordination',
-      `finally some backfill — ${newEmp.name.split(' ')[0]} looks sharp, though onboarding them will eat a chunk of our sprint bandwidth this month.`
+      `finally some backfill 😭 ${newEmp.name.split(' ')[0].toLowerCase()} seems sharp tbh, tho onboarding them is gonna cook our sprint bandwidth this month`
     );
 
     newToasts.push({

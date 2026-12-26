@@ -42,10 +42,10 @@ const args = Object.fromEntries(
   })
 );
 
-const MODEL = String(args.model || 'gemini-4-helium');
+const MODEL = String(args.model || 'gemini-3-flash-preview');
 const FRONTIER_FALLBACK_CHAIN = [
   MODEL,
-  ...['gemini-4-helium', 'gemini-3-flash-preview', 'gemini-3.7-flash'].filter((m) => m !== MODEL),
+  ...['gemini-3-flash-preview', 'gemini-4-hydrogen', 'gemini-4-helium', 'gemini-3.5-flash-lite'].filter((m) => m !== MODEL),
 ];
 const ONLY_SCENARIO = args.only ? String(args.only) : null;
 const FORCE = Boolean(args.force);
@@ -58,6 +58,7 @@ const PRICING = {
   'gemini-3.7-flash': { input: 0.75, output: 3.75 },
   'gemini-3.8-flash': { input: 0.75, output: 3.75 },
   'gemini-3-flash-preview': { input: 0.5, output: 3.0 },
+  'gemini-3.5-flash-lite': { input: 0.3, output: 2.5 },
 };
 
 function calcUsd(promptTokens, outputTokens, model = MODEL) {
@@ -573,7 +574,7 @@ let lastCallMs = 0;
 async function callGeminiJson(prompt, schema) {
   let lastErr;
   for (const model of FRONTIER_FALLBACK_CHAIN) {
-    const maxAttempts = model === 'gemini-4-helium' ? 1 : 2;
+    const maxAttempts = model === 'gemini-4-helium' ? 1 : 3;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       const waitGap = Math.max(0, 2000 - (Date.now() - lastCallMs));
       if (waitGap > 0) await new Promise((r) => setTimeout(r, waitGap));
@@ -615,13 +616,11 @@ async function callGeminiJson(prompt, schema) {
         if (
           msg.includes('429') ||
           msg.includes('RESOURCE_EXHAUSTED') ||
-          msg.includes('503') ||
-          msg.includes('UNAVAILABLE') ||
           msg.includes('Timeout')
         ) {
-          break; // Immediately move to next frontier model
+          break; // Immediately move to next model on hard quota/timeout
         }
-        await new Promise((r) => setTimeout(r, 2000 * attempt));
+        await new Promise((r) => setTimeout(r, 3000 * attempt));
       }
     }
   }
@@ -737,21 +736,39 @@ ${rosterLines}
 
 ${recentPublic ? `RECENT PUBLIC SLACK CONTINUITY (build callbacks, never repeat phrasing):\n${recentPublic}` : ''}
 
-WRITING QUALITY BAR (PUSH FOR MAXIMUM SHARPNESS & REALISM):
-- Sound like real SF Series A engineers, PMs, AEs, SREs, and founders on Slack—NOT generic AI prose. Never use "synergy", "crushing it", "rockstar", "game-changer", or cartoon cliches.
+CHANNEL-SCOPED VOICE GUIDE (2026 SF SERIES A × ONLINE VERNACULAR — STRICT):
+- CEO MARCUS VANCE (e01) ONLY — Public Slack / Memos: Keep him noticeably more buttoned-up and earnest than staff in polished 2026 founder-speak ("high-agency", "in-person velocity", "shipping cadence", "bias for action", "huge momentum going into Series B") so the public-vs.-private contrast pops.
+- #general, #sales, #deals, #product (non-CEO staff): Casual SF startup-human. Short updates, relaxed punctuation, light modern shorthand ("huge W", "fyi", "ngl", "tbh", "shipped", "locked in", "let's go", "cooked"). Mix real CRM shorthand (ACV, MAP, ZDR, SOC2 Type II, Commit) without stiff corporate memo prose.
+- #eng & Repo PR Reviews (\`reviewComment\`): Terse lowercase dev shorthand + dry snark ("nit:", "lgtm", "ptal", "ci is cooked", "who broke staging", "this looks vibe-coded", "pls stop splitting 1 component into 8 PRs") grounded in real infra/PR telemetry (PR #s, pgvector locks, Datadog p99, 429s, WAL bloat). NEVER write placeholder text like "placeholder for testing" in \`reviewComment\`.
+- #watercooler & Private DMs (STRICTLY CEO-BLIND — NEVER include e01): Unfiltered, mostly lowercase, clipped fragments, natural 2026 SF/Gen-Z blend ("lowkey", "ngl", "tbh", "rn", "cooked", "crash out", "delulu", "it's so over", "locked in", "vibe-coded", "actually insane", "💀", "😭"). Zero corporate polish.
+- NEGATIVE CONSTRAINT — BANNED AI-ISMS (NEVER USE in staff Slack, PR reviews, or Private DMs): "I appreciate the transparency", "let's align offline", "synergies", "moving forward", "concerns regarding", "I believe that...", "Furthermore...", "synergy", "crushing it", "rockstar", "game-changer", or stiff assistant prose.
+
+BAD (TOO FORMAL — NEVER WRITE LIKE THIS) VS. GOOD (TARGET VOICE):
+- #eng BAD: "Could someone please investigate the failing CI build? I have concerns regarding test stability."
+  #eng GOOD: "who broke staging?? ci is cooked on core-api rn, ptal before i revert"
+- #general BAD (staff): "I appreciate the transparency on our sprint goals and let's align offline moving forward."
+  #general GOOD (CEO e01): "Huge momentum going into Series B — love the high-agency bias for action and shipping cadence."
+  #general GOOD (staff): "fyi sso middleware just shipped — huge W for enterprise legal queue, let's go"
+- PR Review (\`reviewComment\`) BAD: "This pull request is quite large and may introduce regressions; please consider smaller commits."
+  PR Review (\`reviewComment\`) GOOD: "nit: this looks 100% vibe-coded, missing lock_timeout again. pls stop splitting 1 component into 8 PRs"
+- Private DM BAD: "I believe that leadership's new attendance policy is causing concerns regarding morale."
+  Private DM GOOD: "marcus really dropped an 'in-person velocity' essay while half of eng is interviewing rn 💀 we are actually cooked"
+
+DELIVERABLES PER WEEK:
 - Public Slack turns (EXACTLY 5 per week across #general, #eng, #sales, #product, #deals, #watercooler):
-  * Under 135 chars each. Mix terse lowercase #eng telemetry (PR #s, pgvector locks, Datadog p99, CI flakes), urgent #sales/#deals CRM jargon (ACV, MAP, ZDR, SOC2 Type II, Commit), executive #general spin, and dry #watercooler realism.
+  * Under 135 chars each. Follow the Channel-Scoped Voice Guide above strictly.
   * Schedule across realistic Mon–Fri workday hours (preferred_day 0..4, preferred_hour 8.5..21.5). Include call-and-response pairs!
 - Private DMs (EXACTLY 3 per week — STRICTLY INVISIBLE TO THE CEO, NEVER include e01):
-  * Razor-sharp, candid 1:1 or small-group backchannels (e.g. "Kenji ↔ Mateo", "Maya ↔ Tessa", "#eng-backchannel", "#sales-backchannel") reacting RIGHT AFTER public #general theater/CEO spin, venting about RTO/layoffs/reviews, coordinating quietly on shaky deals/PRs, or whispering about inbound Anthropic/Stripe/Databricks/OpenAI recruiter DMs!
-  * Under 155 chars each. Make the contrast with polished public #general posts unmistakable.
+  * Razor-sharp, unfiltered lowercase 1:1 or small-group backchannels (e.g. "Kenji ↔ Mateo", "Maya ↔ Tessa", "#eng-backchannel", "#sales-backchannel") reacting RIGHT AFTER public #general founder-speak/theater, venting about RTO/layoffs/reviews, coordinating quietly on shaky deals/PRs, or whispering about inbound Anthropic/Stripe/Databricks/OpenAI recruiter DMs!
+  * Under 155 chars each. Make the contrast with Marcus Vance's polished public posts unmistakable.
 - Repo Events (EXACTLY 2 per week across core-api, web-app, billing-service, agent-runtime, infra):
-  * Include pointed, realistic PR-review snark in \`reviewComment\` (calling out bloated AI-generated PRs, missing lock_timeout, uncached retry loops, or territorial blocking).
+  * Every \`reviewComment\` MUST be punchy, terse dev PR-review snark or dry incident telemetry (calling out vibe-coded PRs, missing lock_timeout, PR-splitting, uncached retry loops, or territorial blocking).
   * Include at least 2 \`pr_merge\` events with \`businessTag: "SSO/SOC2"\` or \`"RBAC/Audit"\` across the 12 weeks to unblock stalled Enterprise deals, plus 2 \`incident_p0\` + \`incident_resolve\` pairs!
 - CRM Highlights (EXACTLY 2 per week):
   * Realistic B2B accounts moving across Outbound/Lead -> Discovery -> Demo -> Pilot/POC -> Security & Legal -> Negotiation -> Closed-Won / Closed-Lost with realistic ACVs (Enterprise 72000-150000, Mid-Market 18000-45000, SMB 6000-12000).
 - Lifecycle Events:
 ${lifecycleGuidance}
+  * Keep \`publicMessage\` natural startup Slack (polished if CEO, casual if staff) and \`privateDmMessage\` unfiltered lowercase 2026 vernacular!
 
 Return valid JSON containing ALL 12 weeks (${weekNums[0]}..${weekNums[weekNums.length - 1]}) matching the exact schema.`;
 
@@ -1164,8 +1181,11 @@ Return JSON with summary, promotedIds (exact eXX IDs), firedIds (exact eXX IDs),
 }
 
 async function main() {
-  const targets = ONLY_SCENARIO
-    ? SCENARIO_SPECS.filter((s) => s.id === ONLY_SCENARIO)
+  const onlyList = ONLY_SCENARIO
+    ? ONLY_SCENARIO.split(',').map((s) => s.trim()).filter(Boolean)
+    : null;
+  const targets = onlyList
+    ? SCENARIO_SPECS.filter((s) => onlyList.includes(s.id))
     : SCENARIO_SPECS;
 
   const results = [];

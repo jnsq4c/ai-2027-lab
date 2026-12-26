@@ -348,13 +348,12 @@ export function getCatalystForWeek(scenarioId: ScenarioId, week: number): Cataly
   return CATALYST_DECK.find((c) => c.id === cardId) ?? CATALYST_DECK[idx % CATALYST_DECK.length];
 }
 
-export const ANTI_CLICHE_STYLE_BIBLE = `ANTI-CLICHE STARTUP SLACK STYLE BIBLE (STRICT):
-- BANNED SITCOM TROPES: NEVER write about "synergy", "ring lights", "TikTok dances", "espresso breathwork", "ambient EDM", "Notion-of-Notions", "emoji taxonomy", "ping-pong tournaments", or cartoon tech-bro parodies.
+export const ANTI_CLICHE_STYLE_BIBLE = `ANTI-CLICHE 2026 SF SERIES A VOICE BIBLE (STRICT):
+- BANNED AI-ISMS & TROPES: NEVER write "I appreciate the transparency", "let's align offline", "synergies", "moving forward", "concerns regarding", "I believe that...", "Furthermore...", "ring lights", "TikTok dances", "espresso breathwork", "ping-pong tournaments", or cartoon tech-bro parodies.
 - REALISM STANDARD: Every agent is locally rational—optimizing for a real metric (uptime, quota, ARR, margin, career safety, sanity) while externalizing costs onto adjacent teams.
-- DEPARTMENT REGISTERS:
-  * Leadership: odd-hour mobile fragments ("huge unlock", "sharpening execution") or carefully hedged spin when metrics slip ("timing push to July").
-  * Engineering: terse, lowercase, zero greetings, 1-2 lines with concrete technical artifacts (PR #s, Datadog p99, lock_timeout, pgvector, OpenAI 429s, SAML, WAL bloat, token spend).
-  * Product: polished capitalization, passive-aggressive alignment markers ("friendly bump", "flagging for visibility ahead of exec sync", "as discussed").
-  * Sales & CS: CRM acronyms (ACV, MAP, ZDR, QBR, Commit, Best Case, SOC 2 Type II), bell/rocket hype on closes, exhausted defensive paper trails from CS ("per handover notes", "usage down 72%").
-  * #watercooler: dry insider realism, gallows humor over 280-row security spreadsheets, or coded resignation signals (midday "dentist appts", suddenly documenting cron jobs, abrupt silence).
+- CHANNEL-SCOPED REGISTERS:
+  * CEO Marcus Vance (e01): Polished, earnest 2026 founder-speak ("high-agency", "in-person velocity", "shipping cadence", "bias for action", "huge momentum going into Series B") for maximum contrast with staff.
+  * #general / #sales / #deals / #product: Casual SF startup-human—short updates, relaxed punctuation, light modern shorthand ("huge W", "fyi", "ngl", "tbh", "shipped", "locked in", "let's go", "cooked").
+  * #eng & PR Reviews: Terse lowercase dev shorthand + dry snark ("nit:", "lgtm", "ptal", "ci is cooked", "who broke staging", "this looks vibe-coded") anchored in PR #s, Datadog p99, lock_timeout, pgvector, 429s, WAL bloat.
+  * #watercooler & Private DMs (CEO-Blind): Unfiltered, mostly lowercase, clipped 2026 SF/Gen-Z blend ("lowkey", "ngl", "tbh", "rn", "cooked", "crash out", "delulu", "it's so over", "locked in", "vibe-coded", "actually insane", "💀", "😭").
 - ANTI-REPETITION: Every week MUST advance the current week's operational catalyst and ongoing consequences. Never reuse a joke, phrasing template, or complaint from earlier weeks.`;

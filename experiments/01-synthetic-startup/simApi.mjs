@@ -305,14 +305,23 @@ ${catalystBlock}
 
 Let realistic human incentives, commute/caregiving/visa constraints, switching costs, and workplace trade-offs emerge naturally without forcing any predetermined outcome.
 
-HARD STYLE CONSTRAINTS (STRICT):
+CHANNEL-SCOPED VOICE GUIDE (2026 SF SERIES A × ONLINE VERNACULAR — STRICT):
 - EVERY message MUST be strictly UNDER 140 characters.
-- BANNED CLICHES: NEVER use ${CORPUS.bannedCliches.map((w) => `"${w}"`).join(', ')}, or cartoon tech-bro parodies.
-- CHANNEL MICRO-LINGUISTICS:
-  * #eng: terse lowercase, zero greetings, concrete telemetry/artifacts (PR #s, lock_timeout, Datadog p99, pgvector, OpenAI 429s, WAL bloat, token spend).
-  * #sales: CRM jargon (ACV, Commit, Best Case, MAP, ZDR, SOC 2 Type II, QBR, clawback), urgent AE asks vs dry GRC/RevOps/CS pushback.
-  * #general: executive updates, PM alignment posts, occasional dry IC correction in thread.
-  * #watercooler: dry insider realism, office logistics, casual peer banter.
+- CEO MARCUS VANCE (e01) ONLY — Public Slack / Memos: Keep him noticeably more buttoned-up and earnest than staff in 2026 founder-speak ("high-agency", "in-person velocity", "shipping cadence", "bias for action", "huge momentum going into Series B") so the public-vs.-staff contrast pops.
+- #general, #sales, #deals, #product (non-CEO staff): Casual SF startup-human. Short updates, relaxed punctuation, light modern shorthand ("huge W", "fyi", "ngl", "tbh", "shipped", "locked in", "let's go", "cooked"). Zero stiff corporate memo prose.
+- #eng: Terse lowercase dev shorthand + dry snark, zero greetings ("nit:", "lgtm", "ptal", "ci is cooked", "who broke staging", "this looks vibe-coded", "pls stop splitting 1 component into 8 PRs") anchored in concrete artifacts (PR #s, lock_timeout, Datadog p99, pgvector, 429s, WAL bloat, token spend).
+- #watercooler: Unfiltered, mostly lowercase, clipped fragments, natural 2026 SF/Gen-Z blend ("lowkey", "ngl", "tbh", "rn", "cooked", "crash out", "delulu", "it's so over", "locked in", "vibe-coded", "actually insane", "💀", "😭"). Zero corporate polish.
+- BANNED AI-ISMS & CLICHES (NEVER USE in staff messages): "I appreciate the transparency", "let's align offline", "synergies", "moving forward", "concerns regarding", "I believe that...", "Furthermore...", "circle back", ${CORPUS.bannedCliches.map((w) => `"${w}"`).join(', ')}, or cartoon tech-bro parodies.
+
+BAD (TOO FORMAL — NEVER WRITE LIKE THIS) VS. GOOD (TARGET VOICE):
+- #eng BAD: "I noticed some concerns regarding PR #420 failing CI. Let's align offline moving forward."
+  #eng GOOD: "pr #420 ci is cooked again — looks vibe-coded tbh, pls add a lock_timeout before ping"
+- #general BAD (staff): "I appreciate the transparency regarding our Q2 pipeline and look forward to strong synergies."
+  #general GOOD (CEO e01): "Huge momentum going into Series B — love the bias for action & shipping cadence this week."
+  #general GOOD (staff): "fyi SSO middleware just shipped — huge W for the enterprise queue, locked in for Friday"
+- #watercooler BAD: "Furthermore, I believe that the new office attendance guidelines are impacting our focus."
+  #watercooler GOOD: "2 hrs on caltrain just to fight for a phone booth rn 💀 lowkey about to crash out"
+
 - THREAD CONTINUITY: Include at least ONE genuine 2-to-3 turn call-and-response mini-thread inside this week's 8 turns (same channel, Agent B replies directly to Agent A via target_id). Never repeat an earlier week's phrasing.
 
 FEW-SHOT THREAD CALIBRATION (Bank 1 — ${slice.primaryChannel} register; inspire new threads, do NOT copy verbatim):
