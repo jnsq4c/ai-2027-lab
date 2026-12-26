@@ -1,5 +1,5 @@
 import rawSweep from '../../data/sweep_results.json';
-import { ScenarioId } from '../types';
+import { MarketRegime, ScenarioId } from '../types';
 
 export interface StatSummary {
   mean: number;
@@ -36,15 +36,31 @@ export interface ScenarioSweepSummary {
     bottomQQuitRatePct: StatSummary;
     brainDrainSpreadPct: StatSummary;
     overallQuitRatePct: StatSummary;
+    disengagedRatePct?: StatSummary;
     performativeSharePct: StatSummary;
     metricGamingSharePct: StatSummary;
     overtimeSharePct: StatSummary;
+    escalatePolicySharePct?: StatSummary;
     promotedPoliticsGap: StatSummary;
     ceoMisallocationRatePct: StatSummary;
     finalArrUsd: StatSummary;
     finalAvgMorale: StatSummary;
   };
   sampleDecisions: SweepCeoDecision[];
+}
+
+export interface RegimeArmStats {
+  n: number;
+  overallQuitRatePct: StatSummary;
+  topQQuitRatePct: StatSummary;
+  disengagedRatePct: StatSummary;
+  finalAvgMorale: StatSummary;
+}
+
+export interface RegimeComparison {
+  scenariosCompared: ScenarioId[];
+  hotMarket: RegimeArmStats;
+  hiringFreeze: RegimeArmStats;
 }
 
 export interface RealWorldComparison {
@@ -76,9 +92,11 @@ export interface SweepResultsPayload {
     cliCommand: string;
   };
   scenarios: Record<ScenarioId, ScenarioSweepSummary>;
+  regimeComparison?: RegimeComparison;
   realWorldComparisons: RealWorldComparison[];
   runs: Array<{
     scenarioId: ScenarioId;
+    marketRegime?: MarketRegime;
     seed: number;
     totalTurns: number;
     topQQuitRatePct: number;
@@ -86,12 +104,15 @@ export interface SweepResultsPayload {
     bottomQQuitRatePct: number;
     brainDrainSpreadPct: number;
     overallQuitRatePct: number;
+    disengagedRatePct?: number;
     performativeSharePct: number;
     metricGamingSharePct: number;
     overtimeSharePct: number;
+    escalatePolicySharePct?: number;
     promotedPoliticsGap: number;
     ceoMisallocationRatePct: number;
     quitsCount: number;
+    disengagedCount?: number;
     firedCount: number;
     promotedCount: number;
     finalArrUsd: number;

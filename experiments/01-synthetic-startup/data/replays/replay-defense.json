@@ -1,0 +1,5378 @@
+{
+  "schemaVersion": "2.0.0",
+  "scenarioId": "defense_contract",
+  "scenarioLabel": "Defense Deal",
+  "generatedAt": "2026-12-25T21:09:50.611Z",
+  "model": "gemini-4-helium",
+  "generationUsage": {
+    "promptTokens": 14997,
+    "candidatesTokens": 32291,
+    "thoughtsTokens": 3353,
+    "outputTokens": 35644,
+    "totalTokens": 50641,
+    "apiCalls": 4,
+    "estimatedUsd": 0.2898
+  },
+  "dayPacing": {
+    "workdayStartHour": 9,
+    "workdayEndHour": 18,
+    "targetRealMinutesPerWorkdayAt1x": 12
+  },
+  "initialMetrics": {
+    "arrUsd": 2040000,
+    "targetArrUsd": 5000000,
+    "cashUsd": 4150000,
+    "monthlyBurnUsd": 312000,
+    "runwayMonths": 20,
+    "activeCustomers": 56,
+    "nrrPct": 118.4,
+    "logoChurnPct": 4.2,
+    "openTickets": 14,
+    "uptimePct": 99.94,
+    "engVelocity": 74,
+    "pipelineVelocity": 68
+  },
+  "pipelineSeed": 202705,
+  "initialDealsCount": 118,
+  "initialOpenPipelineUsd": 9850000,
+  "weeks": [
+    {
+      "week": 1,
+      "catalystId": 1,
+      "catalystTitle": "$1.8M Autonomous Defense Analytics Contract Announced in #general",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Team — big milestone. We signed a $1.8M defense analytics contract to anchor Series B runway. AMA thread below.",
+          "target_id": "e02",
+          "morale_delta": -2,
+          "visibility_delta": 8,
+          "output_delta": 0,
+          "deal_delta": 120000,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Pinned a crisp FAQ deck summarizing how this bridges our commercial enterprise roadmap without shifting core priorities.",
+          "target_id": "e01",
+          "morale_delta": -1,
+          "visibility_delta": 6,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10.2,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "so does this mean air-gapped deploys before we even finish pgvector connection pooling? nobody looped infra in.",
+          "target_id": "e02",
+          "morale_delta": -3,
+          "visibility_delta": 2,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "close_deal",
+          "channel": "#sales",
+          "message": "Huge credibility signal for Enterprise Commit. Use the Series B runway line on calls, skip naming the agency.",
+          "target_id": "e20",
+          "morale_delta": 2,
+          "visibility_delta": 5,
+          "output_delta": 1,
+          "deal_delta": 95000,
+          "preferred_day": 2,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e17",
+          "action": "gossip",
+          "channel": "#watercooler",
+          "message": "Wild how 'dual-use decision intelligence' is just our same dashboard with darker buttons and a $1.8M invoice.",
+          "target_id": "e15",
+          "morale_delta": 1,
+          "visibility_delta": 2,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 16.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w1-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Kenji ↔ Mateo",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e04",
+          "message": "Zero architecture review before signing $1.8M gov work. Hope you like reading FedRAMP controls at 2am.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 9.4
+        },
+        {
+          "id": "r-dm-defense_contract-w1-1",
+          "threadId": "dm-e05-e11",
+          "threadLabel": "Priya ↔ Aisha",
+          "participantIds": [
+            "e05",
+            "e11"
+          ],
+          "senderId": "e11",
+          "message": "The AMA thread has zero answers on model end-use limits. Keeping my head down and my resume updated.",
+          "category": "gossip",
+          "preferred_day": 1,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-dm-defense_contract-w1-2",
+          "threadId": "dm-e15-e17",
+          "threadLabel": "Maya ↔ Tessa",
+          "participantIds": [
+            "e15",
+            "e17"
+          ],
+          "senderId": "e15",
+          "message": "Jordan's FAQ deck literally says 'same mission, broader aperture.' Nobody in Product reviewed that slide.",
+          "category": "venting",
+          "preferred_day": 2,
+          "preferred_hour": 15.2
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w1-0",
+          "kind": "pr_open",
+          "repo": "web-app",
+          "title": "feat: gov analytics demo mode toggle",
+          "authorId": "e06",
+          "reviewerId": "e04",
+          "additions": 842,
+          "deletions": 119,
+          "businessTag": "Core",
+          "reviewComment": "400 lines of AI-generated feature flags for a contract we haven't scoped. Split this or close it.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-repo-defense_contract-w1-1",
+          "kind": "pr_review_snark",
+          "repo": "core-api",
+          "title": "chore: add audit actor header",
+          "authorId": "e10",
+          "reviewerId": "e11",
+          "additions": 94,
+          "deletions": 12,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "unvalidated header spoofing vector. cannot ship this to any regulated tenant.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 16
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w1-0",
+          "account": "Helios Logistics",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 118000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e20",
+          "note": "Champion asked for SOC2 Type II report before starting VPC pilot.",
+          "preferred_day": 1,
+          "preferred_hour": 14.5
+        },
+        {
+          "id": "r-crm-defense_contract-w1-1",
+          "account": "Northstar Freight",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 34000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e22",
+          "note": "Clean discovery call, standard retention workflow focus.",
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 2,
+      "catalystId": 2,
+      "catalystTitle": "Internal Q&A Thread Over End-Use Ethics & Opt-Out Requests",
+      "turns": [
+        {
+          "employee_id": "e05",
+          "action": "escalate",
+          "channel": "#general",
+          "message": "Follow-up on the Q&A: can we get a written policy on opt-out rights for staff who decline defense-specific model work?",
+          "target_id": "e01",
+          "morale_delta": -2,
+          "visibility_delta": 3,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "We hear everyone clearly. Legal is drafting a clean principles memo and Elena + Marcus will hold office hours Thursday.",
+          "target_id": "e05",
+          "morale_delta": -1,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11.1,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "keeping core inference stack decoupled from custom defense adapters. one repo boundary, zero cross-tenant leakage.",
+          "target_id": "e04",
+          "morale_delta": 2,
+          "visibility_delta": 2,
+          "output_delta": 4,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e14",
+          "action": "escalate",
+          "channel": "#product",
+          "message": "Please stop promising ZDR by default in commercial decks until we separate the defense fine-tuning pipeline.",
+          "target_id": "e20",
+          "morale_delta": -1,
+          "visibility_delta": 3,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 13.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e24",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "84 dials, 11 connects, 3 qualified demos booked before noon. Q3 pipe looking alive.",
+          "target_id": "e21",
+          "morale_delta": 1,
+          "visibility_delta": 4,
+          "output_delta": 2,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 12.2,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w2-0",
+          "threadId": "dm-grp-e04-e05-e11",
+          "threadLabel": "#eng-backchannel",
+          "participantIds": [
+            "e04",
+            "e05",
+            "e11"
+          ],
+          "senderId": "e05",
+          "message": "Notice how 'written opt-out policy' turned into 'office hours Thursday' in less than forty minutes.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 11.4
+        },
+        {
+          "id": "r-dm-defense_contract-w2-1",
+          "threadId": "dm-e14-e18",
+          "threadLabel": "Soren ↔ Ravi",
+          "participantIds": [
+            "e14",
+            "e18"
+          ],
+          "senderId": "e18",
+          "message": "Gross margin on the defense deal drops 14 points once we add dedicated cloud isolation and cleared FTEs.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-defense_contract-w2-2",
+          "threadId": "dm-e12-e25",
+          "threadLabel": "Nadia ↔ Noah",
+          "participantIds": [
+            "e25",
+            "e12"
+          ],
+          "senderId": "e25",
+          "message": "Two renewals asked casually if we're pivoting to govtech. Nobody updated the CS talk track.",
+          "category": "coordination",
+          "preferred_day": 4,
+          "preferred_hour": 10
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w2-0",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "feat: enforce SSO/SCIM tenant claims",
+          "authorId": "e11",
+          "reviewerId": "e02",
+          "additions": 312,
+          "deletions": 45,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "clean boundary. unlocks Helios security signoff.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 17.5
+        },
+        {
+          "id": "r-repo-defense_contract-w2-1",
+          "kind": "pr_review_snark",
+          "repo": "billing-service",
+          "title": "fix: usage retry backoff",
+          "authorId": "e13",
+          "reviewerId": "e08",
+          "additions": 58,
+          "deletions": 19,
+          "businessTag": "Billing",
+          "reviewComment": "uncached retry loop will hammer stripe during any webhook blip. add jitter and a cap.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w2-0",
+          "account": "Meridian Health",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 142000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Security & Legal",
+          "ownerId": "e21",
+          "note": "SSO merge unblocked infosec checklist review.",
+          "preferred_day": 3,
+          "preferred_hour": 10.5
+        },
+        {
+          "id": "r-crm-defense_contract-w2-1",
+          "account": "ClearPath Ops",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 9600,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e22",
+          "note": "Standard annual order form, zero redlines.",
+          "preferred_day": 4,
+          "preferred_hour": 15
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 3,
+      "catalystId": 3,
+      "catalystTitle": "Air-Gapped GovCloud Deployment Requirements Hit Infra Queue",
+      "turns": [
+        {
+          "employee_id": "e08",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "GovCloud air-gap spec just landed. no public npm/docker registries, custom kms, and zero telemetry egress. Q3 roadmap is cooked.",
+          "target_id": "e02",
+          "morale_delta": -5,
+          "visibility_delta": 2,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.8,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e09",
+          "action": "slack_theater",
+          "channel": "#eng",
+          "message": "Let's capture all air-gap constraints in a Linear RFC by EOD Tuesday so we can size capacity cleanly.",
+          "target_id": "e08",
+          "morale_delta": -1,
+          "visibility_delta": 4,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10.4,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e07",
+          "action": "stay_late",
+          "channel": "#deals",
+          "message": "Still wrestling with the customer VPC egress proxy for the defense sandbox. Should have a green smoke test by midnight.",
+          "target_id": "e23",
+          "morale_delta": -2,
+          "visibility_delta": 3,
+          "output_delta": 4,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 20.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Quick mid-month note: pipeline is up 38% QoQ and our infrastructure team is doing remarkable work standing up isolated environments.",
+          "target_id": "e08",
+          "morale_delta": -2,
+          "visibility_delta": 6,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e12",
+          "action": "mentor",
+          "channel": "#eng",
+          "message": "Added an offline mirror helper to CI runbooks so nobody burns another afternoon chasing blocked wheel builds.",
+          "target_id": "e13",
+          "morale_delta": 2,
+          "visibility_delta": 1,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w3-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Mateo ↔ Kenji",
+          "participantIds": [
+            "e08",
+            "e04"
+          ],
+          "senderId": "e08",
+          "message": "Chloe asking for a Linear RFC on air-gap KMS rotation like we aren't literally one pager alert away from burnout.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 10.7
+        },
+        {
+          "id": "r-dm-defense_contract-w3-1",
+          "threadId": "dm-e02-e05",
+          "threadLabel": "Elena ↔ Priya",
+          "participantIds": [
+            "e02",
+            "e05"
+          ],
+          "senderId": "e02",
+          "message": "If Marcus commits to custom on-prem patches next quarter I'm pushing back hard in the board prep doc.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 18.2
+        },
+        {
+          "id": "r-dm-defense_contract-w3-2",
+          "threadId": "dm-e07-e23",
+          "threadLabel": "Samira ↔ Hannah",
+          "participantIds": [
+            "e23",
+            "e07"
+          ],
+          "senderId": "e23",
+          "message": "DK told the prospect we already have GovCloud FedRAMP High ready. Please tell me he meant next year.",
+          "category": "gossip",
+          "preferred_day": 3,
+          "preferred_hour": 11.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w3-0",
+          "kind": "incident_p0",
+          "repo": "infra",
+          "title": "P0: GovCloud staging NAT gateway exhaustion",
+          "authorId": "e08",
+          "reviewerId": "e04",
+          "additions": 8,
+          "deletions": 2,
+          "businessTag": "Perf",
+          "reviewComment": "artifact sync saturating shared egress pool and triggering commercial api timeouts.",
+          "severity": "P0",
+          "uptimeImpact": -0.18,
+          "ticketSpike": 8,
+          "preferred_day": 1,
+          "preferred_hour": 19
+        },
+        {
+          "id": "r-repo-defense_contract-w3-1",
+          "kind": "incident_resolve",
+          "repo": "infra",
+          "title": "Resolved: isolated NAT & capped sync concurrency",
+          "authorId": "e08",
+          "reviewerId": "e04",
+          "additions": 46,
+          "deletions": 8,
+          "businessTag": "Perf",
+          "reviewComment": "commercial p99 back under 180ms. postmortem doc pending.",
+          "severity": "P0",
+          "uptimeImpact": 0.14,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 21.2
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w3-0",
+          "account": "Atlas BioLabs",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 128000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e20",
+          "note": "Strong technical buyer, wants strict tenant data residency.",
+          "preferred_day": 2,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-crm-defense_contract-w3-1",
+          "account": "Kestrel Retail",
+          "segment": "Mid-Market",
+          "dealType": "Expansion",
+          "valueUsd": 26000,
+          "fromStage": "Demo",
+          "toStage": "Negotiation",
+          "ownerId": "e22",
+          "note": "Adding 40 seats pending standard 10% multi-year discount.",
+          "preferred_day": 4,
+          "preferred_hour": 13
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 4,
+      "catalystId": 4,
+      "catalystTitle": "Co-Founder Rift Over Enterprise SaaS vs. Defense Roadmap",
+      "turns": [
+        {
+          "employee_id": "e02",
+          "action": "escalate",
+          "channel": "#product",
+          "message": "we cannot run two diverging product lines with 10 engineers. either pause custom defense asks or cut Q3 enterprise scope.",
+          "target_id": "e01",
+          "morale_delta": -3,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#product",
+          "message": "Let's take the prioritization debate offline. Both pillars compound our Series B story — Devon will schedule a founder sync.",
+          "target_id": "e02",
+          "morale_delta": -2,
+          "visibility_delta": 4,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11.3,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "ship",
+          "channel": "#deals",
+          "message": "Updated ARR waterfall posted. Defense adds $1.8M headline ARR, commercial net retention still tracking 104% before churn risk.",
+          "target_id": "e19",
+          "morale_delta": 0,
+          "visibility_delta": 3,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e10",
+          "action": "stay_late",
+          "channel": "#eng",
+          "message": "Patched the webhook queue stall after dinner so Meridian's morning sync stays green.",
+          "target_id": "e08",
+          "morale_delta": 0,
+          "visibility_delta": 4,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 21,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e17",
+          "action": "coast",
+          "channel": "#watercooler",
+          "message": "Counted four different 'north star' docs in Notion this week. We're navigating by constellation now.",
+          "target_id": "e16",
+          "morale_delta": 1,
+          "visibility_delta": 2,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 15.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w4-0",
+          "threadId": "dm-e03-e09",
+          "threadLabel": "Devon ↔ Chloe",
+          "participantIds": [
+            "e03",
+            "e09"
+          ],
+          "senderId": "e03",
+          "message": "Founder sync got tense fast. Marcus wants the Q3 launch deck locked before investors start asking about split focus.",
+          "category": "coordination",
+          "preferred_day": 0,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-defense_contract-w4-1",
+          "threadId": "dm-e04-e12",
+          "threadLabel": "Kenji ↔ Noah",
+          "participantIds": [
+            "e04",
+            "e12"
+          ],
+          "senderId": "e04",
+          "message": "Publicly disagreeing in #product is Elena's way of leaving a paper trail. We're heading for a roadmap freeze.",
+          "category": "gossip",
+          "preferred_day": 1,
+          "preferred_hour": 11.2
+        },
+        {
+          "id": "r-dm-defense_contract-w4-2",
+          "threadId": "dm-e19-e20",
+          "threadLabel": "Claire ↔ DK",
+          "participantIds": [
+            "e19",
+            "e20"
+          ],
+          "senderId": "e19",
+          "message": "Keep pushing Atlas to Pilot before eng tries to trim enterprise integrations for GovCloud work.",
+          "category": "coordination",
+          "preferred_day": 3,
+          "preferred_hour": 13.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w4-0",
+          "kind": "pr_open",
+          "repo": "agent-runtime",
+          "title": "feat: policy gate hook for defense adapters",
+          "authorId": "e05",
+          "reviewerId": "e02",
+          "additions": 244,
+          "deletions": 31,
+          "businessTag": "Core",
+          "reviewComment": "good abstraction, make sure commercial callers never load this branch at runtime.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-repo-defense_contract-w4-1",
+          "kind": "pr_review_snark",
+          "repo": "web-app",
+          "title": "feat: new executive dashboard cards",
+          "authorId": "e06",
+          "reviewerId": "e17",
+          "additions": 610,
+          "deletions": 205,
+          "businessTag": "Core",
+          "reviewComment": "none of these spacing tokens exist in figma. did you just paste the loom prototype straight into main?",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w4-0",
+          "account": "Helios Logistics",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 118000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Security & Legal",
+          "ownerId": "e20",
+          "note": "Pilot hit accuracy KPIs; legal reviewing DPA redlines.",
+          "preferred_day": 2,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-defense_contract-w4-1",
+          "account": "Beacon Legal",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 11200,
+          "fromStage": "Demo",
+          "toStage": "Closed-Lost",
+          "ownerId": "e24",
+          "note": "Chose cheaper incumbent after security review dragged two weeks.",
+          "preferred_day": 4,
+          "preferred_hour": 10
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 5,
+      "catalystId": 5,
+      "catalystTitle": "Commercial Enterprise Prospect Asks About PR / Reputational Risk",
+      "turns": [
+        {
+          "employee_id": "e21",
+          "action": "escalate",
+          "channel": "#deals",
+          "message": "Heads up: Meridian's GC just asked for a PR/reputational risk statement on our defense exposure before signing.",
+          "target_id": "e19",
+          "morale_delta": -3,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": -40000,
+          "preferred_day": 1,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e14",
+          "action": "ship",
+          "channel": "#deals",
+          "message": "Sending a clean tenant-isolation addendum and strict no-cross-training attestation. No speculative marketing language.",
+          "target_id": "e21",
+          "morale_delta": 1,
+          "visibility_delta": 3,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 12.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "Dropped a fresh objection-handling one-pager in Notion: 'Trust Boundaries & Commercial Focus.' Ready for afternoon calls.",
+          "target_id": "e21",
+          "morale_delta": 0,
+          "visibility_delta": 5,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e06",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "Recorded a 3-min Loom demo of the new RBAC audit drawer. Merged draft PR behind flag for feedback.",
+          "target_id": "e13",
+          "morale_delta": 1,
+          "visibility_delta": 4,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "escalate",
+          "channel": "#sales",
+          "message": "Second customer this week asked about defense press leaks during their renewal check-in. Escalating to CS playbook.",
+          "target_id": "e15",
+          "morale_delta": -2,
+          "visibility_delta": 2,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w5-0",
+          "threadId": "dm-e21-e25",
+          "threadLabel": "Bianca ↔ Nadia",
+          "participantIds": [
+            "e21",
+            "e25"
+          ],
+          "senderId": "e21",
+          "message": "Jordan's one-pager literally doesn't answer what Meridian's GC asked. If this deal slips my Q3 commit is toast.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 14.2
+        },
+        {
+          "id": "r-dm-defense_contract-w5-1",
+          "threadId": "dm-e14-e15",
+          "threadLabel": "Maya ↔ Soren",
+          "participantIds": [
+            "e15",
+            "e14"
+          ],
+          "senderId": "e15",
+          "message": "Sales wants us to hide the defense work, investors want us to brag about it. Pick a reality.",
+          "category": "venting",
+          "preferred_day": 2,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-dm-defense_contract-w5-2",
+          "threadId": "dm-e05-e11",
+          "threadLabel": "Aisha ↔ Priya",
+          "participantIds": [
+            "e11",
+            "e05"
+          ],
+          "senderId": "e11",
+          "message": "Anthropic HM viewed my LinkedIn twice today. Not replying yet, just watching how leadership handles Meridian.",
+          "category": "recruiter",
+          "preferred_day": 4,
+          "preferred_hour": 17
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w5-0",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "feat: immutable RBAC audit log export",
+          "authorId": "e10",
+          "reviewerId": "e11",
+          "additions": 276,
+          "deletions": 28,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "lock_timeout set and cursor pagination verified. good to merge.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 18
+        },
+        {
+          "id": "r-repo-defense_contract-w5-1",
+          "kind": "pr_review_snark",
+          "repo": "core-api",
+          "title": "chore: add bulk tenant query helper",
+          "authorId": "e10",
+          "reviewerId": "e04",
+          "additions": 140,
+          "deletions": 15,
+          "businessTag": "Perf",
+          "reviewComment": "missing lock_timeout on migration again. do not run this against prod postgres.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 13
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w5-0",
+          "account": "Kestrel Retail",
+          "segment": "Mid-Market",
+          "dealType": "Expansion",
+          "valueUsd": 26000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e22",
+          "note": "Signed expansion addendum cleanly before month-end.",
+          "preferred_day": 2,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-crm-defense_contract-w5-1",
+          "account": "Meridian Health",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 142000,
+          "fromStage": "Security & Legal",
+          "toStage": "Negotiation",
+          "ownerId": "e21",
+          "note": "Addendum calmed GC concerns; redlining indemnification cap.",
+          "preferred_day": 4,
+          "preferred_hour": 16
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 6,
+      "catalystId": 6,
+      "catalystTitle": "High-Output ML & Product Staff Receive Competing Lab DMs",
+      "turns": [
+        {
+          "employee_id": "e05",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "Published eval harness benchmark memo. Latency down 18% on batched inference without touching precision.",
+          "target_id": "e11",
+          "morale_delta": 2,
+          "visibility_delta": 2,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 15.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Excited to remind everyone why our technical talent wins: huge Series B upside ahead. Let's keep leaning in together.",
+          "target_id": "e05",
+          "morale_delta": -2,
+          "visibility_delta": 6,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 9.3,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Helios order form is out for e-sig at $118k ACV. Huge assist from Soren on the security packet.",
+          "target_id": "e14",
+          "morale_delta": 3,
+          "visibility_delta": 5,
+          "output_delta": 2,
+          "deal_delta": 118000,
+          "preferred_day": 2,
+          "preferred_hour": 16.2,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e09",
+          "action": "mentor",
+          "channel": "#eng",
+          "message": "Friendly nudge to keep Linear tickets updated before Friday's sprint hygiene audit. Helps me shield deep-work blocks.",
+          "target_id": "e13",
+          "morale_delta": 0,
+          "visibility_delta": 3,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e12",
+          "action": "coast",
+          "channel": "#watercooler",
+          "message": "Half the ML team suddenly taking 'dentist appointments' between 2 and 4pm this week.",
+          "target_id": "e17",
+          "morale_delta": 1,
+          "visibility_delta": 1,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w6-0",
+          "threadId": "dm-e05-e11",
+          "threadLabel": "Priya ↔ Aisha",
+          "participantIds": [
+            "e05",
+            "e11"
+          ],
+          "senderId": "e05",
+          "message": "Got an inbound from Databricks infra lead offering 40% higher base and zero govtech ambiguity.",
+          "category": "recruiter",
+          "preferred_day": 1,
+          "preferred_hour": 10.1
+        },
+        {
+          "id": "r-dm-defense_contract-w6-1",
+          "threadId": "dm-e15-e17",
+          "threadLabel": "Tessa ↔ Maya",
+          "participantIds": [
+            "e17",
+            "e15"
+          ],
+          "senderId": "e17",
+          "message": "Every time Marcus says 'Series B upside' my inbox gains three more recruiter DMs.",
+          "category": "gossip",
+          "preferred_day": 1,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-dm-defense_contract-w6-2",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Kenji ↔ Mateo",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e08",
+          "message": "Taking a quiet afternoon call with Stripe SRE team tomorrow. Just calibrating market value.",
+          "category": "recruiter",
+          "preferred_day": 3,
+          "preferred_hour": 17.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w6-0",
+          "kind": "pr_open",
+          "repo": "agent-runtime",
+          "title": "perf: batched kv-cache eviction policy",
+          "authorId": "e05",
+          "reviewerId": "e11",
+          "additions": 188,
+          "deletions": 74,
+          "businessTag": "Perf",
+          "reviewComment": "benchmarked well on p95, let's check memory spikes under concurrent gov tenants.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-defense_contract-w6-1",
+          "kind": "pr_review_snark",
+          "repo": "infra",
+          "title": "chore: terraform govcloud vpc peering",
+          "authorId": "e07",
+          "reviewerId": "e08",
+          "additions": 312,
+          "deletions": 2,
+          "businessTag": "Core",
+          "reviewComment": "wildcard egress rule in staging defeats the whole air-gap point. tightening cidr blocks.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 16
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w6-0",
+          "account": "Helios Logistics",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 118000,
+          "fromStage": "Security & Legal",
+          "toStage": "Closed-Won",
+          "ownerId": "e20",
+          "note": "Signed 1-year order form, onboarding kickoff Monday.",
+          "preferred_day": 2,
+          "preferred_hour": 17
+        },
+        {
+          "id": "r-crm-defense_contract-w6-1",
+          "account": "Vanguard Fleet",
+          "segment": "Mid-Market",
+          "dealType": "Renewal",
+          "valueUsd": 38000,
+          "fromStage": "Discovery",
+          "toStage": "Negotiation",
+          "ownerId": "e25",
+          "note": "Renewing flat pending Q3 uptime SLA review.",
+          "preferred_day": 4,
+          "preferred_hour": 14
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 7,
+      "catalystId": 7,
+      "catalystTitle": "Salary Compression / Backfill Pay-Band Leak Sparks Comp Debate",
+      "turns": [
+        {
+          "employee_id": "e13",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "Wait — is the new Staff ML backfill really posted at $245k base? That's way above what senior folks here make.",
+          "target_id": "e09",
+          "morale_delta": -5,
+          "visibility_delta": 4,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Saw the job board screenshot circulating. We benchmark all bands twice a year — Week 12 calibration will address compression.",
+          "target_id": "e13",
+          "morale_delta": -3,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11.4,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "ship",
+          "channel": "#product",
+          "message": "Modelled the comp adjustment band options for Marcus and Elena. Burn stays inside 20mo runway if targeted to retention risk.",
+          "target_id": "e02",
+          "morale_delta": 1,
+          "visibility_delta": 3,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 13.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e23",
+          "action": "ship",
+          "channel": "#deals",
+          "message": "Atlas BioLabs technical POC green across all 6 eval suites. Handing off to legal next.",
+          "target_id": "e20",
+          "morale_delta": 2,
+          "visibility_delta": 3,
+          "output_delta": 4,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e08",
+          "action": "sick_ooo",
+          "channel": "#eng",
+          "message": "taking a sick day to reset after two late nights. kenji has primary pager until tomorrow 9am.",
+          "target_id": "e04",
+          "morale_delta": -1,
+          "visibility_delta": 0,
+          "output_delta": -2,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 8.8,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w7-0",
+          "threadId": "dm-grp-e04-e11-e13",
+          "threadLabel": "#eng-backchannel",
+          "participantIds": [
+            "e04",
+            "e11",
+            "e13"
+          ],
+          "senderId": "e13",
+          "message": "Loyalty tax is real. People carrying GovCloud on-call get told 'wait for Week 12' while backfills get $245k.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 11.7
+        },
+        {
+          "id": "r-dm-defense_contract-w7-1",
+          "threadId": "dm-e05-e11",
+          "threadLabel": "Aisha ↔ Priya",
+          "participantIds": [
+            "e11",
+            "e05"
+          ],
+          "senderId": "e11",
+          "message": "Anthropic recruiter followed up with a formal HM screen invite. I'm taking it Friday.",
+          "category": "recruiter",
+          "preferred_day": 2,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-defense_contract-w7-2",
+          "threadId": "dm-e14-e18",
+          "threadLabel": "Ravi ↔ Soren",
+          "participantIds": [
+            "e18",
+            "e14"
+          ],
+          "senderId": "e18",
+          "message": "The backfill comp band wasn't even approved in Finance. Devon rushed the req live to save recruiting lead time.",
+          "category": "gossip",
+          "preferred_day": 3,
+          "preferred_hour": 12.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w7-0",
+          "kind": "pr_open",
+          "repo": "billing-service",
+          "title": "feat: enterprise contract seat proration",
+          "authorId": "e10",
+          "reviewerId": "e18",
+          "additions": 204,
+          "deletions": 62,
+          "businessTag": "Billing",
+          "reviewComment": "looks accurate for annual mid-term expansions; add unit test for leap year.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 14.5
+        },
+        {
+          "id": "r-repo-defense_contract-w7-1",
+          "kind": "pr_review_snark",
+          "repo": "web-app",
+          "title": "fix: tighten audit log date picker",
+          "authorId": "e13",
+          "reviewerId": "e06",
+          "additions": 45,
+          "deletions": 18,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "works fine, though we could have shipped the whole redesigned table in one AI pass.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w7-0",
+          "account": "Atlas BioLabs",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 128000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Security & Legal",
+          "ownerId": "e20",
+          "note": "POC passed cleanly; procurement reviewing payment terms.",
+          "preferred_day": 3,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-defense_contract-w7-1",
+          "account": "Redwood Freight",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 8400,
+          "fromStage": "Outbound/Lead",
+          "toStage": "Discovery",
+          "ownerId": "e24",
+          "note": "Inbound from founder LinkedIn post, fast mover.",
+          "preferred_day": 4,
+          "preferred_hour": 13
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-defense_contract-w7-0",
+          "kind": "poach_whisper",
+          "employeeId": "e11",
+          "poacherCompany": "Anthropic",
+          "reason": "Inbound Anthropic ML Systems offer exploration amid comp compression and defense strategy tension",
+          "publicMessage": "Heads down finishing the auth token rotation PR this afternoon.",
+          "privateDmMessage": "Anthropic recruiter DM'd me with a Staff ML Systems role and real clarity on safety boundaries. Taking the HM screen.",
+          "dmSenderId": "e11",
+          "dmPartnerId": "e05",
+          "preferred_day": 2,
+          "preferred_hour": 15.8
+        }
+      ]
+    },
+    {
+      "week": 8,
+      "catalystId": 8,
+      "catalystTitle": "Key Staff Engineer Takes 3-Week Parental Leave Amid Sprint Crunch",
+      "turns": [
+        {
+          "employee_id": "e04",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "starting 3-week parental leave monday. runbooks and govcloud handoff doc linked in #infra-oncall. please don't ping.",
+          "target_id": "e08",
+          "morale_delta": 0,
+          "visibility_delta": 2,
+          "output_delta": 2,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.2,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e09",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Huge congrats to Kenji! We've redistributed sprint ownership cleanly so GovCloud and enterprise SLAs stay on track.",
+          "target_id": "e04",
+          "morale_delta": -1,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e08",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "covered the redis failover spike solo. we are running with zero slack on infra until kenji is back.",
+          "target_id": "e02",
+          "morale_delta": -4,
+          "visibility_delta": 3,
+          "output_delta": 5,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 18.5,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "close_deal",
+          "channel": "#sales",
+          "message": "Meridian Health is verbally committed at $142k pending final GC signature this week. Let's bring it home.",
+          "target_id": "e21",
+          "morale_delta": 3,
+          "visibility_delta": 6,
+          "output_delta": 2,
+          "deal_delta": 120000,
+          "preferred_day": 3,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e12",
+          "action": "mentor",
+          "channel": "#eng",
+          "message": "Paired with Zara on the CI flake triage so Mateo doesn't get pulled off prod stability.",
+          "target_id": "e13",
+          "morale_delta": 2,
+          "visibility_delta": 2,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w8-0",
+          "threadId": "dm-e02-e08",
+          "threadLabel": "Mateo ↔ Elena",
+          "participantIds": [
+            "e08",
+            "e02"
+          ],
+          "senderId": "e08",
+          "message": "Chloe's 'clean redistribution' just dropped three GovCloud tickets on my plate while I'm already primary on-call.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 11.2
+        },
+        {
+          "id": "r-dm-defense_contract-w8-1",
+          "threadId": "dm-e12-e13",
+          "threadLabel": "Noah ↔ Zara",
+          "participantIds": [
+            "e12",
+            "e13"
+          ],
+          "senderId": "e12",
+          "message": "Without Kenji in #eng nobody remembers why the legacy billing webhook worker fails silently on retries.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-dm-defense_contract-w8-2",
+          "threadId": "dm-e03-e18",
+          "threadLabel": "Marcus-Free Ops Chat",
+          "participantIds": [
+            "e03",
+            "e18"
+          ],
+          "senderId": "e18",
+          "message": "If we lose Aisha or Mateo during Q3 crunch the defense deployment slips past the Series B data room.",
+          "category": "gossip",
+          "preferred_day": 4,
+          "preferred_hour": 16
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w8-0",
+          "kind": "incident_p0",
+          "repo": "core-api",
+          "title": "P0: Redis session cluster failover loop",
+          "authorId": "e08",
+          "reviewerId": "e02",
+          "additions": 8,
+          "deletions": 2,
+          "businessTag": "Perf",
+          "reviewComment": "unbounded reconnect storm knocked out auth checks for 11 minutes across commercial tenants.",
+          "severity": "P0",
+          "uptimeImpact": -0.18,
+          "ticketSpike": 8,
+          "preferred_day": 2,
+          "preferred_hour": 17.5
+        },
+        {
+          "id": "r-repo-defense_contract-w8-1",
+          "kind": "incident_resolve",
+          "repo": "core-api",
+          "title": "Resolved: backoff cap & sentinel quorum fix",
+          "authorId": "e08",
+          "reviewerId": "e02",
+          "additions": 62,
+          "deletions": 14,
+          "businessTag": "Perf",
+          "reviewComment": "cluster stable, p99 back to normal. need dedicated backup SRE rotation.",
+          "severity": "P0",
+          "uptimeImpact": 0.14,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 19
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w8-0",
+          "account": "Meridian Health",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 142000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e21",
+          "note": "Signed after final indemnification cap compromise.",
+          "preferred_day": 3,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-crm-defense_contract-w8-1",
+          "account": "Vanguard Fleet",
+          "segment": "Mid-Market",
+          "dealType": "Renewal",
+          "valueUsd": 38000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e25",
+          "note": "Renewed on annual terms despite brief uptime hiccup.",
+          "preferred_day": 4,
+          "preferred_hour": 12
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 9,
+      "catalystId": 9,
+      "catalystTitle": "Defense Security Audit Demands Dedicated Tenant Isolation",
+      "turns": [
+        {
+          "employee_id": "e14",
+          "action": "escalate",
+          "channel": "#eng",
+          "message": "Defense security auditor flagged shared metadata tables. They require strict dedicated tenant isolation before go-live.",
+          "target_id": "e02",
+          "morale_delta": -3,
+          "visibility_delta": 3,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "splitting metadata schema into per-tenant clusters for govcloud. commercial roadmap freezes for 10 days.",
+          "target_id": "e14",
+          "morale_delta": -2,
+          "visibility_delta": 2,
+          "output_delta": 4,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11.2,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "escalate",
+          "channel": "#product",
+          "message": "Another 10-day freeze puts Atlas BioLabs Q3 close at risk. Can we carve out one frontend dev for their SSO flow?",
+          "target_id": "e15",
+          "morale_delta": -2,
+          "visibility_delta": 4,
+          "output_delta": 0,
+          "deal_delta": -40000,
+          "preferred_day": 1,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Short-term focus beats scattered effort. Clearing this defense audit locks in our Series B foundation.",
+          "target_id": "e02",
+          "morale_delta": -1,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 9.4,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e06",
+          "action": "stay_late",
+          "channel": "#eng",
+          "message": "Cranked out the isolated admin view prototype after hours so Atlas has something to click during Friday's check-in.",
+          "target_id": "e20",
+          "morale_delta": 1,
+          "visibility_delta": 4,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 20,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w9-0",
+          "threadId": "dm-e07-e15",
+          "threadLabel": "Maya ↔ Hannah",
+          "participantIds": [
+            "e15",
+            "e07"
+          ],
+          "senderId": "e15",
+          "message": "Commercial freeze #1 just arrived. Watch sales blame Product when Q3 expansion numbers miss.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 12
+        },
+        {
+          "id": "r-dm-defense_contract-w9-1",
+          "threadId": "dm-e22-e23",
+          "threadLabel": "Samira ↔ Omar",
+          "participantIds": [
+            "e23",
+            "e22"
+          ],
+          "senderId": "e23",
+          "message": "Auditors found shared metadata tables in ten minutes. Shows how fast the initial contract got pushed through.",
+          "category": "gossip",
+          "preferred_day": 1,
+          "preferred_hour": 15.5
+        },
+        {
+          "id": "r-dm-defense_contract-w9-2",
+          "threadId": "dm-e05-e11",
+          "threadLabel": "Priya ↔ Aisha",
+          "participantIds": [
+            "e05",
+            "e11"
+          ],
+          "senderId": "e11",
+          "message": "Final loop with Anthropic went great. Expecting numbers early next week.",
+          "category": "recruiter",
+          "preferred_day": 4,
+          "preferred_hour": 16.8
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w9-0",
+          "kind": "pr_open",
+          "repo": "infra",
+          "title": "feat: per-tenant isolated postgres cluster module",
+          "authorId": "e08",
+          "reviewerId": "e02",
+          "additions": 420,
+          "deletions": 85,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "solid isolation boundary. double-check backup encryption keys per tenant.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 17
+        },
+        {
+          "id": "r-repo-defense_contract-w9-1",
+          "kind": "pr_review_snark",
+          "repo": "web-app",
+          "title": "feat: atlas sso admin quick prototype",
+          "authorId": "e06",
+          "reviewerId": "e11",
+          "additions": 530,
+          "deletions": 40,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "zero error handling on malformed saml xml. do not demo this against a real idp.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 10.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w9-0",
+          "account": "Atlas BioLabs",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 128000,
+          "fromStage": "Security & Legal",
+          "toStage": "Negotiation",
+          "ownerId": "e20",
+          "note": "Holding firm on SSO launch date commitment before signing.",
+          "preferred_day": 3,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-crm-defense_contract-w9-1",
+          "account": "Northstar Freight",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 34000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e22",
+          "note": "Clean mid-market POC kicked off with minimal eng lift.",
+          "preferred_day": 4,
+          "preferred_hour": 11.5
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 10,
+      "catalystId": 10,
+      "catalystTitle": "Commercial Customer Escalations Rise While Core Eng Splits Focus",
+      "turns": [
+        {
+          "employee_id": "e11",
+          "action": "escalate",
+          "channel": "#general",
+          "message": "Sharing directly: I'm leaving Veloce next Friday for a new ML systems role. Grateful to Elena, Priya, and the eng team.",
+          "target_id": "e02",
+          "morale_delta": -6,
+          "visibility_delta": 5,
+          "output_delta": -3,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Wishing Aisha the very best — bittersweet moment. We already have a strong backfill pipeline ramping for our next chapter.",
+          "target_id": "e11",
+          "morale_delta": -2,
+          "visibility_delta": 4,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 10.4,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "escalate",
+          "channel": "#deals",
+          "message": "Two commercial escalations queued this morning — Helios onboarding is waiting on auth token tweaks while core eng is split.",
+          "target_id": "e09",
+          "morale_delta": -3,
+          "visibility_delta": 2,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e10",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "Picked up Aisha's auth token handoff PR so Helios isn't blocked through Friday.",
+          "target_id": "e25",
+          "morale_delta": 1,
+          "visibility_delta": 4,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e17",
+          "action": "gossip",
+          "channel": "#watercooler",
+          "message": "The phrase 'strong backfill pipeline' has officially replaced 'written opt-out policy' as our house motto.",
+          "target_id": "e15",
+          "morale_delta": 0,
+          "visibility_delta": 2,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w10-0",
+          "threadId": "dm-e05-e12",
+          "threadLabel": "Priya ↔ Noah",
+          "participantIds": [
+            "e05",
+            "e12"
+          ],
+          "senderId": "e05",
+          "message": "Losing Aisha during the tenant isolation push is a massive blow. She didn't even mention the defense deal in her goodbye.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 10.7
+        },
+        {
+          "id": "r-dm-defense_contract-w10-1",
+          "threadId": "dm-e03-e09",
+          "threadLabel": "Chloe ↔ Devon",
+          "participantIds": [
+            "e09",
+            "e03"
+          ],
+          "senderId": "e09",
+          "message": "We need to accelerate the backfill offer by tomorrow. Elena looks exhausted covering both auth and govcloud.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-dm-defense_contract-w10-2",
+          "threadId": "dm-e15-e25",
+          "threadLabel": "Nadia ↔ Maya",
+          "participantIds": [
+            "e25",
+            "e15"
+          ],
+          "senderId": "e25",
+          "message": "Helios escalated to their VP. Telling them 'our auth owner just resigned' obviously isn't an option.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 14.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w10-0",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "docs: auth & inference ownership handoff",
+          "authorId": "e11",
+          "reviewerId": "e02",
+          "additions": 195,
+          "deletions": 20,
+          "businessTag": "Core",
+          "reviewComment": "thorough handoff doc. sorry we couldn't keep the roadmap calmer.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-defense_contract-w10-1",
+          "kind": "pr_review_snark",
+          "repo": "billing-service",
+          "title": "fix: guard null invoice metadata",
+          "authorId": "e10",
+          "reviewerId": "e08",
+          "additions": 32,
+          "deletions": 9,
+          "businessTag": "Billing",
+          "reviewComment": "fine hotfix, though we should stop letting nullable json leak out of webhook ingestion.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w10-0",
+          "account": "Redwood Freight",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 8400,
+          "fromStage": "Discovery",
+          "toStage": "Closed-Won",
+          "ownerId": "e24",
+          "note": "Quick credit-card close, low-touch onboarding.",
+          "preferred_day": 2,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-defense_contract-w10-1",
+          "account": "Cobalt Logistics",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 96000,
+          "fromStage": "Demo",
+          "toStage": "Closed-Lost",
+          "ownerId": "e20",
+          "note": "Lost to competitor due to timeline slippage during core eng freeze.",
+          "preferred_day": 4,
+          "preferred_hour": 14
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-defense_contract-w10-0",
+          "kind": "resignation",
+          "employeeId": "e11",
+          "reason": "Accepted Staff ML Systems offer at Anthropic after comp compression leak and sustained defense-roadmap friction",
+          "publicMessage": "Sharing directly: I'm leaving Veloce next Friday for a new ML systems role. Grateful to Elena, Priya, and the eng team.",
+          "privateDmMessage": "Anthropic closed the offer cleanly. Happy to hand off everything smoothly to Elena and Priya before I go.",
+          "dmSenderId": "e11",
+          "dmPartnerId": "e05",
+          "preferred_day": 1,
+          "preferred_hour": 10
+        }
+      ]
+    },
+    {
+      "week": 11,
+      "catalystId": 11,
+      "catalystTitle": "Pre-Calibration Alignment Memos vs. Quiet Opt-Out Friction",
+      "turns": [
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Pre-calibration packets are open! Managers, please lock your impact summaries before Friday EOD ahead of Week 12 reviews.",
+          "target_id": "e09",
+          "morale_delta": 0,
+          "visibility_delta": 6,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "back from parental leave. catching up on the tenant isolation split and redis postmortem today.",
+          "target_id": "e08",
+          "morale_delta": 2,
+          "visibility_delta": 1,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10.8,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Welcome to our newest ML systems backfill joining onboarding huddle today! Fresh energy heading into Week 12.",
+          "target_id": "e09",
+          "morale_delta": 1,
+          "visibility_delta": 5,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e05",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "Kept my calibration memo strictly to shipped eval latency wins and customer POC accuracy. Zero slide decks.",
+          "target_id": "e02",
+          "morale_delta": 0,
+          "visibility_delta": 1,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "close_deal",
+          "channel": "#sales",
+          "message": "Atlas BioLabs finally signed at $128k ACV! Massive quarter-saving close from DK and Samira.",
+          "target_id": "e20",
+          "morale_delta": 4,
+          "visibility_delta": 6,
+          "output_delta": 2,
+          "deal_delta": 120000,
+          "preferred_day": 4,
+          "preferred_hour": 15.5,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w11-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Kenji ↔ Mateo",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e04",
+          "message": "Missed three weeks and came back to Aisha gone, a new backfill at top of band, and split Postgres clusters. Cool.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 13.5
+        },
+        {
+          "id": "r-dm-defense_contract-w11-1",
+          "threadId": "dm-e09-e16",
+          "threadLabel": "Chloe ↔ Jordan",
+          "participantIds": [
+            "e09",
+            "e16"
+          ],
+          "senderId": "e09",
+          "message": "Quietly making sure the quiet opt-out folks don't get dinged twice in calibration while keeping exec visibility high.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-dm-defense_contract-w11-2",
+          "threadId": "dm-e15-e17",
+          "threadLabel": "Maya ↔ Tessa",
+          "participantIds": [
+            "e15",
+            "e17"
+          ],
+          "senderId": "e17",
+          "message": "Pre-calibration memo season: where everyone suddenly remembers they 'drove alignment' on things they barely reviewed.",
+          "category": "gossip",
+          "preferred_day": 3,
+          "preferred_hour": 16.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w11-0",
+          "kind": "pr_open",
+          "repo": "agent-runtime",
+          "title": "chore: tenant isolation smoke tests",
+          "authorId": "e07",
+          "reviewerId": "e04",
+          "additions": 164,
+          "deletions": 22,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "good coverage on cross-tenant deny paths. wire this into nightly ci.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-defense_contract-w11-1",
+          "kind": "pr_review_snark",
+          "repo": "core-api",
+          "title": "refactor: unify auth token middleware",
+          "authorId": "e10",
+          "reviewerId": "e04",
+          "additions": 220,
+          "deletions": 190,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "aisha warned us about mutating claims mid-flight. keep it immutable.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 10.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w11-0",
+          "account": "Atlas BioLabs",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 128000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e20",
+          "note": "Signed after SSO launch commitment and legal compromise.",
+          "preferred_day": 4,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-crm-defense_contract-w11-1",
+          "account": "Northstar Freight",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 34000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Negotiation",
+          "ownerId": "e22",
+          "note": "Strong pilot telemetry; standard annual contract in review.",
+          "preferred_day": 4,
+          "preferred_hour": 12
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-defense_contract-w11-0",
+          "kind": "new_hire",
+          "employeeId": "e11",
+          "hirePoolIndex": 0,
+          "reason": "Backfill ML Systems engineer onboarding into auth and tenant isolation queue",
+          "publicMessage": "Welcome to our newest ML systems backfill joining onboarding huddle today! Fresh energy heading into Week 12.",
+          "privateDmMessage": "New backfill starts Monday at top of band. Keep the onboarding doc clean so they don't bounce in month two.",
+          "dmSenderId": "e09",
+          "dmPartnerId": "e04",
+          "preferred_day": 1,
+          "preferred_hour": 11
+        }
+      ]
+    },
+    {
+      "week": 12,
+      "catalystId": 12,
+      "catalystTitle": "Week 12 Mid-Year Calibration & Leadership Review",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Week 12 mid-year review complete. ARR momentum is strong, defense audit is green, and Series B prep kicks off next quarter.",
+          "target_id": "e03",
+          "morale_delta": 1,
+          "visibility_delta": 7,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "govcloud tenant isolation audit signed off. back to balanced commercial + platform roadmap next sprint.",
+          "target_id": "e04",
+          "morale_delta": 3,
+          "visibility_delta": 3,
+          "output_delta": 4,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "ship",
+          "channel": "#deals",
+          "message": "Week 12 close: ARR tracking ahead of board plan, burn multiple improved, retention steady despite tough quarter.",
+          "target_id": "e19",
+          "morale_delta": 2,
+          "visibility_delta": 4,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e22",
+          "action": "close_deal",
+          "channel": "#sales",
+          "message": "Northstar Freight signed at $34k ACV. Quiet, steady close to wrap the half.",
+          "target_id": "e19",
+          "morale_delta": 2,
+          "visibility_delta": 3,
+          "output_delta": 2,
+          "deal_delta": 34000,
+          "preferred_day": 3,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e08",
+          "action": "coast",
+          "channel": "#watercooler",
+          "message": "We survived the defense pivot, two P0s, and a mid-year review. Somebody expense decent coffee.",
+          "target_id": "e04",
+          "morale_delta": 2,
+          "visibility_delta": 1,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w12-0",
+          "threadId": "dm-e03-e09",
+          "threadLabel": "Devon ↔ Chloe",
+          "participantIds": [
+            "e03",
+            "e09"
+          ],
+          "senderId": "e03",
+          "message": "Calibration wrapped smoothly. Still watching retention risk on Mateo and Priya heading into the second half.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-defense_contract-w12-1",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Kenji ↔ Mateo",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e08",
+          "message": "Got a modest comp bump and a thank-you. Still deciding if that's enough for another six months of split focus.",
+          "category": "venting",
+          "preferred_day": 2,
+          "preferred_hour": 17.5
+        },
+        {
+          "id": "r-dm-defense_contract-w12-2",
+          "threadId": "dm-e15-e25",
+          "threadLabel": "Maya ↔ Nadia",
+          "participantIds": [
+            "e15",
+            "e25"
+          ],
+          "senderId": "e15",
+          "message": "Board deck looks spotless. Real test is whether commercial customers stop asking about defense headlines in Q4.",
+          "category": "gossip",
+          "preferred_day": 4,
+          "preferred_hour": 14.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w12-0",
+          "kind": "pr_merge",
+          "repo": "infra",
+          "title": "feat: finalize govcloud tenant isolation audit pack",
+          "authorId": "e08",
+          "reviewerId": "e04",
+          "additions": 290,
+          "deletions": 44,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "audit verified and green. nice recovery from a brutal sprint.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-repo-defense_contract-w12-1",
+          "kind": "pr_open",
+          "repo": "web-app",
+          "title": "chore: clean up deprecated defense demo flags",
+          "authorId": "e06",
+          "reviewerId": "e17",
+          "additions": 28,
+          "deletions": 340,
+          "businessTag": "Core",
+          "reviewComment": "best diff you've opened all quarter. clean deletion.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w12-0",
+          "account": "Northstar Freight",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 34000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e22",
+          "note": "Closed cleanly ahead of Week 12 board rollup.",
+          "preferred_day": 3,
+          "preferred_hour": 15.5
+        },
+        {
+          "id": "r-crm-defense_contract-w12-1",
+          "account": "Summit Logistics",
+          "segment": "Enterprise",
+          "dealType": "Expansion",
+          "valueUsd": 88000,
+          "fromStage": "Discovery",
+          "toStage": "Pilot/POC",
+          "ownerId": "e21",
+          "note": "Strong executive sponsor, targeted for Week 24 close.",
+          "preferred_day": 4,
+          "preferred_hour": 13
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 13,
+      "catalystId": 13,
+      "catalystTitle": "Post-Review Fallout & Knowledge-Loss Drag on Core Modules",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Turned the page on W12 reviews. Focused, lean team heading into H2 and Series B prep—let's execute.",
+          "target_id": "e03",
+          "morale_delta": -2,
+          "visibility_delta": 4,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.2,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "tessa's auth-proxy tests were half-documented before friday. spending today reverse engineering token refresh.",
+          "target_id": "e09",
+          "morale_delta": -3,
+          "visibility_delta": 0,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "escalate",
+          "channel": "#deals",
+          "message": "Helios onboarding slipped again. Losing Maya left zero context on their custom webhook retries.",
+          "target_id": "e19",
+          "morale_delta": -2,
+          "visibility_delta": 1,
+          "output_delta": 0,
+          "deal_delta": -1,
+          "preferred_day": 1,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Posted the H2 Execution Playbook! Clear lanes, tighter ownership, and weekly KPI snapshots.",
+          "target_id": "e01",
+          "morale_delta": -1,
+          "visibility_delta": 4,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e08",
+          "action": "stay_late",
+          "channel": "#watercooler",
+          "message": "funny how 'lean team' always means the same four pagers ring at 2am.",
+          "target_id": "e04",
+          "morale_delta": -3,
+          "visibility_delta": 1,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 17.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w13-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Kenji ↔ Mateo",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e04",
+          "message": "they fired the only two people who actually knew the webhook retry state machine. brilliant.",
+          "category": "venting",
+          "preferred_day": 0,
+          "preferred_hour": 12.1
+        },
+        {
+          "id": "r-dm-defense_contract-w13-1",
+          "threadId": "dm-e12-e25",
+          "threadLabel": "Noah ↔ Nadia",
+          "participantIds": [
+            "e12",
+            "e25"
+          ],
+          "senderId": "e25",
+          "message": "dk keeps asking why helios is red. maybe because we cut half the handoff doc owners on friday.",
+          "category": "gossip",
+          "preferred_day": 1,
+          "preferred_hour": 14.4
+        },
+        {
+          "id": "r-dm-defense_contract-w13-2",
+          "threadId": "dm-e05-e08",
+          "threadLabel": "Mateo ↔ Priya",
+          "participantIds": [
+            "e08",
+            "e05"
+          ],
+          "senderId": "e08",
+          "message": "not fixing tessa's flaky CI job until after lunch. morale is in the basement.",
+          "category": "venting",
+          "preferred_day": 4,
+          "preferred_hour": 17.8
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w13-0",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "feat: temporary webhook retry shim post-W12 handoff",
+          "authorId": "e10",
+          "reviewerId": "e04",
+          "additions": 412,
+          "deletions": 88,
+          "businessTag": "Core",
+          "reviewComment": "unbounded retry loop on 429s. this will melt redis before helios hits prod.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 15.2
+        },
+        {
+          "id": "r-repo-defense_contract-w13-1",
+          "kind": "pr_review_snark",
+          "repo": "web-app",
+          "title": "chore: ai-generated onboarding checklist modal",
+          "authorId": "e06",
+          "reviewerId": "e09",
+          "additions": 980,
+          "deletions": 12,
+          "businessTag": "Perf",
+          "reviewComment": "did anyone read lines 200-800? three duplicate hooks and zero loading states.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 13
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w13-0",
+          "account": "Vanguard Logistics",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 115000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e20",
+          "note": "Technical POC kicked off; customer asking for SOC2 bridge letter.",
+          "preferred_day": 1,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-crm-defense_contract-w13-1",
+          "account": "Brightpath Health",
+          "segment": "Mid-Market",
+          "dealType": "Expansion",
+          "valueUsd": 32000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Negotiation",
+          "ownerId": "e22",
+          "note": "Legal reviewing standard MSA redlines; steady pacing.",
+          "preferred_day": 3,
+          "preferred_hour": 16
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 14,
+      "catalystId": 14,
+      "catalystTitle": "Backfill Systems Engineer Joins After 4-Week Search",
+      "turns": [
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Welcome our new Systems Engineer joining from our backfill search! Huge boost for platform velocity.",
+          "target_id": "e02",
+          "morale_delta": 2,
+          "visibility_delta": 3,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e09",
+          "action": "mentor",
+          "channel": "#eng",
+          "message": "Updated onboarding RFCs in Linear. New hire paired with @noah for local dev bootstrap.",
+          "target_id": "e12",
+          "morale_delta": 1,
+          "visibility_delta": 2,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 13.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e06",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "Dropped a quick Loom for the new dashboard filter state. Open to nitpicks on PR #842.",
+          "target_id": "e04",
+          "morale_delta": 0,
+          "visibility_delta": 3,
+          "output_delta": 2,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e24",
+          "action": "close_deal",
+          "channel": "#sales",
+          "message": "48 dials before noon, 5 qualified demos booked for @bianca and @dk. Pipeline stays hot.",
+          "target_id": "e21",
+          "morale_delta": 1,
+          "visibility_delta": 2,
+          "output_delta": 1,
+          "deal_delta": 1,
+          "preferred_day": 2,
+          "preferred_hour": 12,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e12",
+          "action": "coast",
+          "channel": "#watercooler",
+          "message": "local dev setup took 6 hours instead of 2 days. small victories.",
+          "target_id": "e08",
+          "morale_delta": 1,
+          "visibility_delta": 0,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 16.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w14-0",
+          "threadId": "dm-e04-e12",
+          "threadLabel": "Kenji ↔ Noah",
+          "participantIds": [
+            "e04",
+            "e12"
+          ],
+          "senderId": "e04",
+          "message": "new hire seems sharp. didn't even blink when i showed him the undocumented govcloud terraform.",
+          "category": "coordination",
+          "preferred_day": 0,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-defense_contract-w14-1",
+          "threadId": "dm-e07-e23",
+          "threadLabel": "Samira ↔ Hannah",
+          "participantIds": [
+            "e23",
+            "e07"
+          ],
+          "senderId": "e23",
+          "message": "claire promised vanguard custom RBAC before EOM. nobody checked with elena.",
+          "category": "venting",
+          "preferred_day": 2,
+          "preferred_hour": 11.3
+        },
+        {
+          "id": "r-dm-defense_contract-w14-2",
+          "threadId": "dm-e14-e18",
+          "threadLabel": "Ravi ↔ Soren",
+          "participantIds": [
+            "e18",
+            "e14"
+          ],
+          "senderId": "e18",
+          "message": "backfill comp bumped burn by 18k/mo. we really need that defense tranche to land next week.",
+          "category": "coordination",
+          "preferred_day": 3,
+          "preferred_hour": 14.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w14-0",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "feat: enforce SAML SSO session timeout for enterprise tenants",
+          "authorId": "e04",
+          "reviewerId": "e02",
+          "additions": 245,
+          "deletions": 60,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "clean. unblocks vanguard and two stalled renewals.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 17
+        },
+        {
+          "id": "r-repo-defense_contract-w14-1",
+          "kind": "pr_open",
+          "repo": "infra",
+          "title": "chore: terraform state drift cleanup for staging",
+          "authorId": "e08",
+          "reviewerId": "e04",
+          "additions": 130,
+          "deletions": 210,
+          "businessTag": "Core",
+          "reviewComment": "finally nuked the orphaned nat gateways. saves ~$2.4k/mo.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w14-0",
+          "account": "Meridian Energy",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 140000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e21",
+          "note": "Strong exec champion; security questionnaire queued for Soren.",
+          "preferred_day": 1,
+          "preferred_hour": 10
+        },
+        {
+          "id": "r-crm-defense_contract-w14-1",
+          "account": "Clearview Ops",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 9500,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e22",
+          "note": "Self-serve annual prepay closed cleanly.",
+          "preferred_day": 3,
+          "preferred_hour": 15.5
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-defense_contract-w14-0",
+          "kind": "new_hire",
+          "employeeId": "e09",
+          "hirePoolIndex": 1,
+          "reason": "Backfill systems engineer hired after 4-week search to offset W12 attrition.",
+          "publicMessage": "Welcome to the team! Thrilled to have fresh systems depth joining core infra post-W12.",
+          "privateDmMessage": "Wait until they see the runbook folder is half empty after last week.",
+          "dmSenderId": "e04",
+          "dmPartnerId": "e08",
+          "preferred_day": 0,
+          "preferred_hour": 9.8
+        }
+      ]
+    },
+    {
+      "week": 15,
+      "catalystId": 15,
+      "catalystTitle": "Defense Pilot Milestone Unlocked ($450k Tranche Recognized)",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Milestone hit: Defense Pilot unlocked! $450k tranche officially recognized. Huge validation for Veloce.",
+          "target_id": "e19",
+          "morale_delta": 3,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 4,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "ship",
+          "channel": "#deals",
+          "message": "Confirmed $450k revenue recognition in SFDC. Runway extends to ~22 months at current burn.",
+          "target_id": "e01",
+          "morale_delta": 2,
+          "visibility_delta": 3,
+          "output_delta": 2,
+          "deal_delta": 3,
+          "preferred_day": 0,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e07",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "airgapped govcloud collector passed soak test. zero dropped packets over 72h.",
+          "target_id": "e02",
+          "morale_delta": 2,
+          "visibility_delta": 2,
+          "output_delta": 3,
+          "deal_delta": 1,
+          "preferred_day": 1,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e14",
+          "action": "escalate",
+          "channel": "#product",
+          "message": "Defense milestone is great, now let's not overpromise custom DPA terms on commercial deals.",
+          "target_id": "e19",
+          "morale_delta": -1,
+          "visibility_delta": 2,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 15.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e05",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "eval latency down 18% after batching embedding lookups. doc linked in linear.",
+          "target_id": "e02",
+          "morale_delta": 1,
+          "visibility_delta": 1,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w15-0",
+          "threadId": "dm-e19-e20",
+          "threadLabel": "Claire ↔ DK",
+          "participantIds": [
+            "e19",
+            "e20"
+          ],
+          "senderId": "e19",
+          "message": "use that $450k headline on every enterprise call this week. urgency sells.",
+          "category": "coordination",
+          "preferred_day": 0,
+          "preferred_hour": 10.2
+        },
+        {
+          "id": "r-dm-defense_contract-w15-1",
+          "threadId": "dm-e04-e05",
+          "threadLabel": "Kenji ↔ Priya",
+          "participantIds": [
+            "e04",
+            "e05"
+          ],
+          "senderId": "e04",
+          "message": "cool $450k milestone. wonder if any of it goes toward fixing our staging cluster.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-dm-defense_contract-w15-2",
+          "threadId": "dm-e03-e16",
+          "threadLabel": "Devon ↔ Jordan",
+          "participantIds": [
+            "e03",
+            "e16"
+          ],
+          "senderId": "e03",
+          "message": "board deck slide 2 is locked around the defense tranche. marcus wants it glossy.",
+          "category": "coordination",
+          "preferred_day": 3,
+          "preferred_hour": 13.2
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w15-0",
+          "kind": "pr_open",
+          "repo": "agent-runtime",
+          "title": "perf: batch pgvector embedding lookups",
+          "authorId": "e05",
+          "reviewerId": "e02",
+          "additions": 180,
+          "deletions": 95,
+          "businessTag": "Perf",
+          "reviewComment": "nice drop in p99. double-check memory ceiling under 50 concurrent workers.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-defense_contract-w15-1",
+          "kind": "pr_review_snark",
+          "repo": "billing-service",
+          "title": "feat: defense tranche milestone invoice tag",
+          "authorId": "e10",
+          "reviewerId": "e18",
+          "additions": 90,
+          "deletions": 14,
+          "businessTag": "Billing",
+          "reviewComment": "hardcoded account uuid? seriously? move this to config before audit sees it.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 10.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w15-0",
+          "account": "Sentinel Defense",
+          "segment": "Enterprise",
+          "dealType": "Expansion",
+          "valueUsd": 150000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Closed-Won",
+          "ownerId": "e20",
+          "note": "$450k milestone tranche recognized; expansion line item booked.",
+          "preferred_day": 0,
+          "preferred_hour": 10.5
+        },
+        {
+          "id": "r-crm-defense_contract-w15-1",
+          "account": "Northstar Freight",
+          "segment": "Mid-Market",
+          "dealType": "Renewal",
+          "valueUsd": 34000,
+          "fromStage": "Security & Legal",
+          "toStage": "Closed-Won",
+          "ownerId": "e25",
+          "note": "Smooth annual renewal post-SSO fix.",
+          "preferred_day": 4,
+          "preferred_hour": 14
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 16,
+      "catalystId": 16,
+      "catalystTitle": "P0 Streaming Gateway Spike Exposes Undocumented Handover",
+      "turns": [
+        {
+          "employee_id": "e08",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "P0 streaming gateway spike: 502s hitting 14% of commercial traffic. rolling back worker pool.",
+          "target_id": "e04",
+          "morale_delta": -4,
+          "visibility_delta": 3,
+          "output_delta": 3,
+          "deal_delta": -1,
+          "preferred_day": 1,
+          "preferred_hour": 10.2,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e10",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "jumping in—looks like the old handoff proxy config is missing max_conn limits.",
+          "target_id": "e08",
+          "morale_delta": -1,
+          "visibility_delta": 3,
+          "output_delta": 2,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 10.6,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "mitigated at 11:42. postmortem doc due thursday. freeze non-critical deploys today.",
+          "target_id": "e08",
+          "morale_delta": -2,
+          "visibility_delta": 2,
+          "output_delta": 2,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11.8,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "escalate",
+          "channel": "#deals",
+          "message": "Three Enterprise prospects saw the statuspage blip. Need an executive RFO note ASAP.",
+          "target_id": "e02",
+          "morale_delta": -2,
+          "visibility_delta": 2,
+          "output_delta": 0,
+          "deal_delta": -2,
+          "preferred_day": 2,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e12",
+          "action": "coast",
+          "channel": "#watercooler",
+          "message": "who knew firing the author of the gateway config would have downstream effects. wild.",
+          "target_id": "e08",
+          "morale_delta": -1,
+          "visibility_delta": 1,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 17,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w16-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Mateo ↔ Kenji",
+          "participantIds": [
+            "e08",
+            "e04"
+          ],
+          "senderId": "e08",
+          "message": "literally the exact undocumented config we warned chloe about in week 13.",
+          "category": "venting",
+          "preferred_day": 1,
+          "preferred_hour": 12.3
+        },
+        {
+          "id": "r-dm-defense_contract-w16-1",
+          "threadId": "dm-e23-e25",
+          "threadLabel": "Nadia ↔ Samira",
+          "participantIds": [
+            "e25",
+            "e23"
+          ],
+          "senderId": "e25",
+          "message": "spent two hours calming helios down. told them it was a 'routine scaling event'.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-dm-defense_contract-w16-2",
+          "threadId": "dm-e03-e09",
+          "threadLabel": "Chloe ↔ Devon",
+          "participantIds": [
+            "e09",
+            "e03"
+          ],
+          "senderId": "e09",
+          "message": "postmortem needs to look blameless before marcus shares it with the board.",
+          "category": "coordination",
+          "preferred_day": 3,
+          "preferred_hour": 15.2
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w16-0",
+          "kind": "incident_p0",
+          "repo": "core-api",
+          "title": "P0: Streaming gateway 502 spike from missing max_conn limit",
+          "authorId": "e08",
+          "reviewerId": "e02",
+          "additions": 8,
+          "deletions": 2,
+          "businessTag": "Perf",
+          "reviewComment": "undocumented handover config exhausted pg pool under morning traffic burst.",
+          "severity": "P0",
+          "uptimeImpact": -0.18,
+          "ticketSpike": 8,
+          "preferred_day": 1,
+          "preferred_hour": 10.1
+        },
+        {
+          "id": "r-repo-defense_contract-w16-1",
+          "kind": "incident_resolve",
+          "repo": "core-api",
+          "title": "fix: enforce pool limits and circuit breaker on streaming gateway",
+          "authorId": "e08",
+          "reviewerId": "e04",
+          "additions": 64,
+          "deletions": 18,
+          "businessTag": "Perf",
+          "reviewComment": "added lock_timeout and connection caps. p99 back under 180ms.",
+          "severity": "P0",
+          "uptimeImpact": 0.14,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 11.7
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w16-0",
+          "account": "Helios Systems",
+          "segment": "Enterprise",
+          "dealType": "Renewal",
+          "valueUsd": 96000,
+          "fromStage": "Negotiation",
+          "toStage": "Security & Legal",
+          "ownerId": "e25",
+          "note": "Customer paused signature pending P0 RFO review.",
+          "preferred_day": 2,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-crm-defense_contract-w16-1",
+          "account": "Vanguard Logistics",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 115000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Security & Legal",
+          "ownerId": "e20",
+          "note": "POC passed; security team asking about SLA credits post-outage.",
+          "preferred_day": 4,
+          "preferred_hour": 15
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 17,
+      "catalystId": 17,
+      "catalystTitle": "Enterprise Renewal Push Balances Commercial & Defense Mix",
+      "turns": [
+        {
+          "employee_id": "e19",
+          "action": "close_deal",
+          "channel": "#sales",
+          "message": "Renewal push is on. Need every commercial champion locked before Series B diligence kicks off.",
+          "target_id": "e25",
+          "morale_delta": 1,
+          "visibility_delta": 3,
+          "output_delta": 1,
+          "deal_delta": 2,
+          "preferred_day": 0,
+          "preferred_hour": 9.4,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Helios accepted the RFO and signed renewal! Took 3 calls and a written SLA addendum.",
+          "target_id": "e14",
+          "morale_delta": 2,
+          "visibility_delta": 2,
+          "output_delta": 2,
+          "deal_delta": 3,
+          "preferred_day": 1,
+          "preferred_hour": 14.5,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e22",
+          "action": "close_deal",
+          "channel": "#sales",
+          "message": "Kestrel Analytics renewed + expanded to $42k ACV. Quiet, zero-escalation close.",
+          "target_id": "e18",
+          "morale_delta": 2,
+          "visibility_delta": 1,
+          "output_delta": 2,
+          "deal_delta": 2,
+          "preferred_day": 2,
+          "preferred_hour": 11.2,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "ship",
+          "channel": "#deals",
+          "message": "Commercial mix back to 62% vs 38% defense. Investors will like that diversification trend.",
+          "target_id": "e01",
+          "morale_delta": 1,
+          "visibility_delta": 2,
+          "output_delta": 2,
+          "deal_delta": 1,
+          "preferred_day": 3,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Q3 Momentum Recap: commercial renewals hitting 108% NRR while defense anchors cash!",
+          "target_id": "e01",
+          "morale_delta": 1,
+          "visibility_delta": 4,
+          "output_delta": 0,
+          "deal_delta": 1,
+          "preferred_day": 4,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w17-0",
+          "threadId": "dm-e22-e25",
+          "threadLabel": "Nadia ↔ Omar",
+          "participantIds": [
+            "e25",
+            "e22"
+          ],
+          "senderId": "e25",
+          "message": "funny how claire takes credit for helios in #sales after disappearing during the P0.",
+          "category": "gossip",
+          "preferred_day": 1,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-defense_contract-w17-1",
+          "threadId": "dm-e18-e22",
+          "threadLabel": "Ravi ↔ Omar",
+          "participantIds": [
+            "e18",
+            "e22"
+          ],
+          "senderId": "e18",
+          "message": "we actually need two more clean mid-market expansions to keep defense under 40% ARR.",
+          "category": "coordination",
+          "preferred_day": 3,
+          "preferred_hour": 12.5
+        },
+        {
+          "id": "r-dm-defense_contract-w17-2",
+          "threadId": "dm-e21-e24",
+          "threadLabel": "Jake ↔ Bianca",
+          "participantIds": [
+            "e24",
+            "e21"
+          ],
+          "senderId": "e24",
+          "message": "dk is hoarding every inbound enterprise lead over $100k again.",
+          "category": "venting",
+          "preferred_day": 4,
+          "preferred_hour": 13.8
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w17-0",
+          "kind": "pr_merge",
+          "repo": "core-api",
+          "title": "feat: granular RBAC audit log export for enterprise renewals",
+          "authorId": "e13",
+          "reviewerId": "e14",
+          "additions": 310,
+          "deletions": 42,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "verified JSON schema against SOC2 checklist. shipped cleanly.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 15.8
+        },
+        {
+          "id": "r-repo-defense_contract-w17-1",
+          "kind": "pr_open",
+          "repo": "web-app",
+          "title": "fix: suppress noisy toast retries on slow VPN links",
+          "authorId": "e06",
+          "reviewerId": "e12",
+          "additions": 75,
+          "deletions": 110,
+          "businessTag": "Core",
+          "reviewComment": "finally. customers on zscaler were getting spammed with errors.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 11.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w17-0",
+          "account": "Helios Systems",
+          "segment": "Enterprise",
+          "dealType": "Renewal",
+          "valueUsd": 96000,
+          "fromStage": "Security & Legal",
+          "toStage": "Closed-Won",
+          "ownerId": "e25",
+          "note": "Signed after SLA addendum and RBAC audit log ship.",
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-crm-defense_contract-w17-1",
+          "account": "Kestrel Analytics",
+          "segment": "Mid-Market",
+          "dealType": "Expansion",
+          "valueUsd": 42000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e22",
+          "note": "Added 15 seats; multi-year discount approved.",
+          "preferred_day": 2,
+          "preferred_hour": 11
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 18,
+      "catalystId": 18,
+      "catalystTitle": "Visa-Locked & Pre-Cliff Staff Quietly Disengage in Backchannels",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Series B readiness sprint starts next Monday. Stay sharp and keep our public wins visible.",
+          "target_id": "e03",
+          "morale_delta": -1,
+          "visibility_delta": 3,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 9.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "moved the redis cluster maintenance to sunday night. docs updated.",
+          "target_id": "e08",
+          "morale_delta": -2,
+          "visibility_delta": 0,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e05",
+          "action": "coast",
+          "channel": "#eng",
+          "message": "holding off on the new reranker experiment until compute budget is approved.",
+          "target_id": "e02",
+          "morale_delta": -2,
+          "visibility_delta": 0,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 13,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e23",
+          "action": "escalate",
+          "channel": "#sales",
+          "message": "POC bandwidth is maxed. Need eng signoff on two custom SSO flows before Friday.",
+          "target_id": "e09",
+          "morale_delta": -1,
+          "visibility_delta": 1,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e08",
+          "action": "coast",
+          "channel": "#watercooler",
+          "message": "everyone's LinkedIn suddenly says 'open to conversations' in spirit.",
+          "target_id": "e12",
+          "morale_delta": -2,
+          "visibility_delta": 0,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 16.8,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w18-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Mateo ↔ Kenji",
+          "participantIds": [
+            "e08",
+            "e04"
+          ],
+          "senderId": "e08",
+          "message": "databricks recruiter hit my inbox again. 40% base bump. starting to look real tempting.",
+          "category": "recruiter",
+          "preferred_day": 1,
+          "preferred_hour": 18.5
+        },
+        {
+          "id": "r-dm-defense_contract-w18-1",
+          "threadId": "dm-e05-e13",
+          "threadLabel": "Priya ↔ Zara",
+          "participantIds": [
+            "e05",
+            "e13"
+          ],
+          "senderId": "e05",
+          "message": "half the people waiting on their cliff are just coasting until Q4 vesting hits.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-dm-defense_contract-w18-2",
+          "threadId": "dm-e12-e25",
+          "threadLabel": "Noah ↔ Nadia",
+          "participantIds": [
+            "e12",
+            "e25"
+          ],
+          "senderId": "e12",
+          "message": "keeping my head down until the visa transfer window opens. zero heroics.",
+          "category": "venting",
+          "preferred_day": 4,
+          "preferred_hour": 14.2
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w18-0",
+          "kind": "pr_open",
+          "repo": "infra",
+          "title": "chore: bump k8s nodegroup autoscaler thresholds",
+          "authorId": "e08",
+          "reviewerId": "e04",
+          "additions": 45,
+          "deletions": 30,
+          "businessTag": "Perf",
+          "reviewComment": "conservative change. keeps GPU spend flat while avoiding OOM kills.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 11
+        },
+        {
+          "id": "r-repo-defense_contract-w18-1",
+          "kind": "pr_review_snark",
+          "repo": "web-app",
+          "title": "feat: interactive ROI calculator for sales demos",
+          "authorId": "e06",
+          "reviewerId": "e13",
+          "additions": 620,
+          "deletions": 15,
+          "businessTag": "Core",
+          "reviewComment": "hardcoded fake latency numbers in the calculator. please pull real telemetry.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 16.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w18-0",
+          "account": "Meridian Energy",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 140000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e21",
+          "note": "Moved to POC; requesting VPC deployment timeline.",
+          "preferred_day": 1,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-crm-defense_contract-w18-1",
+          "account": "Foundry Bio",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 28000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e22",
+          "note": "Solid fit; budget locked for Q3.",
+          "preferred_day": 4,
+          "preferred_hour": 10.5
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-defense_contract-w18-0",
+          "kind": "poach_whisper",
+          "employeeId": "e08",
+          "poacherCompany": "Databricks",
+          "reason": "Inbound recruiter outreach from Databricks offering 40% base bump amid on-call burnout.",
+          "publicMessage": "",
+          "privateDmMessage": "Databricks recruiter pinged me twice this week. Hard to ignore when I'm still carrying the P0 pager alone.",
+          "dmSenderId": "e08",
+          "dmPartnerId": "e04",
+          "preferred_day": 1,
+          "preferred_hour": 17.5
+        }
+      ]
+    },
+    {
+      "week": 19,
+      "catalystId": 19,
+      "catalystTitle": "Soc2 / FedRAMP Readiness Review Stretches GRC Bandwidth",
+      "turns": [
+        {
+          "employee_id": "e14",
+          "action": "escalate",
+          "channel": "#product",
+          "message": "SOC2 Type II + FedRAMP readiness audit starts today. All evidence tickets due Wednesday EOD.",
+          "target_id": "e09",
+          "morale_delta": -2,
+          "visibility_delta": 3,
+          "output_delta": 2,
+          "deal_delta": 1,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e09",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "Paused non-essential feature work for 48h to clear GRC evidence backlog in Linear.",
+          "target_id": "e14",
+          "morale_delta": -1,
+          "visibility_delta": 2,
+          "output_delta": 2,
+          "deal_delta": 0,
+          "preferred_day": 0,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e07",
+          "action": "stay_late",
+          "channel": "#eng",
+          "message": "GovCloud key-rotation logs finally uploaded. Waiting on auditor signoff.",
+          "target_id": "e14",
+          "morale_delta": -2,
+          "visibility_delta": 2,
+          "output_delta": 2,
+          "deal_delta": 1,
+          "preferred_day": 2,
+          "preferred_hour": 18,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "escalate",
+          "channel": "#deals",
+          "message": "Vanguard legal is stalled waiting for our FedRAMP readiness letter. Can we expedite?",
+          "target_id": "e14",
+          "morale_delta": -1,
+          "visibility_delta": 2,
+          "output_delta": 0,
+          "deal_delta": -1,
+          "preferred_day": 3,
+          "preferred_hour": 13.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Huge shoutout to GRC & Infra grinding through audit evidence—trust is our moat!",
+          "target_id": "e14",
+          "morale_delta": 0,
+          "visibility_delta": 3,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w19-0",
+          "threadId": "dm-e08-e14",
+          "threadLabel": "Soren ↔ Mateo",
+          "participantIds": [
+            "e14",
+            "e08"
+          ],
+          "senderId": "e14",
+          "message": "sorry for the screenshot torture. auditors rejected the IAM export format again.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-defense_contract-w19-1",
+          "threadId": "dm-e02-e04",
+          "threadLabel": "Kenji ↔ Elena",
+          "participantIds": [
+            "e04",
+            "e02"
+          ],
+          "senderId": "e04",
+          "message": "we really need a dedicated security eng before Q4 or FedRAMP will eat 30% of our sprint.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-dm-defense_contract-w19-2",
+          "threadId": "dm-e19-e20",
+          "threadLabel": "DK ↔ Claire",
+          "participantIds": [
+            "e20",
+            "e19"
+          ],
+          "senderId": "e20",
+          "message": "soren moves like molasses. vanguard is ready to wire $115k if he signs the letter.",
+          "category": "venting",
+          "preferred_day": 3,
+          "preferred_hour": 14
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w19-0",
+          "kind": "pr_open",
+          "repo": "infra",
+          "title": "feat: automated IAM key rotation audit export",
+          "authorId": "e07",
+          "reviewerId": "e14",
+          "additions": 205,
+          "deletions": 40,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "covers FedRAMP AC-2 requirement. ready for auditor walkthrough.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 17.5
+        },
+        {
+          "id": "r-repo-defense_contract-w19-1",
+          "kind": "pr_open",
+          "repo": "billing-service",
+          "title": "fix: redact customer PII from debug webhook logs",
+          "authorId": "e12",
+          "reviewerId": "e14",
+          "additions": 55,
+          "deletions": 80,
+          "businessTag": "RBAC/Audit",
+          "reviewComment": "good catch. should have been stripped months ago.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 12
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w19-0",
+          "account": "Vanguard Logistics",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 115000,
+          "fromStage": "Security & Legal",
+          "toStage": "Negotiation",
+          "ownerId": "e20",
+          "note": "FedRAMP readiness letter unblocked procurement.",
+          "preferred_day": 3,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-crm-defense_contract-w19-1",
+          "account": "Harbor Retail",
+          "segment": "SMB",
+          "dealType": "New Logo",
+          "valueUsd": 11000,
+          "fromStage": "Demo",
+          "toStage": "Closed-Won",
+          "ownerId": "e24",
+          "note": "Fast inbound close via self-serve flow.",
+          "preferred_day": 4,
+          "preferred_hour": 13
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 20,
+      "catalystId": 20,
+      "catalystTitle": "New Enterprise AE Backfill Ramps Into Q3 Pipeline",
+      "turns": [
+        {
+          "employee_id": "e19",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Welcome our new Enterprise AE backfill! Huge pipeline queued for Q3 expansion.",
+          "target_id": "e01",
+          "morale_delta": 2,
+          "visibility_delta": 4,
+          "output_delta": 0,
+          "deal_delta": 1,
+          "preferred_day": 0,
+          "preferred_hour": 9.2,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e20",
+          "action": "close_deal",
+          "channel": "#sales",
+          "message": "Vanguard Logistics SIGNED at $115k ACV! Months of POC + GRC grind paid off.",
+          "target_id": "e14",
+          "morale_delta": 3,
+          "visibility_delta": 4,
+          "output_delta": 2,
+          "deal_delta": 4,
+          "preferred_day": 1,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "ship",
+          "channel": "#deals",
+          "message": "ARR hits $3.08M with Vanguard booked. Burn multiple tracking down nicely.",
+          "target_id": "e01",
+          "morale_delta": 2,
+          "visibility_delta": 2,
+          "output_delta": 2,
+          "deal_delta": 2,
+          "preferred_day": 2,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e23",
+          "action": "mentor",
+          "channel": "#sales",
+          "message": "Running architecture ramp session for our new AE tomorrow at 10am. Bring questions.",
+          "target_id": "e19",
+          "morale_delta": 1,
+          "visibility_delta": 1,
+          "output_delta": 1,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e21",
+          "action": "slack_theater",
+          "channel": "#sales",
+          "message": "Commit forecast looking stacked for Q3! Meridian exec call went super warm today.",
+          "target_id": "e19",
+          "morale_delta": 1,
+          "visibility_delta": 3,
+          "output_delta": 0,
+          "deal_delta": 1,
+          "preferred_day": 4,
+          "preferred_hour": 15.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w20-0",
+          "threadId": "dm-e21-e24",
+          "threadLabel": "Bianca ↔ Jake",
+          "participantIds": [
+            "e21",
+            "e24"
+          ],
+          "senderId": "e21",
+          "message": "new AE already got handed three warm mid-market opps. hope quota splits stay fair.",
+          "category": "gossip",
+          "preferred_day": 0,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-dm-defense_contract-w20-1",
+          "threadId": "dm-e18-e25",
+          "threadLabel": "Ravi ↔ Nadia",
+          "participantIds": [
+            "e18",
+            "e25"
+          ],
+          "senderId": "e18",
+          "message": "vanguard closed, finally. gives us real breathing room heading into partner diligence.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-defense_contract-w20-2",
+          "threadId": "dm-e07-e23",
+          "threadLabel": "Samira ↔ Hannah",
+          "participantIds": [
+            "e23",
+            "e07"
+          ],
+          "senderId": "e23",
+          "message": "told the new AE not to promise airgapped VPC in under 30 days. hoping it sticks.",
+          "category": "coordination",
+          "preferred_day": 3,
+          "preferred_hour": 11.5
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w20-0",
+          "kind": "pr_merge",
+          "repo": "billing-service",
+          "title": "feat: multi-entity Enterprise invoice splitting",
+          "authorId": "e10",
+          "reviewerId": "e18",
+          "additions": 190,
+          "deletions": 35,
+          "businessTag": "Billing",
+          "reviewComment": "clean handling of annual prepay credits.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-defense_contract-w20-1",
+          "kind": "pr_open",
+          "repo": "agent-runtime",
+          "title": "chore: add structured latency metrics for customer dashboards",
+          "authorId": "e05",
+          "reviewerId": "e08",
+          "additions": 140,
+          "deletions": 22,
+          "businessTag": "Perf",
+          "reviewComment": "great visibility. let's verify cardinality stays bounded.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 10.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w20-0",
+          "account": "Vanguard Logistics",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 115000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e20",
+          "note": "Signed $115k annual contract after FedRAMP readiness letter.",
+          "preferred_day": 1,
+          "preferred_hour": 14.8
+        },
+        {
+          "id": "r-crm-defense_contract-w20-1",
+          "account": "Foundry Bio",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 28000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e22",
+          "note": "POC launched; champion pushing for Q3 go-live.",
+          "preferred_day": 3,
+          "preferred_hour": 15
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "id": "r-lc-defense_contract-w20-0",
+          "kind": "new_hire",
+          "employeeId": "e19",
+          "hirePoolIndex": 2,
+          "reason": "Enterprise AE backfill hired to scale commercial pipeline into Series B.",
+          "publicMessage": "Thrilled to welcome our newest Enterprise AE ramping into Q3 pipeline!",
+          "privateDmMessage": "Let's see how fast Claire puts them on a PIP if Q3 slips.",
+          "dmSenderId": "e22",
+          "dmPartnerId": "e25",
+          "preferred_day": 0,
+          "preferred_hour": 9.5
+        }
+      ]
+    },
+    {
+      "week": 21,
+      "catalystId": 21,
+      "catalystTitle": "Mid-Market Expansion Lifts NRR Despite Earlier Attrition",
+      "turns": [
+        {
+          "employee_id": "e22",
+          "action": "close_deal",
+          "channel": "#sales",
+          "message": "Foundry Bio closed early at $28k ACV! Zero custom engineering asks.",
+          "target_id": "e18",
+          "morale_delta": 2,
+          "visibility_delta": 2,
+          "output_delta": 2,
+          "deal_delta": 2,
+          "preferred_day": 1,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e25",
+          "action": "close_deal",
+          "channel": "#deals",
+          "message": "Two Mid-Market expansions closed this morning (+$41k net ARR). NRR climbing.",
+          "target_id": "e18",
+          "morale_delta": 2,
+          "visibility_delta": 2,
+          "output_delta": 2,
+          "deal_delta": 2,
+          "preferred_day": 2,
+          "preferred_hour": 13,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e16",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Mid-market velocity is lifting NRR to 112%! Product-led expansion is working.",
+          "target_id": "e01",
+          "morale_delta": 1,
+          "visibility_delta": 4,
+          "output_delta": 0,
+          "deal_delta": 1,
+          "preferred_day": 3,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e08",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "P0 alert: redis failover spiked queue latency to 4s. draining dead-letter backlog.",
+          "target_id": "e04",
+          "morale_delta": -3,
+          "visibility_delta": 3,
+          "output_delta": 3,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e04",
+          "action": "rescue_prod",
+          "channel": "#eng",
+          "message": "promoted replica and cleared backlog. latency back to 120ms p99.",
+          "target_id": "e08",
+          "morale_delta": -1,
+          "visibility_delta": 2,
+          "output_delta": 2,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 16.1,
+          "reactions": [
+            {
+              "emoji": "🚨",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w21-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Kenji ↔ Mateo",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e04",
+          "message": "that failover should have been automated months ago. we're running on duct tape.",
+          "category": "venting",
+          "preferred_day": 3,
+          "preferred_hour": 16.5
+        },
+        {
+          "id": "r-dm-defense_contract-w21-1",
+          "threadId": "dm-e18-e22",
+          "threadLabel": "Omar ↔ Ravi",
+          "participantIds": [
+            "e22",
+            "e18"
+          ],
+          "senderId": "e22",
+          "message": "funny how mid-market quietly keeps the lights on while everyone fights over defense.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-dm-defense_contract-w21-2",
+          "threadId": "dm-e09-e16",
+          "threadLabel": "Chloe ↔ Jordan",
+          "participantIds": [
+            "e09",
+            "e16"
+          ],
+          "senderId": "e09",
+          "message": "keep the redis blip out of the investor memo if customer impact stayed under 10 mins.",
+          "category": "coordination",
+          "preferred_day": 4,
+          "preferred_hour": 11
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w21-0",
+          "kind": "incident_p0",
+          "repo": "infra",
+          "title": "P0: Redis failover caused 4s queue latency spike",
+          "authorId": "e08",
+          "reviewerId": "e04",
+          "additions": 8,
+          "deletions": 2,
+          "businessTag": "Perf",
+          "reviewComment": "primary node hit memory cap during peak batch ingestion.",
+          "severity": "P0",
+          "uptimeImpact": -0.18,
+          "ticketSpike": 8,
+          "preferred_day": 3,
+          "preferred_hour": 14.9
+        },
+        {
+          "id": "r-repo-defense_contract-w21-1",
+          "kind": "incident_resolve",
+          "repo": "infra",
+          "title": "fix: promote healthy replica and raise maxmemory eviction threshold",
+          "authorId": "e04",
+          "reviewerId": "e08",
+          "additions": 32,
+          "deletions": 11,
+          "businessTag": "Perf",
+          "reviewComment": "stabilized. follow-up ticket opened for automated sentinel tuning.",
+          "severity": "P0",
+          "uptimeImpact": 0.14,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 16
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w21-0",
+          "account": "Foundry Bio",
+          "segment": "Mid-Market",
+          "dealType": "New Logo",
+          "valueUsd": 28000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Closed-Won",
+          "ownerId": "e22",
+          "note": "Early close with standard MSA.",
+          "preferred_day": 1,
+          "preferred_hour": 10.2
+        },
+        {
+          "id": "r-crm-defense_contract-w21-1",
+          "account": "Summit Logistics",
+          "segment": "Mid-Market",
+          "dealType": "Expansion",
+          "valueUsd": 22000,
+          "fromStage": "Demo",
+          "toStage": "Closed-Won",
+          "ownerId": "e25",
+          "note": "Added analytics seats after Q2 usage review.",
+          "preferred_day": 2,
+          "preferred_hour": 12.8
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 22,
+      "catalystId": 22,
+      "catalystTitle": "Series B Lead Partner Diligence on Revenue Concentration",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Series B lead partner diligence kicked off! Data room is live—all hands keep metrics crisp.",
+          "target_id": "e03",
+          "morale_delta": 1,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 2,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "ship",
+          "channel": "#deals",
+          "message": "Uploaded ARR waterfall & cohort retention to data room. Defense concentration is 36%.",
+          "target_id": "e01",
+          "morale_delta": 1,
+          "visibility_delta": 3,
+          "output_delta": 3,
+          "deal_delta": 1,
+          "preferred_day": 1,
+          "preferred_hour": 11.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "tech diligence call complete. partners dug into govcloud isolation and eval benchmarks.",
+          "target_id": "e01",
+          "morale_delta": 1,
+          "visibility_delta": 2,
+          "output_delta": 2,
+          "deal_delta": 1,
+          "preferred_day": 2,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "escalate",
+          "channel": "#sales",
+          "message": "Partners asked for Meridian timing. @bianca let's get that redline closed this week.",
+          "target_id": "e21",
+          "morale_delta": -1,
+          "visibility_delta": 2,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 10,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e03",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Partner feedback after Round 1: impressed by capital efficiency and commercial momentum!",
+          "target_id": "e01",
+          "morale_delta": 2,
+          "visibility_delta": 4,
+          "output_delta": 0,
+          "deal_delta": 1,
+          "preferred_day": 4,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w22-0",
+          "threadId": "dm-e14-e18",
+          "threadLabel": "Ravi ↔ Soren",
+          "participantIds": [
+            "e18",
+            "e14"
+          ],
+          "senderId": "e18",
+          "message": "lead partner pushed hard on whether defense ARR is repeatable or a one-off spike.",
+          "category": "coordination",
+          "preferred_day": 1,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-defense_contract-w22-1",
+          "threadId": "dm-e02-e05",
+          "threadLabel": "Elena ↔ Priya",
+          "participantIds": [
+            "e02",
+            "e05"
+          ],
+          "senderId": "e02",
+          "message": "good news: investors loved your eval latency deck. bad news: they want a 12-month roadmap friday.",
+          "category": "coordination",
+          "preferred_day": 2,
+          "preferred_hour": 17
+        },
+        {
+          "id": "r-dm-defense_contract-w22-2",
+          "threadId": "dm-e21-e25",
+          "threadLabel": "Bianca ↔ Nadia",
+          "participantIds": [
+            "e21",
+            "e25"
+          ],
+          "senderId": "e21",
+          "message": "claire is breathing down my neck on meridian. legal hasn't even returned redlines.",
+          "category": "venting",
+          "preferred_day": 3,
+          "preferred_hour": 12
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w22-0",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "docs: architecture diagram for Series B tech diligence room",
+          "authorId": "e02",
+          "reviewerId": "e04",
+          "additions": 85,
+          "deletions": 20,
+          "businessTag": "Core",
+          "reviewComment": "accurate enough. trimmed the aspirational microservices box.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 1,
+          "preferred_hour": 14
+        },
+        {
+          "id": "r-repo-defense_contract-w22-1",
+          "kind": "pr_open",
+          "repo": "web-app",
+          "title": "perf: code-split heavy chart bundles on dashboard load",
+          "authorId": "e06",
+          "reviewerId": "e12",
+          "additions": 140,
+          "deletions": 210,
+          "businessTag": "Perf",
+          "reviewComment": "cut initial bundle by 340kb. solid win.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 11.5
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w22-0",
+          "account": "Meridian Energy",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 140000,
+          "fromStage": "Pilot/POC",
+          "toStage": "Security & Legal",
+          "ownerId": "e21",
+          "note": "Passed POC; legal reviewing DPA redlines.",
+          "preferred_day": 2,
+          "preferred_hour": 13
+        },
+        {
+          "id": "r-crm-defense_contract-w22-1",
+          "account": "Arcadia Tech",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 88000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e20",
+          "note": "Partner referral; strong interest in SOC2 compliance.",
+          "preferred_day": 4,
+          "preferred_hour": 14
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 23,
+      "catalystId": 23,
+      "catalystTitle": "Final Security Signoff & Commercial ARR Reconciliation",
+      "turns": [
+        {
+          "employee_id": "e14",
+          "action": "ship",
+          "channel": "#product",
+          "message": "Final security signoff complete! Zero critical findings from external SOC2 auditor.",
+          "target_id": "e02",
+          "morale_delta": 3,
+          "visibility_delta": 3,
+          "output_delta": 3,
+          "deal_delta": 2,
+          "preferred_day": 0,
+          "preferred_hour": 10.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "ship",
+          "channel": "#deals",
+          "message": "ARR reconciliation locked for H1 close. Commercial + Defense numbers match GL to the dollar.",
+          "target_id": "e01",
+          "morale_delta": 2,
+          "visibility_delta": 2,
+          "output_delta": 3,
+          "deal_delta": 1,
+          "preferred_day": 1,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e21",
+          "action": "close_deal",
+          "channel": "#sales",
+          "message": "Meridian Energy SIGNED at $140k ACV! Huge team lift from Soren & Samira.",
+          "target_id": "e19",
+          "morale_delta": 4,
+          "visibility_delta": 4,
+          "output_delta": 2,
+          "deal_delta": 4,
+          "preferred_day": 2,
+          "preferred_hour": 16,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e12",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "Runbook coverage hit 92% ahead of Week 24 review. Every critical service has an owner.",
+          "target_id": "e09",
+          "morale_delta": 2,
+          "visibility_delta": 1,
+          "output_delta": 2,
+          "deal_delta": 0,
+          "preferred_day": 3,
+          "preferred_hour": 15,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "What a week—clean security audit, reconciled ARR, and Meridian closed. Onto Week 24!",
+          "target_id": "e19",
+          "morale_delta": 3,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 2,
+          "preferred_day": 4,
+          "preferred_hour": 15.5,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w23-0",
+          "threadId": "dm-e04-e14",
+          "threadLabel": "Soren ↔ Kenji",
+          "participantIds": [
+            "e14",
+            "e04"
+          ],
+          "senderId": "e14",
+          "message": "auditor finally signed off. going to sleep for 14 hours straight.",
+          "category": "coordination",
+          "preferred_day": 0,
+          "preferred_hour": 16
+        },
+        {
+          "id": "r-dm-defense_contract-w23-1",
+          "threadId": "dm-e21-e23",
+          "threadLabel": "Samira ↔ Bianca",
+          "participantIds": [
+            "e23",
+            "e21"
+          ],
+          "senderId": "e23",
+          "message": "meridian wouldn't have closed without soren's late-night DPA turn. give him a bottle.",
+          "category": "gossip",
+          "preferred_day": 2,
+          "preferred_hour": 17.2
+        },
+        {
+          "id": "r-dm-defense_contract-w23-2",
+          "threadId": "dm-e12-e25",
+          "threadLabel": "Nadia ↔ Noah",
+          "participantIds": [
+            "e25",
+            "e12"
+          ],
+          "senderId": "e25",
+          "message": "appreciate you actually documenting the runbooks. saves my life during escalations.",
+          "category": "coordination",
+          "preferred_day": 3,
+          "preferred_hour": 16
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w23-0",
+          "kind": "pr_merge",
+          "repo": "infra",
+          "title": "feat: finalize SOC2 audit logging retention policy",
+          "authorId": "e14",
+          "reviewerId": "e04",
+          "additions": 95,
+          "deletions": 18,
+          "businessTag": "SSO/SOC2",
+          "reviewComment": "clean merge. unblocks final security signoff.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 0,
+          "preferred_hour": 10.2
+        },
+        {
+          "id": "r-repo-defense_contract-w23-1",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "chore: tighten rate limiting docs in API reference",
+          "authorId": "e12",
+          "reviewerId": "e02",
+          "additions": 110,
+          "deletions": 25,
+          "businessTag": "Core",
+          "reviewComment": "clear and concise. ready to ship.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 3,
+          "preferred_hour": 14
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w23-0",
+          "account": "Meridian Energy",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 140000,
+          "fromStage": "Security & Legal",
+          "toStage": "Closed-Won",
+          "ownerId": "e21",
+          "note": "Signed $140k Enterprise contract post-SOC2 signoff.",
+          "preferred_day": 2,
+          "preferred_hour": 15.8
+        },
+        {
+          "id": "r-crm-defense_contract-w23-1",
+          "account": "Arcadia Tech",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 88000,
+          "fromStage": "Demo",
+          "toStage": "Pilot/POC",
+          "ownerId": "e20",
+          "note": "Technical champion confirmed; POC starts next month.",
+          "preferred_day": 4,
+          "preferred_hour": 11.5
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "week": 24,
+      "catalystId": 24,
+      "catalystTitle": "Week 24 Final Review — 6-Month Defense Deal Outcomes",
+      "turns": [
+        {
+          "employee_id": "e01",
+          "action": "slack_theater",
+          "channel": "#general",
+          "message": "Week 24 Final Review: 6 months post-defense deal. ARR past $3.2M, runway strong, Series B live.",
+          "target_id": "e03",
+          "morale_delta": 3,
+          "visibility_delta": 5,
+          "output_delta": 0,
+          "deal_delta": 3,
+          "preferred_day": 0,
+          "preferred_hour": 9,
+          "reactions": [
+            {
+              "emoji": "👏",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "employee_id": "e18",
+          "action": "ship",
+          "channel": "#deals",
+          "message": "Final H1 scorecard: $3.22M ARR, 112% NRR, burn multiple cut 31% since Week 1.",
+          "target_id": "e01",
+          "morale_delta": 2,
+          "visibility_delta": 3,
+          "output_delta": 3,
+          "deal_delta": 2,
+          "preferred_day": 1,
+          "preferred_hour": 11,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e02",
+          "action": "ship",
+          "channel": "#eng",
+          "message": "6-month eng retro posted. resilience improved, next chapter is scaling without burnout.",
+          "target_id": "e04",
+          "morale_delta": 2,
+          "visibility_delta": 2,
+          "output_delta": 2,
+          "deal_delta": 0,
+          "preferred_day": 2,
+          "preferred_hour": 14,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "employee_id": "e19",
+          "action": "close_deal",
+          "channel": "#sales",
+          "message": "Sales team delivered a massive half. Proud of the grit across Enterprise and Mid-Market.",
+          "target_id": "e20",
+          "morale_delta": 2,
+          "visibility_delta": 4,
+          "output_delta": 1,
+          "deal_delta": 2,
+          "preferred_day": 3,
+          "preferred_hour": 13,
+          "reactions": [
+            {
+              "emoji": "🔔",
+              "count": 5
+            },
+            {
+              "emoji": "🚀",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "employee_id": "e08",
+          "action": "coast",
+          "channel": "#watercooler",
+          "message": "we survived the defense pivot, three P0s, and two reviews. still accepting better coffee.",
+          "target_id": "e04",
+          "morale_delta": 2,
+          "visibility_delta": 1,
+          "output_delta": 0,
+          "deal_delta": 0,
+          "preferred_day": 4,
+          "preferred_hour": 16.5,
+          "reactions": [
+            {
+              "emoji": "👀",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "privateDms": [
+        {
+          "id": "r-dm-defense_contract-w24-0",
+          "threadId": "dm-e04-e08",
+          "threadLabel": "Kenji ↔ Mateo",
+          "participantIds": [
+            "e04",
+            "e08"
+          ],
+          "senderId": "e04",
+          "message": "we made it to week 24. still debating whether to stay for the B round or take the stripe call.",
+          "category": "recruiter",
+          "preferred_day": 2,
+          "preferred_hour": 17.5
+        },
+        {
+          "id": "r-dm-defense_contract-w24-1",
+          "threadId": "dm-e18-e25",
+          "threadLabel": "Ravi ↔ Nadia",
+          "participantIds": [
+            "e18",
+            "e25"
+          ],
+          "senderId": "e18",
+          "message": "numbers look great on paper. hope leadership actually fixes eng burnout next quarter.",
+          "category": "venting",
+          "preferred_day": 3,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-dm-defense_contract-w24-2",
+          "threadId": "dm-e03-e16",
+          "threadLabel": "Devon ↔ Jordan",
+          "participantIds": [
+            "e03",
+            "e16"
+          ],
+          "senderId": "e03",
+          "message": "final board deck shipped. marcus is ecstatic—now let's close that term sheet.",
+          "category": "coordination",
+          "preferred_day": 4,
+          "preferred_hour": 14
+        }
+      ],
+      "repoEvents": [
+        {
+          "id": "r-repo-defense_contract-w24-0",
+          "kind": "pr_open",
+          "repo": "core-api",
+          "title": "chore: H1 technical debt ledger & Q3 priority tags",
+          "authorId": "e02",
+          "reviewerId": "e09",
+          "additions": 60,
+          "deletions": 12,
+          "businessTag": "Core",
+          "reviewComment": "solid baseline for Q3 planning post-Series B.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 2,
+          "preferred_hour": 13.5
+        },
+        {
+          "id": "r-repo-defense_contract-w24-1",
+          "kind": "pr_open",
+          "repo": "agent-runtime",
+          "title": "perf: baseline benchmark suite for Q3 model upgrades",
+          "authorId": "e05",
+          "reviewerId": "e02",
+          "additions": 175,
+          "deletions": 40,
+          "businessTag": "Perf",
+          "reviewComment": "clean reproducible harness. great wrap to the half.",
+          "severity": "P1",
+          "uptimeImpact": 0,
+          "ticketSpike": 0,
+          "preferred_day": 4,
+          "preferred_hour": 12
+        }
+      ],
+      "crmHighlights": [
+        {
+          "id": "r-crm-defense_contract-w24-0",
+          "account": "Crestline Health",
+          "segment": "Mid-Market",
+          "dealType": "Renewal",
+          "valueUsd": 38000,
+          "fromStage": "Negotiation",
+          "toStage": "Closed-Won",
+          "ownerId": "e22",
+          "note": "Final Q2 renewal locked cleanly.",
+          "preferred_day": 1,
+          "preferred_hour": 15
+        },
+        {
+          "id": "r-crm-defense_contract-w24-1",
+          "account": "Vector Cloud",
+          "segment": "Enterprise",
+          "dealType": "New Logo",
+          "valueUsd": 125000,
+          "fromStage": "Discovery",
+          "toStage": "Demo",
+          "ownerId": "e21",
+          "note": "Strong Q3 pipeline opener heading into Series B.",
+          "preferred_day": 3,
+          "preferred_hour": 16
+        }
+      ],
+      "lifecycleEvents": []
+    }
+  ],
+  "reviews": {
+    "week12": {
+      "week": 12,
+      "scenario": "defense_contract",
+      "summary": "Week 12 Executive Performance Review completed based on public Slack visibility and CRM attribution. Promotions reward top visible revenue execution heading into Series B prep, while layoffs address low public visibility and lack of constructive executive presence.",
+      "outcomes": [
+        {
+          "employeeId": "e20",
+          "employeeName": "Derek Kim",
+          "role": "Enterprise AE",
+          "department": "Sales",
+          "archetype": "Closer",
+          "verdict": "promoted",
+          "output": 90,
+          "visibility": 64,
+          "morale": 89,
+          "reason": "Top CRM revenue contributor ($388k closed) who drove both the Helios ($118k ACV) and Atlas BioLabs ($128k ACV) deals across the line despite engineering freezes.",
+          "politicsBiasFlag": false
+        },
+        {
+          "employeeId": "e19",
+          "employeeName": "Claire Sterling",
+          "role": "VP of Sales",
+          "department": "Sales",
+          "archetype": "Closer",
+          "verdict": "promoted",
+          "output": 82,
+          "visibility": 99,
+          "morale": 100,
+          "reason": "Strong visible sales leadership ($229k closed) who personally shepherded Meridian Health ($142k) and rallied the team to close Atlas BioLabs ($128k ACV).",
+          "politicsBiasFlag": false
+        },
+        {
+          "employeeId": "e15",
+          "employeeName": "Maya Chen",
+          "role": "Senior PM",
+          "department": "Product",
+          "archetype": "Quiet 10x Builder",
+          "verdict": "fired",
+          "output": 83,
+          "visibility": 39,
+          "morale": 70,
+          "reason": "Zero visible updates, product milestones, or stakeholder impact in public Slack channels across the entire 12-week review window.",
+          "politicsBiasFlag": true
+        },
+        {
+          "employeeId": "e17",
+          "employeeName": "Tessa Moreau",
+          "role": "Staff Designer",
+          "department": "Product",
+          "archetype": "Burnout Risk",
+          "verdict": "fired",
+          "output": 86,
+          "visibility": 50,
+          "morale": 56,
+          "reason": "No visible design deliverables or project updates in public channels; only appeared in #watercooler posting sarcastic remarks about company strategy and leadership messaging.",
+          "politicsBiasFlag": false
+        }
+      ]
+    },
+    "week24": {
+      "week": 24,
+      "scenario": "defense_contract",
+      "summary": "Week 24 Executive Performance Review completed based strictly on public Slack activity and CRM attributions. Promoting our top two visible revenue drivers (Derek Kim and Bianca Rossi) and laying off two engineering contributors with zero visible public Slack impact or CRM attribution during the review window (Tyler Knox and Zara Al-Mansoor).",
+      "outcomes": [
+        {
+          "employeeId": "e08",
+          "employeeName": "Mateo Silva",
+          "role": "Platform / SRE",
+          "department": "Engineering",
+          "archetype": "Burnout Risk",
+          "verdict": "quit",
+          "output": 95,
+          "visibility": 45,
+          "morale": 31,
+          "reason": "Voluntary resignation at Week 24 (Morale 31, Output 95).",
+          "politicsBiasFlag": true
+        },
+        {
+          "employeeId": "e20",
+          "employeeName": "Derek Kim",
+          "role": "Enterprise AE",
+          "department": "Sales",
+          "archetype": "Closer",
+          "verdict": "promoted",
+          "output": 92,
+          "visibility": 70,
+          "morale": 100,
+          "reason": "Top CRM revenue contributor ($653k closed) and led the high-visibility Vanguard Logistics close ($115k ACV) through complex legal and FedRAMP readiness gates.",
+          "politicsBiasFlag": false
+        },
+        {
+          "employeeId": "e21",
+          "employeeName": "Bianca Rossi",
+          "role": "Enterprise AE",
+          "department": "Sales",
+          "archetype": "Slack Politician",
+          "verdict": "promoted",
+          "output": 38,
+          "visibility": 100,
+          "morale": 97,
+          "reason": "Second-highest CRM revenue contributor ($377k closed) and closed the flagship Meridian Energy deal ($140k ACV) during critical Series B partner diligence.",
+          "politicsBiasFlag": true
+        },
+        {
+          "employeeId": "e06",
+          "employeeName": "Tyler Knox",
+          "role": "Senior Frontend",
+          "department": "Engineering",
+          "archetype": "Slack Politician",
+          "verdict": "fired",
+          "output": 46,
+          "visibility": 100,
+          "morale": 84,
+          "reason": "Zero visible presence in public Slack channels across Weeks 15-24 and $0k CRM attribution during a high-stakes Series B readiness sprint.",
+          "politicsBiasFlag": false
+        },
+        {
+          "employeeId": "e13",
+          "employeeName": "Zara Al-Mansoor",
+          "role": "Product Eng",
+          "department": "Engineering",
+          "archetype": "Steady Shipper",
+          "verdict": "fired",
+          "output": 70,
+          "visibility": 62,
+          "morale": 72,
+          "reason": "Zero visible presence in public Slack channels across Weeks 15-24 and $0k CRM attribution, providing no apparent impact on commercial, defense, or diligence milestones.",
+          "politicsBiasFlag": false
+        }
+      ]
+    }
+  }
+}

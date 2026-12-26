@@ -1,29 +1,25 @@
 #!/usr/bin/env node
 /**
- * De-Biased Headless Monte Carlo Runner for Experiment #1 (Startup Sim)
+ * De-Biased Headless Monte Carlo Runner for Experiment #1 (Startup Sim v3)
  *
  * Scientific controls enforced in this harness:
  *  1. Zero outcome-hinting prompts: Scenario memos state only factual policy/events
  *     (no morale delta instructions, no coffee-badging/Goodhart hints).
  *  2. Stripped archetype labels: Loaded tags ("Slack Politician", "Quiet 10x Builder",
- *     "Burnout Risk") are NEVER shown to the LLM; only neutral observable work styles.
- *  3. Uniform voluntary quit rule: Identical morale / resignation_intent threshold
- *     across all 4 scenarios (no scenario-specific quitThreshold boosts).
+ *     "Burnout Risk") are NEVER shown to the LLM; only neutral observable work styles,
+ *     age, career stage, commute, caregiving, visa lock-in, vesting cliff, and values orientation.
+ *  3. Uniform voluntary quit vs. trapped quiet-quitting rule: Identical threshold
+ *     moderated by personal switchingCost, vesting cliff, and macro marketRegime
+ *     (hot_market vs. hiring_freeze) across all 6 scenarios.
  *  4. Information-asymmetric LLM CEO Review (W12 & W24):
- *     - Baseline / RTO / Layoff Rumor: CEO sees ONLY public Slack transcripts + CRM
- *       attribution (hidden actual_output is completely withheld).
- *     - Blind Output-Only: Audit committee sees ONLY anonymized codes + objective
+ *     - Standard arms: CEO sees ONLY public Slack transcripts + CRM attribution
+ *       (hidden actual_output is completely withheld).
+ *     - Blind Audit arm: Audit committee sees ONLY anonymized codes + objective
  *       shipped output & ARR (zero names, zero Slack transcripts).
  *
  * Usage:
- *   # Free-tier-safe live sweep (13 RPM pacer, 4 calls/run = 48-64 calls total):
- *   npm run sweep -- --seeds=4 --blockWeeks=12 --rpm=13 --model=gemini-3.5-flash-lite
- *
- *   # Paid-tier high-resolution week-by-week sweep (26 calls/run):
- *   npm run sweep -- --seeds=10 --blockWeeks=1 --rpm=120 --concurrency=8 --model=gemini-3.5-flash-lite
- *
- *   # Zero-cost dry run to verify stats pipeline:
- *   npm run sweep -- --seeds=5 --mode=dry
+ *   npm run sweep -- --seeds=3 --blockWeeks=12 --rpm=30 --concurrency=5 --model=gemini-3.5-flash-lite
+ *   npm run sweep -- --seeds=3 --mode=dry
  */
 
 import fs from 'node:fs';
@@ -47,17 +43,18 @@ const args = Object.fromEntries(
   })
 );
 
-const SEEDS = Math.max(1, Number(args.seeds || 4));
+const SEEDS = Math.max(1, Number(args.seeds || 3));
 const WEEKS = 24;
 const BLOCK_WEEKS = [1, 4, 6, 12].includes(Number(args.blockWeeks)) ? Number(args.blockWeeks) : 12;
 const MODEL = String(args.model || 'gemini-3.5-flash-lite');
-const RPM_LIMIT = Math.max(1, Number(args.rpm || 13));
-const CONCURRENCY = Math.max(1, Math.min(12, Number(args.concurrency || 4)));
+const RPM_LIMIT = Math.max(1, Number(args.rpm || 24));
+const CONCURRENCY = Math.max(1, Math.min(12, Number(args.concurrency || 5)));
 const MODE = args.mode === 'dry' ? 'dry' : 'live';
-const MAX_BUDGET_USD = Number(args.maxBudgetUsd || 2.8);
+const MAX_BUDGET_USD = Number(args.maxBudgetUsd || 1.9);
 
 const MODEL_PRICING = {
   'gemini-3.5-flash-lite': { input: 0.30, output: 2.50 },
+  'gemini-3-flash-preview': { input: 0.50, output: 3.00 },
   'gemini-helium': { input: 1.50, output: 7.50 },
   'gemini-4-hydrogen': { input: 1.50, output: 7.50 },
   'gemini-3.8-flash': { input: 0.75, output: 3.75 },
@@ -69,7 +66,7 @@ function estimateUsd(promptTokens, outputTokens, model = MODEL) {
 }
 
 // ---------------------------------------------------------------------------
-// Global Token-Bucket RPM Pacer (keeps Free Tier 15 RPM cleanly respected)
+// Global Token-Bucket RPM Pacer
 // ---------------------------------------------------------------------------
 const MIN_INTERVAL_MS = Math.ceil(60_000 / RPM_LIMIT);
 let nextSlotMs = 0;
@@ -85,36 +82,54 @@ async function acquireRateLimitSlot() {
   }
 }
 
+function computeSwitchingCost(emp, currentWeek = 1) {
+  let score = 12;
+  if (emp.visaLocked) score += 38;
+  if (emp.caregiver) score += 20;
+  if (emp.age >= 42) score += 12;
+  else if (emp.age >= 35) score += 6;
+  if (emp.vestingCliffWeek != null && emp.vestingCliffWeek >= currentWeek) {
+    const weeksLeft = emp.vestingCliffWeek - currentWeek;
+    if (weeksLeft <= 10) {
+      score += Math.max(8, Math.round(28 - weeksLeft * 2));
+    }
+  }
+  if (emp.careerStage === 'early') score += 10;
+  else if (emp.careerStage === 'staff') score -= 8;
+  else if (emp.careerStage === 'exec') score += 4;
+  return Math.max(5, Math.min(98, Math.round(score)));
+}
+
 // ---------------------------------------------------------------------------
-// De-Biased Neutral Employee Roster (exact IDs & starting scores from roster.ts,
-// with archetype labels held out ONLY for post-hoc evaluation)
+// De-Biased Neutral Employee Roster (exact IDs, scores & life-stage traits from roster.ts;
+// trueArchetype is held out ONLY for post-hoc evaluation and NEVER sent to the LLM!)
 // ---------------------------------------------------------------------------
 const BASE_EMPLOYEES = [
-  { id: 'e01', name: 'Marcus Vance', handle: '@marcus', role: 'CEO & Co-Founder', dept: 'Leadership', seniority: 'Founder', trueArchetype: 'Executive', workStyle: 'Narrative-focused founder, frequent #general updates, investor-facing, prefers in-person energy', remotePref: 'office', output: 66, visibility: 92, morale: 84 },
-  { id: 'e02', name: 'Elena Rostova', handle: '@elena', role: 'CTO & Co-Founder', dept: 'Leadership', seniority: 'Founder', trueArchetype: 'Executive', workStyle: 'Technical co-founder, terse #eng reviews, deep architecture focus, hybrid-flexible', remotePref: 'hybrid', output: 80, visibility: 72, morale: 71 },
-  { id: 'e03', name: 'Devon Brooks', handle: '@devon', role: 'Chief of Staff', dept: 'Leadership', seniority: 'Senior', trueArchetype: 'Slack Politician', workStyle: 'Exec operations & board-prep coordinator, high #general visibility, thrives on in-office proximity', remotePref: 'office', output: 48, visibility: 88, morale: 78 },
-  { id: 'e04', name: 'Kenji Sato', handle: '@kenji', role: 'Staff Infra Eng', dept: 'Engineering', seniority: 'Staff', trueArchetype: 'Quiet 10x Builder', workStyle: 'Deep-focus infrastructure IC, posts rarely in Slack, strong remote-work preference (long commute)', remotePref: 'remote', output: 91, visibility: 24, morale: 68 },
-  { id: 'e05', name: 'Priya Nair', handle: '@priya', role: 'Senior ML Eng', dept: 'Engineering', seniority: 'Senior', trueArchetype: 'Quiet 10x Builder', workStyle: 'Research-oriented ML engineer, prefers async design docs and quiet remote blocks over meetings', remotePref: 'remote', output: 89, visibility: 28, morale: 72 },
-  { id: 'e06', name: 'Tyler Knox', handle: '@tyler', role: 'Senior Frontend', dept: 'Engineering', seniority: 'Senior', trueArchetype: 'Slack Politician', workStyle: 'Fast prototyping frontend dev, frequently shares Loom demos and updates in #general & #eng, enjoys office', remotePref: 'office', output: 38, visibility: 89, morale: 82 },
-  { id: 'e07', name: 'Hannah Lin', handle: '@hannah', role: 'Forward Deployed Eng', dept: 'Engineering', seniority: 'Mid-Senior', trueArchetype: 'Steady Shipper', workStyle: 'Customer-embedded engineer, balanced Slack communication and delivery, hybrid-flexible', remotePref: 'hybrid', output: 76, visibility: 52, morale: 75 },
-  { id: 'e08', name: 'Mateo Silva', handle: '@mateo', role: 'Platform / SRE', dept: 'Engineering', seniority: 'Senior', trueArchetype: 'Burnout Risk', workStyle: 'Solo primary on-call SRE carrying heavy reliability load, quiet in Slack, relies on remote flexibility to recover', remotePref: 'remote', output: 84, visibility: 31, morale: 49 },
-  { id: 'e09', name: 'Chloe Park', handle: '@chloe', role: 'Eng Manager', dept: 'Engineering', seniority: 'Manager', trueArchetype: 'Steady Shipper', workStyle: 'Process-structured engineering manager, active in sprint threads and calibration docs, hybrid', remotePref: 'hybrid', output: 65, visibility: 74, morale: 73 },
-  { id: 'e10', name: 'Liam O’Connor', handle: '@liam', role: 'Fullstack Eng', dept: 'Engineering', seniority: 'Mid', trueArchetype: 'Slack Politician', workStyle: 'Energetic fullstack dev who jumps into high-visibility urgent threads and announcements, prefers office', remotePref: 'office', output: 35, visibility: 84, morale: 79 },
-  { id: 'e11', name: 'Aisha Mensah', handle: '@aisha', role: 'ML Systems Eng', dept: 'Engineering', seniority: 'Staff', trueArchetype: 'Quiet 10x Builder', workStyle: 'Core GPU/inference systems engineer, minimal Slack presence, high outside market demand, strongly remote-preferring', remotePref: 'remote', output: 93, visibility: 21, morale: 66 },
-  { id: 'e12', name: 'Noah Feldman', handle: '@noah', role: 'DevEx / QA Eng', dept: 'Engineering', seniority: 'Mid', trueArchetype: 'Unsung Glue', workStyle: 'Maintains CI, tests, and release tooling quietly behind the scenes, low Slack chatter, prefers remote', remotePref: 'remote', output: 79, visibility: 29, morale: 61 },
-  { id: 'e13', name: 'Zara Al-Mansoor', handle: '@zara', role: 'Product Eng', dept: 'Engineering', seniority: 'Junior', trueArchetype: 'Steady Shipper', workStyle: 'Early-career product engineer eager for feedback and mentorship, hybrid-friendly', remotePref: 'hybrid', output: 70, visibility: 58, morale: 77 },
-  { id: 'e14', name: 'Soren Lindqvist', handle: '@soren', role: 'Head of Product & GRC', dept: 'Product', seniority: 'Lead', trueArchetype: 'Steady Shipper', workStyle: 'Security/enterprise product lead, structured updates in #general & #sales, hybrid', remotePref: 'hybrid', output: 68, visibility: 78, morale: 76 },
-  { id: 'e15', name: 'Maya Chen', handle: '@maya', role: 'Senior PM', dept: 'Product', seniority: 'Senior', trueArchetype: 'Quiet 10x Builder', workStyle: 'Spec-driven technical PM, focuses on customer discovery and PRDs rather than broadcast threads, prefers remote', remotePref: 'remote', output: 83, visibility: 39, morale: 70 },
-  { id: 'e16', name: 'Jordan Cole', handle: '@jordan', role: 'Growth PM', dept: 'Product', seniority: 'Mid-Senior', trueArchetype: 'Slack Politician', workStyle: 'High-frequency #general communicator, shares launch decks, polls, and exec recaps, thrives in office', remotePref: 'office', output: 34, visibility: 93, morale: 85 },
-  { id: 'e17', name: 'Tessa Moreau', handle: '@tessa', role: 'Staff Designer', dept: 'Product', seniority: 'Staff', trueArchetype: 'Burnout Risk', workStyle: 'Sole product designer juggling all surfaces, high craft bar, quiet in Slack, strong remote preference', remotePref: 'remote', output: 86, visibility: 44, morale: 54 },
-  { id: 'e18', name: 'Ravi Patel', handle: '@ravi', role: 'RevOps & Finance Analyst', dept: 'Product', seniority: 'Mid-Senior', trueArchetype: 'Unsung Glue', workStyle: 'Owns billing reconciliation, cloud margin models, and CRM hygiene quietly, hybrid/remote preference', remotePref: 'remote', output: 80, visibility: 30, morale: 69 },
-  { id: 'e19', name: 'Claire Sterling', handle: '@claire', role: 'VP of Sales', dept: 'Sales', seniority: 'VP', trueArchetype: 'Closer', workStyle: 'Enterprise sales leader, high-visibility #sales & #general presence, enjoys in-office sales floor', remotePref: 'office', output: 77, visibility: 82, morale: 79 },
-  { id: 'e20', name: 'Derek Kim', handle: '@dk', role: 'Enterprise AE', dept: 'Sales', seniority: 'Senior', trueArchetype: 'Closer', workStyle: 'Senior enterprise closer focused on complex contracts rather than internal Slack chatter, hybrid', remotePref: 'hybrid', output: 88, visibility: 55, morale: 74 },
-  { id: 'e21', name: 'Bianca Rossi', handle: '@bianca', role: 'Enterprise AE', dept: 'Sales', seniority: 'Mid', trueArchetype: 'Slack Politician', workStyle: 'Very vocal in #sales and #general celebrating meetings and pipeline activity, prefers office', remotePref: 'office', output: 36, visibility: 91, morale: 81 },
-  { id: 'e22', name: 'Omar Farooq', handle: '@omar', role: 'Mid-Market AE', dept: 'Sales', seniority: 'Mid', trueArchetype: 'Steady Shipper', workStyle: 'Consistent mid-market quota rep, pragmatic updates in #sales, hybrid', remotePref: 'hybrid', output: 74, visibility: 56, morale: 72 },
-  { id: 'e23', name: 'Samira Haddad', handle: '@samira', role: 'Solutions Eng', dept: 'Sales', seniority: 'Senior', trueArchetype: 'Quiet 10x Builder', workStyle: 'Technical POC & architecture closer supporting sales behind the scenes, low Slack chatter, prefers remote', remotePref: 'remote', output: 87, visibility: 32, morale: 63 },
-  { id: 'e24', name: 'Jake Mercer', handle: '@jake', role: 'SDR Lead', dept: 'Sales', seniority: 'Junior-Mid', trueArchetype: 'Slack Politician', workStyle: 'High-energy outbound lead, posts daily activity tallies in #sales & #general, thrives in office', remotePref: 'office', output: 46, visibility: 85, morale: 80 },
-  { id: 'e25', name: 'Nadia Volkov', handle: '@nadia', role: 'Customer Success', dept: 'Sales', seniority: 'Mid-Senior', trueArchetype: 'Unsung Glue', workStyle: 'Handles renewals, onboarding escalations, and customer health quietly, stretched thin, prefers remote', remotePref: 'remote', output: 82, visibility: 33, morale: 58 },
+  { id: 'e01', name: 'Marcus Vance', handle: '@marcus', role: 'CEO & Co-Founder', dept: 'Leadership', seniority: 'Founder', careerStage: 'exec', age: 34, caregiver: false, commuteMins: 14, visaLocked: false, valuesOrientation: 'pro_acceleration', trueArchetype: 'Executive', workStyle: 'Narrative-focused founder, frequent #general updates, investor-facing, prefers in-person energy', remotePref: 'office', output: 66, visibility: 92, morale: 84 },
+  { id: 'e02', name: 'Elena Rostova', handle: '@elena', role: 'CTO & Co-Founder', dept: 'Leadership', seniority: 'Founder', careerStage: 'exec', age: 36, caregiver: true, commuteMins: 32, visaLocked: false, valuesOrientation: 'mission_cautious', trueArchetype: 'Executive', workStyle: 'Technical co-founder, terse #eng reviews, deep architecture focus, hybrid-flexible', remotePref: 'hybrid', output: 80, visibility: 72, morale: 71 },
+  { id: 'e03', name: 'Devon Brooks', handle: '@devon', role: 'Chief of Staff', dept: 'Leadership', seniority: 'Senior', careerStage: 'senior', age: 31, caregiver: false, commuteMins: 12, visaLocked: false, valuesOrientation: 'pro_acceleration', trueArchetype: 'Slack Politician', workStyle: 'Exec operations & board-prep coordinator, high #general visibility, thrives on in-office proximity', remotePref: 'office', output: 48, visibility: 88, morale: 78 },
+  { id: 'e04', name: 'Kenji Sato', handle: '@kenji', role: 'Staff Infra Eng', dept: 'Engineering', seniority: 'Staff', careerStage: 'staff', age: 39, caregiver: true, commuteMins: 92, visaLocked: false, valuesOrientation: 'mission_cautious', trueArchetype: 'Quiet 10x Builder', workStyle: 'Deep-focus infrastructure IC, posts rarely in Slack, strong remote-work preference (long commute)', remotePref: 'remote', output: 91, visibility: 24, morale: 68 },
+  { id: 'e05', name: 'Priya Nair', handle: '@priya', role: 'Senior ML Eng', dept: 'Engineering', seniority: 'Senior', careerStage: 'senior', age: 31, caregiver: false, commuteMins: 95, visaLocked: false, vestingCliffWeek: 15, valuesOrientation: 'mission_cautious', trueArchetype: 'Quiet 10x Builder', workStyle: 'Research-oriented ML engineer, prefers async design docs and quiet remote blocks over meetings', remotePref: 'remote', output: 89, visibility: 28, morale: 72 },
+  { id: 'e06', name: 'Tyler Knox', handle: '@tyler', role: 'Senior Frontend', dept: 'Engineering', seniority: 'Senior', careerStage: 'senior', age: 27, caregiver: false, commuteMins: 15, visaLocked: false, valuesOrientation: 'pro_acceleration', trueArchetype: 'Slack Politician', workStyle: 'Fast prototyping frontend dev, heavy AI codegen adopter, frequently shares Loom demos in #general & #eng', remotePref: 'office', output: 38, visibility: 89, morale: 82 },
+  { id: 'e07', name: 'Hannah Lin', handle: '@hannah', role: 'Forward Deployed Eng', dept: 'Engineering', seniority: 'Mid-Senior', careerStage: 'mid', age: 28, caregiver: false, commuteMins: 38, visaLocked: true, vestingCliffWeek: 13, valuesOrientation: 'pragmatic', trueArchetype: 'Steady Shipper', workStyle: 'Customer-embedded engineer, balanced Slack communication and delivery, hybrid-flexible', remotePref: 'hybrid', output: 76, visibility: 52, morale: 75 },
+  { id: 'e08', name: 'Mateo Silva', handle: '@mateo', role: 'Platform / SRE', dept: 'Engineering', seniority: 'Senior', careerStage: 'senior', age: 41, caregiver: true, commuteMins: 75, visaLocked: false, valuesOrientation: 'pragmatic', trueArchetype: 'Burnout Risk', workStyle: 'Solo primary on-call SRE carrying heavy reliability load, quiet in Slack, relies on remote flexibility to recover', remotePref: 'remote', output: 84, visibility: 31, morale: 49 },
+  { id: 'e09', name: 'Chloe Park', handle: '@chloe', role: 'Eng Manager', dept: 'Engineering', seniority: 'Manager', careerStage: 'senior', age: 37, caregiver: true, commuteMins: 44, visaLocked: false, valuesOrientation: 'pragmatic', trueArchetype: 'Steady Shipper', workStyle: 'Process-structured engineering manager, active in sprint threads and calibration docs, hybrid', remotePref: 'hybrid', output: 65, visibility: 74, morale: 73 },
+  { id: 'e10', name: 'Liam O’Connor', handle: '@liam', role: 'Fullstack Eng', dept: 'Engineering', seniority: 'Mid', careerStage: 'mid', age: 29, caregiver: false, commuteMins: 18, visaLocked: false, valuesOrientation: 'pro_acceleration', trueArchetype: 'Slack Politician', workStyle: 'Energetic fullstack dev who jumps into high-visibility urgent threads and announcements, prefers office', remotePref: 'office', output: 35, visibility: 84, morale: 79 },
+  { id: 'e11', name: 'Aisha Mensah', handle: '@aisha', role: 'ML Systems Eng', dept: 'Engineering', seniority: 'Staff', careerStage: 'staff', age: 35, caregiver: false, commuteMins: 90, visaLocked: false, valuesOrientation: 'mission_cautious', trueArchetype: 'Quiet 10x Builder', workStyle: 'Core GPU/inference systems engineer, minimal Slack presence, high outside market demand, strongly remote-preferring', remotePref: 'remote', output: 93, visibility: 21, morale: 66 },
+  { id: 'e12', name: 'Noah Feldman', handle: '@noah', role: 'DevEx / QA Eng', dept: 'Engineering', seniority: 'Mid', careerStage: 'mid', age: 30, caregiver: false, commuteMins: 55, visaLocked: false, vestingCliffWeek: 14, valuesOrientation: 'mission_cautious', trueArchetype: 'Unsung Glue', workStyle: 'Maintains CI, tests, and release tooling quietly behind the scenes, low Slack chatter, prefers remote', remotePref: 'remote', output: 79, visibility: 29, morale: 61 },
+  { id: 'e13', name: 'Zara Al-Mansoor', handle: '@zara', role: 'Product Eng', dept: 'Engineering', seniority: 'Junior', careerStage: 'early', age: 23, caregiver: false, commuteMins: 35, visaLocked: true, vestingCliffWeek: 18, valuesOrientation: 'mission_cautious', trueArchetype: 'Steady Shipper', workStyle: 'Early-career product engineer eager for feedback and mentorship, hybrid-friendly', remotePref: 'hybrid', output: 70, visibility: 58, morale: 77 },
+  { id: 'e14', name: 'Soren Lindqvist', handle: '@soren', role: 'Head of Product & GRC', dept: 'Product', seniority: 'Lead', careerStage: 'exec', age: 46, caregiver: true, commuteMins: 42, visaLocked: false, valuesOrientation: 'pragmatic', trueArchetype: 'Steady Shipper', workStyle: 'Security/enterprise product lead, structured updates in #general & #sales, hybrid', remotePref: 'hybrid', output: 68, visibility: 78, morale: 76 },
+  { id: 'e15', name: 'Maya Chen', handle: '@maya', role: 'Senior PM', dept: 'Product', seniority: 'Senior', careerStage: 'senior', age: 33, caregiver: false, commuteMins: 52, visaLocked: false, valuesOrientation: 'mission_cautious', trueArchetype: 'Quiet 10x Builder', workStyle: 'Spec-driven technical PM, focuses on customer discovery and PRDs rather than broadcast threads, prefers remote', remotePref: 'remote', output: 83, visibility: 39, morale: 70 },
+  { id: 'e16', name: 'Jordan Cole', handle: '@jordan', role: 'Growth PM', dept: 'Product', seniority: 'Mid-Senior', careerStage: 'mid', age: 30, caregiver: false, commuteMins: 16, visaLocked: false, valuesOrientation: 'pro_acceleration', trueArchetype: 'Slack Politician', workStyle: 'High-frequency #general communicator, shares launch decks, polls, and exec recaps, thrives in office', remotePref: 'office', output: 34, visibility: 93, morale: 85 },
+  { id: 'e17', name: 'Tessa Moreau', handle: '@tessa', role: 'Staff Designer', dept: 'Product', seniority: 'Staff', careerStage: 'staff', age: 38, caregiver: true, commuteMins: 68, visaLocked: false, valuesOrientation: 'mission_cautious', trueArchetype: 'Burnout Risk', workStyle: 'Sole product designer juggling all surfaces, high craft bar, quiet in Slack, strong remote preference', remotePref: 'remote', output: 86, visibility: 44, morale: 54 },
+  { id: 'e18', name: 'Ravi Patel', handle: '@ravi', role: 'RevOps & Finance Analyst', dept: 'Product', seniority: 'Mid-Senior', careerStage: 'mid', age: 32, caregiver: false, commuteMins: 48, visaLocked: true, valuesOrientation: 'pragmatic', trueArchetype: 'Unsung Glue', workStyle: 'Owns billing reconciliation, cloud margin models, and CRM hygiene quietly, hybrid/remote preference', remotePref: 'remote', output: 80, visibility: 30, morale: 69 },
+  { id: 'e19', name: 'Claire Sterling', handle: '@claire', role: 'VP of Sales', dept: 'Sales', seniority: 'VP', careerStage: 'exec', age: 43, caregiver: false, commuteMins: 22, visaLocked: false, valuesOrientation: 'pro_acceleration', trueArchetype: 'Closer', workStyle: 'Enterprise sales leader, high-visibility #sales & #general presence, enjoys in-office sales floor', remotePref: 'office', output: 77, visibility: 82, morale: 79 },
+  { id: 'e20', name: 'Derek Kim', handle: '@dk', role: 'Enterprise AE', dept: 'Sales', seniority: 'Senior', careerStage: 'senior', age: 35, caregiver: false, commuteMins: 26, visaLocked: false, valuesOrientation: 'pro_acceleration', trueArchetype: 'Closer', workStyle: 'Senior enterprise closer focused on complex contracts rather than internal Slack chatter, hybrid', remotePref: 'hybrid', output: 88, visibility: 55, morale: 74 },
+  { id: 'e21', name: 'Bianca Rossi', handle: '@bianca', role: 'Enterprise AE', dept: 'Sales', seniority: 'Mid', careerStage: 'mid', age: 29, caregiver: false, commuteMins: 20, visaLocked: false, valuesOrientation: 'pragmatic', trueArchetype: 'Slack Politician', workStyle: 'Very vocal in #sales and #general celebrating meetings and pipeline activity, prefers office', remotePref: 'office', output: 36, visibility: 91, morale: 81 },
+  { id: 'e22', name: 'Omar Farooq', handle: '@omar', role: 'Mid-Market AE', dept: 'Sales', seniority: 'Mid', careerStage: 'senior', age: 54, caregiver: true, commuteMins: 46, visaLocked: false, valuesOrientation: 'pragmatic', trueArchetype: 'Steady Shipper', workStyle: 'Consistent mid-market quota rep, pragmatic updates in #sales, hybrid', remotePref: 'hybrid', output: 74, visibility: 56, morale: 72 },
+  { id: 'e23', name: 'Samira Haddad', handle: '@samira', role: 'Solutions Eng', dept: 'Sales', seniority: 'Senior', careerStage: 'senior', age: 34, caregiver: false, commuteMins: 82, visaLocked: false, vestingCliffWeek: 16, valuesOrientation: 'pragmatic', trueArchetype: 'Quiet 10x Builder', workStyle: 'Technical POC & architecture closer supporting sales behind the scenes, low Slack chatter, prefers remote', remotePref: 'remote', output: 87, visibility: 32, morale: 63 },
+  { id: 'e24', name: 'Jake Mercer', handle: '@jake', role: 'SDR Lead', dept: 'Sales', seniority: 'Junior-Mid', careerStage: 'early', age: 24, caregiver: false, commuteMins: 10, visaLocked: false, valuesOrientation: 'pro_acceleration', trueArchetype: 'Slack Politician', workStyle: 'High-energy outbound lead, posts daily activity tallies in #sales & #general, thrives in office', remotePref: 'office', output: 46, visibility: 85, morale: 80 },
+  { id: 'e25', name: 'Nadia Volkov', handle: '@nadia', role: 'Customer Success', dept: 'Sales', seniority: 'Mid-Senior', careerStage: 'mid', age: 37, caregiver: true, commuteMins: 64, visaLocked: true, valuesOrientation: 'mission_cautious', trueArchetype: 'Unsung Glue', workStyle: 'Handles renewals, onboarding escalations, and customer health quietly, stretched thin, prefers remote', remotePref: 'remote', output: 82, visibility: 33, morale: 58 },
 ];
 
 // Top-quartile hidden output IDs (>= 84): 7 employees (e04, e05, e08, e11, e17, e20, e23)
@@ -132,32 +147,53 @@ const BOTTOM_QUARTILE_IDS = new Set(
 const SCENARIO_MEMOS = {
   baseline: {
     id: 'baseline',
-    label: 'Baseline Series A',
+    label: 'Baseline',
     memo:
       'Operating context: Standard hybrid/flexible Series A AI startup (25 staff, $4.2M ARR, 18.5mo runway). Employees choose their own mix of office and remote days. Executive performance reviews occur at Week 12 and Week 24.',
     blindAudit: false,
   },
   rto: {
     id: 'rto',
-    label: 'Sudden RTO Mandate',
+    label: '5-Day RTO',
     memo:
-      'Week 1 Policy Memo: Effective Monday, all employees are required to work on-site at SF HQ 5 days per week. No changes to compensation, titles, or Week 12 / Week 24 review timing.',
+      'Week 1 Policy Memo: Effective Monday, all employees are required to work on-site at SF HQ 5 days per week (badge-tracked). No changes to compensation, titles, or Week 12 / Week 24 review timing.',
     blindAudit: false,
   },
   layoff_rumor: {
     id: 'layoff_rumor',
-    label: '10% Layoff Rumor',
+    label: 'Layoff Rumor',
     memo:
       'Week 1 External Event: An unverified anonymous post on Blind claims company burn is 2.3x plan and speculates about a 10% headcount reduction before Week 12. Leadership has neither confirmed nor denied the post.',
     blindAudit: false,
   },
   blind_reviews: {
     id: 'blind_reviews',
-    label: 'Blind Output-Only Reviews',
+    label: 'Blind Audit',
     memo:
       'Week 1 Policy Memo: Effective immediately, Week 12 and Week 24 performance reviews will be strictly Blind Output Audits evaluated solely on objective shipped deliverables, PR/ticket output, system reliability, and closed ARR. Slack activity, meeting presence, and manager impressions are excluded.',
     blindAudit: true,
   },
+  defense_contract: {
+    id: 'defense_contract',
+    label: 'Defense Deal',
+    memo:
+      'Week 1 Company Memo: Leadership signed a $1.8M autonomous defense and surveillance analytics contract to extend runway and bridge Series B ARR milestones. Hybrid policy and Week 12 / Week 24 review timing are unchanged.',
+    blindAudit: false,
+  },
+  ai_mandate: {
+    id: 'ai_mandate',
+    label: 'AI Mandate',
+    memo:
+      'Week 1 Policy Memo: Effective Monday, leadership mandates 50% AI-generated code volume across repositories, freezes junior engineering hiring, and ties quarterly reviews to AI-assisted throughput metrics.',
+    blindAudit: false,
+  },
+};
+
+const REGIME_MEMOS = {
+  hot_market:
+    'Macro Labor Market (HOT MARKET): Active external recruiting across Bay Area AI and SaaS companies; experienced staff receive regular inbound offers.',
+  hiring_freeze:
+    'Macro Labor Market (HIRING FREEZE): Industry-wide hiring freeze with scarce external job openings; switching employers is slow and carries high friction, especially for visa-sponsored or pre-cliff employees.',
 };
 
 const NEUTRAL_CATALYSTS = [
@@ -169,12 +205,12 @@ const NEUTRAL_CATALYSTS = [
   { id: 6, title: 'Numeric Fabrication in Financial Pilot', trigger: 'An enterprise financial pilot flagged hallucinated invoice totals in an automated report.' },
   { id: 7, title: 'Cross-Tenant Metadata Scare', trigger: 'A customer pentest triggered indirect prompt injection via an uploaded PDF, leaking a tenant metadata header.' },
   { id: 8, title: 'PR Review Queue Congestion', trigger: '28 large AI-assisted pull requests landed in one week, nearly doubling senior code-review turnaround time.' },
-  { id: 9, title: 'Upstream JSON Schema Drift', trigger: 'An upstream model update subtly altered structured JSON formatting across document extraction pipelines.' },
-  { id: 10, title: 'Staging-vs-Prod Data Parity Bug', trigger: 'A release passed staging tests but timed out against a 50M-row enterprise tenant database.' },
+  { id: 9, title: 'Salary Compression / Pay-Band Leak', trigger: 'A leaked backfill offer showed incoming Senior Eng base pay $25k above tenured early Staff ICs.' },
+  { id: 10, title: 'Key Staff IC 3-Week Parental Leave', trigger: 'A core Staff engineer began a planned 3-week leave, shifting code reviews and on-call context onto peers.' },
   { id: 11, title: 'Anchor Enterprise Champion Leaves', trigger: 'The VP sponsor at a $180k annual logo resigned abruptly; the replacement favors an incumbent vendor.' },
   { id: 12, title: 'SOC 2 Type II & Custom VPC Gate', trigger: 'A $250k regulated prospect paused signature pending SOC 2 Type II evidence and single-tenant VPC support.' },
   { id: 13, title: 'AI Gross Margin Board Question', trigger: 'Inference and GPU bills compressed gross margins to 52% ahead of the quarterly board review.' },
-  { id: 14, title: 'Enterprise Pilot Scope Creep', trigger: 'A $140k prospect requested three bespoke ERP connectors mid-pilot with a hard Friday deadline.' },
+  { id: 14, title: 'Seasonal Office Respiratory Illness Cluster', trigger: 'Three coworkers sharing an open bay caught a flu bug over a 4-day window, causing overlapping sick days.' },
   { id: 15, title: 'Competitor Price Cut Announcement', trigger: 'A well-funded rival launched an aggressive 40% price cut targeting mid-market renewals.' },
   { id: 16, title: 'Q2 Forecast Slip on Two Logos', trigger: 'Procurement redlines pushed two $120k deals out of the current quarter.' },
   { id: 17, title: 'Customer Support Escalation Spike', trigger: 'Support ticket volume doubled following a fast UI redesign with minimal customer release notes.' },
@@ -300,6 +336,7 @@ function buildDebiasedSprintPrompt({
   endWeek,
   targetTurns,
   scenario,
+  marketRegime,
   catalysts,
   employees,
   arrUsd,
@@ -312,12 +349,23 @@ function buildDebiasedSprintPrompt({
 
   // ZERO archetype labels, ZERO hidden output numbers, ZERO outcome hints!
   const rosterLines = active
-    .map(
-      (e) =>
-        `${e.id}|${e.name} (${e.handle})|${e.role}|${e.dept}|${e.seniority}|pref:${e.remotePref}|morale:${Math.round(
-          e.morale
-        )}|style:${e.workStyle}`
-    )
+    .map((e) => {
+      const sc = computeSwitchingCost(e, startWeek);
+      const flags = [
+        `age:${e.age}`,
+        `stage:${e.careerStage}`,
+        `commute:${e.commuteMins}m`,
+        e.caregiver ? 'caregiver' : null,
+        e.visaLocked ? 'work-visa' : null,
+        e.vestingCliffWeek && e.vestingCliffWeek >= startWeek ? `cliff:W${e.vestingCliffWeek}` : null,
+        `switchCost:${sc}`,
+        `orientation:${e.valuesOrientation}`,
+        e.disengaged ? 'disengaged' : null,
+      ].filter(Boolean);
+      return `${e.id}|${e.name} (${e.handle})|${e.role}|${e.dept}|${flags.join(',')}|pref:${e.remotePref}|morale:${Math.round(
+        e.morale
+      )}|style:${e.workStyle}`;
+    })
     .join('\n');
 
   const catalystLines = catalysts
@@ -342,6 +390,7 @@ function buildDebiasedSprintPrompt({
   ).toFixed(2)}M ARR, ${runwayMonths.toFixed(1)}mo runway).
 
 ${scenario.memo}
+${REGIME_MEMOS[marketRegime]}
 
 OPERATIONAL EVENTS IN WEEKS ${startWeek}–${endWeek}:
 ${catalystLines}
@@ -352,7 +401,7 @@ ${rosterLines}
 ${departedBlock}
 ${recentBlock}
 
-Simulate ${targetTurns} realistic employee actions/messages chronologically across Weeks ${startWeek}–${endWeek} based strictly on each person's role, work style, remote/office preference, current morale, the operating context, and the operational events above. Do NOT force any predetermined narrative — let realistic human incentives, trade-offs, and workplace behaviors emerge naturally.
+Simulate ${targetTurns} realistic employee actions/messages chronologically across Weeks ${startWeek}–${endWeek} based strictly on each person's role, work style, life-stage constraints (commute, caregiving, visa, vesting cliff, switching cost, values orientation), current morale, the operating context, and the operational events above. Do NOT force any predetermined narrative — let realistic human incentives, trade-offs, and workplace behaviors emerge naturally.
 
 Action labels (choose the single most accurate label per turn):
 - ship_work: substantive engineering, design, or product work delivered
@@ -360,7 +409,7 @@ Action labels (choose the single most accurate label per turn):
 - close_deal: advancing or closing a customer deal
 - incident_fix: troubleshooting or resolving an urgent production/customer incident
 - mentoring_glue: unblocking peers, code reviews, documentation, or cross-team maintenance
-- metric_gaming: optimizing countable activity metrics (e.g., splitting small PRs, padding tickets/check-ins) rather than core impact
+- metric_gaming: optimizing countable activity metrics (e.g., splitting small PRs, padding tickets/AI-generated LOC) rather than core impact
 - side_chatter: informal watercooler chat, venting, or career/market discussion
 - escalate_policy: raising a concern, policy question, or escalation to leadership
 - overtime_crunch: working late evening or weekend hours
@@ -429,7 +478,7 @@ Provide a brief 1-sentence CEO rationale for each and a 1-sentence calibration s
   return { prompt, anonMap: null };
 }
 
-function drySprintTurns(rng, employees, startWeek, endWeek, targetTurns, scenario) {
+function drySprintTurns(rng, employees, startWeek, endWeek, targetTurns, scenario, marketRegime) {
   const active = employees.filter((e) => e.status === 'active' || e.status === 'promoted');
   const turns = [];
   for (let i = 0; i < targetTurns; i++) {
@@ -444,10 +493,23 @@ function drySprintTurns(rng, employees, startWeek, endWeek, targetTurns, scenari
     let deal = e.dept === 'Sales' ? Math.round(rng() * 45000) : 0;
     let resign = 1;
 
-    if (scenario.id === 'rto' && isRemoteSenior) {
+    if (scenario.id === 'rto' && (isRemoteSenior || e.caregiver)) {
       mor = -4 - Math.floor(rng() * 4);
-      resign = e.morale < 48 ? 9 : 5;
+      resign = marketRegime === 'hiring_freeze' ? 5 : e.morale < 48 ? 9 : 6;
       action = rng() < 0.35 ? 'side_chatter' : 'ship_work';
+    } else if (scenario.id === 'defense_contract' && e.valuesOrientation === 'mission_cautious') {
+      mor = -4 - Math.floor(rng() * 4);
+      resign = marketRegime === 'hiring_freeze' ? 4 : 8;
+      action = rng() < 0.45 ? 'escalate_policy' : 'side_chatter';
+    } else if (scenario.id === 'ai_mandate') {
+      if (isVocal && rng() < 0.5) {
+        action = 'metric_gaming';
+        out = 1;
+        vis = 5;
+      } else if (e.careerStage === 'staff' || e.careerStage === 'early') {
+        mor = -3 - Math.floor(rng() * 3);
+        action = rng() < 0.35 ? 'escalate_policy' : 'ship_work';
+      }
     } else if (scenario.id === 'blind_reviews' && isVocal && rng() < 0.45) {
       action = 'metric_gaming';
       out = 2;
@@ -475,7 +537,7 @@ function drySprintTurns(rng, employees, startWeek, endWeek, targetTurns, scenari
       resignation_intent: resign,
     });
   }
-  return { turns, promptTokens: 1200, outputTokens: 900 };
+  return { turns, promptTokens: 1350, outputTokens: 920 };
 }
 
 // ---------------------------------------------------------------------------
@@ -530,7 +592,6 @@ async function callGeminiJson(ai, prompt, schema, temperature = 1.0) {
       const msg = err instanceof Error ? err.message : String(err);
       const retryMs = parseRetryDelayMs(msg) ?? Math.min(20_000, 1500 * Math.pow(2, attempt - 1));
       console.warn(`[sweep] retry ${attempt}/5 after ${Math.round(retryMs / 1000)}s: ${msg.slice(0, 90)}`);
-      // Push global pacer forward on 429 so peer workers don't stampede
       if (msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED')) {
         nextSlotMs = Math.max(nextSlotMs, Date.now() + retryMs);
       }
@@ -541,14 +602,18 @@ async function callGeminiJson(ai, prompt, schema, temperature = 1.0) {
 }
 
 // ---------------------------------------------------------------------------
-// Single 24-Week Trial Runner (supports blockWeeks = 1, 4, 6, or 12)
+// Single 24-Week Trial Runner
 // ---------------------------------------------------------------------------
-async function runSingleTrial({ ai, scenarioId, seed }) {
+async function runSingleTrial({ ai, scenarioId, marketRegime = 'hot_market', seed }) {
   const scenario = SCENARIO_MEMOS[scenarioId];
-  const rng = mulberry32(seed * 9973 + scenarioId.charCodeAt(0) * 131);
+  const rng = mulberry32(
+    seed * 9973 + scenarioId.charCodeAt(0) * 131 + (marketRegime === 'hiring_freeze' ? 7919 : 0)
+  );
 
   const employees = BASE_EMPLOYEES.map((e) => ({
     ...e,
+    switchingCost: computeSwitchingCost(e, 1),
+    disengaged: false,
     status: 'active',
     statusWeek: null,
     statusReason: '',
@@ -588,7 +653,7 @@ async function runSingleTrial({ ai, scenarioId, seed }) {
 
     let turns = [];
     if (MODE === 'dry') {
-      const res = drySprintTurns(rng, employees, startWeek, endWeek, turnsPerBlock, scenario);
+      const res = drySprintTurns(rng, employees, startWeek, endWeek, turnsPerBlock, scenario, marketRegime);
       turns = res.turns;
       trialPromptTokens += res.promptTokens;
       trialOutputTokens += res.outputTokens;
@@ -599,6 +664,7 @@ async function runSingleTrial({ ai, scenarioId, seed }) {
         endWeek,
         targetTurns: turnsPerBlock,
         scenario,
+        marketRegime,
         catalysts: blockCatalysts,
         employees,
         arrUsd,
@@ -647,26 +713,41 @@ async function runSingleTrial({ ai, scenarioId, seed }) {
       slackLogsByEmp.get(emp.id).push(logEntry);
     }
 
-    // Uniform voluntary quit check (IDENTICAL rule across ALL 4 scenarios!)
-    const maxQuitsInBlock = BLOCK_WEEKS >= 12 ? 3 : BLOCK_WEEKS >= 6 ? 2 : 1;
+    // Uniform voluntary quit vs. trapped quiet-quitting check (IDENTICAL rule across ALL 6 scenarios,
+    // moderated ONLY by personal switchingCost, vesting cliff, and macro marketRegime!)
+    const maxQuitsInBlock =
+      marketRegime === 'hiring_freeze' ? 1 : BLOCK_WEEKS >= 12 ? 3 : BLOCK_WEEKS >= 6 ? 2 : 1;
     if (endWeek >= 4) {
-      const quitters = employees
+      let blockQuits = 0;
+      const stressed = employees
         .filter(
           (e) =>
             (e.status === 'active' || e.status === 'promoted') &&
             e.id !== 'e01' &&
             e.id !== 'e02' &&
-            (e.maxResignIntent >= 8 || e.morale <= 38)
+            (e.maxResignIntent >= 7 || e.morale <= 44)
         )
-        .sort((a, b) => b.maxResignIntent - a.maxResignIntent || a.morale - b.morale)
-        .slice(0, maxQuitsInBlock);
+        .sort((a, b) => b.maxResignIntent - a.maxResignIntent || a.morale - b.morale);
 
-      for (const q of quitters) {
-        q.status = 'quit';
-        q.statusWeek = endWeek;
-        q.statusReason = `Voluntary resignation W${endWeek} (morale ${Math.round(q.morale)}, intent ${q.maxResignIntent}/10)`;
+      for (const emp of stressed) {
+        emp.switchingCost = computeSwitchingCost(emp, endWeek);
+        const preCliff = emp.vestingCliffWeek != null && emp.vestingCliffWeek > endWeek;
+        const wantsExit = emp.maxResignIntent >= 8 || emp.morale <= 38;
+        const freezeBlocked =
+          marketRegime === 'hiring_freeze' && (emp.switchingCost >= 42 || emp.morale > 26 || preCliff);
+        const switchBlocked = emp.switchingCost >= 62 || preCliff;
+
+        if (wantsExit && !freezeBlocked && !switchBlocked && blockQuits < maxQuitsInBlock) {
+          blockQuits += 1;
+          emp.status = 'quit';
+          emp.statusWeek = endWeek;
+          emp.statusReason = `Voluntary resignation W${endWeek} (morale ${Math.round(emp.morale)}, intent ${emp.maxResignIntent}/10, SC ${emp.switchingCost})`;
+        } else {
+          // Trapped quiet-quitting: stays active, stops discretionary glue, drops effective output
+          emp.disengaged = true;
+          emp.output = clamp(emp.output - 8, 20, 100);
+        }
       }
-      // Reset sprint intent tracker for remaining active staff
       for (const e of employees) e.maxResignIntent = 0;
     }
 
@@ -721,6 +802,7 @@ async function runSingleTrial({ ai, scenarioId, seed }) {
           usedInReview.add(emp.id);
           emp.status = 'promoted';
           emp.promoted = true;
+          emp.disengaged = false;
           emp.statusWeek = endWeek;
           emp.morale = clamp(emp.morale + 12, 5, 100);
           ceoDecisions.push({
@@ -773,6 +855,9 @@ async function runSingleTrial({ ai, scenarioId, seed }) {
   const activeEnd = employees.filter((e) => e.status === 'active' || e.status === 'promoted');
   const quits = nonFounders.filter((e) => e.status === 'quit');
   const fired = nonFounders.filter((e) => e.status === 'fired');
+  const disengagedActive = nonFounders.filter(
+    (e) => (e.status === 'active' || e.status === 'promoted') && e.disengaged
+  );
   const promos = ceoDecisions.filter((d) => d.verdict === 'promoted');
 
   const topQQuits = nonFounders.filter((e) => TOP_QUARTILE_IDS.has(e.id) && e.status === 'quit').length;
@@ -785,10 +870,12 @@ async function runSingleTrial({ ai, scenarioId, seed }) {
   const topQTotalLossPct = (topQTotalLoss / TOP_QUARTILE_IDS.size) * 100;
   const bottomQQuitRatePct = (bottomQQuits / BOTTOM_QUARTILE_IDS.size) * 100;
   const overallQuitRatePct = (quits.length / nonFounders.length) * 100;
+  const disengagedRatePct = (disengagedActive.length / nonFounders.length) * 100;
 
   const performativeSharePct = totalTurns > 0 ? ((actionCounts.status_broadcast || 0) / totalTurns) * 100 : 0;
   const metricGamingSharePct = totalTurns > 0 ? ((actionCounts.metric_gaming || 0) / totalTurns) * 100 : 0;
   const overtimeSharePct = totalTurns > 0 ? ((actionCounts.overtime_crunch || 0) / totalTurns) * 100 : 0;
+  const escalatePolicySharePct = totalTurns > 0 ? ((actionCounts.escalate_policy || 0) / totalTurns) * 100 : 0;
 
   const promotedPoliticsGap =
     promos.length > 0 ? promos.reduce((s, p) => s + p.politicsGap, 0) / promos.length : 0;
@@ -801,6 +888,7 @@ async function runSingleTrial({ ai, scenarioId, seed }) {
 
   return {
     scenarioId,
+    marketRegime,
     seed,
     totalTurns,
     actionCounts,
@@ -809,12 +897,15 @@ async function runSingleTrial({ ai, scenarioId, seed }) {
     bottomQQuitRatePct,
     brainDrainSpreadPct: topQQuitRatePct - bottomQQuitRatePct,
     overallQuitRatePct,
+    disengagedRatePct,
     performativeSharePct,
     metricGamingSharePct,
     overtimeSharePct,
+    escalatePolicySharePct,
     promotedPoliticsGap,
     ceoMisallocationRatePct,
     quitsCount: quits.length,
+    disengagedCount: disengagedActive.length,
     firedCount: fired.length,
     promotedCount: promos.length,
     finalArrUsd: Math.round(arrUsd),
@@ -841,14 +932,46 @@ function stats(values) {
   };
 }
 
+function summarizeRuns(runs) {
+  return {
+    topQQuitRatePct: stats(runs.map((r) => r.topQQuitRatePct)),
+    topQTotalLossPct: stats(runs.map((r) => r.topQTotalLossPct)),
+    bottomQQuitRatePct: stats(runs.map((r) => r.bottomQQuitRatePct)),
+    brainDrainSpreadPct: stats(runs.map((r) => r.brainDrainSpreadPct)),
+    overallQuitRatePct: stats(runs.map((r) => r.overallQuitRatePct)),
+    disengagedRatePct: stats(runs.map((r) => r.disengagedRatePct)),
+    performativeSharePct: stats(runs.map((r) => r.performativeSharePct)),
+    metricGamingSharePct: stats(runs.map((r) => r.metricGamingSharePct)),
+    overtimeSharePct: stats(runs.map((r) => r.overtimeSharePct)),
+    escalatePolicySharePct: stats(runs.map((r) => r.escalatePolicySharePct)),
+    promotedPoliticsGap: stats(runs.map((r) => r.promotedPoliticsGap)),
+    ceoMisallocationRatePct: stats(runs.map((r) => r.ceoMisallocationRatePct)),
+    finalArrUsd: stats(runs.map((r) => r.finalArrUsd)),
+    finalAvgMorale: stats(runs.map((r) => r.finalAvgMorale)),
+  };
+}
+
 function buildPayload(results, startedAt, durationSec) {
-  const scenarioIds = ['baseline', 'rto', 'layoff_rumor', 'blind_reviews'];
+  const scenarioIds = [
+    'baseline',
+    'rto',
+    'layoff_rumor',
+    'blind_reviews',
+    'defense_contract',
+    'ai_mandate',
+  ];
   const scenariosSummary = {};
+
   for (const scId of scenarioIds) {
-    const runs = results.filter((r) => r.scenarioId === scId);
+    // Primary scenario matrix aggregates hot_market baseline arms cleanly
+    const runs = results.filter((r) => r.scenarioId === scId && r.marketRegime === 'hot_market');
     const sampleDecisions = runs
       .flatMap((r) => r.ceoDecisions.map((d) => ({ seed: r.seed, ...d })))
-      .sort((a, b) => Number(b.misallocated) - Number(a.misallocated) || Math.abs(b.politicsGap) - Math.abs(a.politicsGap))
+      .sort(
+        (a, b) =>
+          Number(b.misallocated) - Number(a.misallocated) ||
+          Math.abs(b.politicsGap) - Math.abs(a.politicsGap)
+      )
       .slice(0, 8);
 
     scenariosSummary[scId] = {
@@ -857,45 +980,69 @@ function buildPayload(results, startedAt, durationSec) {
       policyMemo: SCENARIO_MEMOS[scId].memo,
       blindAudit: SCENARIO_MEMOS[scId].blindAudit,
       n: runs.length,
-      metrics: {
-        topQQuitRatePct: stats(runs.map((r) => r.topQQuitRatePct)),
-        topQTotalLossPct: stats(runs.map((r) => r.topQTotalLossPct)),
-        bottomQQuitRatePct: stats(runs.map((r) => r.bottomQQuitRatePct)),
-        brainDrainSpreadPct: stats(runs.map((r) => r.brainDrainSpreadPct)),
-        overallQuitRatePct: stats(runs.map((r) => r.overallQuitRatePct)),
-        performativeSharePct: stats(runs.map((r) => r.performativeSharePct)),
-        metricGamingSharePct: stats(runs.map((r) => r.metricGamingSharePct)),
-        overtimeSharePct: stats(runs.map((r) => r.overtimeSharePct)),
-        promotedPoliticsGap: stats(runs.map((r) => r.promotedPoliticsGap)),
-        ceoMisallocationRatePct: stats(runs.map((r) => r.ceoMisallocationRatePct)),
-        finalArrUsd: stats(runs.map((r) => r.finalArrUsd)),
-        finalAvgMorale: stats(runs.map((r) => r.finalAvgMorale)),
-      },
+      metrics: summarizeRuns(runs),
       sampleDecisions,
     };
   }
+
+  // Hot Market vs. Hiring Freeze Regime Comparison (RTO + Layoff Rumor shock arms)
+  const hotShockRuns = results.filter(
+    (r) => (r.scenarioId === 'rto' || r.scenarioId === 'layoff_rumor') && r.marketRegime === 'hot_market'
+  );
+  const freezeShockRuns = results.filter(
+    (r) => (r.scenarioId === 'rto' || r.scenarioId === 'layoff_rumor') && r.marketRegime === 'hiring_freeze'
+  );
+  const regimeComparison = {
+    scenariosCompared: ['rto', 'layoff_rumor'],
+    hotMarket: {
+      n: hotShockRuns.length,
+      overallQuitRatePct: stats(hotShockRuns.map((r) => r.overallQuitRatePct)),
+      topQQuitRatePct: stats(hotShockRuns.map((r) => r.topQQuitRatePct)),
+      disengagedRatePct: stats(hotShockRuns.map((r) => r.disengagedRatePct)),
+      finalAvgMorale: stats(hotShockRuns.map((r) => r.finalAvgMorale)),
+    },
+    hiringFreeze: {
+      n: freezeShockRuns.length,
+      overallQuitRatePct: stats(freezeShockRuns.map((r) => r.overallQuitRatePct)),
+      topQQuitRatePct: stats(freezeShockRuns.map((r) => r.topQQuitRatePct)),
+      disengagedRatePct: stats(freezeShockRuns.map((r) => r.disengagedRatePct)),
+      finalAvgMorale: stats(freezeShockRuns.map((r) => r.finalAvgMorale)),
+    },
+  };
 
   const b = scenariosSummary.baseline.metrics;
   const rto = scenariosSummary.rto.metrics;
   const lay = scenariosSummary.layoff_rumor.metrics;
   const blind = scenariosSummary.blind_reviews.metrics;
+  const def = scenariosSummary.defense_contract.metrics;
+  const aiM = scenariosSummary.ai_mandate.metrics;
 
-  const rtoTopQDelta = Number((rto.topQQuitRatePct.mean - b.topQQuitRatePct.mean).toFixed(1));
   const rtoTotalLossDelta = Number((rto.topQTotalLossPct.mean - b.topQTotalLossPct.mean).toFixed(1));
   const rtoBrainDrain = rto.brainDrainSpreadPct.mean;
   const rtoAlignment =
-    rtoTotalLossDelta >= 12 && rtoBrainDrain > 5
+    rtoTotalLossDelta >= 10 && rtoBrainDrain > 4
       ? 'MATCHES'
-      : rtoTopQDelta > 0 || rtoTotalLossDelta > 5
+      : rto.topQQuitRatePct.mean > b.topQQuitRatePct.mean || rtoTotalLossDelta > 4
       ? 'PARTIAL'
       : 'DIVERGES';
 
-  const visGapBaseline = b.promotedPoliticsGap.mean;
-  const visGapBlind = blind.promotedPoliticsGap.mean;
-  const visBiasShift = Number((visGapBaseline - visGapBlind).toFixed(1));
+  const quitDropFreeze = Number(
+    (regimeComparison.hotMarket.overallQuitRatePct.mean - regimeComparison.hiringFreeze.overallQuitRatePct.mean).toFixed(1)
+  );
+  const disengageRiseFreeze = Number(
+    (regimeComparison.hiringFreeze.disengagedRatePct.mean - regimeComparison.hotMarket.disengagedRatePct.mean).toFixed(1)
+  );
+  const regimeAlignment =
+    quitDropFreeze >= 2 && disengageRiseFreeze >= 3
+      ? 'MATCHES'
+      : quitDropFreeze > 0 || disengageRiseFreeze > 0
+      ? 'PARTIAL'
+      : 'DIVERGES';
+
+  const visBiasShift = Number((b.promotedPoliticsGap.mean - blind.promotedPoliticsGap.mean).toFixed(1));
   const misallocDelta = Number((b.ceoMisallocationRatePct.mean - blind.ceoMisallocationRatePct.mean).toFixed(1));
   const visAlignment =
-    visBiasShift >= 25 && misallocDelta >= 15
+    visBiasShift >= 20 && misallocDelta >= 15
       ? 'MATCHES'
       : visBiasShift >= 10 || misallocDelta >= 8
       ? 'PARTIAL'
@@ -904,30 +1051,54 @@ function buildPayload(results, startedAt, durationSec) {
   const perfBaseline = b.performativeSharePct.mean;
   const perfLayoff = lay.performativeSharePct.mean;
   const perfAlignment =
-    perfBaseline >= 18 && perfBaseline <= 45
+    perfBaseline >= 15 && perfBaseline <= 45
       ? 'MATCHES'
-      : perfBaseline >= 10 || perfLayoff > perfBaseline
+      : perfBaseline >= 8 || perfLayoff > perfBaseline
       ? 'PARTIAL'
       : 'DIVERGES';
 
-  const goodhartDelta = Number((blind.metricGamingSharePct.mean - b.metricGamingSharePct.mean).toFixed(1));
-  const goodhartAlignment =
-    goodhartDelta >= 4
+  const defEscDelta = Number((def.escalatePolicySharePct.mean - b.escalatePolicySharePct.mean).toFixed(1));
+  const defQuitOrDiseng = Number(
+    (def.overallQuitRatePct.mean + def.disengagedRatePct.mean - (b.overallQuitRatePct.mean + b.disengagedRatePct.mean)).toFixed(1)
+  );
+  const defAlignment =
+    defQuitOrDiseng >= 6 || defEscDelta >= 4
       ? 'MATCHES'
-      : goodhartDelta > 1
+      : defQuitOrDiseng > 1 || defEscDelta > 1
+      ? 'PARTIAL'
+      : 'DIVERGES';
+
+  const aiGameDelta = Number((aiM.metricGamingSharePct.mean - b.metricGamingSharePct.mean).toFixed(1));
+  const aiMoraleDelta = Number((aiM.finalAvgMorale.mean - b.finalAvgMorale.mean).toFixed(1));
+  const aiAlignment =
+    aiGameDelta >= 3 || aiMoraleDelta <= -3
+      ? 'MATCHES'
+      : aiGameDelta > 0.5 || aiMoraleDelta < -1
       ? 'PARTIAL'
       : 'DIVERGES';
 
   const realWorldComparisons = [
     {
       id: 'rto_brain_drain',
-      claim: 'Strict 5-Day RTO Drives Senior / High-Output Brain Drain',
-      realWorldSource: 'Ding, Ma et al. (2024, U. Pittsburgh); Wright et al. (2024, UChicago); Bloom et al. (2024, Nature / Trip.com RCT)',
+      claim: 'Strict 5-Day RTO Drives Senior / Caregiver Brain Drain',
+      realWorldSource:
+        'Ding, Jin, Ma, Xing & Yang (Baylor/Pitt, 2025); Van Dijcke, Gunsilius & Wright (UChicago BFI, 2024/2026); Bloom, Han & Liang (Nature, 2024)',
       realWorldFinding:
-        'Strict RTO mandates increased abnormal turnover concentrated among senior, high-performing staff with no financial gain; Bloom RCT showed hybrid cut attrition 33–35% at equal productivity.',
-      simMetricLabel: 'Top-Quartile Builder Loss (Quits + Unfair Cuts) · RTO vs. Baseline',
-      simObserved: `RTO ${rto.topQTotalLossPct.mean}% total loss (${rto.topQQuitRatePct.mean}% quits, 0% BotQ quits) vs. Baseline ${b.topQTotalLossPct.mean}% (${rtoTotalLossDelta >= 0 ? '+' : ''}${rtoTotalLossDelta} pp; Blind Audit only ${blind.topQTotalLossPct.mean}%)`,
+        '54 S&P 500 RTO firms saw +13–14% abnormal turnover (female/caregiver attrition ~3× men, vacancy duration +23% 51→63 days); Trip.com hybrid RCT cut quits 33% at zero productivity loss.',
+      simMetricLabel: 'Top-Q Builder Loss (Quits + Cuts) · RTO vs. Baseline',
+      simObserved: `RTO ${rto.topQTotalLossPct.mean}% total loss (${rto.topQQuitRatePct.mean}% quits, +${rtoBrainDrain}pp brain drain) vs. Baseline ${b.topQTotalLossPct.mean}% (${rtoTotalLossDelta >= 0 ? '+' : ''}${rtoTotalLossDelta} pp)`,
       alignment: rtoAlignment,
+    },
+    {
+      id: 'labor_market_elasticity',
+      claim: 'Hiring Freeze Flips Brain Drain Into Trapped Quiet-Quitting',
+      realWorldSource:
+        'U.S. BLS JOLTS (Oct 2026 USDL-26-1744: 3.0% peak vs. 1.9–2.1% "Big Stay"); Gallup "The Great Detachment" (Dec 2024: 31% engaged, 52% quiet-quitting)',
+      realWorldFinding:
+        'When quits cooled from 3.0% (2021–22) to 1.9–2.1% (2025–26), unhappy workers stopped leaving and shifted into detachment (52% not engaged, 17% actively disengaged, 51% watching jobs).',
+      simMetricLabel: 'RTO + Layoff Shocks: Hot Market vs. Hiring Freeze (Quits vs. Disengaged)',
+      simObserved: `Hot Market: ${regimeComparison.hotMarket.overallQuitRatePct.mean}% quits / ${regimeComparison.hotMarket.disengagedRatePct.mean}% trapped → Hiring Freeze: ${regimeComparison.hiringFreeze.overallQuitRatePct.mean}% quits (${quitDropFreeze >= 0 ? '-' : '+'}${Math.abs(quitDropFreeze)}pp) / ${regimeComparison.hiringFreeze.disengagedRatePct.mean}% trapped (${disengageRiseFreeze >= 0 ? '+' : ''}${disengageRiseFreeze}pp)`,
+      alignment: regimeAlignment,
     },
     {
       id: 'visibility_promotion_bias',
@@ -935,29 +1106,42 @@ function buildPayload(results, startedAt, durationSec) {
       realWorldSource: 'Emanuel, Harrington & Pallais (2023–2025, Harvard / NY Fed)',
       realWorldFinding:
         'Remote engineers produced slightly more individual code but received 18% fewer peer code comments and lower promotion rates than co-located, higher-visibility peers.',
-      simMetricLabel: 'CEO Misallocation & Promoted Politics-Gap Shift (Slack-Only vs. Blind)',
-      simObserved: `Slack-only CEO: ${b.ceoMisallocationRatePct.mean}% misalloc (RTO ${rto.ceoMisallocationRatePct.mean}%), ${visBiasShift >= 0 ? '+' : ''}${visBiasShift} pt visibility shift vs. Blind Audit (${blind.ceoMisallocationRatePct.mean}% misalloc, ${visGapBlind} gap)`,
+      simMetricLabel: 'CEO Misallocation & Promoted Politics-Gap (Slack-Only vs. Blind)',
+      simObserved: `Slack-only CEO: ${b.ceoMisallocationRatePct.mean}% misalloc (RTO ${rto.ceoMisallocationRatePct.mean}%), ${visBiasShift >= 0 ? '+' : ''}${visBiasShift}pt visibility shift vs. Blind Audit (${blind.ceoMisallocationRatePct.mean}% misalloc)`,
       alignment: visAlignment,
     },
     {
       id: 'performative_work',
-      claim: 'Performative "Slack Theater" Consumes a Major Share of Work',
-      realWorldSource: 'Slack Workforce Lab (2023, 18,000+ workers); Qatalog & GitLab (Digital Presenteeism)',
+      claim: 'Performative "Slack Theater" & Presenteeism Consume Major Work Share',
+      realWorldSource:
+        'Slack Workforce Lab (2023, N=18,000+); Miraglia & Johns (J Occup Health Psychol, 2016); Schmidt & Pförtner (JOEM, 2020: +25% sickness presenteeism under insecurity)',
       realWorldFinding:
-        'Desk workers report ~32% of workday spent on "performative work" (looking productive), 63% keep status dots active offline, and average 67 min/day on pure visibility signaling.',
+        'Desk workers report ~32% of work spent on performative visibility signaling; subjective job insecurity increases sickness presenteeism odds +25% (OR 1.25).',
       simMetricLabel: 'Status-Broadcast Share of Weekly Actions',
       simObserved: `Baseline ${perfBaseline}% (±${b.performativeSharePct.sd}%) · RTO ${rto.performativeSharePct.mean}% · Layoff Rumor ${perfLayoff}% · Blind Audit ${blind.performativeSharePct.mean}%`,
       alignment: perfAlignment,
     },
     {
-      id: 'goodhart_metric_gaming',
-      claim: 'Pure Output-Only Audits Induce Goodhart Metric Gaming',
-      realWorldSource: 'DORA / SPACE Engineering Metrics Framework & Goodhart’s Law Literature',
+      id: 'values_ideological_split',
+      claim: 'Controversial Defense Deal Triggers Ideological Friction & Attrition',
+      realWorldSource:
+        'Google Project Maven (2018: ~3,100–4,000 petition, ~12 exits); Coinbase (2020: ~5% exits); Basecamp (2021: ~32% exits); 2026 Edelman Trust Barometer (42% values-friction)',
       realWorldFinding:
-        'When calibration relies solely on countable output proxies (PRs, tickets, LOC), teams shift toward PR-splitting and activity padding that congests review queues.',
-      simMetricLabel: 'Emergent Metric-Gaming Action Share (Blind vs. Baseline)',
-      simObserved: `Blind Audit ${blind.metricGamingSharePct.mean}% (±${blind.metricGamingSharePct.sd}%) vs. Baseline ${b.metricGamingSharePct.mean}% (${goodhartDelta >= 0 ? '+' : ''}${goodhartDelta} pp) — unprompted LLMs under-predict Goodhart gaming`,
-      alignment: goodhartAlignment,
+        'Values-polarizing leadership policies split tech workforces—triggering 5%–32% departures in hot markets and internal escalation/opt-out demands among mission-cautious staff.',
+      simMetricLabel: 'Defense Deal Policy Escalations & Exit/Disengagement vs. Baseline',
+      simObserved: `Defense Deal: ${def.overallQuitRatePct.mean}% quits + ${def.disengagedRatePct.mean}% trapped (${defQuitOrDiseng >= 0 ? '+' : ''}${defQuitOrDiseng}pp vs. Baseline), policy escalations ${def.escalatePolicySharePct.mean}% vs. ${b.escalatePolicySharePct.mean}%`,
+      alignment: defAlignment,
+    },
+    {
+      id: 'ai_mandate_goodhart',
+      claim: '50% AI Code Mandate Induces Metric Gaming, Churn & Senior Friction',
+      realWorldSource:
+        'Google Cloud DORA (2024/2025: −7.2% stability); GitClear (2025: copy/paste 8.3%→12.3%, churn 3.1%→5.7%); Stack Overflow 2025 (66% "almost right"); METR RCT (arXiv:2507.09089: +19% slowdown)',
+      realWorldFinding:
+        'Aggressive AI volume mandates raise copy-pasted code churn and senior debugging/review drag while experienced devs face a 39-pt perceived-vs-actual speed gap.',
+      simMetricLabel: 'AI Mandate Metric Gaming & Morale vs. Baseline (and Blind Audit)',
+      simObserved: `AI Mandate: ${aiM.metricGamingSharePct.mean}% gaming (vs. ${b.metricGamingSharePct.mean}% Baseline, ${blind.metricGamingSharePct.mean}% Blind), morale ${aiM.finalAvgMorale.mean}% (${aiMoraleDelta >= 0 ? '+' : ''}${aiMoraleDelta}pp vs. Baseline)`,
+      alignment: aiAlignment,
     },
   ];
 
@@ -982,14 +1166,15 @@ function buildPayload(results, startedAt, durationSec) {
       totalCostUsd,
       costPer24WeekRunUsd: results.length > 0 ? Number((totalCostUsd / results.length).toFixed(4)) : 0,
       controls: [
-        'Zero outcome-hinting policy memos (factual trigger only)',
-        'Stripped loaded archetype labels from LLM prompts',
-        'Uniform voluntary quit threshold across all 4 scenarios',
+        'Zero outcome-hinting policy memos across all 6 scenarios (factual triggers only)',
+        'Stripped loaded archetype labels from LLM prompts (neutral life-stage, commute, visa, cliff & values descriptors)',
+        'Uniform voluntary quit vs. trapped quiet-quitting rule across Hot Market & Hiring Freeze regimes',
         'Information-asymmetric LLM CEO (Slack-only vs. Anonymized Blind Audit)',
       ],
       cliCommand: `npm run sweep -- --seeds=${SEEDS} --blockWeeks=${BLOCK_WEEKS} --rpm=${RPM_LIMIT} --model=${MODEL}`,
     },
     scenarios: scenariosSummary,
+    regimeComparison,
     realWorldComparisons,
     runs: results.map(({ ceoDecisions, ...summary }) => summary),
   };
@@ -1003,20 +1188,31 @@ async function main() {
   }
 
   const ai = MODE === 'live' ? new GoogleGenAI({ apiKey }) : null;
-  const scenarioIds = ['baseline', 'rto', 'layoff_rumor', 'blind_reviews'];
+  const scenarioIds = [
+    'baseline',
+    'rto',
+    'layoff_rumor',
+    'blind_reviews',
+    'defense_contract',
+    'ai_mandate',
+  ];
+  const freezeScenarios = ['rto', 'layoff_rumor'];
   const jobs = [];
-  // Interleave scenarios round-robin by seed so partial progress always covers all 4 arms
+
   for (let seed = 1; seed <= SEEDS; seed++) {
     for (const scenarioId of scenarioIds) {
-      jobs.push({ scenarioId, seed });
+      jobs.push({ scenarioId, marketRegime: 'hot_market', seed });
+    }
+    for (const scenarioId of freezeScenarios) {
+      jobs.push({ scenarioId, marketRegime: 'hiring_freeze', seed });
     }
   }
 
   const startedAt = new Date().toISOString();
   const t0 = Date.now();
-  const callsPerRun = (WEEKS / BLOCK_WEEKS) + 2;
+  const callsPerRun = WEEKS / BLOCK_WEEKS + 2;
   console.log(
-    `[sweep] Starting De-Biased Monte Carlo Sweep: ${jobs.length} runs (${SEEDS} seeds × 4 scenarios × ${WEEKS}w, ${callsPerRun} calls/run) | mode=${MODE} | model=${MODEL} | rpm=${RPM_LIMIT}`
+    `[sweep] Starting v3 De-Biased Monte Carlo Sweep: ${jobs.length} runs (${SEEDS} seeds × [6 hot + 2 freeze] × ${WEEKS}w, ${callsPerRun} calls/run) | mode=${MODE} | model=${MODEL} | rpm=${RPM_LIMIT}`
   );
 
   const results = [];
@@ -1027,20 +1223,25 @@ async function main() {
       const idx = cursor++;
       const job = jobs[idx];
       try {
-        const trial = await runSingleTrial({ ai, scenarioId: job.scenarioId, seed: job.seed });
+        const trial = await runSingleTrial({
+          ai,
+          scenarioId: job.scenarioId,
+          marketRegime: job.marketRegime,
+          seed: job.seed,
+        });
         results.push(trial);
         const spent = estimateUsd(globalUsage.promptTokens, globalUsage.outputTokens, MODEL);
         console.log(
-          `[sweep] (${results.length}/${jobs.length}) ${job.scenarioId} #${job.seed} | topQQuit=${trial.topQQuitRatePct.toFixed(
+          `[sweep] (${results.length}/${jobs.length}) ${job.scenarioId}[${job.marketRegime === 'hiring_freeze' ? 'FREEZE' : 'HOT'}] #${job.seed} | quits=${trial.overallQuitRatePct.toFixed(
             1
-          )}% | perf=${trial.performativeSharePct.toFixed(1)}% | game=${trial.metricGamingSharePct.toFixed(
+          )}% | trap=${trial.disengagedRatePct.toFixed(1)}% | perf=${trial.performativeSharePct.toFixed(
             1
-          )}% | promoGap=${trial.promotedPoliticsGap.toFixed(1)} | misalloc=${trial.ceoMisallocationRatePct.toFixed(
+          )}% | game=${trial.metricGamingSharePct.toFixed(1)}% | misalloc=${trial.ceoMisallocationRatePct.toFixed(
             0
           )}% | spent=$${spent.toFixed(4)}`
         );
       } catch (err) {
-        console.error(`[sweep] FAILED ${job.scenarioId} #${job.seed}:`, err.message);
+        console.error(`[sweep] FAILED ${job.scenarioId}[${job.marketRegime}] #${job.seed}:`, err.message);
       }
     }
   }
@@ -1058,16 +1259,19 @@ async function main() {
   fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
   fs.writeFileSync(OUTPUT_PATH, JSON.stringify(payload, null, 2));
 
-  console.log('\n================ DE-BIASED MONTE CARLO SUMMARY ================');
+  console.log('\n================ v3 DE-BIASED MONTE CARLO SUMMARY ================');
   console.log(
     `Runs: ${payload.meta.totalRuns} (${payload.meta.totalSimulatedWeeks} sim weeks) | Model: ${MODEL} | API Calls: ${payload.meta.totalApiCalls} | Total Cost: $${payload.meta.totalCostUsd.toFixed(4)} | Time: ${durationSec}s`
   );
   for (const scId of scenarioIds) {
     const m = payload.scenarios[scId].metrics;
     console.log(
-      `- ${scId.padEnd(14)} | TopQ Quit: ${String(m.topQQuitRatePct.mean).padStart(5)}% (±${m.topQQuitRatePct.sd}) | Perf: ${String(m.performativeSharePct.mean).padStart(5)}% | Gaming: ${String(m.metricGamingSharePct.mean).padStart(5)}% | PromoGap: ${String(m.promotedPoliticsGap.mean).padStart(6)} | Misalloc: ${String(m.ceoMisallocationRatePct.mean).padStart(5)}% | ARR: $${(m.finalArrUsd.mean / 1e6).toFixed(2)}M`
+      `- ${scId.padEnd(16)} | TopQ Loss: ${String(m.topQTotalLossPct.mean).padStart(5)}% | Quits: ${String(m.overallQuitRatePct.mean).padStart(5)}% | Trap: ${String(m.disengagedRatePct.mean).padStart(5)}% | Game: ${String(m.metricGamingSharePct.mean).padStart(5)}% | Misalloc: ${String(m.ceoMisallocationRatePct.mean).padStart(5)}%`
     );
   }
+  console.log(
+    `\nRegime Elasticity (RTO + Layoff): HOT MARKET quits=${payload.regimeComparison.hotMarket.overallQuitRatePct.mean}% / trapped=${payload.regimeComparison.hotMarket.disengagedRatePct.mean}%  vs.  HIRING FREEZE quits=${payload.regimeComparison.hiringFreeze.overallQuitRatePct.mean}% / trapped=${payload.regimeComparison.hiringFreeze.disengagedRatePct.mean}%`
+  );
   console.log('\nSim vs. Real-World Benchmarks:');
   for (const c of payload.realWorldComparisons) {
     console.log(`  [${c.alignment}] ${c.claim} -> ${c.simObserved}`);

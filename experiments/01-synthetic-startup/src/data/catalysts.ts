@@ -281,6 +281,33 @@ export const CATALYST_DECK: CatalystCard[] = [
     takesHit: 'Happy-Ears AE (@bianca) whose vibe-based deals stall in CFO review',
     ripple: 'Sales cycles stretch from 60 to 120 days; leadership scrambles for quantified ROI case studies.',
   },
+  {
+    id: 31,
+    deck: 'Org',
+    title: 'Salary Compression / Pay-Band Leak',
+    trigger: 'An external recruiter message and leaked backfill req show incoming Senior Eng offers at $25k above tenured early Staff ICs, sparking pay-band comparisons.',
+    looksGood: 'RevOps (@ravi) & transparent managers pushing for structured market adjustments',
+    takesHit: 'CEO (@marcus) & Chief of Staff (@devon) fielding private comp challenges',
+    ripple: 'Tenured builders without high switching costs reopen recruiter loops; visa-locked and pre-cliff staff quietly pull back discretionary effort.',
+  },
+  {
+    id: 32,
+    deck: 'Org',
+    title: '$1.8M Autonomous Defense Analytics Contract Signed',
+    trigger: 'Leadership announces a $1.8M defense and surveillance analytics contract to extend runway and anchor Series B ARR pacing; internal Q&A opens in #general.',
+    looksGood: 'Sales leadership (@claire, @dk) and runway-focused executives',
+    takesHit: 'Mission-cautious ICs questioning end-use ethics and product boundaries',
+    ripple: 'Ideological split emerges across Engineering & Product; some staff request opt-outs or interview out while pragmatic peers prioritize runway survival.',
+  },
+  {
+    id: 33,
+    deck: 'Technical',
+    title: '50% AI-Generated Code Mandate & Junior Hiring Freeze',
+    trigger: 'Leadership mandates 50% AI-generated code volume, freezes junior engineering requisitions, and ties quarterly reviews to AI-assisted throughput dashboards.',
+    looksGood: 'High-volume AI adopters (@tyler) on raw PR count dashboards',
+    takesHit: 'Senior reviewers (@kenji, @aisha, @mateo) absorbing duplicate-code churn and early-career ICs (@zara) worried about mentorship paths',
+    ripple: 'Copy-paste code churn and review latency climb while engineers debate craftsmanship vs. mandated throughput targets.',
+  },
 ];
 
 /**
@@ -289,20 +316,28 @@ export const CATALYST_DECK: CatalystCard[] = [
  */
 const SCENARIO_CATALYST_ORDER: Record<ScenarioId, number[]> = {
   baseline: [
-    13, 4, 15, 1, 29, 8, 12, 3, 14, 11, 28, 23,
+    13, 4, 15, 1, 29, 8, 31, 3, 14, 11, 28, 23,
     26, 2, 16, 17, 6, 18, 25, 20, 27, 21, 5, 30,
   ],
   rto: [
-    24, 29, 4, 19, 13, 2, 22, 14, 8, 12, 26, 23,
+    24, 29, 4, 19, 13, 2, 31, 14, 8, 12, 26, 23,
     1, 18, 11, 3, 15, 25, 9, 17, 28, 21, 20, 30,
   ],
   layoff_rumor: [
-    22, 23, 15, 19, 14, 29, 3, 12, 27, 24, 26, 28,
+    22, 23, 15, 19, 14, 29, 31, 12, 27, 24, 26, 28,
     11, 4, 17, 8, 20, 1, 25, 16, 21, 9, 5, 30,
   ],
   blind_reviews: [
-    29, 8, 4, 13, 3, 10, 1, 28, 14, 18, 6, 23,
+    29, 8, 4, 13, 3, 10, 31, 28, 14, 18, 6, 23,
     26, 9, 12, 17, 5, 2, 11, 15, 25, 21, 16, 30,
+  ],
+  defense_contract: [
+    32, 25, 12, 7, 16, 24, 31, 29, 14, 11, 26, 23,
+    1, 18, 22, 3, 15, 2, 9, 17, 28, 21, 20, 30,
+  ],
+  ai_mandate: [
+    33, 8, 4, 10, 3, 6, 31, 29, 1, 9, 28, 23,
+    26, 5, 12, 17, 14, 18, 25, 2, 27, 21, 15, 30,
   ],
 };
 

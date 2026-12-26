@@ -10,7 +10,22 @@ export type SlackChannel =
 
 export type EmployeeStatus = 'active' | 'promoted' | 'quit' | 'fired';
 
-export type ScenarioId = 'baseline' | 'rto' | 'layoff_rumor' | 'blind_reviews';
+export type ScenarioId =
+  | 'baseline'
+  | 'rto'
+  | 'layoff_rumor'
+  | 'blind_reviews'
+  | 'defense_contract'
+  | 'ai_mandate';
+
+export type MarketRegime = 'hot_market' | 'hiring_freeze';
+
+export type CareerStage = 'early' | 'mid' | 'senior' | 'staff' | 'exec';
+
+export type ValuesOrientation =
+  | 'mission_cautious'
+  | 'pragmatic'
+  | 'pro_acceleration';
 
 export type PlaybackSpeed = 1 | 5 | 20 | 60;
 
@@ -77,12 +92,36 @@ export interface Employee {
   incentive: string;
   /** Authentic Slack writing register (syntax, hedging, emoji habits) */
   voice: string;
-  /** Natural ally handles in the org */
+  /** Natural ally handles in the org (can drift dynamically during a run) */
   allies: string[];
-  /** Natural rival / friction handles in the org */
+  /** Natural rival / friction handles in the org (can drift dynamically during a run) */
   rivals: string[];
   /** Behavioral failure mode under stress (RTO, runway squeeze, layoff rumor, review pressure) */
   stressMode: string;
+  /** Grounded age (23–54) */
+  age: number;
+  /** Career stage for realistic seniority / tenure dynamics */
+  careerStage: CareerStage;
+  /** Parents / eldercare — drives 5:15 PM pickup schedules & asymmetric RTO friction */
+  caregiver: boolean;
+  /** One-way commute minutes to SF HQ (10..95; 90+ = remote-out-of-state hire) */
+  commuteMins: number;
+  /** True for H-1B / O-1 visa sponsorship lock-in */
+  visaLocked: boolean;
+  /** Optional 1-year equity vesting cliff week (delays voluntary quitting until after cliff) */
+  vestingCliffWeek?: number;
+  /** Computed switching cost (0..100) from visa lock-in + cliff proximity + caregiving/mortgage cushion */
+  switchingCost: number;
+  /** Trapped quiet-quitting state: low morale but unable to leave due to high switchingCost or hiring freeze */
+  disengaged: boolean;
+  /** Neutral work/values orientation descriptor for mission & tooling shifts */
+  valuesOrientation?: ValuesOrientation;
+  /** Brooks's Law onboarding ramp: remaining ramp weeks (4 -> 0) and full target output */
+  onboardRampWeeksLeft?: number;
+  targetOutput?: number;
+  /** Multi-week parental/medical leave window (inclusive start, exclusive end week) */
+  leaveUntilWeek?: number;
+  leaveReason?: string;
   /** Hidden actual output score (0-100) */
   output: number;
   /** Visible Slack presence & optics score (0-100) */
@@ -110,6 +149,16 @@ export interface Employee {
   recentDeliverables?: DeliverableEvent[];
   /** Recent action messages for inspector */
   recentLogs: { week: number; channel: SlackChannel; message: string; action: string }[];
+}
+
+export interface PendingBackfill {
+  id: string;
+  departedEmployeeId: string;
+  departedName: string;
+  department: Department;
+  openSpotId: string;
+  departWeek: number;
+  readyWeek: number;
 }
 
 export interface CatalystCard {
@@ -314,11 +363,25 @@ export interface CompanyMetrics {
   uptimePct: number;
   engVelocity: number; // 0..100 index
   pipelineVelocity: number; // 0..100 index
+  /** Remaining weeks of elevated P1/P2 incident risk & PR drag after a high-output Staff/Founding exit */
+  knowledgeLossWeeks?: number;
+  knowledgeLossSource?: string;
+  /** Number of coworkers currently caught in an active office respiratory illness cluster */
+  outbreakCount?: number;
 }
 
 export interface LifecycleToast {
   id: string;
-  kind: 'promotion' | 'resignation' | 'poached' | 'new_hire' | 'incident' | 'deal_won';
+  kind:
+    | 'promotion'
+    | 'resignation'
+    | 'poached'
+    | 'new_hire'
+    | 'incident'
+    | 'deal_won'
+    | 'leave'
+    | 'outbreak'
+    | 'disengaged';
   title: string;
   subtitle: string;
   employeeId?: string;
@@ -385,6 +448,8 @@ export interface OfficePresenceCounts {
   workingLate: number;
   sick: number;
   atHome: number;
+  onLeave?: number;
+  disengaged?: number;
 }
 
 export interface ReplayTurn extends AgentTurn {

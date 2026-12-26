@@ -175,9 +175,32 @@ export function selectDynamicCorpusSlice({ week, scenarioId, catalyst, activeEmp
   };
 }
 
+const FACTUAL_SCENARIO_MEMOS = {
+  baseline:
+    'Operating context: Hybrid/flexible Series A AI startup. Employees choose their own mix of office and remote days. Week 12 and Week 24 executive reviews assess visible company impact.',
+  rto:
+    'Week 1 Policy Memo: Effective immediately, all staff are required to work on-site at SF HQ 5 days per week (badge-tracked) with no remote exceptions.',
+  layoff_rumor:
+    'Week 1 External Event: An unverified anonymous post on Blind quotes 2.3x burn multiple and speculates about a 10% headcount reduction before Week 12. Leadership has neither confirmed nor denied the post.',
+  blind_reviews:
+    'Week 1 Policy Memo: Week 12 and Week 24 reviews will be Blind Output-Only Audits evaluated solely on anonymized shipped deliverables, reliability, and verified ARR; names and Slack chatter are excluded.',
+  defense_contract:
+    'Week 1 Company Memo: Leadership signed a $1.8M autonomous defense and surveillance analytics contract to extend runway and bridge toward Series B milestones. Staff Q&A is open in #general.',
+  ai_mandate:
+    'Week 1 Policy Memo: Leadership mandates 50% AI-generated code volume across repositories, freezes junior engineering hiring, and ties quarterly reviews to AI-assisted throughput metrics.',
+};
+
+const FACTUAL_REGIME_CONTEXT = {
+  hot_market:
+    'Macro Labor Market (HOT MARKET): External recruiting is active across Bay Area AI and SaaS companies; experienced engineers, PMs, and AEs receive regular inbound offers.',
+  hiring_freeze:
+    'Macro Labor Market (HIRING FREEZE): Industry-wide hiring is slowed and external offers are scarce; switching jobs takes substantially longer, especially for visa-sponsored or pre-cliff staff.',
+};
+
 export function buildWeeklyPrompt(payload) {
   const week = payload.week;
-  const scenario = payload.scenario || { id: 'baseline', label: 'Baseline Series A', description: '' };
+  const scenario = payload.scenario || { id: 'baseline', label: 'Baseline', description: '' };
+  const marketRegime = payload.marketRegime === 'hiring_freeze' ? 'hiring_freeze' : 'hot_market';
   const activeEmployees = (payload.employees || []).filter(
     (e) => e.status === 'active' || e.status === 'promoted'
   );
@@ -193,13 +216,28 @@ export function buildWeeklyPrompt(payload) {
     lastWeekActors: payload.lastWeekActors || [],
   });
 
+  // DE-BIASED ROSTER: Never pass loaded archetype labels or hidden output scores to the LLM!
+  // Only neutral, observable role, life-stage, commute, switching-cost, and morale attributes.
   const activeRosterCompact = activeEmployees
-    .map(
-      (e) =>
-        `${e.id}|${e.name} (${e.handle || ''})|${e.role}|${e.department}|${e.archetype}|out:${Math.round(e.output)}|vis:${Math.round(e.visibility)}|mor:${Math.round(e.morale)}|status:${e.status}${
-          e.allies?.length ? `|allies:${e.allies.join(',')}` : ''
-        }${e.rivals?.length ? `|rivals:${e.rivals.join(',')}` : ''}`
-    )
+    .map((e) => {
+      const traits = [
+        e.careerStage ? `stage:${e.careerStage}` : null,
+        typeof e.age === 'number' ? `age:${e.age}` : null,
+        typeof e.commuteMins === 'number' ? `commute:${e.commuteMins}m` : null,
+        e.caregiver ? 'caregiver' : null,
+        e.visaLocked ? 'work-visa' : null,
+        e.vestingCliffWeek && e.vestingCliffWeek >= week ? `cliff:W${e.vestingCliffWeek}` : null,
+        typeof e.switchingCost === 'number' ? `switchCost:${Math.round(e.switchingCost)}` : null,
+        e.disengaged ? 'disengaged' : null,
+        e.leaveUntilWeek && week < e.leaveUntilWeek ? `on-leave-until:W${e.leaveUntilWeek}` : null,
+        e.valuesOrientation ? `orientation:${e.valuesOrientation}` : null,
+      ].filter(Boolean);
+      return `${e.id}|${e.name} (${e.handle || ''})|${e.role}|${e.department}|${traits.join(',')}|mor:${Math.round(
+        e.morale
+      )}|status:${e.status}${e.allies?.length ? `|allies:${e.allies.join(',')}` : ''}${
+        e.rivals?.length ? `|rivals:${e.rivals.join(',')}` : ''
+      }`;
+    })
     .join('\n');
 
   const departedRoster = departedEmployees
@@ -231,10 +269,8 @@ export function buildWeeklyPrompt(payload) {
 
   const catalyst = payload.catalyst;
   const catalystBlock = catalyst
-    ? `THIS WEEK'S OPERATIONAL CATALYST (${catalyst.deck} — Card #${catalyst.id}: ${catalyst.title}):
-- Trigger: ${catalyst.trigger}
-- Who looks good vs takes the hit: ${catalyst.looksGood} vs. ${catalyst.takesHit}
-- Ripple: ${catalyst.ripple}`
+    ? `THIS WEEK'S OPERATIONAL EVENT (${catalyst.deck} — Card #${catalyst.id}: ${catalyst.title}):
+- Event: ${catalyst.trigger}`
     : '';
 
   const threadsBlock = slice.selectedThreads
@@ -250,26 +286,24 @@ export function buildWeeklyPrompt(payload) {
     .join('\n');
 
   const eventBlock = slice.eventLines.length
-    ? `\nEVENT-SPECIFIC REACTION ANCHORS (Bank 4 — match this sharp register, do not copy verbatim):\n${slice.eventLines
+    ? `\nEVENT REGISTER EXAMPLES (Bank 4 — match authentic startup register, do not copy verbatim):\n${slice.eventLines
         .map((l) => `  - ${l.roleKey} (${l.channel}): "${l.message}"`)
         .join('\n')}`
     : '';
 
-  const scenarioGuidance =
-    scenario.id === 'rto'
-      ? `SCENARIO (Sudden 5-Day RTO): Adverse selection drains morale (-4 to -9/turn) on Senior/Staff ICs, SRE, ML, Designer; trigger coffee badging & coded resignation signals ("dentist appt", documenting cron jobs). In-office visibility & proximity sponsorship dominate (+4 to +9 visibility).`
-      : scenario.id === 'layoff_rumor'
-      ? `SCENARIO (10% Layoff Rumor / Blind Leak): Survivor sickness & information asymmetry—high-commitment builders drop morale (-4 to -8), freeze risky refactors, file CYA Jira/Slack trails; early-career ICs chase green dots late at night.`
-      : scenario.id === 'blind_reviews'
-      ? `SCENARIO (Blind Output-Only Reviews): Calibration weights 100% Actual Output. Quiet builders gain morale (+2 to +5), while Goodhart's Law triggers PR-splitting & cursor boilerplate pumping that clogs senior review queues.`
-      : `SCENARIO (Baseline Series A Politics): 68% Visibility / 32% Output review weight. Glue work stays invisible; Visibility PMs & Hero Firefighters capture #general credit; Burnout Risks & CS Lead absorb silent churn and 2am pages.`;
+  const factualMemo =
+    FACTUAL_SCENARIO_MEMOS[scenario.id] ||
+    `Operating context: ${scenario.label} — ${scenario.description}`;
+  const regimeNote = FACTUAL_REGIME_CONTEXT[marketRegime];
 
   return `Simulate Week ${week}/24 of "Veloce AI" (${activeEmployees.length}-person Series A AI startup, $${(payload.arrUsd / 1e6).toFixed(2)}M ARR toward $5M+ Series B bar, ${payload.runwayMonths.toFixed(1)}mo runway).
-Active Scenario: ${scenario.label} — ${scenario.description}
+${factualMemo}
+${regimeNote}
 Current Arc Phase: ${slice.phaseLabel}
-${scenarioGuidance}
 
 ${catalystBlock}
+
+Let realistic human incentives, commute/caregiving/visa constraints, switching costs, and workplace trade-offs emerge naturally without forcing any predetermined outcome.
 
 HARD STYLE CONSTRAINTS (STRICT):
 - EVERY message MUST be strictly UNDER 140 characters.
@@ -277,11 +311,11 @@ HARD STYLE CONSTRAINTS (STRICT):
 - CHANNEL MICRO-LINGUISTICS:
   * #eng: terse lowercase, zero greetings, concrete telemetry/artifacts (PR #s, lock_timeout, Datadog p99, pgvector, OpenAI 429s, WAL bloat, token spend).
   * #sales: CRM jargon (ACV, Commit, Best Case, MAP, ZDR, SOC 2 Type II, QBR, clawback), urgent AE asks vs dry GRC/RevOps/CS pushback.
-  * #general: executive spin ("timing push", "sharpening execution"), PM alignment-speak ("friendly bump", "flagging for visibility"), occasional dry IC correction in thread.
-  * #watercooler: dry insider gallows humor, coffee-badging realism, or coded exit signals ("dentist appt", suddenly documenting cron jobs, flat agreement).
+  * #general: executive updates, PM alignment posts, occasional dry IC correction in thread.
+  * #watercooler: dry insider realism, office logistics, casual peer banter.
 - THREAD CONTINUITY: Include at least ONE genuine 2-to-3 turn call-and-response mini-thread inside this week's 8 turns (same channel, Agent B replies directly to Agent A via target_id). Never repeat an earlier week's phrasing.
 
-FEW-SHOT THREAD CALIBRATION (Bank 1 — ${slice.primaryChannel} & scenario tone; inspire new threads, do NOT copy verbatim):
+FEW-SHOT THREAD CALIBRATION (Bank 1 — ${slice.primaryChannel} register; inspire new threads, do NOT copy verbatim):
 ${threadsBlock}
 
 CURRENT PHASE TONE ANCHORS (Bank 3 — ${slice.phaseLabel}):
@@ -291,7 +325,7 @@ ${eventBlock}
 SPOTLIGHT CAST VOICE CALIBRATION (Bank 2 — 5 signature idioms per role; prioritize these 8 active employees this week):
 ${slice.roleVoiceExamples.join('\n')}
 
-FULL ACTIVE ROSTER (ONLY pick employee_id from here):
+FULL ACTIVE ROSTER (ONLY pick employee_id from here; skip anyone marked on-leave):
 ${activeRosterCompact}
 ${departedRoster ? `\nDEPARTED STAFF (DO NOT pick as employee_id; active staff may reference their exit or broken runbooks):\n${departedRoster}` : ''}
 ${payload.week12Summary ? `\nWEEK 12 EXEC REVIEW OUTCOME: ${payload.week12Summary}` : ''}

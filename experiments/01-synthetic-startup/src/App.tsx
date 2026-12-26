@@ -8,7 +8,9 @@ import {
   Employee,
   ExecReviewReport,
   LifecycleToast,
+  MarketRegime,
   MessageArc,
+  PendingBackfill,
   PlaybackSpeed,
   PullRequest,
   ReplayCrmHighlight,
@@ -23,7 +25,7 @@ import {
   SlackMessage,
   WorkCounters,
 } from './types';
-import { createInitialEmployees, SCENARIOS } from './data/roster';
+import { computeSwitchingCost, createInitialEmployees, SCENARIOS } from './data/roster';
 import { getCatalystForWeek } from './data/catalysts';
 import {
   assignRealisticSchedule,
@@ -61,11 +63,13 @@ import {
 import {
   Clock,
   FileCheck2,
+  Flame,
   FlaskConical,
   Maximize2,
   Pause,
   Play,
   RotateCcw,
+  Snowflake,
   Sparkles,
 } from 'lucide-react';
 
@@ -179,6 +183,7 @@ export function App() {
   const [init] = useState(() => buildInitialBundle('baseline'));
 
   const [scenarioId, setScenarioId] = useState<ScenarioId>('baseline');
+  const [marketRegime, setMarketRegime] = useState<MarketRegime>('hot_market');
   const [simClock, setSimClock] = useState<SimClock>(INITIAL_CLOCK);
   const [isPlaying, setIsPlaying] = useState(true);
   const [speed, setSpeed] = useState<PlaybackSpeed>(1);
@@ -241,6 +246,7 @@ export function App() {
   const dmsRef = useRef(directMessages);
   const clockRef = useRef<SimClock>(INITIAL_CLOCK);
   const scenarioRef = useRef(scenarioId);
+  const marketRegimeRef = useRef<MarketRegime>(marketRegime);
   const simModeRef = useRef(simMode);
   const isPlayingRef = useRef(isPlaying);
   const speedRef = useRef(speed);
@@ -258,6 +264,9 @@ export function App() {
   const hiredCountRef = useRef(0);
   const midRunQuitCountRef = useRef(0);
   const arrMilestonesHitRef = useRef<Set<number>>(new Set());
+  const pendingBackfillsRef = useRef<PendingBackfill[]>([]);
+  const leaveTriggeredRef = useRef(false);
+  const outbreakTriggeredWeekRef = useRef(0);
 
   // Queues of scheduled weekly strategic turns & frontier replay events
   const pendingTurnsRef = useRef<Array<AgentTurn & { reactions?: ReplayTurn['reactions'] }>>([]);
@@ -276,6 +285,7 @@ export function App() {
   messagesRef.current = messages;
   dmsRef.current = directMessages;
   scenarioRef.current = scenarioId;
+  marketRegimeRef.current = marketRegime;
   simModeRef.current = simMode;
   isPlayingRef.current = isPlaying;
   speedRef.current = speed;
@@ -899,6 +909,34 @@ export function App() {
       } else if (lc.kind === 'resignation') {
         const target = emps.find((e) => e.id === lc.employeeId);
         if (!target || target.status === 'quit' || target.status === 'fired') return;
+
+        // Under Hiring Freeze, employees with high switching cost or pre-cliff become trapped & disengaged instead of quitting!
+        const preCliff = target.vestingCliffWeek != null && target.vestingCliffWeek > clockSnap.week;
+        if (marketRegimeRef.current === 'hiring_freeze' && (target.switchingCost >= 44 || preCliff)) {
+          const nextEmps = emps.map((e) =>
+            e.id === target.id
+              ? {
+                  ...e,
+                  disengaged: true,
+                  output: Math.max(28, Math.round(e.output - 9)),
+                  statusReason: `Trapped quiet-quitting in Hiring Freeze (Switch cost ${e.switchingCost}/100).`,
+                }
+              : e
+          );
+          employeesRef.current = nextEmps;
+          setEmployees(nextEmps);
+          const disengToast: LifecycleToast = {
+            id: `toast-rdiseng-${now}`,
+            kind: 'disengaged',
+            title: `${target.name} Quiet-Quitting (Hiring Freeze)`,
+            subtitle: `Switch cost ${target.switchingCost}/100 · Dropped voluntary glue work`,
+            employeeId: target.id,
+            createdAt: now,
+          };
+          setToasts((prev) => [disengToast, ...prev].slice(0, 4));
+          return;
+        }
+
         const nextEmps = emps.map((e) =>
           e.id === target.id
             ? {
@@ -913,10 +951,26 @@ export function App() {
         setEmployees(nextEmps);
         midRunQuitCountRef.current += 1;
 
+        pendingBackfillsRef.current.push({
+          id: `bf-rep-${target.id}-w${clockSnap.week}`,
+          departedEmployeeId: target.id,
+          departedName: target.name,
+          department: target.department,
+          openSpotId: target.homeSpotId || target.id,
+          departWeek: clockSnap.week,
+          readyWeek: clockSnap.week + (marketRegimeRef.current === 'hiring_freeze' ? 6 : 3),
+        });
+
         setMetrics((prev) => {
-          const next = {
+          const next: CompanyMetrics = {
             ...prev,
             monthlyBurnUsd: clamp(prev.monthlyBurnUsd - 14_000, 240_000, 440_000),
+            knowledgeLossWeeks:
+              target.output >= 85
+                ? Math.min(8, (prev.knowledgeLossWeeks ?? 0) + 5)
+                : prev.knowledgeLossWeeks,
+            knowledgeLossSource:
+              target.output >= 85 ? target.name : prev.knowledgeLossSource,
           };
           metricsRef.current = next;
           return next;
@@ -972,7 +1026,8 @@ export function App() {
           title: lc.poacherCompany
             ? `${target.name} Poached by ${lc.poacherCompany}`
             : `${target.name} Resigned`,
-          subtitle: lc.reason,
+          subtitle:
+            target.output >= 85 ? `${lc.reason} · 5wk knowledge-loss drag!` : lc.reason,
           employeeId: target.id,
           createdAt: now,
         };
@@ -996,6 +1051,8 @@ export function App() {
           (['e07', 'e12', 'e16', 'e18', 'e22', 'e24'].find((k) => !takenSpots.has(k)) ||
             `hot_${(hiredCountRef.current % 4) + 1}`);
 
+        const rampStartOutput = Math.round(42 + Math.max(0, cand.output - 75) * 0.4);
+
         const newEmp: Employee = {
           id: newId,
           name: cand.name,
@@ -1009,12 +1066,32 @@ export function App() {
           allies: [...cand.allies],
           rivals: [...cand.rivals],
           stressMode: cand.stressMode,
-          output: cand.output,
+          age: cand.age,
+          careerStage: cand.careerStage,
+          caregiver: cand.caregiver,
+          commuteMins: cand.commuteMins,
+          visaLocked: cand.visaLocked,
+          vestingCliffWeek: clockSnap.week + 12,
+          switchingCost: computeSwitchingCost(
+            {
+              age: cand.age,
+              careerStage: cand.careerStage,
+              caregiver: cand.caregiver,
+              visaLocked: cand.visaLocked,
+              vestingCliffWeek: clockSnap.week + 12,
+            },
+            clockSnap.week
+          ),
+          disengaged: false,
+          valuesOrientation: cand.valuesOrientation,
+          onboardRampWeeksLeft: 4,
+          targetOutput: cand.output,
+          output: rampStartOutput,
           visibility: cand.visibility,
           morale: cand.morale,
           status: 'active',
           statusWeek: clockSnap.week,
-          statusReason: lc.reason,
+          statusReason: `${lc.reason} · Brooks's Law 4-wk ramp (${rampStartOutput}→${cand.output})`,
           anchorX: 0.5,
           anchorY: 0.85,
           homeSpotId: openSpot,
@@ -1067,7 +1144,7 @@ export function App() {
           id: `toast-rhire-${now}`,
           kind: 'new_hire',
           title: `New Hire Joined: ${newEmp.name}`,
-          subtitle: `${newEmp.role} · ${lc.reason}`,
+          subtitle: `${newEmp.role} · Ramp ${rampStartOutput}→${cand.output} over 4w`,
           employeeId: newId,
           createdAt: now,
         };
@@ -1132,6 +1209,7 @@ export function App() {
           body: JSON.stringify({
             week: targetWeek,
             scenario: SCENARIOS[activeScenario],
+            marketRegime: marketRegimeRef.current,
             catalyst: getCatalystForWeek(activeScenario, targetWeek),
             week12Summary:
               lastReviewRef.current?.week === 12
@@ -1193,8 +1271,13 @@ export function App() {
   }, []);
 
   const resetSimulation = useCallback(
-    (nextScenario: ScenarioId, nextMode?: 'demo' | 'live') => {
+    (
+      nextScenario: ScenarioId,
+      nextMode?: 'demo' | 'live',
+      nextRegime?: MarketRegime
+    ) => {
       const resolvedMode = nextMode ?? simModeRef.current;
+      const resolvedRegime = nextRegime ?? marketRegimeRef.current;
       runGenerationRef.current += 1;
       loadedWeekRef.current = 0;
       fetchingWeekRef.current = 0;
@@ -1213,11 +1296,16 @@ export function App() {
       hiredCountRef.current = 0;
       midRunQuitCountRef.current = 0;
       arrMilestonesHitRef.current = new Set();
+      pendingBackfillsRef.current = [];
+      leaveTriggeredRef.current = false;
+      outbreakTriggeredWeekRef.current = 0;
 
       const fresh = buildInitialBundle(nextScenario);
 
       setScenarioId(nextScenario);
       scenarioRef.current = nextScenario;
+      setMarketRegime(resolvedRegime);
+      marketRegimeRef.current = resolvedRegime;
       setSimMode(resolvedMode);
       simModeRef.current = resolvedMode;
 
@@ -1338,7 +1426,8 @@ export function App() {
               ? applyReplayExecReview(
                   scenarioRef.current,
                   cur.week as 12 | 24,
-                  employeesRef.current
+                  employeesRef.current,
+                  marketRegimeRef.current
                 )
               : null;
           const { updatedEmployees, report } =
@@ -1346,11 +1435,42 @@ export function App() {
             runExecReview(
               employeesRef.current,
               cur.week as 12 | 24,
-              scenarioRef.current
+              scenarioRef.current,
+              marketRegimeRef.current
             );
 
           setEmployees(updatedEmployees);
           employeesRef.current = updatedEmployees;
+
+          // Enqueue 3-4w backfills & 5w knowledge-loss penalty for any high-output review exits!
+          for (const outItem of report.outcomes) {
+            if (outItem.verdict === 'quit' || outItem.verdict === 'fired') {
+              const departedEmp = updatedEmployees.find((e) => e.id === outItem.employeeId);
+              if (departedEmp) {
+                pendingBackfillsRef.current.push({
+                  id: `bf-rev-${departedEmp.id}-w${cur.week}`,
+                  departedEmployeeId: departedEmp.id,
+                  departedName: departedEmp.name,
+                  department: departedEmp.department,
+                  openSpotId: departedEmp.homeSpotId || departedEmp.id,
+                  departWeek: cur.week,
+                  readyWeek:
+                    cur.week + (marketRegimeRef.current === 'hiring_freeze' ? 6 : 3 + (cur.week % 2)),
+                });
+                if (outItem.output >= 85) {
+                  setMetrics((prev) => {
+                    const next: CompanyMetrics = {
+                      ...prev,
+                      knowledgeLossWeeks: Math.min(8, (prev.knowledgeLossWeeks ?? 0) + 5),
+                      knowledgeLossSource: departedEmp.name,
+                    };
+                    metricsRef.current = next;
+                    return next;
+                  });
+                }
+              }
+            }
+          }
 
           const promoOutcomes = report.outcomes.filter((o) => o.verdict === 'promoted');
           const promoToasts: LifecycleToast[] = promoOutcomes.map((p) => ({
@@ -1433,6 +1553,34 @@ export function App() {
           isPlayingRef.current = false;
           return;
         }
+
+        // Weekly Brooks's Law onboarding ramp & switchingCost update + knowledgeLossWeeks decay
+        const rampedEmps = employeesRef.current.map((emp) => {
+          const nextSc = computeSwitchingCost(emp, nextWeek);
+          if ((emp.onboardRampWeeksLeft ?? 0) > 0 && emp.targetOutput != null) {
+            const left = Math.max(0, (emp.onboardRampWeeksLeft ?? 1) - 1);
+            const stepUp = Math.ceil((emp.targetOutput - emp.output) / (left + 1));
+            return {
+              ...emp,
+              switchingCost: nextSc,
+              onboardRampWeeksLeft: left,
+              output: left === 0 ? emp.targetOutput : Math.min(emp.targetOutput, emp.output + stepUp),
+            };
+          }
+          return { ...emp, switchingCost: nextSc };
+        });
+        employeesRef.current = rampedEmps;
+        setEmployees(rampedEmps);
+
+        if ((metricsRef.current.knowledgeLossWeeks ?? 0) > 0) {
+          const nextMetrics: CompanyMetrics = {
+            ...metricsRef.current,
+            knowledgeLossWeeks: Math.max(0, (metricsRef.current.knowledgeLossWeeks ?? 0) - 1),
+          };
+          metricsRef.current = nextMetrics;
+          setMetrics(nextMetrics);
+        }
+
         loadWeekTurns(nextWeek);
       }
 
@@ -1514,6 +1662,7 @@ export function App() {
           clock: updatedClock,
           timestamp: ts,
           scenarioId: scenarioRef.current,
+          marketRegime: marketRegimeRef.current,
           employees: employeesRef.current,
           deals: dealsRef.current,
           repo: repoRef.current,
@@ -1525,10 +1674,16 @@ export function App() {
           hiredCount: hiredCountRef.current,
           midRunQuitCount: midRunQuitCountRef.current,
           arrMilestonesHit: arrMilestonesHitRef.current,
+          pendingBackfills: pendingBackfillsRef.current,
+          leaveTriggered: leaveTriggeredRef.current,
+          outbreakTriggeredWeek: outbreakTriggeredWeekRef.current,
         });
 
         hiredCountRef.current += out.hiredDelta;
         midRunQuitCountRef.current += out.midRunQuitDelta;
+        pendingBackfillsRef.current = out.pendingBackfills;
+        leaveTriggeredRef.current = out.leaveTriggered;
+        outbreakTriggeredWeekRef.current = out.outbreakTriggeredWeek;
 
         employeesRef.current = out.employees;
         dealsRef.current = out.deals;
@@ -1721,38 +1876,74 @@ export function App() {
           )}
         </div>
 
-        {/* 4 Preset Scenario Toggles */}
+        {/* 6 Compact Scenario Pills + Clickable Macro Labor-Market Regime Toggle */}
         <div
-          className={`flex items-center gap-1 overflow-x-auto rounded-lg border border-slate-800/90 bg-[#080a10] p-0.5 no-scrollbar ${
-            isPortraitMobile ? 'w-full' : 'min-w-0 max-w-full p-1'
+          className={`flex items-center gap-1.5 overflow-x-auto no-scrollbar ${
+            isPortraitMobile ? 'w-full' : 'min-w-0 max-w-full'
           }`}
         >
-          {(Object.keys(SCENARIOS) as ScenarioId[]).map((id) => {
-            const sc = SCENARIOS[id];
-            const active = scenarioId === id;
-            return (
-              <button
-                key={id}
-                onClick={() => resetSimulation(id)}
-                title={sc.description}
-                className={`shrink-0 whitespace-nowrap rounded-md font-medium transition ${
-                  isLandscapeMobile || isPortraitMobile
-                    ? 'px-2 py-0.5 text-[10px]'
-                    : 'px-2 py-1 text-[10.5px] xl:px-2.5 xl:text-[11px]'
-                } ${
-                  active
-                    ? 'bg-slate-800 text-white shadow-sm ring-1 ring-slate-600/80'
-                    : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
-                }`}
-              >
-                <span
-                  className="mr-1 inline-block h-1.5 w-1.5 rounded-full lg:mr-1.5"
-                  style={{ backgroundColor: sc.accentColor }}
-                />
-                {isLandscapeMobile || isPortraitMobile ? sc.shortLabel : sc.label}
-              </button>
-            );
-          })}
+          <div
+            className={`flex items-center gap-0.5 rounded-lg border border-slate-800/90 bg-[#080a10] p-0.5 ${
+              isPortraitMobile ? 'shrink-0' : 'min-w-0'
+            }`}
+          >
+            {(Object.keys(SCENARIOS) as ScenarioId[]).map((id) => {
+              const sc = SCENARIOS[id];
+              const active = scenarioId === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => resetSimulation(id)}
+                  title={sc.description}
+                  className={`shrink-0 whitespace-nowrap rounded-md font-medium transition ${
+                    isLandscapeMobile || isPortraitMobile
+                      ? 'px-1.5 py-0.5 text-[10px]'
+                      : 'px-2 py-1 text-[10.5px] 2xl:px-2.5 2xl:text-[11px]'
+                  } ${
+                    active
+                      ? 'bg-slate-800 text-white shadow-sm ring-1 ring-slate-600/80'
+                      : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
+                  }`}
+                >
+                  <span
+                    className="mr-1 inline-block h-1.5 w-1.5 rounded-full"
+                    style={{ backgroundColor: sc.accentColor }}
+                  />
+                  {sc.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            onClick={() => {
+              const nextRegime: MarketRegime =
+                marketRegime === 'hot_market' ? 'hiring_freeze' : 'hot_market';
+              resetSimulation(scenarioId, undefined, nextRegime);
+            }}
+            title={
+              marketRegime === 'hot_market'
+                ? 'HOT MARKET: Active recruiting — low morale turns into voluntary quits (Brain Drain). Click to switch to HIRING FREEZE.'
+                : 'HIRING FREEZE: Scarce outside offers — low morale flips from Brain Drain into Trapped Quiet-Quitting! Click to switch to HOT MARKET.'
+            }
+            className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border px-2 py-1 font-mono text-[10px] font-bold tracking-tight transition ${
+              marketRegime === 'hot_market'
+                ? 'border-amber-500/45 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
+                : 'border-cyan-400/45 bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25'
+            }`}
+          >
+            {marketRegime === 'hot_market' ? (
+              <>
+                <Flame className="h-3 w-3 text-amber-400" />
+                <span>HOT MARKET</span>
+              </>
+            ) : (
+              <>
+                <Snowflake className="h-3 w-3 text-cyan-300" />
+                <span>HIRING FREEZE</span>
+              </>
+            )}
+          </button>
         </div>
 
         {/* Desktop & Landscape Playback Controls (Pause + 1x / 5x / 20x / 60x) */}

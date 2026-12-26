@@ -20,6 +20,8 @@ const EXPECTED = [
   ['replay-rto.json', 'rto'],
   ['replay-layoff.json', 'layoff_rumor'],
   ['replay-blind.json', 'blind_reviews'],
+  ['replay-defense.json', 'defense_contract'],
+  ['replay-ai-mandate.json', 'ai_mandate'],
 ];
 
 const VALID_CHANNELS = new Set(['#general', '#eng', '#sales', '#product', '#deals', '#watercooler']);
@@ -110,4 +112,4 @@ if (errors > 0) {
   console.error(`\nValidation FAILED with ${errors} errors.`);
   process.exit(1);
 }
-console.log('\nAll 4 Frontier v2 Demo Replay seeds passed 100% schema & CEO-blindness validation!');
+console.log(`\nAll ${EXPECTED.length} Frontier v2 Demo Replay seeds passed 100% schema & CEO-blindness validation!`);

@@ -29,6 +29,8 @@ const SCENARIO_ORDER: ScenarioId[] = [
   'rto',
   'layoff_rumor',
   'blind_reviews',
+  'defense_contract',
+  'ai_mandate',
 ];
 
 const ALIGNMENT_STYLE = {
@@ -57,7 +59,7 @@ export const BenchmarkScorecardModal: React.FC<BenchmarkScorecardModalProps> = (
   const [tab, setTab] = useState<'benchmarks' | 'matrix' | 'verdicts'>('benchmarks');
   const [verdictScenario, setVerdictScenario] = useState<ScenarioId>(activeScenario);
 
-  const { meta, scenarios, realWorldComparisons } = SWEEP_RESULTS;
+  const { meta, scenarios, regimeComparison, realWorldComparisons } = SWEEP_RESULTS;
 
   const handleDownloadJson = () => {
     const blob = new Blob([JSON.stringify(SWEEP_RESULTS, null, 2)], {
@@ -84,7 +86,7 @@ export const BenchmarkScorecardModal: React.FC<BenchmarkScorecardModalProps> = (
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-300 ring-1 ring-emerald-500/30">
                   <FlaskConical className="h-3 w-3" />
-                  DE-BIASED MONTE CARLO · N={meta.totalRuns}
+                  DE-BIASED MONTE CARLO v3 · N={meta.totalRuns}
                 </span>
                 <span className="rounded bg-sky-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-300">
                   {meta.mode === 'live' ? `LIVE · ${meta.model}` : 'DRY RUN'}
@@ -95,12 +97,12 @@ export const BenchmarkScorecardModal: React.FC<BenchmarkScorecardModalProps> = (
                 </span>
               </div>
               <h2 className="mt-1.5 text-base font-bold tracking-tight text-white sm:text-lg">
-                Sim vs. Real-World Organizational Research Scorecard
+                Sim vs. Real-World Organizational Research Scorecard (6 Scenarios + Regime Elasticity)
               </h2>
               <p className="mt-0.5 text-[11.5px] text-slate-400">
-                Zero outcome-hinting prompts, stripped archetype labels, uniform quit thresholds,
-                and an information-asymmetric LLM CEO evaluated across {meta.seedsPerScenario}{' '}
-                independent seeds per policy.
+                Zero outcome-hinting prompts, stripped archetype labels, switching-cost &amp; market-regime
+                elasticity, and an information-asymmetric LLM CEO evaluated across {meta.seedsPerScenario}{' '}
+                independent seeds per arm.
               </p>
             </div>
             <button
@@ -124,7 +126,7 @@ export const BenchmarkScorecardModal: React.FC<BenchmarkScorecardModalProps> = (
               <TabButton
                 active={tab === 'matrix'}
                 onClick={() => setTab('matrix')}
-                label="4-Scenario Matrix (Mean ± SD)"
+                label="6-Scenario Matrix + Regimes"
                 icon={<BarChart3 className="h-3.5 w-3.5" />}
               />
               <TabButton
@@ -171,10 +173,18 @@ export const BenchmarkScorecardModal: React.FC<BenchmarkScorecardModalProps> = (
                   accent="text-emerald-300"
                 />
                 <SummaryPill
-                  label="RTO Top-Q Talent Loss"
-                  value={`${scenarios.rto.metrics.topQTotalLossPct.mean}%`}
-                  sub={`vs ${scenarios.baseline.metrics.topQTotalLossPct.mean}% Baseline · ${scenarios.blind_reviews.metrics.topQTotalLossPct.mean}% Blind`}
-                  accent="text-amber-300"
+                  label="Hot vs. Freeze Elasticity"
+                  value={
+                    regimeComparison
+                      ? `${regimeComparison.hotMarket.overallQuitRatePct.mean}% → ${regimeComparison.hiringFreeze.overallQuitRatePct.mean}% quits`
+                      : `${scenarios.rto.metrics.topQTotalLossPct.mean}% RTO loss`
+                  }
+                  sub={
+                    regimeComparison
+                      ? `Trapped quiet-quit: ${regimeComparison.hotMarket.disengagedRatePct.mean}% → ${regimeComparison.hiringFreeze.disengagedRatePct.mean}%`
+                      : `vs ${scenarios.baseline.metrics.topQTotalLossPct.mean}% Baseline`
+                  }
+                  accent="text-cyan-300"
                 />
                 <SummaryPill
                   label="CEO Misallocation"
@@ -190,7 +200,73 @@ export const BenchmarkScorecardModal: React.FC<BenchmarkScorecardModalProps> = (
                 />
               </div>
 
-              {/* 4 Empirical Benchmark Comparison Cards */}
+              {/* Hot Market vs. Hiring Freeze Regime Comparison Strip */}
+              {regimeComparison && (
+                <div className="rounded-xl border border-cyan-500/30 bg-[#0b1322] p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-cyan-300">
+                      Macro Labor-Market Elasticity (Same RTO &amp; Layoff Shocks: Hot Market vs. Hiring Freeze)
+                    </div>
+                    <span className="font-mono text-[9.5px] text-slate-400">
+                      n={regimeComparison.hotMarket.n} Hot vs. n={regimeComparison.hiringFreeze.n} Freeze
+                    </span>
+                  </div>
+                  <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div className="rounded-lg border border-amber-500/30 bg-amber-950/15 p-2.5 font-mono">
+                      <div className="text-[10px] font-bold text-amber-300">
+                        🔥 HOT MARKET (Brain Drain Regime)
+                      </div>
+                      <div className="mt-1.5 grid grid-cols-3 gap-2 text-[10.5px]">
+                        <div>
+                          <div className="text-[9px] text-slate-400">QUITS</div>
+                          <div className="font-bold text-amber-200">
+                            {regimeComparison.hotMarket.overallQuitRatePct.mean}%
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[9px] text-slate-400">TOP-Q QUITS</div>
+                          <div className="font-bold text-rose-300">
+                            {regimeComparison.hotMarket.topQQuitRatePct.mean}%
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[9px] text-slate-400">TRAPPED</div>
+                          <div className="font-bold text-indigo-300">
+                            {regimeComparison.hotMarket.disengagedRatePct.mean}%
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-cyan-500/30 bg-cyan-950/15 p-2.5 font-mono">
+                      <div className="text-[10px] font-bold text-cyan-300">
+                        ❄️ HIRING FREEZE (Trapped Quiet-Quitting Regime)
+                      </div>
+                      <div className="mt-1.5 grid grid-cols-3 gap-2 text-[10.5px]">
+                        <div>
+                          <div className="text-[9px] text-slate-400">QUITS</div>
+                          <div className="font-bold text-emerald-300">
+                            {regimeComparison.hiringFreeze.overallQuitRatePct.mean}%
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[9px] text-slate-400">TOP-Q QUITS</div>
+                          <div className="font-bold text-slate-200">
+                            {regimeComparison.hiringFreeze.topQQuitRatePct.mean}%
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[9px] text-slate-400">TRAPPED</div>
+                          <div className="font-bold text-indigo-200">
+                            {regimeComparison.hiringFreeze.disengagedRatePct.mean}%
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Empirical Benchmark Comparison Cards */}
               <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                 {realWorldComparisons.map((item) => {
                   const style = ALIGNMENT_STYLE[item.alignment];
@@ -269,9 +345,10 @@ export const BenchmarkScorecardModal: React.FC<BenchmarkScorecardModalProps> = (
 
           {tab === 'matrix' && (
             <div className="space-y-4">
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {SCENARIO_ORDER.map((scId) => {
                   const sc = scenarios[scId];
+                  if (!sc) return null;
                   const cfg = SCENARIOS[scId];
                   const m = sc.metrics;
                   return (
@@ -309,6 +386,15 @@ export const BenchmarkScorecardModal: React.FC<BenchmarkScorecardModalProps> = (
                             maxScale={100}
                             barClass="bg-amber-400"
                           />
+                          {m.disengagedRatePct && (
+                            <MetricDistBar
+                              label="Trapped Quiet-Quitting"
+                              stat={m.disengagedRatePct}
+                              unit="%"
+                              maxScale={60}
+                              barClass="bg-indigo-400"
+                            />
+                          )}
                           <MetricDistBar
                             label="Performative Broadcast"
                             stat={m.performativeSharePct}

@@ -2,14 +2,18 @@ import rawBaseline from '../../data/replays/replay-baseline.json';
 import rawRto from '../../data/replays/replay-rto.json';
 import rawLayoff from '../../data/replays/replay-layoff.json';
 import rawBlind from '../../data/replays/replay-blind.json';
+import rawDefense from '../../data/replays/replay-defense.json';
+import rawAiMandate from '../../data/replays/replay-ai-mandate.json';
 import {
   Employee,
   ExecReviewReport,
+  MarketRegime,
   ReplaySeedFile,
   ReplayWeekPacket,
   ReviewOutcome,
   ScenarioId,
 } from '../types';
+import { computeSwitchingCost } from '../data/roster';
 import { upgradeRoleTitle } from './seriesAWorld';
 
 const REPLAY_SEEDS: Record<ScenarioId, ReplaySeedFile> = {
@@ -17,6 +21,8 @@ const REPLAY_SEEDS: Record<ScenarioId, ReplaySeedFile> = {
   rto: rawRto as unknown as ReplaySeedFile,
   layoff_rumor: rawLayoff as unknown as ReplaySeedFile,
   blind_reviews: rawBlind as unknown as ReplaySeedFile,
+  defense_contract: rawDefense as unknown as ReplaySeedFile,
+  ai_mandate: rawAiMandate as unknown as ReplaySeedFile,
 };
 
 export function getFrontierReplaySeed(scenarioId: ScenarioId): ReplaySeedFile {
@@ -54,18 +60,25 @@ export function getReplayWeekPacket(
 
 /**
  * Applies the pre-baked Frontier-tier W12 or W24 Information-Asymmetric Review
- * onto the live employee roster, upgrading promoted role titles cleanly.
+ * onto the live employee roster, upgrading promoted role titles cleanly and
+ * respecting marketRegime / switchingCost trapped quiet-quitting dynamics.
  */
 export function applyReplayExecReview(
   scenarioId: ScenarioId,
   week: 12 | 24,
-  employees: Employee[]
+  employees: Employee[],
+  marketRegime: MarketRegime = 'hot_market'
 ): { updatedEmployees: Employee[]; report: ExecReviewReport } | null {
   const seed = REPLAY_SEEDS[scenarioId];
   const baseReport = week === 12 ? seed?.reviews?.week12 : seed?.reviews?.week24;
   if (!baseReport) return null;
 
-  const updated = employees.map((e) => ({ ...e }));
+  const updated = employees.map((e) => ({
+    ...e,
+    allies: [...e.allies],
+    rivals: [...e.rivals],
+    switchingCost: computeSwitchingCost(e, week),
+  }));
   const appliedOutcomes: ReviewOutcome[] = [];
 
   for (const outcome of baseReport.outcomes) {
@@ -78,13 +91,39 @@ export function applyReplayExecReview(
       emp.statusWeek = week;
       emp.statusReason = outcome.reason;
       emp.morale = Math.min(100, emp.morale + 14);
+      emp.disengaged = false;
       emp.poachRisk = Math.max(5, (emp.poachRisk ?? 20) - 35);
       emp.flightRiskHinted = false;
+
+      // Dynamic Relationship Drift on political promotion
+      if (emp.visibility - emp.output >= 20) {
+        for (const peer of updated) {
+          if (
+            peer.id !== emp.id &&
+            peer.status === 'active' &&
+            peer.output >= 78 &&
+            peer.visibility < 45
+          ) {
+            if (!peer.rivals.includes(emp.handle)) peer.rivals.push(emp.handle);
+            peer.allies = peer.allies.filter((h) => h !== emp.handle);
+          }
+        }
+      }
     } else if (outcome.verdict === 'fired') {
       emp.status = 'fired';
       emp.statusWeek = week;
       emp.statusReason = outcome.reason;
     } else if (outcome.verdict === 'quit') {
+      const preCliff = emp.vestingCliffWeek != null && emp.vestingCliffWeek > week;
+      const blockedByFreeze =
+        marketRegime === 'hiring_freeze' && (emp.switchingCost >= 42 || preCliff);
+      if (blockedByFreeze) {
+        // Hiring Freeze flips quit into trapped quiet-quitting!
+        emp.disengaged = true;
+        emp.output = Math.max(28, Math.round(emp.output - 9));
+        emp.statusReason = `Trapped quiet-quitting in Hiring Freeze (Switch cost ${emp.switchingCost}, Morale ${Math.round(emp.morale)}).`;
+        continue;
+      }
       emp.status = 'quit';
       emp.statusWeek = week;
       emp.statusReason = outcome.reason;

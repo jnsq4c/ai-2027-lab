@@ -1,4 +1,5 @@
 import {
+  CareerStage,
   CompanyMetrics,
   CrmDeal,
   DealSegment,
@@ -14,6 +15,7 @@ import {
   RepoIncident,
   RepoName,
   RepoState,
+  ValuesOrientation,
   WorkCounters,
 } from '../types';
 
@@ -58,6 +60,8 @@ export const INITIAL_COMPANY_METRICS: CompanyMetrics = {
   uptimePct: 99.94,
   engVelocity: 74,
   pipelineVelocity: 68,
+  knowledgeLossWeeks: 0,
+  outbreakCount: 0,
 };
 
 export function createEmptyWorkCounters(): WorkCounters {
@@ -720,6 +724,13 @@ export interface NewHireCandidate {
   allies: string[];
   rivals: string[];
   stressMode: string;
+  age: number;
+  careerStage: CareerStage;
+  caregiver: boolean;
+  commuteMins: number;
+  visaLocked: boolean;
+  vestingCliffWeek?: number;
+  valuesOrientation: ValuesOrientation;
   output: number;
   visibility: number;
   morale: number;
@@ -727,7 +738,7 @@ export interface NewHireCandidate {
 
 export const NEW_HIRE_POOL: NewHireCandidate[] = [
   {
-    name: 'lucas_placeholder',
+    name: 'Lucas Bennett',
     handle: '@lucas',
     role: 'Backend Infra Eng',
     department: 'Engineering',
@@ -738,6 +749,12 @@ export const NEW_HIRE_POOL: NewHireCandidate[] = [
     allies: ['@kenji', '@mateo'],
     rivals: ['@tyler'],
     stressMode: 'Quietly benchmarks comp bands if process overhead grows.',
+    age: 33,
+    careerStage: 'senior',
+    caregiver: false,
+    commuteMins: 38,
+    visaLocked: false,
+    valuesOrientation: 'pragmatic',
     output: 84,
     visibility: 36,
     morale: 86,
@@ -754,6 +771,12 @@ export const NEW_HIRE_POOL: NewHireCandidate[] = [
     allies: ['@samira', '@claire'],
     rivals: ['@bianca'],
     stressMode: 'Pushes hard on SSO/SOC2 ETAs when quarter-end nears.',
+    age: 36,
+    careerStage: 'senior',
+    caregiver: true,
+    commuteMins: 30,
+    visaLocked: false,
+    valuesOrientation: 'pro_acceleration',
     output: 80,
     visibility: 62,
     morale: 85,
@@ -770,6 +793,12 @@ export const NEW_HIRE_POOL: NewHireCandidate[] = [
     allies: ['@soren', '@kenji', '@noah'],
     rivals: ['@liam'],
     stressMode: 'Locks down prod permissions tightly after any P0 incident.',
+    age: 40,
+    careerStage: 'senior',
+    caregiver: true,
+    commuteMins: 46,
+    visaLocked: false,
+    valuesOrientation: 'pragmatic',
     output: 82,
     visibility: 44,
     morale: 84,
@@ -786,6 +815,12 @@ export const NEW_HIRE_POOL: NewHireCandidate[] = [
     allies: ['@nadia', '@hannah', '@maya'],
     rivals: ['@dk'],
     stressMode: 'Flags premature sales promises directly in #deals.',
+    age: 31,
+    careerStage: 'mid',
+    caregiver: false,
+    commuteMins: 28,
+    visaLocked: false,
+    valuesOrientation: 'mission_cautious',
     output: 78,
     visibility: 48,
     morale: 87,
@@ -802,6 +837,12 @@ export const NEW_HIRE_POOL: NewHireCandidate[] = [
     allies: ['@priya', '@elena'],
     rivals: ['@jordan'],
     stressMode: 'Gets restless when pulled off runtime work for sales demos.',
+    age: 29,
+    careerStage: 'senior',
+    caregiver: false,
+    commuteMins: 40,
+    visaLocked: true,
+    valuesOrientation: 'pragmatic',
     output: 86,
     visibility: 33,
     morale: 85,
@@ -818,6 +859,12 @@ export const NEW_HIRE_POOL: NewHireCandidate[] = [
     allies: ['@omar', '@jake'],
     rivals: [],
     stressMode: 'Asks for cleaner SDR handoff notes.',
+    age: 27,
+    careerStage: 'mid',
+    caregiver: false,
+    commuteMins: 22,
+    visaLocked: false,
+    valuesOrientation: 'pro_acceleration',
     output: 76,
     visibility: 58,
     morale: 86,
@@ -834,6 +881,12 @@ export const NEW_HIRE_POOL: NewHireCandidate[] = [
     allies: ['@maya', '@hannah', '@tessa'],
     rivals: ['@jordan'],
     stressMode: 'Pushes back on ad-hoc CEO roadmap pivots.',
+    age: 34,
+    careerStage: 'senior',
+    caregiver: true,
+    commuteMins: 35,
+    visaLocked: false,
+    valuesOrientation: 'pragmatic',
     output: 79,
     visibility: 52,
     morale: 84,
@@ -850,11 +903,14 @@ export const NEW_HIRE_POOL: NewHireCandidate[] = [
     allies: ['@tessa', '@zara', '@noah'],
     rivals: ['@tyler'],
     stressMode: 'Blocks messy AI-generated PRs that break accessibility.',
+    age: 37,
+    careerStage: 'staff',
+    caregiver: false,
+    commuteMins: 52,
+    visaLocked: false,
+    valuesOrientation: 'mission_cautious',
     output: 85,
     visibility: 38,
     morale: 86,
   },
 ];
-
-// Fix first candidate's display name
-NEW_HIRE_POOL[0].name = 'Lucas Bennett';
