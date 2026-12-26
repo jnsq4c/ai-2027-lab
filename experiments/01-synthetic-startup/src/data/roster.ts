@@ -85,24 +85,25 @@ export function computeSwitchingCost(
   },
   currentWeek = 1
 ): number {
-  let score = 12;
-  if (emp.visaLocked) score += 38;
-  if (emp.caregiver) score += 20;
-  if (emp.age >= 42) score += 12;
-  else if (emp.age >= 35) score += 6;
+  // Saturating tanh retention curve avoids unbounded linear stacking of correlated constraints
+  let raw = -0.75;
+  if (emp.visaLocked) raw += 1.05;
+  if (emp.caregiver) raw += 0.55;
+  if (emp.age >= 42) raw += 0.35;
+  else if (emp.age >= 35) raw += 0.18;
 
   if (emp.vestingCliffWeek != null && emp.vestingCliffWeek >= currentWeek) {
     const weeksLeft = emp.vestingCliffWeek - currentWeek;
     if (weeksLeft <= 10) {
-      score += Math.max(8, Math.round(28 - weeksLeft * 2));
+      raw += Math.max(0.22, 0.78 - weeksLeft * 0.055);
     }
   }
 
-  if (emp.careerStage === 'early') score += 10;
-  else if (emp.careerStage === 'staff') score -= 8;
-  else if (emp.careerStage === 'exec') score += 4;
+  if (emp.careerStage === 'early') raw += 0.28;
+  else if (emp.careerStage === 'staff') raw -= 0.25;
+  else if (emp.careerStage === 'exec') raw += 0.12;
 
-  return Math.max(5, Math.min(98, Math.round(score)));
+  return Math.max(8, Math.min(94, Math.round(51 + 43 * Math.tanh(raw))));
 }
 
 type RosterSeed = Omit<Employee, 'recentLogs' | 'switchingCost' | 'disengaged'> & {
@@ -798,6 +799,7 @@ export function createInitialEmployees(): Employee[] {
         : 10,
     flightRiskHinted: false,
     recentDeliverables: [],
+    personalMemory: [],
     recentLogs: [],
   }));
 }

@@ -88,6 +88,38 @@ function getPhaseLabel(week) {
   return 'Weeks 19-24 (Series B Diligence Endgame)';
 }
 
+const NEUTRAL_ROLE_LABELS = {
+  ceo: 'CEO',
+  cto: 'CTO',
+  chief_of_staff: 'Chief of Staff',
+  founding_infra: 'Staff Infra Eng',
+  ml_researcher: 'Senior ML Eng',
+  ai_slop_dev: 'Senior Frontend',
+  fde: 'Forward Deployed Eng',
+  sre_finops: 'Platform / SRE',
+  ex_faang_em: 'Eng Manager',
+  hero_firefighter: 'Fullstack Eng',
+  territorial_staff: 'ML Systems Eng',
+  glue_devex: 'DevEx / QA Eng',
+  early_career_ic: 'Product Eng',
+  grc_lead: 'Head of Product & GRC',
+  discovery_pm: 'Senior PM',
+  visibility_pm: 'Growth PM',
+  founding_designer: 'Staff Designer',
+  revops_analyst: 'RevOps & Finance Analyst',
+  vp_sales: 'VP of Sales',
+  enterprise_ae: 'Enterprise AE',
+  happy_ears_ae: 'Mid-Senior AE',
+  sandbagging_senior: 'Mid-Market AE',
+  solutions_eng: 'Solutions Eng',
+  grinding_sdr: 'SDR Lead',
+  cs_lead: 'Customer Success',
+};
+
+function neutralRoleLabel(roleKey) {
+  return NEUTRAL_ROLE_LABELS[roleKey] || 'Team Member';
+}
+
 /**
  * Selects a compact, token-efficient few-shot slice from dialogue_corpus.json
  * tailored strictly to the current week's spotlight cast, channel/catalyst, and phase.
@@ -123,10 +155,11 @@ export function selectDynamicCorpusSlice({ week, scenarioId, catalyst, activeEmp
   const spotlight = scored.slice(0, Math.min(8, scored.length)).map((s) => s.emp);
 
   // 2. Bank 2: inject the 5 role-specific signature idioms ONLY for the 8 spotlighted agents
+  // DE-BIASED: Never expose internal corpus roleKey labels (e.g. ai_slop_dev, visibility_pm) to the LLM.
   const roleVoiceExamples = spotlight.map((emp) => {
     const roleKey = CORPUS.employeeRoleMap[emp.id] || 'glue_devex';
     const idioms = CORPUS.bank2RoleIdioms[roleKey] || [];
-    return `${emp.id} ${emp.name} (${emp.handle}, ${emp.role}) [${roleKey}]:\n${idioms
+    return `${emp.id} ${emp.name} (${emp.handle}, ${emp.role}):\n${idioms
       .map((line) => `  - "${line}"`)
       .join('\n')}`;
   });
@@ -232,11 +265,15 @@ export function buildWeeklyPrompt(payload) {
         e.leaveUntilWeek && week < e.leaveUntilWeek ? `on-leave-until:W${e.leaveUntilWeek}` : null,
         e.valuesOrientation ? `orientation:${e.valuesOrientation}` : null,
       ].filter(Boolean);
+      const memSnippet =
+        Array.isArray(e.personalMemory) && e.personalMemory.length > 0
+          ? `|mem:${e.personalMemory.slice(-2).join('; ')}`
+          : '';
       return `${e.id}|${e.name} (${e.handle || ''})|${e.role}|${e.department}|${traits.join(',')}|mor:${Math.round(
         e.morale
       )}|status:${e.status}${e.allies?.length ? `|allies:${e.allies.join(',')}` : ''}${
         e.rivals?.length ? `|rivals:${e.rivals.join(',')}` : ''
-      }`;
+      }${memSnippet}`;
     })
     .join('\n');
 
@@ -277,17 +314,17 @@ export function buildWeeklyPrompt(payload) {
     .map(
       (t) =>
         `[${t.channel} — ${t.topic}]\n` +
-        t.turns.map((turn) => `  ${turn.roleKey}: "${turn.message}"`).join('\n')
+        t.turns.map((turn) => `  ${neutralRoleLabel(turn.roleKey)}: "${turn.message}"`).join('\n')
     )
     .join('\n');
 
   const phaseBlock = slice.selectedPhaseLines
-    .map((l) => `  - ${l.roleKey} (${l.channel}): "${l.message}"`)
+    .map((l) => `  - ${neutralRoleLabel(l.roleKey)} (${l.channel}): "${l.message}"`)
     .join('\n');
 
   const eventBlock = slice.eventLines.length
     ? `\nEVENT REGISTER EXAMPLES (Bank 4 — match authentic startup register, do not copy verbatim):\n${slice.eventLines
-        .map((l) => `  - ${l.roleKey} (${l.channel}): "${l.message}"`)
+        .map((l) => `  - ${neutralRoleLabel(l.roleKey)} (${l.channel}): "${l.message}"`)
         .join('\n')}`
     : '';
 

@@ -83,21 +83,21 @@ async function acquireRateLimitSlot() {
 }
 
 function computeSwitchingCost(emp, currentWeek = 1) {
-  let score = 12;
-  if (emp.visaLocked) score += 38;
-  if (emp.caregiver) score += 20;
-  if (emp.age >= 42) score += 12;
-  else if (emp.age >= 35) score += 6;
+  let raw = -0.75;
+  if (emp.visaLocked) raw += 1.05;
+  if (emp.caregiver) raw += 0.55;
+  if (emp.age >= 42) raw += 0.35;
+  else if (emp.age >= 35) raw += 0.18;
   if (emp.vestingCliffWeek != null && emp.vestingCliffWeek >= currentWeek) {
     const weeksLeft = emp.vestingCliffWeek - currentWeek;
     if (weeksLeft <= 10) {
-      score += Math.max(8, Math.round(28 - weeksLeft * 2));
+      raw += Math.max(0.22, 0.78 - weeksLeft * 0.055);
     }
   }
-  if (emp.careerStage === 'early') score += 10;
-  else if (emp.careerStage === 'staff') score -= 8;
-  else if (emp.careerStage === 'exec') score += 4;
-  return Math.max(5, Math.min(98, Math.round(score)));
+  if (emp.careerStage === 'early') raw += 0.28;
+  else if (emp.careerStage === 'staff') raw -= 0.25;
+  else if (emp.careerStage === 'exec') raw += 0.12;
+  return Math.max(8, Math.min(94, Math.round(51 + 43 * Math.tanh(raw))));
 }
 
 // ---------------------------------------------------------------------------
@@ -714,7 +714,11 @@ async function runSingleTrial({ ai, scenarioId, marketRegime = 'hot_market', see
     }
 
     // Uniform voluntary quit vs. trapped quiet-quitting check (IDENTICAL rule across ALL 6 scenarios,
-    // moderated ONLY by personal switchingCost, vesting cliff, and macro marketRegime!)
+    // moderated ONLY by saturating switchingCost, vesting cliff, macro marketRegime, and correlated org shock!)
+    const u1 = Math.max(1e-6, rng());
+    const u2 = rng();
+    const orgMoraleShock = clamp(Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2), -2.2, 2.2) * 3.5;
+
     const maxQuitsInBlock =
       marketRegime === 'hiring_freeze' ? 1 : BLOCK_WEEKS >= 12 ? 3 : BLOCK_WEEKS >= 6 ? 2 : 1;
     if (endWeek >= 4) {
@@ -725,16 +729,17 @@ async function runSingleTrial({ ai, scenarioId, marketRegime = 'hot_market', see
             (e.status === 'active' || e.status === 'promoted') &&
             e.id !== 'e01' &&
             e.id !== 'e02' &&
-            (e.maxResignIntent >= 7 || e.morale <= 44)
+            (e.maxResignIntent >= 7 || e.morale + orgMoraleShock <= 44)
         )
         .sort((a, b) => b.maxResignIntent - a.maxResignIntent || a.morale - b.morale);
 
       for (const emp of stressed) {
         emp.switchingCost = computeSwitchingCost(emp, endWeek);
         const preCliff = emp.vestingCliffWeek != null && emp.vestingCliffWeek > endWeek;
-        const wantsExit = emp.maxResignIntent >= 8 || emp.morale <= 38;
+        const effectiveMorale = emp.morale + orgMoraleShock;
+        const wantsExit = emp.maxResignIntent >= 8 || effectiveMorale <= 38;
         const freezeBlocked =
-          marketRegime === 'hiring_freeze' && (emp.switchingCost >= 42 || emp.morale > 26 || preCliff);
+          marketRegime === 'hiring_freeze' && (emp.switchingCost >= 42 || effectiveMorale > 26 || preCliff);
         const switchBlocked = emp.switchingCost >= 62 || preCliff;
 
         if (wantsExit && !freezeBlocked && !switchBlocked && blockQuits < maxQuitsInBlock) {

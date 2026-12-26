@@ -10,10 +10,29 @@ function removeHandle(list: string[], handle: string): string[] {
   return list.filter((h) => h !== handle);
 }
 
+function pushPersonalMemory(emp: Employee, note: string) {
+  const prev = Array.isArray(emp.personalMemory) ? emp.personalMemory : [];
+  emp.personalMemory = [...prev, note].slice(-2);
+}
+
+function deterministicUnitNormal(seed: number): number {
+  // Deterministic Box-Muller draw in [-2.2, 2.2] so correlated org/review shocks are reproducible
+  const hash = (s: number) => {
+    let x = (s ^ 0x9e3779b9) >>> 0;
+    x = Math.imul(x ^ (x >>> 16), 0x85ebca6b) >>> 0;
+    x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  };
+  const u1 = Math.max(1e-6, hash(seed));
+  const u2 = hash(seed + 1013904223);
+  const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  return Math.max(-2.2, Math.min(2.2, z));
+}
+
 /**
  * Runs the Week 12 or Week 24 CEO/Exec Performance Review.
  * Surfaces the core mechanic: Slack Visibility vs. Hidden Actual Output vs. Morale,
- * moderated by personal switchingCost, vesting cliffs, and macro marketRegime.
+ * moderated by saturating switchingCost, vesting cliffs, macro marketRegime, and correlated org shock variance.
  */
 export function runExecReview(
   employees: Employee[],
@@ -26,6 +45,7 @@ export function runExecReview(
     ...e,
     allies: [...e.allies],
     rivals: [...e.rivals],
+    personalMemory: Array.isArray(e.personalMemory) ? [...e.personalMemory] : [],
     switchingCost: computeSwitchingCost(e, week),
   }));
 
@@ -37,25 +57,27 @@ export function runExecReview(
       e.id !== 'e02'
   );
 
+  // Shared correlated org/market shock draw (prevents LLN tail collapse and brittle deterministic cutoffs)
+  const stateChecksum = eligible.reduce(
+    (acc, e) => acc + Math.round(e.morale) * 7 + Math.round(e.output) * 3,
+    week * 997 + scenarioId.charCodeAt(0) * 131 + (marketRegime === 'hiring_freeze' ? 7919 : 0)
+  );
+  const orgMoraleShock = deterministicUnitNormal(stateChecksum) * 3.5;
+
   const outcomes: ReviewOutcome[] = [];
   const decidedIds = new Set<string>();
 
-  // 1. Burnout / Morale Quits vs. Trapped Quiet-Quitting (Switching Cost + Market Regime!)
-  const baseQuitMorale =
-    scenarioId === 'rto'
-      ? 46
-      : scenarioId === 'layoff_rumor' || scenarioId === 'defense_contract'
-      ? 42
-      : 38;
+  // 1. Uniform Voluntary Quit vs. Trapped Quiet-Quitting (IDENTICAL base threshold across all scenarios,
+  // aligned with scripts/run-sweep.mjs and moderated by switchingCost, cliff, marketRegime & org shock)
+  const baseQuitMorale = 38;
   const effectiveQuitThreshold =
-    marketRegime === 'hiring_freeze' ? baseQuitMorale - 14 : baseQuitMorale;
+    marketRegime === 'hiring_freeze' ? baseQuitMorale - 12 : baseQuitMorale;
 
   const lowMoralePool = [...eligible]
-    .filter((e) => e.morale <= baseQuitMorale)
+    .filter((e) => e.morale + orgMoraleShock <= baseQuitMorale + 6)
     .sort((a, b) => a.morale - b.morale);
 
-  const maxQuits =
-    marketRegime === 'hiring_freeze' ? 1 : scenarioId === 'rto' ? 3 : 2;
+  const maxQuits = marketRegime === 'hiring_freeze' ? 1 : 2;
   let quitsUsed = 0;
 
   for (const emp of lowMoralePool) {
@@ -63,16 +85,18 @@ export function runExecReview(
       emp.vestingCliffWeek != null && emp.vestingCliffWeek > week;
     const highSwitchCost =
       emp.switchingCost >= (marketRegime === 'hiring_freeze' ? 42 : 62);
+    const effectiveMorale = emp.morale + orgMoraleShock;
     const blockedFromQuitting =
       preCliff ||
       highSwitchCost ||
-      emp.morale > effectiveQuitThreshold ||
+      effectiveMorale > effectiveQuitThreshold ||
       quitsUsed >= maxQuits;
 
     if (blockedFromQuitting) {
       // Trapped quiet-quitting: stays active, flips disengaged, drops effective output
       emp.disengaged = true;
       emp.output = Math.max(28, Math.round(emp.output - 9));
+      pushPersonalMemory(emp, `W${week}: burned out but trapped by switching cost (${emp.switchingCost})`);
       continue;
     }
 
@@ -112,9 +136,13 @@ export function runExecReview(
   // Remaining pool for promotions & layoffs
   const remaining = eligible.filter((e) => !decidedIds.has(e.id));
 
-  // Perceived score driven by scenario's visibilityWeight vs outputWeight
-  const perceivedScore = (e: Employee) =>
-    e.visibility * scenario.visibilityWeight + e.output * scenario.outputWeight;
+  // Perceived score driven by scenario's visibilityWeight vs outputWeight + bounded calibration noise
+  const perceivedScore = (e: Employee) => {
+    const base = e.visibility * scenario.visibilityWeight + e.output * scenario.outputWeight;
+    const empSeed = stateChecksum + e.id.charCodeAt(1) * 53 + e.id.charCodeAt(2) * 19;
+    const calibrationJitter = deterministicUnitNormal(empSeed) * 2.5;
+    return base + calibrationJitter;
+  };
 
   // 2. Promotions (top 2 by perceived score who aren't already promoted)
   const promoPool = remaining
@@ -132,6 +160,7 @@ export function runExecReview(
     emp.disengaged = false;
     emp.poachRisk = Math.max(5, (emp.poachRisk ?? 20) - 35);
     emp.flightRiskHinted = false;
+    pushPersonalMemory(emp, `W${week}: promoted to ${emp.role}`);
     promotedEmps.push(emp);
     const isPoliticalPromo = emp.visibility - emp.output >= 22;
 
@@ -172,6 +201,7 @@ export function runExecReview(
         builder.rivals = addUniqueHandle(builder.rivals, promo.handle);
         builder.allies = removeHandle(builder.allies, promo.handle);
         builder.morale = Math.max(15, builder.morale - 6);
+        pushPersonalMemory(builder, `W${week}: passed over while ${promo.handle} got promoted`);
         const peer = skippedBuilders.find((other) => other.id !== builder.id);
         if (peer) {
           builder.allies = addUniqueHandle(builder.allies, peer.handle);
@@ -180,12 +210,12 @@ export function runExecReview(
     }
   }
 
-  // 3. Layoffs / Performance Cuts (bottom 2 by perceived score; 3 under layoff_rumor)
+  // 3. Layoffs / Performance Cuts (uniform bottom 2 by perceived score across all scenarios)
   const firePool = remaining
     .filter((e) => !decidedIds.has(e.id))
     .sort((a, b) => perceivedScore(a) - perceivedScore(b));
 
-  const fireCount = scenarioId === 'layoff_rumor' ? 3 : 2;
+  const fireCount = 2;
   for (const emp of firePool.slice(0, fireCount)) {
     decidedIds.add(emp.id);
     emp.status = 'fired';

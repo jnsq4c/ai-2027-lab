@@ -147,6 +147,8 @@ export interface Employee {
   currentTask?: EmployeeTask;
   /** Recent deliverables completed by this employee */
   recentDeliverables?: DeliverableEvent[];
+  /** Compact 2-slot rolling personal memory of salient org events (grudges, promos, ally exits) */
+  personalMemory?: string[];
   /** Recent action messages for inspector */
   recentLogs: { week: number; channel: SlackChannel; message: string; action: string }[];
 }

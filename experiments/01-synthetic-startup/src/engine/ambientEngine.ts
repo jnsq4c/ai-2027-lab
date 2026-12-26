@@ -1443,6 +1443,12 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
 
       // Candid peer DM reaction right after the farewell!
       const peer = findAlly(ally, active.filter((e) => e.id !== quitTarget.id && e.id !== 'e01'));
+      if (ally.id !== quitTarget.id) {
+        const memNote = isPoached
+          ? `W${clock.week}: ally ${quitTarget.handle} left for ${poacher}`
+          : `W${clock.week}: ally ${quitTarget.handle} resigned from burnout`;
+        ally.personalMemory = [...(ally.personalMemory || []), memNote].slice(-2);
+      }
       if (ally.id !== quitTarget.id && peer.id !== quitTarget.id) {
         pushDm(
           ally,
