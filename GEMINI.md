@@ -27,8 +27,9 @@
 - **Cloud Run (`--no-build`):** When deploying Node/Vite experiments to Cloud Run with `--no-build`, always anchor `/src/` in `.gcloudignore` (never unanchored `src/`) so `node_modules/google-auth-library/build/src/` isn't stripped from the uploaded bundle.
 
 ## Mandatory Post-Change Audit Loop
-- Whenever a feature, persona, prompt, or engine change is implemented in a **simulation** directory (e.g., `experiments/NN-short-name/`), automatically invoke `/sim-realism-auditor` once before presenting the final handoff (distinct from `/ship-2hr-demo`, which is only for final demo packaging/shipping).
-- **Skip automatically** on non-simulation experiments (e.g., Commerce UIs, video scripts), docs-only edits, or whenever the user says `"skip audit"` or `"quick fix only"`.
-- Never auto-push directly to `main` during an audit pass; keep auto-fixes on the active working branch.
+- Whenever a feature, persona, prompt, or engine change is implemented in a **simulation** directory (e.g., `experiments/NN-short-name/`), automatically run the full **`/sim-realism-auditor` → `/sim-change-gater`** pipeline once per turn (max 1 `REVISE` retry; never auto-push to `main`; distinct from `/ship-2hr-demo`, which is only for final demo packaging/shipping).
+- **Skip automatically** on non-simulation experiments (e.g., Commerce UIs, video scripts), docs-only edits, or whenever the user says `"skip audit"` or `"report only"`.
+- Keep all auditor edits and gater reverts on the active working branch; never overwrite historical A/B baseline snapshots.
+
 
 
