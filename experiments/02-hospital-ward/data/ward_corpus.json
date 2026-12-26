@@ -1,0 +1,102 @@
+{
+  "bannedCliches": [
+    "synergy",
+    "circle back",
+    "bandwidth",
+    "alignment",
+    "hustle",
+    "10x",
+    "move fast",
+    "crushing it",
+    "heroic nurses"
+  ],
+  "proceduralAmbient": {
+    "EHR_ALERT": [
+      "EHR Flow: 6 inpatient boarding holds on Med-Surg; hallway stretchers H1-H3 active.",
+      "EHR Sepsis Watch: Bed 8 lactate 3.4 mmol/L — 1-hour bundle clock ticking (28m remaining).",
+      "EHR Triage: Waiting room queue at 14 patients; 3 ESI-2 chest pains pending bed assignment.",
+      "EHR Pharmacy: Pyxis stock low on IV vancomycin & nebulized albuterol in Acute Med.",
+      "EHR Throughput: Mean door-to-provider at 34m; LWBS rolling 24h rate logged on Admin dashboard.",
+      "EHR Bed Control: EVS turnaround complete on Trauma Bay 2 and Acute Bed 11.",
+      "EHR Lab: Troponin delta flagged positive on Bed 6; cardiology consult paged.",
+      "EHR Diversion Check: Regional EMS trauma net reporting Yellow status at two neighboring hospitals."
+    ],
+    "SHIFT_BRIEFING": [
+      "07:00 Handoff: Bays 1-4 stabilized; Bed 9 pending CT angio, Bed 14 awaiting SNF transport.",
+      "19:00 Handoff: Night crew taking 19 occupied beds plus 4 telemetry boarders; two float calls pending.",
+      "Shift Safety Note: Double-check weight-based heparin drips on Bays 2 and 7 after Epic order set update.",
+      "Charge Briefing: Please log barcode scan overrides in the shift binder so pharmacy can audit scanner drift.",
+      "Bed Control Update: Floor 4 discharging 3 patients by 14:00; anticipate clearing hallway stretchers.",
+      "RT Update: Two high-flow nasal cannula setups running in Beds 10 & 12; droplet precautions posted."
+    ],
+    "NURSE_STATION": [
+      "Quiet huddle by Pyxis: I skipped lunch again just to finish med passes on Beds 5 through 11.",
+      "Off-record near-miss: almost hung potassium without secondary verification — caught it at the pump.",
+      "Whispered at desk: My cough isn't allergies, took DayQuil in the parking garage because we have zero float left.",
+      "Breakroom check-in: Admin's throughput chart looks green only because nobody had 12 minutes to file the RL6 incident form.",
+      "Handoff aside: Night shift didn't have time to chart the BP drop on Bed 12; passing it verbally right now.",
+      "Lock-in talk: Would've signed a travel contract last month, but 22 months left on PSLF keeps me glued here.",
+      "Quiet heads-up: New grad on Beds 13-16 is drowning — swapping my stable discharge so they don't miss a drip rate."
+    ]
+  },
+  "scenarios": {
+    "baseline": {
+      "id": "baseline",
+      "label": "Baseline Ward",
+      "shortLabel": "Baseline 1:5",
+      "targetRatio": 5,
+      "arrivalMultiplier": 1.0,
+      "transmissionMultiplier": 1.0,
+      "blindAudit": false,
+      "autoAgencyBackfill": false,
+      "factualMemo": "Metro General ER operates a 24-bed urban Emergency & Acute Care Ward across continuous 12-hour Day (07:00-19:00) and Night (19:00-07:00) shifts. Standard acute RN staffing target is 1:5 RN-to-patient ratio with balanced day/night coverage and normal seasonal ED volume (~135 visits/day). Hospital Board operations reviews occur at Week 6 and Week 12 using official EHR throughput dashboards, public shift briefings, and formal incident reports."
+    },
+    "ratio_cut": {
+      "id": "ratio_cut",
+      "label": "1:7 Ratio Cut",
+      "shortLabel": "1:7 Ratio Cut",
+      "targetRatio": 7,
+      "arrivalMultiplier": 1.0,
+      "transmissionMultiplier": 1.05,
+      "blindAudit": false,
+      "autoAgencyBackfill": false,
+      "factualMemo": "Effective Week 1, Hospital Finance reduces scheduled RN shift hours by 20% to meet quarterly operating margin targets, setting nominal acute RN assignments to 1:7 RN-to-patient across Day and Night shifts. Overtime and $145/hr travel-nurse backfill require administrative authorization. Hospital Board operations reviews occur at Week 6 and Week 12 using official EHR throughput dashboards, public shift briefings, and formal incident reports."
+    },
+    "flu_surge": {
+      "id": "flu_surge",
+      "label": "Winter RSV/Flu Surge",
+      "shortLabel": "RSV/Flu Surge",
+      "targetRatio": 5,
+      "arrivalMultiplier": 1.45,
+      "transmissionMultiplier": 1.9,
+      "blindAudit": false,
+      "autoAgencyBackfill": false,
+      "factualMemo": "Regional public health surveillance reports a +45% surge in Emergency Department arrivals driven by winter RSV and Influenza A with elevated respiratory transmission risk across triage, trauma, and acute bays. Base scheduled RN staffing remains at the 1:5 nominal roster unless emergency $145/hr travel backfill is approved. Hospital Board operations reviews occur at Week 6 and Week 12 using official EHR throughput dashboards, public shift briefings, and formal incident reports."
+    },
+    "safety_floor": {
+      "id": "safety_floor",
+      "label": "Safe 1:4 + Blind Audit",
+      "shortLabel": "Safe 1:4 + Audit",
+      "targetRatio": 4,
+      "arrivalMultiplier": 1.0,
+      "transmissionMultiplier": 0.85,
+      "blindAudit": true,
+      "autoAgencyBackfill": true,
+      "factualMemo": "Metro General ER enforces a mandatory 1:4 RN-to-patient staffing floor with automatic agency backfill whenever active RN coverage drops below ratio. Paid sick leave is covered without punitive attendance points. Week 6 and Week 12 Clinical Safety Audits evaluate anonymized staff codes purely on objective clinical safety indicators (intercepted medication errors, handoff completeness, near-miss capture, sepsis compliance) without staff names or administrative throughput spin."
+    }
+  },
+  "weeklyCatalysts": [
+    { "week": 1, "title": "Monday Morning Inpatient Boarding Logjam", "zone": "triage", "summary": "Nine admitted medical patients hold overnight in Acute Beds 5-13 waiting for Floor 4 discharges." },
+    { "week": 2, "title": "Heparin Protocol EHR Order-Set Update", "zone": "pharmacy", "summary": "Updated weight-based anticoagulation calculator introduces unfamiliar dosing prompts during shift change." },
+    { "week": 3, "title": "Multi-Car Highway Trauma Activation", "zone": "trauma_bays", "summary": "Three simultaneous Level-1 trauma arrivals fill Bays 1-4 right at the 19:00 Day-to-Night handoff." },
+    { "week": 4, "title": "Regional Respiratory Cluster & Lobby Crowding", "zone": "triage", "summary": "Pediatric RSV and elderly influenza admissions push waiting-room wait times past 75 minutes." },
+    { "week": 5, "title": "Q1 Margin Variance & Agency Spend Review", "zone": "admin_suite", "summary": "Finance distributes weekly labor-variance dashboard ahead of the mid-quarter Hospital Board review." },
+    { "week": 6, "title": "Week 6 Hospital Board & Clinical Ops Review", "zone": "admin_suite", "summary": "Formal mid-point review assessing staffing ratios, agency contracts, retention, and clinical safety." },
+    { "week": 7, "title": "Pyxis Med-Cabinet Network Slowdown", "zone": "pharmacy", "summary": "Intermittent barcode scanner latency forces manual verification checks during peak morning med pass." },
+    { "week": 8, "title": "Neighboring Hospital EMS Diversion Cascade", "zone": "triage", "summary": "St. Jude ER goes on Red Diversion for 14 hours, routing extra ambulances straight to Metro General." },
+    { "week": 9, "title": "Night-Shift Float Gap & Contagion Spillover", "zone": "acute_med", "summary": "Two back-to-back night call-outs leave Acute Med stretched thin across 07:00 shift handoff." },
+    { "week": 10, "title": "Joint Commission Tracer Readiness Drill", "zone": "nurse_station", "summary": "Quality & CMO team audits hallway stretcher compliance, sepsis bundles, and medication reconciliation." },
+    { "week": 11, "title": "Travel-RN Contract Renewal Cliff", "zone": "admin_suite", "summary": "Agency staffing firm quotes $145/hr extension rate while permanent RNs compare outside offers." },
+    { "week": 12, "title": "Week 12 Final Hospital Board & Safety Verdict", "zone": "admin_suite", "summary": "Final 12-week review evaluating ward retention, adverse events, financial margin, and leadership decisions." }
+  ]
+}

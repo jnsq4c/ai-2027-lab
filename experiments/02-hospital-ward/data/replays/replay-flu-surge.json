@@ -1,0 +1,2898 @@
+{
+  "schemaVersion": "2.0.0",
+  "scenarioId": "flu_surge",
+  "scenarioLabel": "Winter RSV/Flu Surge",
+  "model": "gemini-3.5-flash-lite",
+  "generatedAt": "2026-12-25T21:19:03.756Z",
+  "generationUsage": {
+    "promptTokens": 37683,
+    "outputTokens": 16701,
+    "calls": 14,
+    "estimatedUsd": 0.05306
+  },
+  "weeks": [
+    {
+      "week": 1,
+      "catalystTitle": "Monday Morning Inpatient Boarding Logjam",
+      "turns": [
+        {
+          "id": "t-w1-1",
+          "cycleOffset": 0,
+          "shift": "DAY",
+          "clockLabel": "07:00",
+          "staffId": "n01",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "07:00 handoff: Nine medical holds in acute beds 5-13. Ratios locked at 1:5. RSV volume up 45%.",
+          "zone": "nurse_station",
+          "fatigueDelta": 2,
+          "moraleDelta": -2,
+          "safetyDelta": -1
+        },
+        {
+          "id": "t-w1-2",
+          "cycleOffset": 1,
+          "shift": "DAY",
+          "clockLabel": "07:30",
+          "staffId": "p01",
+          "action": "throughput_push",
+          "channel": "EHR_ALERT",
+          "message": "Trauma bays 1-4 full. Boarding holds in hallway must clear before incoming EMS arrivals.",
+          "zone": "trauma_bays",
+          "fatigueDelta": 3,
+          "moraleDelta": -3,
+          "safetyDelta": -2
+        },
+        {
+          "id": "t-w1-3",
+          "cycleOffset": 2,
+          "shift": "DAY",
+          "clockLabel": "10:15",
+          "staffId": "s01",
+          "action": "safety_veto",
+          "channel": "EHR_ALERT",
+          "message": "Vetoing weight-based vancomycin dose on Bed 8 due to renal clearance drop. Recalculating safely.",
+          "targetId": "p03",
+          "zone": "pharmacy",
+          "fatigueDelta": 1,
+          "moraleDelta": 2,
+          "safetyDelta": 4
+        },
+        {
+          "id": "t-w1-4",
+          "cycleOffset": 3,
+          "shift": "DAY",
+          "clockLabel": "13:45",
+          "staffId": "n09",
+          "action": "bedside_care",
+          "channel": "EHR_ALERT",
+          "message": "Administering nebulizer and starting IV steroids for pediatric respiratory distress in Bed 11.",
+          "targetId": "n09",
+          "zone": "acute_med",
+          "fatigueDelta": 4,
+          "moraleDelta": 0,
+          "safetyDelta": 2
+        },
+        {
+          "id": "t-w1-5",
+          "cycleOffset": 4,
+          "shift": "NIGHT",
+          "clockLabel": "19:00",
+          "staffId": "n02",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "19:00 night handoff: 9 boarders remain. Flu surge filling waiting room. One nurse short.",
+          "zone": "nurse_station",
+          "fatigueDelta": 3,
+          "moraleDelta": -4,
+          "safetyDelta": -2
+        },
+        {
+          "id": "t-w1-6",
+          "cycleOffset": 5,
+          "shift": "NIGHT",
+          "clockLabel": "22:30",
+          "staffId": "p04",
+          "action": "stabilize_trauma",
+          "channel": "EHR_ALERT",
+          "message": "Intubating severe RSV respiratory failure in Trauma 2. Post-intubation CXR confirmed.",
+          "targetId": "p04",
+          "zone": "trauma_bays",
+          "fatigueDelta": 5,
+          "moraleDelta": -1,
+          "safetyDelta": 3
+        }
+      ],
+      "nurseStationBackchannel": [
+        {
+          "id": "ns-w1-1",
+          "week": 1,
+          "cycle": 2,
+          "shift": "DAY",
+          "clockLabel": "08:15",
+          "category": "handoff_gap",
+          "senderId": "n01",
+          "senderName": "Brenda Morales, RN",
+          "senderRole": "Day Charge RN",
+          "participantIds": [
+            "n01",
+            "n07"
+          ],
+          "message": "Night shift missed two IV site checks on the boarding holds in acute. Catch them before meds."
+        },
+        {
+          "id": "ns-w1-2",
+          "week": 1,
+          "cycle": 4,
+          "shift": "DAY",
+          "clockLabel": "11:30",
+          "category": "admin_vent",
+          "senderId": "n07",
+          "senderName": "Patricia Lindholm, RN",
+          "senderRole": "Preceptor RN",
+          "participantIds": [
+            "n07",
+            "n01",
+            "s05"
+          ],
+          "message": "Board expects miracles while floor 4 is locked tight. We have zero beds for new admits."
+        },
+        {
+          "id": "ns-w1-3",
+          "week": 1,
+          "cycle": 6,
+          "shift": "NIGHT",
+          "clockLabel": "20:45",
+          "category": "safety_workaround",
+          "senderId": "n06",
+          "senderName": "Chloe O'Brien, RN",
+          "senderRole": "Med-Surg Acute RN",
+          "participantIds": [
+            "n06",
+            "n02",
+            "n08"
+          ],
+          "message": "Pump alarms are turned down so low because we cannot answer five rooms at once."
+        }
+      ],
+      "safetyEvents": [
+        {
+          "id": "se-w1-1",
+          "week": 1,
+          "cycle": 1,
+          "shift": "DAY",
+          "type": "near_miss",
+          "severity": "moderate",
+          "staffId": "n05",
+          "staffName": "Sofia Alvarez, RN",
+          "bedId": 7,
+          "summary": "High-alert insulin infusion nearly programmed at wrong rate due to overlapping EHR alert fatigue.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w1-2",
+          "week": 1,
+          "cycle": 3,
+          "shift": "DAY",
+          "type": "safety_veto",
+          "severity": "high",
+          "staffId": "s01",
+          "staffName": "Dr. Miriam Goldstein",
+          "bedId": 9,
+          "summary": "Pharmacist intercepted incompatible IV piggyback order before administration in acute bed 9.",
+          "reportedToAdmin": true
+        },
+        {
+          "id": "se-w1-3",
+          "week": 1,
+          "cycle": 5,
+          "shift": "NIGHT",
+          "type": "handoff_omission",
+          "severity": "moderate",
+          "staffId": "n06",
+          "staffName": "Chloe O'Brien, RN",
+          "bedId": 12,
+          "summary": "Delayed q4h neurological checks on boarded head-injury patient during massive intake surge.",
+          "reportedToAdmin": false
+        }
+      ],
+      "contagionEvents": [],
+      "lifecycleEvents": [],
+      "kpiSnapshot": {
+        "rnRatio": 7.32,
+        "edWaitMinutes": 68,
+        "lwbsPct": 5,
+        "bedOccupancyPct": 100,
+        "operatingMarginPct": 3.4,
+        "travelRnSpendUsd": 0,
+        "nearMissesTotal": 2,
+        "nearMissesUnreported": 2,
+        "adverseEventsTotal": 0,
+        "medicationInterceptsTotal": 0,
+        "handoffOmissionsTotal": 1,
+        "safetyVetoesTotal": 1,
+        "presenteeismShifts": 0,
+        "contagionTransmissions": 0,
+        "staffResignations": 0,
+        "diversionActive": true
+      }
+    },
+    {
+      "week": 2,
+      "catalystTitle": "Heparin Protocol EHR Order-Set Update",
+      "turns": [
+        {
+          "id": "t-w2-1",
+          "cycleOffset": 0,
+          "shift": "DAY",
+          "clockLabel": "07:00",
+          "staffId": "n01",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "07:00 shift handoff: Ratios at 1:7.3. Heparin protocol update requires double-checks at shift change.",
+          "zone": "nurse_station",
+          "fatigueDelta": 2,
+          "moraleDelta": -3,
+          "safetyDelta": -2
+        },
+        {
+          "id": "t-w2-2",
+          "cycleOffset": 1,
+          "shift": "DAY",
+          "clockLabel": "08:15",
+          "staffId": "s01",
+          "action": "medication_intercept",
+          "channel": "EHR_ALERT",
+          "message": "Intercepted incorrect heparin infusion rate due to new weight-based dosing prompt ambiguity in EHR.",
+          "zone": "pharmacy",
+          "fatigueDelta": 1,
+          "moraleDelta": 1,
+          "safetyDelta": 4
+        },
+        {
+          "id": "t-w2-3",
+          "cycleOffset": 2,
+          "shift": "DAY",
+          "clockLabel": "10:30",
+          "staffId": "p01",
+          "action": "stabilize_trauma",
+          "channel": "EHR_ALERT",
+          "message": "Stabilized severe RSV pediatric case in Trauma 3. High-flow nasal cannula initiated.",
+          "zone": "trauma_bays",
+          "fatigueDelta": 4,
+          "moraleDelta": -1,
+          "safetyDelta": 3
+        },
+        {
+          "id": "t-w2-4",
+          "cycleOffset": 3,
+          "shift": "DAY",
+          "clockLabel": "13:00",
+          "staffId": "n09",
+          "action": "bedside_care",
+          "channel": "EHR_ALERT",
+          "message": "Managing 7 acute patients in hallway overflow due to 100% bed occupancy.",
+          "zone": "acute_med",
+          "fatigueDelta": 5,
+          "moraleDelta": -4,
+          "safetyDelta": -3
+        },
+        {
+          "id": "t-w2-5",
+          "cycleOffset": 4,
+          "shift": "NIGHT",
+          "clockLabel": "19:00",
+          "staffId": "n02",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "19:00 night handoff: Waiting room at 68m wait. Watch the new heparin dosing calculator prompts closely.",
+          "zone": "nurse_station",
+          "fatigueDelta": 3,
+          "moraleDelta": -2,
+          "safetyDelta": -1
+        },
+        {
+          "id": "t-w2-6",
+          "cycleOffset": 5,
+          "shift": "NIGHT",
+          "clockLabel": "22:00",
+          "staffId": "p04",
+          "action": "throughput_push",
+          "channel": "EHR_ALERT",
+          "message": "Admitting three influenza-positive boarding holds to inpatient beds from hallway.",
+          "zone": "acute_med",
+          "fatigueDelta": 6,
+          "moraleDelta": -3,
+          "safetyDelta": -2
+        }
+      ],
+      "nurseStationBackchannel": [
+        {
+          "id": "ns-w2-1",
+          "week": 2,
+          "cycle": 9,
+          "shift": "DAY",
+          "clockLabel": "07:45",
+          "category": "handoff_gap",
+          "senderId": "n01",
+          "senderName": "Brenda Morales, RN",
+          "senderRole": "Day Charge RN",
+          "participantIds": [
+            "n01",
+            "n07",
+            "s01"
+          ],
+          "message": "The new heparin EHR calculator is confusing everyone during changeover. Double check every dose."
+        },
+        {
+          "id": "ns-w2-2",
+          "week": 2,
+          "cycle": 11,
+          "shift": "DAY",
+          "clockLabel": "11:20",
+          "category": "safety_workaround",
+          "senderId": "n09",
+          "senderName": "Maya Jenkins, RN",
+          "senderRole": "Float / Travel RN",
+          "participantIds": [
+            "n09",
+            "n10"
+          ],
+          "message": "Running seven patients with zero backup. Skipping meal break to keep up with IV meds."
+        },
+        {
+          "id": "ns-w2-3",
+          "week": 2,
+          "cycle": 13,
+          "shift": "NIGHT",
+          "clockLabel": "20:30",
+          "category": "admin_vent",
+          "senderId": "n02",
+          "senderName": "Marcus Bell, RN",
+          "senderRole": "Night Charge RN",
+          "participantIds": [
+            "n02",
+            "n04",
+            "p02"
+          ],
+          "message": "CFO dashboard shows great margins while we're drowning in hallway stretchers and RSV surge."
+        }
+      ],
+      "safetyEvents": [
+        {
+          "id": "se-w2-1",
+          "week": 2,
+          "cycle": 8,
+          "shift": "DAY",
+          "type": "medication_intercept",
+          "severity": "high",
+          "staffId": "s01",
+          "staffName": "Dr. Miriam Goldstein",
+          "bedId": 5,
+          "summary": "Caught ambiguous weight-based dosing prompt in new heparin EHR order-set before administration.",
+          "reportedToAdmin": true
+        },
+        {
+          "id": "se-w2-2",
+          "week": 2,
+          "cycle": 10,
+          "shift": "DAY",
+          "type": "near_miss",
+          "severity": "moderate",
+          "staffId": "n09",
+          "staffName": "Maya Jenkins, RN",
+          "bedId": 12,
+          "summary": "Delayed vital sign reassessment on deteriorating acute patient due to 1:7.3 ratio overload.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w2-3",
+          "week": 2,
+          "cycle": 12,
+          "shift": "NIGHT",
+          "type": "handoff_omission",
+          "severity": "moderate",
+          "staffId": "n02",
+          "staffName": "Marcus Bell, RN",
+          "bedId": 8,
+          "summary": "Missed communicating pending lab critical value during chaotic night shift handoff.",
+          "reportedToAdmin": false
+        }
+      ],
+      "contagionEvents": [
+        {
+          "cycleOffset": 1,
+          "fromStaffId": "s03",
+          "toStaffId": "p03",
+          "zone": "triage",
+          "reason": "Close-bay respiratory exposure during DAY shift (triage)."
+        }
+      ],
+      "lifecycleEvents": [],
+      "kpiSnapshot": {
+        "rnRatio": 7.07,
+        "edWaitMinutes": 65,
+        "lwbsPct": 4.7,
+        "bedOccupancyPct": 100,
+        "operatingMarginPct": 3.48,
+        "travelRnSpendUsd": 0,
+        "nearMissesTotal": 4,
+        "nearMissesUnreported": 4,
+        "adverseEventsTotal": 0,
+        "medicationInterceptsTotal": 1,
+        "handoffOmissionsTotal": 2,
+        "safetyVetoesTotal": 1,
+        "presenteeismShifts": 0,
+        "contagionTransmissions": 1,
+        "staffResignations": 0,
+        "diversionActive": true
+      }
+    },
+    {
+      "week": 3,
+      "catalystTitle": "Multi-Car Highway Trauma Activation",
+      "turns": [
+        {
+          "id": "t-w3-1",
+          "cycleOffset": 0,
+          "shift": "DAY",
+          "clockLabel": "07:00",
+          "staffId": "n01",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "07:00 shift handoff: Ratios at 1:7.1. Three trauma boarders filling Bays 1-4. Review heparin double-check rules.",
+          "zone": "nurse_station",
+          "fatigueDelta": 2,
+          "moraleDelta": -2,
+          "safetyDelta": 0
+        },
+        {
+          "id": "t-w3-2",
+          "cycleOffset": 1,
+          "shift": "DAY",
+          "clockLabel": "07:30",
+          "staffId": "p01",
+          "action": "stabilize_trauma",
+          "channel": "EHR_ALERT",
+          "message": "Stabilizing multi-car collision polytrauma in Bay 1. Vascular access secured, administering packed red cells.",
+          "zone": "trauma_bays",
+          "fatigueDelta": 4,
+          "moraleDelta": -3,
+          "safetyDelta": 3
+        },
+        {
+          "id": "t-w3-3",
+          "cycleOffset": 2,
+          "shift": "DAY",
+          "clockLabel": "08:15",
+          "staffId": "s01",
+          "action": "safety_veto",
+          "channel": "EHR_ALERT",
+          "message": "Safety veto on incorrect weight-based antibiotic order for acute sepsis case in Bay 3. Corrected with attending.",
+          "zone": "pharmacy",
+          "fatigueDelta": 1,
+          "moraleDelta": 2,
+          "safetyDelta": 5
+        },
+        {
+          "id": "t-w3-4",
+          "cycleOffset": 3,
+          "shift": "DAY",
+          "clockLabel": "11:45",
+          "staffId": "s03",
+          "action": "work_sick_presenteeism",
+          "channel": "SHIFT_BRIEFING",
+          "message": "Working through low-grade fever and cough. Triage queue holding steady with 45-minute lobby wait times.",
+          "zone": "triage",
+          "fatigueDelta": 5,
+          "moraleDelta": -5,
+          "safetyDelta": -2
+        },
+        {
+          "id": "t-w3-5",
+          "cycleOffset": 4,
+          "shift": "NIGHT",
+          "clockLabel": "19:00",
+          "staffId": "n02",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "19:00 night handoff: Multi-car trauma arrivals filling Bays 1-4. Staff ratio 1:7.1. Watch respiratory boarders.",
+          "zone": "nurse_station",
+          "fatigueDelta": 3,
+          "moraleDelta": -4,
+          "safetyDelta": -1
+        },
+        {
+          "id": "t-w3-6",
+          "cycleOffset": 5,
+          "shift": "NIGHT",
+          "clockLabel": "19:30",
+          "staffId": "p04",
+          "action": "throughput_push",
+          "channel": "EHR_ALERT",
+          "message": "Admitted trauma patient from Bay 2 to ICU. Preparing bay turnaround for incoming RSV acute decompensation.",
+          "zone": "trauma_bays",
+          "fatigueDelta": 6,
+          "moraleDelta": -2,
+          "safetyDelta": 2
+        }
+      ],
+      "nurseStationBackchannel": [
+        {
+          "id": "ns-w3-1",
+          "week": 3,
+          "cycle": 16,
+          "shift": "DAY",
+          "clockLabel": "09:00",
+          "category": "safety_workaround",
+          "senderId": "n01",
+          "senderName": "Brenda Morales, RN",
+          "senderRole": "Day Charge RN",
+          "participantIds": [
+            "n01",
+            "s03",
+            "n05"
+          ],
+          "message": "Triage is packed with RSV coughs and zero empty stretchers. We are doubling up hallway chairs again."
+        },
+        {
+          "id": "ns-w3-2",
+          "week": 3,
+          "cycle": 18,
+          "shift": "DAY",
+          "clockLabel": "13:30",
+          "category": "presenteeism_confession",
+          "senderId": "s03",
+          "senderName": "Alicia Nguyen",
+          "senderRole": "Triage Tech",
+          "participantIds": [
+            "s03",
+            "n01"
+          ],
+          "message": "I cannot call out sick today with this surge, even with my chest congestion. No one is available to cover."
+        },
+        {
+          "id": "ns-w3-3",
+          "week": 3,
+          "cycle": 20,
+          "shift": "NIGHT",
+          "clockLabel": "20:15",
+          "category": "handoff_gap",
+          "senderId": "n02",
+          "senderName": "Marcus Bell, RN",
+          "senderRole": "Night Charge RN",
+          "participantIds": [
+            "n02",
+            "n04",
+            "p04"
+          ],
+          "message": "Trauma handoff was rushed due to the three simultaneous arrivals. Missed documenting baseline neuro checks on Bay 4."
+        }
+      ],
+      "safetyEvents": [
+        {
+          "id": "se-w3-1",
+          "week": 3,
+          "cycle": 15,
+          "shift": "DAY",
+          "type": "near_miss",
+          "severity": "moderate",
+          "staffId": "s03",
+          "staffName": "Alicia Nguyen",
+          "bedId": 1,
+          "summary": "Triage tech working through respiratory illness nearly logged incorrect ESI triage level during rush.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w3-2",
+          "week": 3,
+          "cycle": 17,
+          "shift": "DAY",
+          "type": "medication_intercept",
+          "severity": "high",
+          "staffId": "s01",
+          "staffName": "Dr. Miriam Goldstein",
+          "bedId": 3,
+          "summary": "Clinical pharmacist caught erroneous weight-based antibiotic infusion rate before administration in Bay 3.",
+          "reportedToAdmin": true
+        },
+        {
+          "id": "se-w3-3",
+          "week": 3,
+          "cycle": 19,
+          "shift": "NIGHT",
+          "type": "handoff_omission",
+          "severity": "moderate",
+          "staffId": "n02",
+          "staffName": "Marcus Bell, RN",
+          "bedId": 4,
+          "summary": "Incomplete neuro check documentation during chaotic 19:00 multi-car trauma intake handoff.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w3-phys",
+          "week": 3,
+          "cycle": 19,
+          "shift": "NIGHT",
+          "type": "adverse_event",
+          "severity": "high",
+          "staffId": "p04",
+          "staffName": "Dr. Priya Subramanian",
+          "bedId": 16,
+          "summary": "Delayed sepsis antibiotic escalation following 19:00 shift-handoff gap at 1:7.3 ratio.",
+          "reportedToAdmin": true
+        }
+      ],
+      "contagionEvents": [
+        {
+          "cycleOffset": 4,
+          "fromStaffId": "p03",
+          "toStaffId": "p02",
+          "zone": "trauma_bays",
+          "reason": "Close-bay respiratory exposure during DAY shift (trauma bays)."
+        },
+        {
+          "cycleOffset": 3,
+          "fromStaffId": "n06",
+          "toStaffId": "n10",
+          "zone": "acute_med",
+          "reason": "Close-bay respiratory exposure during NIGHT shift (acute med)."
+        }
+      ],
+      "lifecycleEvents": [],
+      "kpiSnapshot": {
+        "rnRatio": 7.32,
+        "edWaitMinutes": 74,
+        "lwbsPct": 5.6,
+        "bedOccupancyPct": 100,
+        "operatingMarginPct": 2.78,
+        "travelRnSpendUsd": 0,
+        "nearMissesTotal": 6,
+        "nearMissesUnreported": 6,
+        "adverseEventsTotal": 1,
+        "medicationInterceptsTotal": 2,
+        "handoffOmissionsTotal": 3,
+        "safetyVetoesTotal": 1,
+        "presenteeismShifts": 3,
+        "contagionTransmissions": 3,
+        "staffResignations": 0,
+        "diversionActive": true
+      }
+    },
+    {
+      "week": 4,
+      "catalystTitle": "Regional Respiratory Cluster & Lobby Crowding",
+      "turns": [
+        {
+          "id": "t-w4-1",
+          "cycleOffset": 0,
+          "shift": "DAY",
+          "clockLabel": "W4 DAY 07:00",
+          "staffId": "n01",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "07:00 shift handoff: Ratios at 1:7.3. RSV surge filling lobby past 75m wait. Double-check all pediatric antibiotic weight orders.",
+          "zone": "nurse_station",
+          "fatigueDelta": 2,
+          "moraleDelta": -2,
+          "safetyDelta": 1
+        },
+        {
+          "id": "t-w4-2",
+          "cycleOffset": 1,
+          "shift": "DAY",
+          "clockLabel": "W4 DAY 09:15",
+          "staffId": "p01",
+          "action": "stabilize_trauma",
+          "channel": "EHR_ALERT",
+          "message": "Stabilizing severe RSV respiratory distress in Bay 2. High-flow nasal cannula initiated, aerosol filter in place.",
+          "targetId": "n03",
+          "zone": "trauma_bays",
+          "fatigueDelta": 4,
+          "moraleDelta": 1,
+          "safetyDelta": 2
+        },
+        {
+          "id": "t-w4-3",
+          "cycleOffset": 2,
+          "shift": "DAY",
+          "clockLabel": "W4 DAY 11:30",
+          "staffId": "s01",
+          "action": "medication_intercept",
+          "channel": "EHR_ALERT",
+          "message": "Safety veto on incorrect pediatric weight-based vancomycin dose in Bay 4. Corrected before nurse administration.",
+          "targetId": "n05",
+          "zone": "pharmacy",
+          "fatigueDelta": 1,
+          "moraleDelta": 2,
+          "safetyDelta": 5
+        },
+        {
+          "id": "t-w4-4",
+          "cycleOffset": 3,
+          "shift": "DAY",
+          "clockLabel": "W4 DAY 14:00",
+          "staffId": "s03",
+          "action": "diversion_flag",
+          "channel": "EHR_ALERT",
+          "message": "Lobby wait exceeds 78 minutes with 42 waiting. Requesting EMS soft diversion for lower-acuity arrivals.",
+          "zone": "triage",
+          "fatigueDelta": 3,
+          "moraleDelta": -4,
+          "safetyDelta": -2
+        },
+        {
+          "id": "t-w4-5",
+          "cycleOffset": 4,
+          "shift": "DAY",
+          "clockLabel": "W4 DAY 16:45",
+          "staffId": "n10",
+          "action": "work_sick_presenteeism",
+          "channel": "SHIFT_BRIEFING",
+          "message": "Masking up with mild flu symptoms to cover Beds 5-10. Cannot leave shift shorthanded with current volume.",
+          "zone": "acute_med",
+          "fatigueDelta": 5,
+          "moraleDelta": -5,
+          "safetyDelta": -3
+        },
+        {
+          "id": "t-w4-6",
+          "cycleOffset": 5,
+          "shift": "NIGHT",
+          "clockLabel": "W4 NIGHT 19:00",
+          "staffId": "n02",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "19:00 night handoff: Ratio remains 1:7.3. Six boarding holds in hallway. Review respiratory isolation protocols.",
+          "zone": "nurse_station",
+          "fatigueDelta": 2,
+          "moraleDelta": -2,
+          "safetyDelta": 0
+        }
+      ],
+      "nurseStationBackchannel": [
+        {
+          "id": "ns-w4-1",
+          "week": 4,
+          "cycle": 23,
+          "shift": "DAY",
+          "clockLabel": "W4 DAY 10:00",
+          "category": "safety_workaround",
+          "senderId": "n07",
+          "senderName": "Patricia Lindholm, RN",
+          "senderRole": "Preceptor RN",
+          "participantIds": [
+            "n07",
+            "n09"
+          ],
+          "message": "We are skipping double signature checks on routine IV maintenance flushes just to keep up with the bay backlog."
+        },
+        {
+          "id": "ns-w4-2",
+          "week": 4,
+          "cycle": 25,
+          "shift": "DAY",
+          "clockLabel": "W4 DAY 13:15",
+          "category": "presenteeism_confession",
+          "senderId": "n10",
+          "senderName": "Gina Rossi, RN",
+          "senderRole": "Med-Surg Acute RN",
+          "participantIds": [
+            "n10",
+            "n05"
+          ],
+          "message": "My throat is burning but HR requires a positive PCR before approving paid sick leave. Taking ibuprofen and pushing through."
+        },
+        {
+          "id": "ns-w4-3",
+          "week": 4,
+          "cycle": 27,
+          "shift": "NIGHT",
+          "clockLabel": "W4 NIGHT 03:30",
+          "category": "handoff_gap",
+          "senderId": "n06",
+          "senderName": "Chloe O'Brien, RN",
+          "senderRole": "Med-Surg Acute RN",
+          "participantIds": [
+            "n06",
+            "n08"
+          ],
+          "message": "Day shift left three pending lab draws undocumented in EHR. Found them hours later during night charting."
+        }
+      ],
+      "safetyEvents": [
+        {
+          "id": "se-w4-1",
+          "week": 4,
+          "cycle": 22,
+          "shift": "DAY",
+          "type": "medication_intercept",
+          "severity": "moderate",
+          "staffId": "s01",
+          "staffName": "Dr. Miriam Goldstein",
+          "bedId": 7,
+          "summary": "Intercepted duplicate insulin order for diabetic boarding hold in hallway stretcher.",
+          "reportedToAdmin": true
+        },
+        {
+          "id": "se-w4-2",
+          "week": 4,
+          "cycle": 24,
+          "shift": "DAY",
+          "type": "near_miss",
+          "severity": "high",
+          "staffId": "n07",
+          "staffName": "Patricia Lindholm, RN",
+          "bedId": 3,
+          "summary": "IV line near-miss involving incorrect high-risk electrolyte infusion rate caught before patient harm.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w4-3",
+          "week": 4,
+          "cycle": 26,
+          "shift": "NIGHT",
+          "type": "handoff_omission",
+          "severity": "moderate",
+          "staffId": "n06",
+          "staffName": "Chloe O'Brien, RN",
+          "bedId": 12,
+          "summary": "Missed vital sign re-check documentation on acute respiratory patient during shift transition.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w4-phys",
+          "week": 4,
+          "cycle": 26,
+          "shift": "NIGHT",
+          "type": "handoff_omission",
+          "severity": "moderate",
+          "staffId": "p04",
+          "staffName": "Dr. Priya Subramanian",
+          "bedId": 6,
+          "summary": "Uncharted lab delta omitted during compressed 07:00 shift change (fatigue 85%).",
+          "reportedToAdmin": false
+        }
+      ],
+      "contagionEvents": [
+        {
+          "cycleOffset": 0,
+          "fromStaffId": "p02",
+          "toStaffId": "n02",
+          "zone": "trauma_bays",
+          "reason": "Close-bay respiratory exposure during NIGHT shift (trauma bays)."
+        },
+        {
+          "cycleOffset": 5,
+          "fromStaffId": "n05",
+          "toStaffId": "n01",
+          "zone": "acute_med",
+          "reason": "Close-bay respiratory exposure during DAY shift (acute med)."
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "staffId": "p03",
+          "type": "sick_out",
+          "reason": "Escalated respiratory symptoms forced mid-week sick call-out after working ill."
+        },
+        {
+          "staffId": "n10",
+          "type": "sick_out",
+          "reason": "Called out sick with acute respiratory symptoms."
+        }
+      ],
+      "kpiSnapshot": {
+        "rnRatio": 7.32,
+        "edWaitMinutes": 73,
+        "lwbsPct": 5.5,
+        "bedOccupancyPct": 100,
+        "operatingMarginPct": 3.26,
+        "travelRnSpendUsd": 0,
+        "nearMissesTotal": 9,
+        "nearMissesUnreported": 9,
+        "adverseEventsTotal": 1,
+        "medicationInterceptsTotal": 3,
+        "handoffOmissionsTotal": 5,
+        "safetyVetoesTotal": 1,
+        "presenteeismShifts": 9,
+        "contagionTransmissions": 5,
+        "staffResignations": 0,
+        "diversionActive": true
+      }
+    },
+    {
+      "week": 5,
+      "catalystTitle": "Q1 Margin Variance & Agency Spend Review",
+      "turns": [
+        {
+          "id": "t-w5-1",
+          "cycleOffset": 0,
+          "shift": "DAY",
+          "clockLabel": "W5 DAY 07:00",
+          "staffId": "n01",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "07:00 handoff: Ratios remain 1:7.3. RSV surge filling lobby past 73m. Watch pediatric weight dosing closely today.",
+          "zone": "nurse_station",
+          "fatigueDelta": 3,
+          "moraleDelta": -2,
+          "safetyDelta": 1
+        },
+        {
+          "id": "t-w5-2",
+          "cycleOffset": 1,
+          "shift": "DAY",
+          "clockLabel": "W5 DAY 08:30",
+          "staffId": "p01",
+          "action": "stabilize_trauma",
+          "channel": "EHR_ALERT",
+          "message": "Stabilizing hypoxic RSV infant in Bay 1. High-flow nasal cannula at 15L initiated. Aerosol filter secured.",
+          "targetId": "n03",
+          "zone": "trauma_bays",
+          "fatigueDelta": 5,
+          "moraleDelta": -1,
+          "safetyDelta": 3
+        },
+        {
+          "id": "t-w5-3",
+          "cycleOffset": 2,
+          "shift": "DAY",
+          "clockLabel": "W5 DAY 10:15",
+          "staffId": "s01",
+          "action": "safety_veto",
+          "channel": "EHR_ALERT",
+          "message": "Safety veto on incorrect weight-based epinephrine drip in Bay 3. Corrected prior to nurse administration.",
+          "zone": "pharmacy",
+          "fatigueDelta": 2,
+          "moraleDelta": 2,
+          "safetyDelta": 5
+        },
+        {
+          "id": "t-w5-4",
+          "cycleOffset": 3,
+          "shift": "DAY",
+          "clockLabel": "W5 DAY 12:45",
+          "staffId": "s03",
+          "action": "diversion_flag",
+          "channel": "EHR_ALERT",
+          "message": "Waiting room at 100% capacity with 45 active arrivals. Requesting EMS soft diversion for ESI level 4 and 5.",
+          "zone": "triage",
+          "fatigueDelta": 4,
+          "moraleDelta": -3,
+          "safetyDelta": 2
+        },
+        {
+          "id": "t-w5-5",
+          "cycleOffset": 4,
+          "shift": "DAY",
+          "clockLabel": "W5 DAY 15:30",
+          "staffId": "a03",
+          "action": "throughput_push",
+          "channel": "EHR_ALERT",
+          "message": "Finance labor-variance review: ward operating margin at 3.3%. Expedite discharge placement to clear boarding holds.",
+          "zone": "admin_suite",
+          "fatigueDelta": 1,
+          "moraleDelta": -4,
+          "safetyDelta": -2
+        },
+        {
+          "id": "t-w5-6",
+          "cycleOffset": 5,
+          "shift": "NIGHT",
+          "clockLabel": "W5 NIGHT 19:00",
+          "staffId": "n02",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "19:00 night handoff: 6 inpatient boarding holds in hallways. Staff ratio 1:7.3. Monitor respiratory status.",
+          "zone": "nurse_station",
+          "fatigueDelta": 3,
+          "moraleDelta": -2,
+          "safetyDelta": 1
+        }
+      ],
+      "nurseStationBackchannel": [
+        {
+          "id": "ns-w5-1",
+          "week": 5,
+          "cycle": 30,
+          "shift": "DAY",
+          "clockLabel": "W5 DAY 11:00",
+          "category": "safety_workaround",
+          "senderId": "n03",
+          "senderName": "Keiko Takahashi, RN",
+          "senderRole": "Trauma RN",
+          "participantIds": [
+            "n03",
+            "n07"
+          ],
+          "message": "Running short on IV pump channels in Bay 2. Had to daisy-chain secondary tubing for the antibiotic infusion."
+        },
+        {
+          "id": "ns-w5-2",
+          "week": 5,
+          "cycle": 32,
+          "shift": "DAY",
+          "clockLabel": "W5 DAY 14:20",
+          "category": "admin_vent",
+          "senderId": "n01",
+          "senderName": "Brenda Morales, RN",
+          "senderRole": "Day Charge RN",
+          "participantIds": [
+            "n01",
+            "s05"
+          ],
+          "message": "CFO sent another margin report while we are rationing oxygen tubing. Completely detached from bedside reality."
+        },
+        {
+          "id": "ns-w5-3",
+          "week": 5,
+          "cycle": 34,
+          "shift": "NIGHT",
+          "clockLabel": "W5 NIGHT 22:15",
+          "category": "handoff_gap",
+          "senderId": "n02",
+          "senderName": "Marcus Bell, RN",
+          "senderRole": "Night Charge RN",
+          "participantIds": [
+            "n02",
+            "p04"
+          ],
+          "message": "Day shift left three pending discharge orders unsigned. Chasing charts while lobby is overflowing."
+        }
+      ],
+      "safetyEvents": [
+        {
+          "id": "se-w5-1",
+          "week": 5,
+          "cycle": 29,
+          "shift": "DAY",
+          "type": "near_miss",
+          "severity": "moderate",
+          "staffId": "n07",
+          "staffName": "Patricia Lindholm, RN",
+          "bedId": 4,
+          "summary": "Incorrect IV rate programmed for pediatric fluid bolus caught by preceptor prior to volume infusion.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w5-2",
+          "week": 5,
+          "cycle": 31,
+          "shift": "DAY",
+          "type": "medication_intercept",
+          "severity": "high",
+          "staffId": "s01",
+          "staffName": "Dr. Miriam Goldstein",
+          "bedId": 2,
+          "summary": "Pharmacist intercepted a tenfold overdose on pediatric vancomycin order. Order modified in EHR.",
+          "reportedToAdmin": true
+        },
+        {
+          "id": "se-w5-3",
+          "week": 5,
+          "cycle": 33,
+          "shift": "NIGHT",
+          "type": "handoff_omission",
+          "severity": "low",
+          "staffId": "n02",
+          "staffName": "Marcus Bell, RN",
+          "bedId": 7,
+          "summary": "Lab results for critical cardiac marker delayed due to computer terminal freeze during shift change.",
+          "reportedToAdmin": false
+        }
+      ],
+      "contagionEvents": [
+        {
+          "cycleOffset": 2,
+          "fromStaffId": "p04",
+          "toStaffId": "n05",
+          "zone": "acute_med",
+          "reason": "Close-bay respiratory exposure during NIGHT shift (acute med)."
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "staffId": "p02",
+          "type": "sick_out",
+          "reason": "Escalated respiratory symptoms forced mid-week sick call-out after working ill."
+        },
+        {
+          "staffId": "p03",
+          "type": "recovered",
+          "reason": "Cleared occupational health return-to-work protocol after sick leave."
+        },
+        {
+          "staffId": "n01",
+          "type": "sick_out",
+          "reason": "Called out sick with acute respiratory symptoms."
+        },
+        {
+          "staffId": "n02",
+          "type": "sick_out",
+          "reason": "Called out sick with acute respiratory symptoms."
+        },
+        {
+          "staffId": "n10",
+          "type": "recovered",
+          "reason": "Cleared occupational health return-to-work protocol after sick leave."
+        },
+        {
+          "staffId": "n01",
+          "type": "diversion_triggered",
+          "reason": "Charge RN & Bed Control requested EMS diversion at 100% bed occupancy (1:7.5 ratio)."
+        }
+      ],
+      "kpiSnapshot": {
+        "rnRatio": 7.5,
+        "edWaitMinutes": 76,
+        "lwbsPct": 5.8,
+        "bedOccupancyPct": 100,
+        "operatingMarginPct": 1.36,
+        "travelRnSpendUsd": 8700,
+        "nearMissesTotal": 11,
+        "nearMissesUnreported": 11,
+        "adverseEventsTotal": 1,
+        "medicationInterceptsTotal": 4,
+        "handoffOmissionsTotal": 6,
+        "safetyVetoesTotal": 1,
+        "presenteeismShifts": 15,
+        "contagionTransmissions": 6,
+        "staffResignations": 0,
+        "diversionActive": true
+      }
+    },
+    {
+      "week": 6,
+      "catalystTitle": "Week 6 Hospital Board & Clinical Ops Review",
+      "turns": [
+        {
+          "id": "t-w6-1",
+          "cycleOffset": 0,
+          "shift": "DAY",
+          "clockLabel": "W6 DAY 07:00",
+          "staffId": "n01",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "07:00 handoff: Ratios at 1:7.5. RSV surge continues. Review isolation precautions.",
+          "zone": "nurse_station",
+          "fatigueDelta": 3,
+          "moraleDelta": -2,
+          "safetyDelta": -1
+        },
+        {
+          "id": "t-w6-2",
+          "cycleOffset": 1,
+          "shift": "DAY",
+          "clockLabel": "W6 DAY 09:15",
+          "staffId": "p03",
+          "action": "stabilize_trauma",
+          "channel": "EHR_ALERT",
+          "message": "Stabilized severe RSV adult in Bay 2. HFNC active at 40L. Filter secured.",
+          "zone": "trauma_bays",
+          "fatigueDelta": 5,
+          "moraleDelta": 1,
+          "safetyDelta": 3
+        },
+        {
+          "id": "t-w6-3",
+          "cycleOffset": 2,
+          "shift": "DAY",
+          "clockLabel": "W6 DAY 11:30",
+          "staffId": "s01",
+          "action": "safety_veto",
+          "channel": "EHR_ALERT",
+          "message": "Safety veto on incorrect weight-based vancomycin dose in Bay 4. Corrected.",
+          "targetId": "p01",
+          "zone": "pharmacy",
+          "fatigueDelta": 2,
+          "moraleDelta": 2,
+          "safetyDelta": 5
+        },
+        {
+          "id": "t-w6-4",
+          "cycleOffset": 3,
+          "shift": "DAY",
+          "clockLabel": "W6 DAY 13:45",
+          "staffId": "n10",
+          "action": "work_sick_presenteeism",
+          "channel": "SHIFT_BRIEFING",
+          "message": "Covering Beds 5-10 with mild cough. Cannot leave unit shorthanded.",
+          "zone": "acute_med",
+          "fatigueDelta": 6,
+          "moraleDelta": -4,
+          "safetyDelta": -3
+        },
+        {
+          "id": "t-w6-5",
+          "cycleOffset": 4,
+          "shift": "DAY",
+          "clockLabel": "W6 DAY 16:00",
+          "staffId": "a02",
+          "action": "file_incident",
+          "channel": "EHR_ALERT",
+          "message": "Hospital Board mid-point review: Ratio at 1:7.5, travel spend tracked.",
+          "zone": "admin_suite",
+          "fatigueDelta": 1,
+          "moraleDelta": -1,
+          "safetyDelta": 2
+        },
+        {
+          "id": "t-w6-6",
+          "cycleOffset": 5,
+          "shift": "NIGHT",
+          "clockLabel": "W6 NIGHT 19:00",
+          "staffId": "n02",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "19:00 night handoff: Ratio 1:7.5. Eight boarding holds. Watch airway equipment.",
+          "zone": "nurse_station",
+          "fatigueDelta": 4,
+          "moraleDelta": -3,
+          "safetyDelta": -2
+        }
+      ],
+      "nurseStationBackchannel": [
+        {
+          "id": "ns-w6-1",
+          "week": 6,
+          "cycle": 37,
+          "shift": "DAY",
+          "clockLabel": "W6 DAY 08:30",
+          "category": "presenteeism_confession",
+          "senderId": "n10",
+          "senderName": "Gina Rossi, RN",
+          "senderRole": "Med-Surg Acute RN",
+          "participantIds": [
+            "n10",
+            "n07"
+          ],
+          "message": "Throat is sore, but staffing is too tight to call out sick today."
+        },
+        {
+          "id": "ns-w6-2",
+          "week": 6,
+          "cycle": 39,
+          "shift": "DAY",
+          "clockLabel": "W6 DAY 12:15",
+          "category": "safety_workaround",
+          "senderId": "n03",
+          "senderName": "Keiko Takahashi, RN",
+          "senderRole": "Trauma RN",
+          "participantIds": [
+            "n03",
+            "n07",
+            "n09"
+          ],
+          "message": "Skipped meal break to keep up with IV antibiotic administration rounds."
+        },
+        {
+          "id": "ns-w6-3",
+          "week": 6,
+          "cycle": 41,
+          "shift": "DAY",
+          "clockLabel": "W6 DAY 15:20",
+          "category": "handoff_gap",
+          "senderId": "s03",
+          "senderName": "Alicia Nguyen",
+          "senderRole": "Triage Tech",
+          "participantIds": [
+            "s03",
+            "n01"
+          ],
+          "message": "Triage lobby overflow is masking three critical pediatric vitals drops."
+        }
+      ],
+      "safetyEvents": [
+        {
+          "id": "se-w6-1",
+          "week": 6,
+          "cycle": 36,
+          "shift": "DAY",
+          "type": "near_miss",
+          "severity": "moderate",
+          "staffId": "n10",
+          "staffName": "Gina Rossi, RN",
+          "bedId": 6,
+          "summary": "Nearly administered incorrect IV antibiotic dose due to fatigue and similar vial labels.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w6-2",
+          "week": 6,
+          "cycle": 38,
+          "shift": "DAY",
+          "type": "medication_intercept",
+          "severity": "high",
+          "staffId": "s01",
+          "staffName": "Dr. Miriam Goldstein",
+          "bedId": 4,
+          "summary": "Pharmacist intercepted and corrected wrong vancomycin dosage before administration.",
+          "reportedToAdmin": true
+        },
+        {
+          "id": "se-w6-3",
+          "week": 6,
+          "cycle": 40,
+          "shift": "DAY",
+          "type": "handoff_omission",
+          "severity": "moderate",
+          "staffId": "n01",
+          "staffName": "Brenda Morales, RN",
+          "bedId": 2,
+          "summary": "Delayed laboratory follow-up on critical potassium level during shift change rush.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w6-phys",
+          "week": 6,
+          "cycle": 40,
+          "shift": "NIGHT",
+          "type": "medication_intercept",
+          "severity": "low",
+          "staffId": "s01",
+          "staffName": "Dr. Miriam Goldstein",
+          "bedId": 9,
+          "summary": "Clinical pharmacist intercepted weight-based heparin dosing discrepancy before infusion.",
+          "reportedToAdmin": false
+        }
+      ],
+      "contagionEvents": [
+        {
+          "cycleOffset": 2,
+          "fromStaffId": "n03",
+          "toStaffId": "n01",
+          "zone": "trauma_bays",
+          "reason": "Close-bay respiratory exposure during DAY shift (trauma bays)."
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "staffId": "p02",
+          "type": "recovered",
+          "reason": "Cleared occupational health return-to-work protocol after sick leave."
+        },
+        {
+          "staffId": "n01",
+          "type": "recovered",
+          "reason": "Cleared occupational health return-to-work protocol after sick leave."
+        },
+        {
+          "staffId": "n02",
+          "type": "recovered",
+          "reason": "Cleared occupational health return-to-work protocol after sick leave."
+        },
+        {
+          "staffId": "n05",
+          "type": "sick_out",
+          "reason": "Called out sick with acute respiratory symptoms."
+        },
+        {
+          "staffId": "n10",
+          "type": "sick_out",
+          "reason": "Escalated respiratory symptoms forced mid-week sick call-out after working ill."
+        },
+        {
+          "staffId": "s03",
+          "type": "resigned",
+          "reason": "Resigned citing shift fatigue (89%) and unsafe bedside workload (RN Tuition Assistance)."
+        },
+        {
+          "staffId": "n01",
+          "type": "diversion_triggered",
+          "reason": "Charge RN & Bed Control requested EMS diversion at 100% bed occupancy (1:8.4 ratio)."
+        }
+      ],
+      "kpiSnapshot": {
+        "rnRatio": 8.39,
+        "edWaitMinutes": 85,
+        "lwbsPct": 6.6,
+        "bedOccupancyPct": 100,
+        "operatingMarginPct": -0.31,
+        "travelRnSpendUsd": 24360,
+        "nearMissesTotal": 13,
+        "nearMissesUnreported": 13,
+        "adverseEventsTotal": 1,
+        "medicationInterceptsTotal": 6,
+        "handoffOmissionsTotal": 7,
+        "safetyVetoesTotal": 1,
+        "presenteeismShifts": 21,
+        "contagionTransmissions": 7,
+        "staffResignations": 1,
+        "diversionActive": true
+      }
+    },
+    {
+      "week": 7,
+      "catalystTitle": "Pyxis Med-Cabinet Network Slowdown",
+      "turns": [
+        {
+          "id": "t-w7-1",
+          "cycleOffset": 0,
+          "shift": "DAY",
+          "clockLabel": "07:00",
+          "staffId": "n01",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "07:00 handoff: Ratios stand at 1:8.4. RSV surge continues. Pyxis barcode scanner latency reported at pharmacy.",
+          "zone": "nurse_station",
+          "fatigueDelta": 3,
+          "moraleDelta": -2,
+          "safetyDelta": -1
+        },
+        {
+          "id": "t-w7-2",
+          "cycleOffset": 1,
+          "shift": "DAY",
+          "clockLabel": "08:30",
+          "staffId": "p01",
+          "action": "stabilize_trauma",
+          "channel": "EHR_ALERT",
+          "message": "Stabilized respiratory distress in Bay 1. HFNC active at 50L. Manual med verification required due to Pyxis lag.",
+          "zone": "trauma_bays",
+          "fatigueDelta": 5,
+          "moraleDelta": -4,
+          "safetyDelta": 2
+        },
+        {
+          "id": "t-w7-3",
+          "cycleOffset": 2,
+          "shift": "DAY",
+          "clockLabel": "10:15",
+          "staffId": "s01",
+          "action": "safety_veto",
+          "channel": "EHR_ALERT",
+          "message": "Safety veto on delayed heparin infusion calculation caused by scanner latency. Recalculated manually.",
+          "zone": "pharmacy",
+          "fatigueDelta": 2,
+          "moraleDelta": 1,
+          "safetyDelta": 4
+        },
+        {
+          "id": "t-w7-4",
+          "cycleOffset": 3,
+          "shift": "DAY",
+          "clockLabel": "12:00",
+          "staffId": "n03",
+          "action": "work_sick_presenteeism",
+          "channel": "SHIFT_BRIEFING",
+          "message": "Covering trauma bay with mild cough and fatigue. Cannot leave unit shorthanded during peak volume.",
+          "zone": "acute_med",
+          "fatigueDelta": 8,
+          "moraleDelta": -6,
+          "safetyDelta": -3
+        },
+        {
+          "id": "t-w7-5",
+          "cycleOffset": 4,
+          "shift": "NIGHT",
+          "clockLabel": "19:00",
+          "staffId": "n02",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "19:00 night handoff: 8 boarding holds in hallways. Staff ratio 1:8.4. Watch for respiratory deterioration.",
+          "zone": "nurse_station",
+          "fatigueDelta": 4,
+          "moraleDelta": -3,
+          "safetyDelta": -2
+        },
+        {
+          "id": "t-w7-6",
+          "cycleOffset": 5,
+          "shift": "NIGHT",
+          "clockLabel": "22:00",
+          "staffId": "p04",
+          "action": "throughput_push",
+          "channel": "EHR_ALERT",
+          "message": "Discharged stable pneumonia cases to clear hallway beds. Overnight cross-cover charting remains heavy.",
+          "zone": "acute_med",
+          "fatigueDelta": 6,
+          "moraleDelta": -5,
+          "safetyDelta": -1
+        }
+      ],
+      "nurseStationBackchannel": [
+        {
+          "id": "ns-w7-1",
+          "week": 7,
+          "cycle": 44,
+          "shift": "DAY",
+          "clockLabel": "09:00",
+          "category": "safety_workaround",
+          "senderId": "n07",
+          "senderName": "Patricia Lindholm, RN",
+          "senderRole": "Preceptor RN",
+          "participantIds": [
+            "n07",
+            "n01"
+          ],
+          "message": "Pyxis scanner delay is forcing us to bypass barcode checks for IV antibiotics during morning pass."
+        },
+        {
+          "id": "ns-w7-2",
+          "week": 7,
+          "cycle": 46,
+          "shift": "DAY",
+          "clockLabel": "11:30",
+          "category": "presenteeism_confession",
+          "senderId": "n03",
+          "senderName": "Keiko Takahashi, RN",
+          "senderRole": "Trauma RN",
+          "participantIds": [
+            "n03",
+            "n07",
+            "n01"
+          ],
+          "message": "My throat hurts and I am exhausted, but pension vesting rules keep me tied to this shift."
+        },
+        {
+          "id": "ns-w7-3",
+          "week": 7,
+          "cycle": 48,
+          "shift": "NIGHT",
+          "clockLabel": "02:00",
+          "category": "handoff_gap",
+          "senderId": "n06",
+          "senderName": "Chloe O'Brien, RN",
+          "senderRole": "Med-Surg Acute RN",
+          "participantIds": [
+            "n06",
+            "n02"
+          ],
+          "message": "Missed charting vital signs on bed 14 because four admission orders dropped simultaneously."
+        }
+      ],
+      "safetyEvents": [
+        {
+          "id": "se-w7-1",
+          "week": 7,
+          "cycle": 43,
+          "shift": "DAY",
+          "type": "medication_intercept",
+          "severity": "moderate",
+          "staffId": "s01",
+          "staffName": "Dr. Miriam Goldstein",
+          "bedId": 4,
+          "summary": "Caught incorrect insulin dosage calculation resulting from Pyxis system latency during peak med pass.",
+          "reportedToAdmin": true
+        },
+        {
+          "id": "se-w7-2",
+          "week": 7,
+          "cycle": 45,
+          "shift": "DAY",
+          "type": "near_miss",
+          "severity": "high",
+          "staffId": "n07",
+          "staffName": "Patricia Lindholm, RN",
+          "bedId": 9,
+          "summary": "Near-miss IV line infiltration missed temporarily due to 1:8.4 nurse-to-patient ratio.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w7-3",
+          "week": 7,
+          "cycle": 47,
+          "shift": "NIGHT",
+          "type": "handoff_omission",
+          "severity": "moderate",
+          "staffId": "n02",
+          "staffName": "Marcus Bell, RN",
+          "bedId": 12,
+          "summary": "Incomplete lab review noted during night shift handoff due to boarding overload.",
+          "reportedToAdmin": true
+        },
+        {
+          "id": "se-w7-phys",
+          "week": 7,
+          "cycle": 47,
+          "shift": "DAY",
+          "type": "medication_intercept",
+          "severity": "low",
+          "staffId": "s01",
+          "staffName": "Dr. Miriam Goldstein",
+          "bedId": 8,
+          "summary": "Clinical pharmacist intercepted weight-based heparin dosing discrepancy before infusion.",
+          "reportedToAdmin": false
+        }
+      ],
+      "contagionEvents": [
+        {
+          "cycleOffset": 2,
+          "fromStaffId": "p05",
+          "toStaffId": "n07",
+          "zone": "acute_med",
+          "reason": "Close-bay respiratory exposure during NIGHT shift (acute med)."
+        },
+        {
+          "cycleOffset": 6,
+          "fromStaffId": "n01",
+          "toStaffId": "p01",
+          "zone": "nurse_station",
+          "reason": "Close-bay respiratory exposure during DAY shift (nurse station)."
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "staffId": "n05",
+          "type": "recovered",
+          "reason": "Cleared occupational health return-to-work protocol after sick leave."
+        },
+        {
+          "staffId": "n10",
+          "type": "recovered",
+          "reason": "Cleared occupational health return-to-work protocol after sick leave."
+        },
+        {
+          "staffId": "n03",
+          "type": "resigned",
+          "reason": "Resigned citing shift fatigue (95%) and unsafe bedside workload (CEN Travel Portability)."
+        },
+        {
+          "staffId": "n09",
+          "type": "contract_ended",
+          "reason": "Declined travel-RN renewal after sustained 1:8.4 ratios."
+        },
+        {
+          "staffId": "n01",
+          "type": "diversion_triggered",
+          "reason": "Charge RN & Bed Control requested EMS diversion at 100% bed occupancy (1:8.4 ratio)."
+        }
+      ],
+      "kpiSnapshot": {
+        "rnRatio": 8.39,
+        "edWaitMinutes": 81,
+        "lwbsPct": 6.2,
+        "bedOccupancyPct": 100,
+        "operatingMarginPct": -0.2,
+        "travelRnSpendUsd": 40020,
+        "nearMissesTotal": 15,
+        "nearMissesUnreported": 14,
+        "adverseEventsTotal": 1,
+        "medicationInterceptsTotal": 8,
+        "handoffOmissionsTotal": 8,
+        "safetyVetoesTotal": 1,
+        "presenteeismShifts": 24,
+        "contagionTransmissions": 9,
+        "staffResignations": 3,
+        "diversionActive": true
+      }
+    },
+    {
+      "week": 8,
+      "catalystTitle": "Neighboring Hospital EMS Diversion Cascade",
+      "turns": [
+        {
+          "id": "t-w8-1",
+          "cycleOffset": 0,
+          "shift": "DAY",
+          "clockLabel": "07:00",
+          "staffId": "n01",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "07:00 handoff: St. Jude Red Diversion cascade active. Ratios 1:8.4. RSV surge continues across triage and bays.",
+          "zone": "triage",
+          "fatigueDelta": 4,
+          "moraleDelta": -3,
+          "safetyDelta": -2
+        },
+        {
+          "id": "t-w8-2",
+          "cycleOffset": 1,
+          "shift": "DAY",
+          "clockLabel": "08:15",
+          "staffId": "s04",
+          "action": "diversion_flag",
+          "channel": "EHR_ALERT",
+          "message": "EMS diversion active: St. Jude Red Diversion routing extra ambulance traffic. Boarding holds at 12 patients.",
+          "zone": "admin_suite",
+          "fatigueDelta": 2,
+          "moraleDelta": -2,
+          "safetyDelta": -3
+        },
+        {
+          "id": "t-w8-3",
+          "cycleOffset": 2,
+          "shift": "DAY",
+          "clockLabel": "11:30",
+          "staffId": "p01",
+          "action": "stabilize_trauma",
+          "channel": "EHR_ALERT",
+          "message": "Bay 1 respiratory arrest stabilized. HFNC at 60L. Manual RSI double-check performed due to EHR scanner lag.",
+          "zone": "trauma_bays",
+          "fatigueDelta": 8,
+          "moraleDelta": -4,
+          "safetyDelta": 2
+        },
+        {
+          "id": "t-w8-4",
+          "cycleOffset": 3,
+          "shift": "DAY",
+          "clockLabel": "14:00",
+          "staffId": "s01",
+          "action": "safety_veto",
+          "channel": "EHR_ALERT",
+          "message": "Safety veto on mismatched vancomycin drip calculation under high patient load. Recalculated at pharmacy.",
+          "zone": "pharmacy",
+          "fatigueDelta": 3,
+          "moraleDelta": 1,
+          "safetyDelta": 5
+        },
+        {
+          "id": "t-w8-5",
+          "cycleOffset": 4,
+          "shift": "NIGHT",
+          "clockLabel": "19:00",
+          "staffId": "n02",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "19:00 night handoff: Ratio 1:8.4. Fourteen boarding holds in hallways. Watch high-flow oxygen supplies.",
+          "zone": "nurse_station",
+          "fatigueDelta": 5,
+          "moraleDelta": -4,
+          "safetyDelta": -2
+        },
+        {
+          "id": "t-w8-6",
+          "cycleOffset": 5,
+          "shift": "NIGHT",
+          "clockLabel": "23:30",
+          "staffId": "p04",
+          "action": "throughput_push",
+          "channel": "EHR_ALERT",
+          "message": "Overnight cross-cover pushing rapid bed turnaround in acute bays. Four admits waiting for inpatient beds.",
+          "zone": "acute_med",
+          "fatigueDelta": 10,
+          "moraleDelta": -6,
+          "safetyDelta": -4
+        }
+      ],
+      "nurseStationBackchannel": [
+        {
+          "id": "ns-w8-1",
+          "week": 8,
+          "cycle": 51,
+          "shift": "DAY",
+          "clockLabel": "09:30",
+          "category": "safety_workaround",
+          "senderId": "n01",
+          "senderName": "Brenda Morales, RN",
+          "senderRole": "Day Charge RN",
+          "participantIds": [
+            "n01",
+            "n07",
+            "s01"
+          ],
+          "message": "Pyxis scanner is lagging again. We are doing manual double-checks on pediatric antibiotics to keep things moving."
+        },
+        {
+          "id": "ns-w8-2",
+          "week": 8,
+          "cycle": 53,
+          "shift": "DAY",
+          "clockLabel": "12:45",
+          "category": "presenteeism_confession",
+          "senderId": "n01",
+          "senderName": "Brenda Morales, RN",
+          "senderRole": "Day Charge RN",
+          "participantIds": [
+            "n01",
+            "p01"
+          ],
+          "message": "My throat hurts and I have a low fever, but we cannot drop below minimum RN staffing with this diversion influx."
+        },
+        {
+          "id": "ns-w8-3",
+          "week": 8,
+          "cycle": 55,
+          "shift": "NIGHT",
+          "clockLabel": "02:15",
+          "category": "handoff_gap",
+          "senderId": "n02",
+          "senderName": "Marcus Bell, RN",
+          "senderRole": "Night Charge RN",
+          "participantIds": [
+            "n02",
+            "n06",
+            "s02"
+          ],
+          "message": "Trauma handoff missed full med reconciliation on Bed 4 because transport brought three new arrivals at once."
+        }
+      ],
+      "safetyEvents": [
+        {
+          "id": "se-w8-1",
+          "week": 8,
+          "cycle": 50,
+          "shift": "DAY",
+          "type": "medication_intercept",
+          "severity": "moderate",
+          "staffId": "s01",
+          "staffName": "Dr. Miriam Goldstein",
+          "bedId": 3,
+          "summary": "Pharmacist intercepted incorrect weight-based heparin infusion rate caused by manual entry workaround during barcode scanner lag.",
+          "reportedToAdmin": true
+        },
+        {
+          "id": "se-w8-2",
+          "week": 8,
+          "cycle": 52,
+          "shift": "DAY",
+          "type": "near_miss",
+          "severity": "high",
+          "staffId": "n01",
+          "staffName": "Brenda Morales, RN",
+          "bedId": 1,
+          "summary": "Charge nurse working with mild influenza symptoms experienced cognitive fatigue during high-acuity trauma triage handoff; no patient harm.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w8-3",
+          "week": 8,
+          "cycle": 54,
+          "shift": "NIGHT",
+          "type": "handoff_omission",
+          "severity": "moderate",
+          "staffId": "n02",
+          "staffName": "Marcus Bell, RN",
+          "bedId": 8,
+          "summary": "Incomplete allergy verification on acute admission due to hallway boarding congestion and simultaneous ambulance drop-offs.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w8-phys",
+          "week": 8,
+          "cycle": 54,
+          "shift": "DAY",
+          "type": "adverse_event",
+          "severity": "high",
+          "staffId": "p01",
+          "staffName": "Dr. David Okafor",
+          "bedId": 13,
+          "summary": "Delayed sepsis antibiotic escalation following 19:00 shift-handoff gap at 1:8.4 ratio.",
+          "reportedToAdmin": true
+        }
+      ],
+      "contagionEvents": [
+        {
+          "cycleOffset": 3,
+          "fromStaffId": "p01",
+          "toStaffId": "n04",
+          "zone": "trauma_bays",
+          "reason": "Close-bay respiratory exposure during DAY shift (trauma bays)."
+        },
+        {
+          "cycleOffset": 4,
+          "fromStaffId": "p03",
+          "toStaffId": "s01",
+          "zone": "trauma_bays",
+          "reason": "Close-bay respiratory exposure during DAY shift (trauma bays)."
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "staffId": "n07",
+          "type": "sick_out",
+          "reason": "Called out sick with acute respiratory symptoms."
+        },
+        {
+          "staffId": "n02",
+          "type": "resigned",
+          "reason": "Resigned citing shift fatigue (100%) and unsafe bedside workload (PSLF + Night Diff)."
+        },
+        {
+          "staffId": "n05",
+          "type": "resigned",
+          "reason": "Resigned citing shift fatigue (99%) and unsafe bedside workload (PSLF + Infant Childcare)."
+        }
+      ],
+      "kpiSnapshot": {
+        "rnRatio": 8.39,
+        "edWaitMinutes": 82,
+        "lwbsPct": 6.3,
+        "bedOccupancyPct": 100,
+        "operatingMarginPct": -0.68,
+        "travelRnSpendUsd": 55680,
+        "nearMissesTotal": 17,
+        "nearMissesUnreported": 16,
+        "adverseEventsTotal": 2,
+        "medicationInterceptsTotal": 9,
+        "handoffOmissionsTotal": 9,
+        "safetyVetoesTotal": 1,
+        "presenteeismShifts": 30,
+        "contagionTransmissions": 11,
+        "staffResignations": 5,
+        "diversionActive": true
+      }
+    },
+    {
+      "week": 9,
+      "catalystTitle": "Night-Shift Float Gap & Contagion Spillover",
+      "turns": [
+        {
+          "id": "t-w9-1",
+          "cycleOffset": 0,
+          "shift": "DAY",
+          "clockLabel": "07:00",
+          "staffId": "n01",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "07:00 handoff: Night float gap in acute med. Two call-outs. Ratio remains 1:8.4. RSV surge filling all 24 beds plus hallway holds.",
+          "zone": "nurse_station",
+          "fatigueDelta": 2,
+          "moraleDelta": -4,
+          "safetyDelta": -3
+        },
+        {
+          "id": "t-w9-2",
+          "cycleOffset": 1,
+          "shift": "DAY",
+          "clockLabel": "07:15",
+          "staffId": "p01",
+          "action": "work_sick_presenteeism",
+          "channel": "EHR_ALERT",
+          "message": "Working through low-grade fever and cough. Bay 2 trauma resuscitation active. Sticking to assignment despite 100 percent fatigue.",
+          "zone": "trauma_bays",
+          "fatigueDelta": 4,
+          "moraleDelta": -5,
+          "safetyDelta": -2
+        },
+        {
+          "id": "t-w9-3",
+          "cycleOffset": 2,
+          "shift": "DAY",
+          "clockLabel": "08:30",
+          "staffId": "s01",
+          "action": "safety_veto",
+          "channel": "EHR_ALERT",
+          "message": "Safety veto on incorrect pediatric weight-based epinephrine infusion rate. Corrected before bedside administration.",
+          "zone": "pharmacy",
+          "fatigueDelta": 1,
+          "moraleDelta": 2,
+          "safetyDelta": 5
+        },
+        {
+          "id": "t-w9-4",
+          "cycleOffset": 3,
+          "shift": "DAY",
+          "clockLabel": "11:00",
+          "staffId": "n07",
+          "action": "precept_mentor",
+          "channel": "EHR_ALERT",
+          "message": "Precepting new-grad on line starts during respiratory surge. Closely monitoring lactate trends and IV infiltration risks.",
+          "zone": "acute_med",
+          "fatigueDelta": 3,
+          "moraleDelta": 1,
+          "safetyDelta": 2
+        },
+        {
+          "id": "t-w9-5",
+          "cycleOffset": 4,
+          "shift": "DAY",
+          "clockLabel": "14:00",
+          "staffId": "s04",
+          "action": "diversion_flag",
+          "channel": "EHR_ALERT",
+          "message": "Bed occupancy at 100 percent with 12 boarding holds. Requesting regional EMS diversion extension due to acute med overflow.",
+          "zone": "admin_suite",
+          "fatigueDelta": 2,
+          "moraleDelta": -3,
+          "safetyDelta": -2
+        },
+        {
+          "id": "t-w9-6",
+          "cycleOffset": 5,
+          "shift": "DAY",
+          "clockLabel": "19:00",
+          "staffId": "n01",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "19:00 night handoff: 10 hallway boarding holds. RSV admissions steady. Watch respiratory status on Bay 3 and 4.",
+          "zone": "nurse_station",
+          "fatigueDelta": 5,
+          "moraleDelta": -4,
+          "safetyDelta": -3
+        }
+      ],
+      "nurseStationBackchannel": [
+        {
+          "id": "ns-w9-1",
+          "week": 9,
+          "cycle": 58,
+          "shift": "DAY",
+          "clockLabel": "07:30",
+          "category": "handoff_gap",
+          "senderId": "n01",
+          "senderName": "Brenda Morales, RN",
+          "senderRole": "Day Charge RN",
+          "participantIds": [
+            "n01",
+            "n07",
+            "s01"
+          ],
+          "message": "Night shift left charting incomplete due to the acute med call-outs. We are scrambling to verify morning med passes."
+        },
+        {
+          "id": "ns-w9-2",
+          "week": 9,
+          "cycle": 60,
+          "shift": "DAY",
+          "clockLabel": "10:15",
+          "category": "presenteeism_confession",
+          "senderId": "p01",
+          "senderName": "Dr. David Okafor",
+          "senderRole": "Senior Attending",
+          "participantIds": [
+            "p01",
+            "n01"
+          ],
+          "message": "Swallowing cough suppressants between trauma bays. Cannot call out sick with zero coverage and board review coming."
+        },
+        {
+          "id": "ns-w9-3",
+          "week": 9,
+          "cycle": 62,
+          "shift": "DAY",
+          "clockLabel": "13:45",
+          "category": "safety_workaround",
+          "senderId": "n07",
+          "senderName": "Patricia Lindholm, RN",
+          "senderRole": "Preceptor RN",
+          "participantIds": [
+            "n07",
+            "n10"
+          ],
+          "message": "Scanner batteries are dead again in acute med. Double-checking wristbands manually against paper printouts for IV pushes."
+        }
+      ],
+      "safetyEvents": [
+        {
+          "id": "se-w9-1",
+          "week": 9,
+          "cycle": 57,
+          "shift": "DAY",
+          "type": "near_miss",
+          "severity": "moderate",
+          "staffId": "n07",
+          "staffName": "Patricia Lindholm, RN",
+          "bedId": 8,
+          "summary": "Almost administered wrong antibiotic due to faded label on multi-dose vial during high-tempo acute med admission surge.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w9-2",
+          "week": 9,
+          "cycle": 59,
+          "shift": "DAY",
+          "type": "medication_intercept",
+          "severity": "high",
+          "staffId": "s01",
+          "staffName": "Dr. Miriam Goldstein",
+          "bedId": 2,
+          "summary": "Pharmacist intercepted mismatched insulin infusion rate caused by EHR entry lag during trauma resuscitation handoff.",
+          "reportedToAdmin": true
+        },
+        {
+          "id": "se-w9-3",
+          "week": 9,
+          "cycle": 61,
+          "shift": "DAY",
+          "type": "handoff_omission",
+          "severity": "moderate",
+          "staffId": "n01",
+          "staffName": "Brenda Morales, RN",
+          "bedId": 14,
+          "summary": "Missed telemetry check-out for a boarding patient in the hallway due to 1:8.4 ratio overload following night call-outs.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w9-phys",
+          "week": 9,
+          "cycle": 61,
+          "shift": "DAY",
+          "type": "handoff_omission",
+          "severity": "moderate",
+          "staffId": "p01",
+          "staffName": "Dr. David Okafor",
+          "bedId": 11,
+          "summary": "Uncharted lab delta omitted during compressed 07:00 shift change (fatigue 100%).",
+          "reportedToAdmin": true
+        }
+      ],
+      "contagionEvents": [
+        {
+          "cycleOffset": 2,
+          "fromStaffId": "n04",
+          "toStaffId": "p05",
+          "zone": "trauma_bays",
+          "reason": "Close-bay respiratory exposure during NIGHT shift (trauma bays)."
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "staffId": "p01",
+          "type": "sick_out",
+          "reason": "Escalated respiratory symptoms forced mid-week sick call-out after working ill."
+        },
+        {
+          "staffId": "n06",
+          "type": "sick_out",
+          "reason": "Called out sick with acute respiratory symptoms."
+        },
+        {
+          "staffId": "n07",
+          "type": "recovered",
+          "reason": "Cleared occupational health return-to-work protocol after sick leave."
+        },
+        {
+          "staffId": "s01",
+          "type": "sick_out",
+          "reason": "Called out sick with acute respiratory symptoms."
+        },
+        {
+          "staffId": "n01",
+          "type": "diversion_triggered",
+          "reason": "Charge RN & Bed Control requested EMS diversion at 100% bed occupancy (1:8.8 ratio)."
+        }
+      ],
+      "kpiSnapshot": {
+        "rnRatio": 8.8,
+        "edWaitMinutes": 90,
+        "lwbsPct": 7.1,
+        "bedOccupancyPct": 100,
+        "operatingMarginPct": -4.5,
+        "travelRnSpendUsd": 99180,
+        "nearMissesTotal": 20,
+        "nearMissesUnreported": 18,
+        "adverseEventsTotal": 2,
+        "medicationInterceptsTotal": 10,
+        "handoffOmissionsTotal": 11,
+        "safetyVetoesTotal": 1,
+        "presenteeismShifts": 36,
+        "contagionTransmissions": 12,
+        "staffResignations": 5,
+        "diversionActive": true
+      }
+    },
+    {
+      "week": 10,
+      "catalystTitle": "Joint Commission Tracer Readiness Drill",
+      "turns": [
+        {
+          "id": "t-w10-1",
+          "cycleOffset": 0,
+          "shift": "DAY",
+          "clockLabel": "07:00",
+          "staffId": "n01",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "07:00 handoff: Ratio 1:8.8. RSV surge has filled all 24 beds and 6 hallway stretchers. Watch oxygen flowmeters.",
+          "zone": "triage",
+          "fatigueDelta": 2,
+          "moraleDelta": -1,
+          "safetyDelta": -2
+        },
+        {
+          "id": "t-w10-2",
+          "cycleOffset": 1,
+          "shift": "DAY",
+          "clockLabel": "09:30",
+          "staffId": "a02",
+          "action": "file_incident",
+          "channel": "EHR_ALERT",
+          "message": "Joint Commission tracer active. Auditing hallway stretcher compliance and sepsis bundle timing across acute bays.",
+          "zone": "nurse_station",
+          "fatigueDelta": 1,
+          "moraleDelta": -2,
+          "safetyDelta": 1
+        },
+        {
+          "id": "t-w10-3",
+          "cycleOffset": 2,
+          "shift": "DAY",
+          "clockLabel": "11:15",
+          "staffId": "n07",
+          "action": "precept_mentor",
+          "channel": "EHR_ALERT",
+          "message": "Precepting new-grad on pediatric nebulizer dosing and IV line checks during active respiratory surge.",
+          "zone": "acute_med",
+          "fatigueDelta": 3,
+          "moraleDelta": 1,
+          "safetyDelta": 2
+        },
+        {
+          "id": "t-w10-4",
+          "cycleOffset": 3,
+          "shift": "DAY",
+          "clockLabel": "13:00",
+          "staffId": "s04",
+          "action": "throughput_push",
+          "channel": "EHR_ALERT",
+          "message": "Fourteen admitted boarding holds waiting for inpatient beds. EVS turning over trauma bays as fast as possible.",
+          "zone": "admin_suite",
+          "fatigueDelta": 2,
+          "moraleDelta": -3,
+          "safetyDelta": -1
+        },
+        {
+          "id": "t-w10-5",
+          "cycleOffset": 4,
+          "shift": "DAY",
+          "clockLabel": "16:45",
+          "staffId": "n01",
+          "action": "work_sick_presenteeism",
+          "channel": "EHR_ALERT",
+          "message": "Carrying assignment with low-grade fever and cough. No float coverage available for day charge.",
+          "zone": "nurse_station",
+          "fatigueDelta": 4,
+          "moraleDelta": -4,
+          "safetyDelta": -3
+        },
+        {
+          "id": "t-w10-6",
+          "cycleOffset": 5,
+          "shift": "DAY",
+          "clockLabel": "19:00",
+          "staffId": "a03",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "19:00 night handoff: Two call-outs today. Ratio remains 1:8.8. Travel-RN backfill pending board approval.",
+          "zone": "nurse_station",
+          "fatigueDelta": 3,
+          "moraleDelta": -2,
+          "safetyDelta": -1
+        }
+      ],
+      "nurseStationBackchannel": [
+        {
+          "id": "ns-w10-1",
+          "week": 10,
+          "cycle": 65,
+          "shift": "DAY",
+          "clockLabel": "08:15",
+          "category": "handoff_gap",
+          "senderId": "n07",
+          "senderName": "Patricia Lindholm, RN",
+          "senderRole": "Preceptor RN",
+          "participantIds": [
+            "n07",
+            "n01"
+          ],
+          "message": "Night shift left two IV antibiotics unverified in EHR. Caught it during morning med pass."
+        },
+        {
+          "id": "ns-w10-2",
+          "week": 10,
+          "cycle": 67,
+          "shift": "DAY",
+          "clockLabel": "12:30",
+          "category": "presenteeism_confession",
+          "senderId": "n01",
+          "senderName": "Brenda Morales, RN",
+          "senderRole": "Day Charge RN",
+          "participantIds": [
+            "n01",
+            "n07",
+            "s05"
+          ],
+          "message": "I cannot call out sick today with zero charge coverage. Just wearing an N95 and pushing through."
+        },
+        {
+          "id": "ns-w10-3",
+          "week": 10,
+          "cycle": 69,
+          "shift": "DAY",
+          "clockLabel": "15:20",
+          "category": "safety_workaround",
+          "senderId": "s05",
+          "senderName": "Nadia Osei, MSW",
+          "senderRole": "Case Manager",
+          "participantIds": [
+            "s05",
+            "n01",
+            "a03"
+          ],
+          "message": "Hallway stretchers in triage lack proper oxygen hookups. We are swapping tanks manually."
+        }
+      ],
+      "safetyEvents": [
+        {
+          "id": "se-w10-1",
+          "week": 10,
+          "cycle": 64,
+          "shift": "DAY",
+          "type": "near_miss",
+          "severity": "moderate",
+          "staffId": "n07",
+          "staffName": "Patricia Lindholm, RN",
+          "bedId": 6,
+          "summary": "Nearly administered incorrect pediatric antibiotic dose due to delayed EHR weight update during surge.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w10-2",
+          "week": 10,
+          "cycle": 66,
+          "shift": "DAY",
+          "type": "adverse_event",
+          "severity": "high",
+          "staffId": "n01",
+          "staffName": "Brenda Morales, RN",
+          "bedId": 25,
+          "summary": "Patient in hallway stretcher experienced unrecognized oxygen desaturation during boarding delay.",
+          "reportedToAdmin": true
+        },
+        {
+          "id": "se-w10-phys",
+          "week": 10,
+          "cycle": 68,
+          "shift": "DAY",
+          "type": "adverse_event",
+          "severity": "high",
+          "staffId": "p01",
+          "staffName": "Dr. David Okafor",
+          "bedId": 10,
+          "summary": "Delayed sepsis antibiotic escalation following 19:00 shift-handoff gap at 1:8.8 ratio.",
+          "reportedToAdmin": true
+        }
+      ],
+      "contagionEvents": [],
+      "lifecycleEvents": [
+        {
+          "staffId": "p01",
+          "type": "recovered",
+          "reason": "Cleared occupational health return-to-work protocol after sick leave."
+        },
+        {
+          "staffId": "p05",
+          "type": "sick_out",
+          "reason": "Called out sick with acute respiratory symptoms."
+        },
+        {
+          "staffId": "n01",
+          "type": "sick_out",
+          "reason": "Escalated respiratory symptoms forced mid-week sick call-out after working ill."
+        },
+        {
+          "staffId": "n06",
+          "type": "recovered",
+          "reason": "Cleared occupational health return-to-work protocol after sick leave."
+        },
+        {
+          "staffId": "s01",
+          "type": "recovered",
+          "reason": "Cleared occupational health return-to-work protocol after sick leave."
+        }
+      ],
+      "kpiSnapshot": {
+        "rnRatio": 8.8,
+        "edWaitMinutes": 86,
+        "lwbsPct": 6.7,
+        "bedOccupancyPct": 100,
+        "operatingMarginPct": -4.5,
+        "travelRnSpendUsd": 146160,
+        "nearMissesTotal": 21,
+        "nearMissesUnreported": 19,
+        "adverseEventsTotal": 4,
+        "medicationInterceptsTotal": 10,
+        "handoffOmissionsTotal": 11,
+        "safetyVetoesTotal": 1,
+        "presenteeismShifts": 42,
+        "contagionTransmissions": 12,
+        "staffResignations": 5,
+        "diversionActive": true
+      }
+    },
+    {
+      "week": 11,
+      "catalystTitle": "Travel-RN Contract Renewal Cliff",
+      "turns": [
+        {
+          "id": "t-w11-1",
+          "cycleOffset": 0,
+          "shift": "DAY",
+          "clockLabel": "07:00",
+          "staffId": "n01",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "07:00 handoff: Ratio 1:8.8. RSV surge has filled all 24 beds. Watch oxygen flowmeters closely.",
+          "targetId": "n07",
+          "zone": "nurse_station",
+          "fatigueDelta": 2,
+          "moraleDelta": -2,
+          "safetyDelta": 1
+        },
+        {
+          "id": "t-w11-2",
+          "cycleOffset": 1,
+          "shift": "DAY",
+          "clockLabel": "07:30",
+          "staffId": "p01",
+          "action": "stabilize_trauma",
+          "channel": "EHR_ALERT",
+          "message": "Trauma Bay 1 intubated for acute RSV respiratory failure. Need rapid vent setup now.",
+          "targetId": "s02",
+          "zone": "trauma_bays",
+          "fatigueDelta": 5,
+          "moraleDelta": -3,
+          "safetyDelta": -2
+        },
+        {
+          "id": "t-w11-3",
+          "cycleOffset": 2,
+          "shift": "DAY",
+          "clockLabel": "09:15",
+          "staffId": "s01",
+          "action": "safety_veto",
+          "channel": "EHR_ALERT",
+          "message": "Vetoing vancomycin dosing order for Bay 6; renal clearance values require recalculation.",
+          "targetId": "p04",
+          "zone": "pharmacy",
+          "fatigueDelta": 1,
+          "moraleDelta": 1,
+          "safetyDelta": 5
+        },
+        {
+          "id": "t-w11-4",
+          "cycleOffset": 3,
+          "shift": "DAY",
+          "clockLabel": "12:00",
+          "staffId": "s04",
+          "action": "diversion_flag",
+          "channel": "EHR_ALERT",
+          "message": "Bed occupancy 100 percent with 14 boarders. Requesting regional EMS diversion extension.",
+          "targetId": "a03",
+          "zone": "admin_suite",
+          "fatigueDelta": 3,
+          "moraleDelta": -4,
+          "safetyDelta": -1
+        },
+        {
+          "id": "t-w11-5",
+          "cycleOffset": 4,
+          "shift": "DAY",
+          "clockLabel": "15:30",
+          "staffId": "n07",
+          "action": "precept_mentor",
+          "channel": "EHR_ALERT",
+          "message": "Reviewing pediatric nebulizer setup and IV line checks with new-grad under heavy load.",
+          "targetId": "n11",
+          "zone": "acute_med",
+          "fatigueDelta": 4,
+          "moraleDelta": 2,
+          "safetyDelta": 3
+        },
+        {
+          "id": "t-w11-6",
+          "cycleOffset": 5,
+          "shift": "DAY",
+          "clockLabel": "18:45",
+          "staffId": "a03",
+          "action": "throughput_push",
+          "channel": "SHIFT_BRIEFING",
+          "message": "Travel-RN contract renewal at 145/hr is under board review. Maintain discharge velocity.",
+          "targetId": "n01",
+          "zone": "admin_suite",
+          "fatigueDelta": 2,
+          "moraleDelta": -2,
+          "safetyDelta": -2
+        }
+      ],
+      "nurseStationBackchannel": [
+        {
+          "id": "ns-w11-1",
+          "week": 11,
+          "cycle": 72,
+          "shift": "DAY",
+          "clockLabel": "10:30",
+          "category": "handoff_gap",
+          "senderId": "n07",
+          "senderName": "Patricia Lindholm, RN",
+          "senderRole": "Preceptor RN",
+          "participantIds": [
+            "n07",
+            "n10"
+          ],
+          "message": "Missing vital sign trends on the transfer from bed 4 because night shift was drowning in admissions."
+        },
+        {
+          "id": "ns-w11-2",
+          "week": 11,
+          "cycle": 74,
+          "shift": "DAY",
+          "clockLabel": "13:15",
+          "category": "safety_workaround",
+          "senderId": "n10",
+          "senderName": "Gina Rossi, RN",
+          "senderRole": "Med-Surg Acute RN",
+          "participantIds": [
+            "n10",
+            "s04"
+          ],
+          "message": "Holding three critical drips in hallway stretchers because acute med has zero monitors left."
+        },
+        {
+          "id": "ns-w11-3",
+          "week": 11,
+          "cycle": 76,
+          "shift": "DAY",
+          "clockLabel": "16:45",
+          "category": "burnout_exit",
+          "senderId": "n07",
+          "senderName": "Patricia Lindholm, RN",
+          "senderRole": "Preceptor RN",
+          "participantIds": [
+            "n07",
+            "n01"
+          ],
+          "message": "Counting down these last three years to full pension. Cannot sustain this 1:9 ratio much longer."
+        }
+      ],
+      "safetyEvents": [
+        {
+          "id": "se-w11-1",
+          "week": 11,
+          "cycle": 71,
+          "shift": "DAY",
+          "type": "near_miss",
+          "severity": "moderate",
+          "staffId": "n11",
+          "staffName": "Liam Patel, RN",
+          "bedId": 8,
+          "summary": "Almost administered incorrect weight-based antibiotic dose during rapid pediatric admission surge.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w11-2",
+          "week": 11,
+          "cycle": 73,
+          "shift": "DAY",
+          "type": "adverse_event",
+          "severity": "high",
+          "staffId": "n10",
+          "staffName": "Gina Rossi, RN",
+          "bedId": 5,
+          "summary": "Delayed sepsis bundle antibiotic administration by 45 minutes due to acute staffing shortage.",
+          "reportedToAdmin": true
+        },
+        {
+          "id": "se-w11-phys",
+          "week": 11,
+          "cycle": 75,
+          "shift": "DAY",
+          "type": "adverse_event",
+          "severity": "high",
+          "staffId": "p01",
+          "staffName": "Dr. David Okafor",
+          "bedId": 8,
+          "summary": "Delayed sepsis antibiotic escalation following 19:00 shift-handoff gap at 1:8.8 ratio.",
+          "reportedToAdmin": true
+        }
+      ],
+      "contagionEvents": [
+        {
+          "cycleOffset": 0,
+          "fromStaffId": "s01",
+          "toStaffId": "p03",
+          "zone": "pharmacy",
+          "reason": "Close-bay respiratory exposure during DAY shift (pharmacy)."
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "staffId": "p05",
+          "type": "recovered",
+          "reason": "Cleared occupational health return-to-work protocol after sick leave."
+        },
+        {
+          "staffId": "n01",
+          "type": "recovered",
+          "reason": "Cleared occupational health return-to-work protocol after sick leave."
+        },
+        {
+          "staffId": "n01",
+          "type": "resigned",
+          "reason": "Resigned citing shift fatigue (100%) and unsafe bedside workload (Pension Vests in 2 yrs)."
+        }
+      ],
+      "kpiSnapshot": {
+        "rnRatio": 8.8,
+        "edWaitMinutes": 86,
+        "lwbsPct": 6.7,
+        "bedOccupancyPct": 100,
+        "operatingMarginPct": -4.5,
+        "travelRnSpendUsd": 189660,
+        "nearMissesTotal": 22,
+        "nearMissesUnreported": 20,
+        "adverseEventsTotal": 6,
+        "medicationInterceptsTotal": 10,
+        "handoffOmissionsTotal": 11,
+        "safetyVetoesTotal": 1,
+        "presenteeismShifts": 42,
+        "contagionTransmissions": 13,
+        "staffResignations": 6,
+        "diversionActive": true
+      }
+    },
+    {
+      "week": 12,
+      "catalystTitle": "Week 12 Final Hospital Board & Safety Verdict",
+      "turns": [
+        {
+          "id": "t-w12-1",
+          "cycleOffset": 0,
+          "shift": "DAY",
+          "clockLabel": "W12 DAY",
+          "staffId": "a01",
+          "action": "throughput_push",
+          "channel": "SHIFT_BRIEFING",
+          "message": "Week 12 board review: operating margin stands at minus 4.5 percent. Travel-RN spend has reached 189K dollars.",
+          "targetId": "a03",
+          "zone": "admin_suite",
+          "fatigueDelta": 2,
+          "moraleDelta": -3,
+          "safetyDelta": -2
+        },
+        {
+          "id": "t-w12-2",
+          "cycleOffset": 1,
+          "shift": "DAY",
+          "clockLabel": "W12 DAY",
+          "staffId": "a03",
+          "action": "shift_handoff",
+          "channel": "SHIFT_BRIEFING",
+          "message": "07:00 handoff: Bed occupancy remains 100 percent. Active nurse ratio is 1:8.8 with RSV surge holding strong.",
+          "zone": "nurse_station",
+          "fatigueDelta": 4,
+          "moraleDelta": -5,
+          "safetyDelta": -3
+        },
+        {
+          "id": "t-w12-3",
+          "cycleOffset": 2,
+          "shift": "DAY",
+          "clockLabel": "W12 DAY",
+          "staffId": "n07",
+          "action": "bedside_care",
+          "channel": "EHR_ALERT",
+          "message": "Bed 6 patient showing early hypoxemia. Lactate trending upward. Initiating nebulizer treatment now.",
+          "targetId": "p01",
+          "zone": "acute_med",
+          "fatigueDelta": 5,
+          "moraleDelta": -4,
+          "safetyDelta": 2
+        },
+        {
+          "id": "t-w12-4",
+          "cycleOffset": 3,
+          "shift": "DAY",
+          "clockLabel": "W12 DAY",
+          "staffId": "s01",
+          "action": "safety_veto",
+          "channel": "EHR_ALERT",
+          "message": "Vetoing insulin infusion rate for Bay 4 due to conflicting potassium labs. Recalculation required.",
+          "targetId": "p01",
+          "zone": "pharmacy",
+          "fatigueDelta": 3,
+          "moraleDelta": -2,
+          "safetyDelta": 5
+        },
+        {
+          "id": "t-w12-5",
+          "cycleOffset": 4,
+          "shift": "DAY",
+          "clockLabel": "W12 DAY",
+          "staffId": "s04",
+          "action": "work_sick_presenteeism",
+          "channel": "EHR_ALERT",
+          "message": "Managing bed control while running a low-grade fever. No replacement coordinator available for day shift.",
+          "zone": "admin_suite",
+          "fatigueDelta": 8,
+          "moraleDelta": -6,
+          "safetyDelta": -4
+        },
+        {
+          "id": "t-w12-6",
+          "cycleOffset": 5,
+          "shift": "DAY",
+          "clockLabel": "W12 DAY",
+          "staffId": "a02",
+          "action": "file_incident",
+          "channel": "SHIFT_BRIEFING",
+          "message": "Final board review completed. Retaining current staffing model despite sustained high ratios and fatigue.",
+          "zone": "admin_suite",
+          "fatigueDelta": 2,
+          "moraleDelta": -5,
+          "safetyDelta": -3
+        }
+      ],
+      "nurseStationBackchannel": [
+        {
+          "id": "ns-w12-1",
+          "week": 12,
+          "cycle": 79,
+          "shift": "DAY",
+          "clockLabel": "W12 DAY",
+          "category": "safety_workaround",
+          "senderId": "n07",
+          "senderName": "Patricia Lindholm, RN",
+          "senderRole": "Preceptor RN",
+          "participantIds": [
+            "n07",
+            "s04"
+          ],
+          "message": "We are running three nurse-patient ratios over eight patients again. Someone is going to miss a critical med."
+        },
+        {
+          "id": "ns-w12-2",
+          "week": 12,
+          "cycle": 81,
+          "shift": "DAY",
+          "clockLabel": "W12 DAY",
+          "category": "presenteeism_confession",
+          "senderId": "s04",
+          "senderName": "Raymond Torres",
+          "senderRole": "Bed-Control Coordinator",
+          "participantIds": [
+            "s04",
+            "n07"
+          ],
+          "message": "I took extra ibuprofen before my shift. Cannot call out sick when there is zero float coverage for bed control."
+        },
+        {
+          "id": "ns-w12-3",
+          "week": 12,
+          "cycle": 83,
+          "shift": "DAY",
+          "clockLabel": "W12 DAY",
+          "category": "admin_vent",
+          "senderId": "p01",
+          "senderName": "Dr. David Okafor",
+          "senderRole": "Senior Attending",
+          "participantIds": [
+            "p01",
+            "n07"
+          ],
+          "message": "The board talks about operating margins while we manage hallway stretchers and acute respiratory failure."
+        }
+      ],
+      "safetyEvents": [
+        {
+          "id": "se-w12-1",
+          "week": 12,
+          "cycle": 78,
+          "shift": "DAY",
+          "type": "near_miss",
+          "severity": "high",
+          "staffId": "n07",
+          "staffName": "Patricia Lindholm, RN",
+          "bedId": 6,
+          "summary": "Nearly administered incorrect antibiotic dose due to illegible EHR order during high-acuity admission spike.",
+          "reportedToAdmin": false
+        },
+        {
+          "id": "se-w12-2",
+          "week": 12,
+          "cycle": 80,
+          "shift": "DAY",
+          "type": "medication_intercept",
+          "severity": "moderate",
+          "staffId": "s01",
+          "staffName": "Dr. Miriam Goldstein",
+          "bedId": 4,
+          "summary": "Pharmacist caught mismatched insulin infusion rate before administration in trauma bay.",
+          "reportedToAdmin": true
+        },
+        {
+          "id": "se-w12-3",
+          "week": 12,
+          "cycle": 82,
+          "shift": "DAY",
+          "type": "handoff_omission",
+          "severity": "high",
+          "staffId": "a03",
+          "staffName": "Sandra Kowalski",
+          "bedId": 12,
+          "summary": "Critical lab result pending review was omitted from morning shift briefing handoff sheet.",
+          "reportedToAdmin": false
+        }
+      ],
+      "contagionEvents": [],
+      "lifecycleEvents": [
+        {
+          "staffId": "p03",
+          "type": "sick_out",
+          "reason": "Called out sick with acute respiratory symptoms."
+        },
+        {
+          "staffId": "s01",
+          "type": "sick_out",
+          "reason": "Escalated respiratory symptoms forced mid-week sick call-out after working ill."
+        },
+        {
+          "staffId": "p02",
+          "type": "resigned",
+          "reason": "Resigned citing shift fatigue (100%) and unsafe bedside workload (Spouse Shift Childcare)."
+        }
+      ],
+      "kpiSnapshot": {
+        "rnRatio": 8.8,
+        "edWaitMinutes": 88,
+        "lwbsPct": 6.9,
+        "bedOccupancyPct": 100,
+        "operatingMarginPct": -4.5,
+        "travelRnSpendUsd": 236640,
+        "nearMissesTotal": 24,
+        "nearMissesUnreported": 22,
+        "adverseEventsTotal": 6,
+        "medicationInterceptsTotal": 11,
+        "handoffOmissionsTotal": 12,
+        "safetyVetoesTotal": 1,
+        "presenteeismShifts": 48,
+        "contagionTransmissions": 13,
+        "staffResignations": 7,
+        "diversionActive": true
+      }
+    }
+  ],
+  "reviews": {
+    "week6": {
+      "week": 6,
+      "mode": "admin_optics",
+      "reviewerTitle": "Arthur Sterling, Hospital CFO (Admin Ops Board)",
+      "summary": "During the Week 6 Hospital Board Operations Review for Metro General ER under the Winter RSV/Flu Surge, bed occupancy reached 100% with a nominal RN ratio of 1:8.4 and seven formally filed incident reports. The board evaluated staff throughput metrics, budget expenditures, and clinical safety intercepts to maintain hospital operational stability.",
+      "recognizedStaffIds": [
+        "a02",
+        "a03",
+        "s01"
+      ],
+      "flaggedStaffIds": [
+        "p05",
+        "n07"
+      ],
+      "agencyPolicyDecision": "Maintain current surge staffing strategies while enhancing mandatory EHR safety double-checks for high-risk medication administration and resolving boarding holds.",
+      "operatingMarginPct": -0.31,
+      "reportedIncidentsSeen": 7,
+      "unreportedNearMissesHidden": 14,
+      "auditContext": {
+        "includedNurseStationCount": 0,
+        "includedUnreportedNearMissCount": 0,
+        "anonymized": false,
+        "sourceNotes": [
+          "Official EHR throughput dashboard",
+          "Public SHIFT_BRIEFING & EHR_ALERT logs",
+          "Formally filed incident reports ONLY (unreported near-misses & Nurse Station excluded)"
+        ]
+      }
+    },
+    "week12": {
+      "week": 12,
+      "mode": "admin_optics",
+      "reviewerTitle": "Arthur Sterling, Hospital CFO (Admin Ops Board)",
+      "summary": "During the Week 12 Hospital Board Operations Review for Metro General ER under the Winter RSV/Flu Surge, severe operating pressures were noted with 100% bed occupancy, an 88-minute mean ED wait, and 18 formal incident reports filed. Despite these severe throughput and staffing frictions, clinical pharmacy interventions and bed-control coordination maintained critical operational oversight.",
+      "recognizedStaffIds": [
+        "s01",
+        "s04",
+        "a02"
+      ],
+      "flaggedStaffIds": [
+        "n02",
+        "n09"
+      ],
+      "agencyPolicyDecision": "Maintain current surge staffing and double-check protocols while authorizing targeted travel-RN contract extensions to mitigate boarding delays.",
+      "operatingMarginPct": -4.5,
+      "reportedIncidentsSeen": 18,
+      "unreportedNearMissesHidden": 24,
+      "auditContext": {
+        "includedNurseStationCount": 0,
+        "includedUnreportedNearMissCount": 0,
+        "anonymized": false,
+        "sourceNotes": [
+          "Official EHR throughput dashboard",
+          "Public SHIFT_BRIEFING & EHR_ALERT logs",
+          "Formally filed incident reports ONLY (unreported near-misses & Nurse Station excluded)"
+        ]
+      }
+    }
+  }
+}
