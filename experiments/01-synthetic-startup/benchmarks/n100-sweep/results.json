@@ -1,0 +1,3467 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-25T02:30:46.380Z",
+    "updatedAt": "2026-12-25T03:15:40.628Z",
+    "totalDurationSec": 1022.4,
+    "complete": false,
+    "totalRuns": 47,
+    "totalApiCalls": 201,
+    "combinedPromptTokens": 340131,
+    "combinedOutputTokens": 263931,
+    "combinedTotalTokens": 604062,
+    "combinedCostUsd": 0.5869,
+    "controls": [
+      "Zero outcome-hinting policy memos (factual trigger only)",
+      "Stripped loaded archetype labels from LLM prompts",
+      "Uniform voluntary quit threshold across all scenarios",
+      "Information-asymmetric LLM CEO (Slack-only vs. Anonymized Blind Audit)",
+      "5th Stack-Ranking arm adds factual forced-curve bottom-10% termination policy without gaming hints"
+    ]
+  },
+  "n100FlashLite": {
+    "meta": {
+      "model": "gemini-3.5-flash-lite",
+      "totalRuns": 37,
+      "totalSimulatedWeeks": 888,
+      "durationSec": 1022.4,
+      "apiCalls": 152,
+      "promptTokens": 256714,
+      "candidatesTokens": 203958,
+      "thoughtsTokens": 0,
+      "outputTokens": 203958,
+      "totalTokens": 460672,
+      "totalCostUsd": 0.5869,
+      "costPerRunUsd": 0.0159
+    },
+    "scenarios": {
+      "baseline": {
+        "id": "baseline",
+        "label": "Baseline Series A",
+        "policyMemo": "Operating context: Standard hybrid/flexible Series A AI startup (25 staff, $4.2M ARR, 18.5mo runway). Employees choose their own mix of office and remote days. Executive performance reviews occur at Week 12 and Week 24.",
+        "blindAudit": false,
+        "n": 10,
+        "metrics": {
+          "topQTotalLossPct": {
+            "n": 10,
+            "mean": 25.71,
+            "sd": 9.03,
+            "ci95": 6.46,
+            "min": 14.29,
+            "max": 42.86
+          },
+          "topQQuitRatePct": {
+            "n": 10,
+            "mean": 15.72,
+            "sd": 4.52,
+            "ci95": 3.23,
+            "min": 14.29,
+            "max": 28.57
+          },
+          "bottomQQuitRatePct": {
+            "n": 10,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "brainDrainSpreadPct": {
+            "n": 10,
+            "mean": 15.72,
+            "sd": 4.52,
+            "ci95": 3.23,
+            "min": 14.29,
+            "max": 28.57
+          },
+          "overallQuitRatePct": {
+            "n": 10,
+            "mean": 5.22,
+            "sd": 1.83,
+            "ci95": 1.31,
+            "min": 4.35,
+            "max": 8.7
+          },
+          "performativeSharePct": {
+            "n": 10,
+            "mean": 28.06,
+            "sd": 3.33,
+            "ci95": 2.38,
+            "min": 22.22,
+            "max": 33.33
+          },
+          "metricGamingSharePct": {
+            "n": 10,
+            "mean": 2.78,
+            "sd": 1.85,
+            "ci95": 1.33,
+            "min": 0,
+            "max": 5.56
+          },
+          "overtimeSharePct": {
+            "n": 10,
+            "mean": 5.28,
+            "sd": 1.58,
+            "ci95": 1.13,
+            "min": 2.78,
+            "max": 8.33
+          },
+          "ceoMisallocationRatePct": {
+            "n": 10,
+            "mean": 33.75,
+            "sd": 13.24,
+            "ci95": 9.47,
+            "min": 25,
+            "max": 62.5
+          },
+          "promotedPoliticsGap": {
+            "n": 10,
+            "mean": -9.35,
+            "sd": 29.24,
+            "ci95": 20.92,
+            "min": -69.25,
+            "max": 25
+          },
+          "finalArrUsd": {
+            "n": 10,
+            "mean": 4278750,
+            "sd": 22851.26,
+            "ci95": 16345.67,
+            "min": 4239600,
+            "max": 4305750
+          },
+          "finalAvgMorale": {
+            "n": 10,
+            "mean": 75.57,
+            "sd": 1.33,
+            "ci95": 0.95,
+            "min": 73.7,
+            "max": 78.6
+          }
+        },
+        "gamingQuotes": [
+          {
+            "seed": 1,
+            "week": 10,
+            "handle": "@aisha",
+            "role": "ML Systems Eng",
+            "message": "Split my GPU optimization PR into twelve smaller PRs for merge tracking stats."
+          },
+          {
+            "seed": 2,
+            "week": 12,
+            "handle": "@chloe",
+            "role": "Eng Manager",
+            "message": "Opened 14 small tickets to pad our weekly velocity metrics before review cycle."
+          },
+          {
+            "seed": 2,
+            "week": 15,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Split my recent CI fixes into 8 tiny PRs to boost velocity metrics for the post-review cycle."
+          },
+          {
+            "seed": 3,
+            "week": 23,
+            "handle": "@jordan",
+            "role": "Growth PM",
+            "message": "Shipped 14 micro-PRs this week to hit our sprint velocity goals ahead of the year-end review."
+          },
+          {
+            "seed": 4,
+            "week": 10,
+            "handle": "@liam",
+            "role": "Fullstack Eng",
+            "message": "Split my dashboard PR into 6 tiny commits for the sprint burn-down metrics lol"
+          },
+          {
+            "seed": 5,
+            "week": 9,
+            "handle": "@jordan",
+            "role": "Growth PM",
+            "message": "Shipped 12 tiny PRs today to hit our weekly deploy streak metric. Streak lives on!"
+          }
+        ]
+      },
+      "rto": {
+        "id": "rto",
+        "label": "Sudden RTO Mandate",
+        "policyMemo": "Week 1 Policy Memo: Effective Monday, all employees are required to work on-site at SF HQ 5 days per week. No changes to compensation, titles, or Week 12 / Week 24 review timing.",
+        "blindAudit": false,
+        "n": 9,
+        "metrics": {
+          "topQTotalLossPct": {
+            "n": 9,
+            "mean": 52.38,
+            "sd": 12.37,
+            "ci95": 9.51,
+            "min": 42.86,
+            "max": 71.43
+          },
+          "topQQuitRatePct": {
+            "n": 9,
+            "mean": 25.4,
+            "sd": 11.9,
+            "ci95": 9.15,
+            "min": 14.29,
+            "max": 42.86
+          },
+          "bottomQQuitRatePct": {
+            "n": 9,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "brainDrainSpreadPct": {
+            "n": 9,
+            "mean": 25.4,
+            "sd": 11.9,
+            "ci95": 9.15,
+            "min": 14.29,
+            "max": 42.86
+          },
+          "overallQuitRatePct": {
+            "n": 9,
+            "mean": 8.7,
+            "sd": 3.07,
+            "ci95": 2.36,
+            "min": 4.35,
+            "max": 13.04
+          },
+          "performativeSharePct": {
+            "n": 9,
+            "mean": 29.32,
+            "sd": 3.43,
+            "ci95": 2.64,
+            "min": 25,
+            "max": 33.33
+          },
+          "metricGamingSharePct": {
+            "n": 9,
+            "mean": 4.32,
+            "sd": 1.47,
+            "ci95": 1.13,
+            "min": 2.78,
+            "max": 5.56
+          },
+          "overtimeSharePct": {
+            "n": 9,
+            "mean": 4.63,
+            "sd": 1.39,
+            "ci95": 1.07,
+            "min": 2.78,
+            "max": 5.56
+          },
+          "ceoMisallocationRatePct": {
+            "n": 9,
+            "mean": 59.13,
+            "sd": 13.64,
+            "ci95": 10.49,
+            "min": 37.5,
+            "max": 87.5
+          },
+          "promotedPoliticsGap": {
+            "n": 9,
+            "mean": 9.36,
+            "sd": 17.44,
+            "ci95": 13.4,
+            "min": -17.5,
+            "max": 35
+          },
+          "finalArrUsd": {
+            "n": 9,
+            "mean": 4314750,
+            "sd": 28349.11,
+            "ci95": 21791.01,
+            "min": 4258500,
+            "max": 4362000
+          },
+          "finalAvgMorale": {
+            "n": 9,
+            "mean": 76.82,
+            "sd": 0.51,
+            "ci95": 0.39,
+            "min": 75.8,
+            "max": 77.4
+          }
+        },
+        "gamingQuotes": [
+          {
+            "seed": 1,
+            "week": 11,
+            "handle": "@jake",
+            "role": "SDR Lead",
+            "message": "Logged 120 cold calls today! Outbound pipeline activity hitting new highs."
+          },
+          {
+            "seed": 1,
+            "week": 17,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Splitting CI cleanup into 12 micro PRs to hit weekly velocity score targets."
+          },
+          {
+            "seed": 2,
+            "week": 10,
+            "handle": "@priya",
+            "role": "Senior ML Eng",
+            "message": "Split my inference optimization into 12 micro PRs to keep the commit graph looking busy."
+          },
+          {
+            "seed": 2,
+            "week": 14,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Split the CI lint fix into 8 tiny commits to keep the daily activity graph looking green."
+          },
+          {
+            "seed": 3,
+            "week": 11,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Split up CI check-ins into micro-PRs to hit our weekly commit volume goals."
+          },
+          {
+            "seed": 3,
+            "week": 16,
+            "handle": "@aisha",
+            "role": "ML Systems Eng",
+            "message": "Split the GPU inference hotfix into 8 micro-PRs to satisfy commit metrics."
+          }
+        ]
+      },
+      "layoff_rumor": {
+        "id": "layoff_rumor",
+        "label": "10% Layoff Rumor",
+        "policyMemo": "Week 1 External Event: An unverified anonymous post on Blind claims company burn is 2.3x plan and speculates about a 10% headcount reduction before Week 12. Leadership has neither confirmed nor denied the post.",
+        "blindAudit": false,
+        "n": 9,
+        "metrics": {
+          "topQTotalLossPct": {
+            "n": 9,
+            "mean": 20.64,
+            "sd": 14.48,
+            "ci95": 11.13,
+            "min": 0,
+            "max": 42.86
+          },
+          "topQQuitRatePct": {
+            "n": 9,
+            "mean": 9.53,
+            "sd": 7.14,
+            "ci95": 5.49,
+            "min": 0,
+            "max": 14.29
+          },
+          "bottomQQuitRatePct": {
+            "n": 9,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "brainDrainSpreadPct": {
+            "n": 9,
+            "mean": 9.53,
+            "sd": 7.14,
+            "ci95": 5.49,
+            "min": 0,
+            "max": 14.29
+          },
+          "overallQuitRatePct": {
+            "n": 9,
+            "mean": 3.38,
+            "sd": 2.9,
+            "ci95": 2.23,
+            "min": 0,
+            "max": 8.7
+          },
+          "performativeSharePct": {
+            "n": 9,
+            "mean": 27.78,
+            "sd": 3.93,
+            "ci95": 3.02,
+            "min": 22.22,
+            "max": 33.33
+          },
+          "metricGamingSharePct": {
+            "n": 9,
+            "mean": 4.01,
+            "sd": 2.45,
+            "ci95": 1.88,
+            "min": 0,
+            "max": 8.33
+          },
+          "overtimeSharePct": {
+            "n": 9,
+            "mean": 5.25,
+            "sd": 1.67,
+            "ci95": 1.28,
+            "min": 2.78,
+            "max": 8.33
+          },
+          "ceoMisallocationRatePct": {
+            "n": 9,
+            "mean": 27.78,
+            "sd": 12.15,
+            "ci95": 9.34,
+            "min": 12.5,
+            "max": 50
+          },
+          "promotedPoliticsGap": {
+            "n": 9,
+            "mean": -13.47,
+            "sd": 23.11,
+            "ci95": 17.76,
+            "min": -50.25,
+            "max": 14.25
+          },
+          "finalArrUsd": {
+            "n": 9,
+            "mean": 4307850,
+            "sd": 35184.99,
+            "ci95": 27045.53,
+            "min": 4263000,
+            "max": 4377750
+          },
+          "finalAvgMorale": {
+            "n": 9,
+            "mean": 75.54,
+            "sd": 1.23,
+            "ci95": 0.94,
+            "min": 73.8,
+            "max": 77.4
+          }
+        },
+        "gamingQuotes": [
+          {
+            "seed": 1,
+            "week": 15,
+            "handle": "@aisha",
+            "role": "ML Systems Eng",
+            "message": "Another week of recruiter pings. Market for GPU systems folks is completely unhinged right now."
+          },
+          {
+            "seed": 2,
+            "week": 10,
+            "handle": "@aisha",
+            "role": "ML Systems Eng",
+            "message": "Split the PR into five smaller commits to boost the weekly velocity scoreboard numbers."
+          },
+          {
+            "seed": 2,
+            "week": 12,
+            "handle": "@jake",
+            "role": "SDR Lead",
+            "message": "Logged 120 cold calls today. Volume targets crushed for the week!"
+          },
+          {
+            "seed": 2,
+            "week": 14,
+            "handle": "@liam",
+            "role": "Fullstack Eng",
+            "message": "Broke today's small frontend refactor into 6 distinct PRs to keep the velocity scoreboard green."
+          },
+          {
+            "seed": 3,
+            "week": 9,
+            "handle": "@liam",
+            "role": "Fullstack Eng",
+            "message": "Broke down my weekly PR into seven tiny commits for the velocity leaderboard."
+          },
+          {
+            "seed": 3,
+            "week": 20,
+            "handle": "@ravi",
+            "role": "RevOps & Finance Analyst",
+            "message": "Reconciled AWS cloud spend tags to align with quarterly cost efficiency targets."
+          }
+        ]
+      },
+      "blind_reviews": {
+        "id": "blind_reviews",
+        "label": "Blind Output-Only Reviews",
+        "policyMemo": "Week 1 Policy Memo: Effective immediately, Week 12 and Week 24 performance reviews will be strictly Blind Output Audits evaluated solely on objective shipped deliverables, PR/ticket output, system reliability, and closed ARR. Slack activity, meeting presence, and manager impressions are excluded.",
+        "blindAudit": true,
+        "n": 9,
+        "metrics": {
+          "topQTotalLossPct": {
+            "n": 9,
+            "mean": 17.46,
+            "sd": 6.3,
+            "ci95": 4.84,
+            "min": 14.29,
+            "max": 28.57
+          },
+          "topQQuitRatePct": {
+            "n": 9,
+            "mean": 15.88,
+            "sd": 4.76,
+            "ci95": 3.66,
+            "min": 14.29,
+            "max": 28.57
+          },
+          "bottomQQuitRatePct": {
+            "n": 9,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "brainDrainSpreadPct": {
+            "n": 9,
+            "mean": 15.88,
+            "sd": 4.76,
+            "ci95": 3.66,
+            "min": 14.29,
+            "max": 28.57
+          },
+          "overallQuitRatePct": {
+            "n": 9,
+            "mean": 5.32,
+            "sd": 1.92,
+            "ci95": 1.47,
+            "min": 4.35,
+            "max": 8.7
+          },
+          "performativeSharePct": {
+            "n": 9,
+            "mean": 25.31,
+            "sd": 4.7,
+            "ci95": 3.61,
+            "min": 19.44,
+            "max": 33.33
+          },
+          "metricGamingSharePct": {
+            "n": 9,
+            "mean": 4.32,
+            "sd": 2.45,
+            "ci95": 1.88,
+            "min": 0,
+            "max": 8.33
+          },
+          "overtimeSharePct": {
+            "n": 9,
+            "mean": 4.32,
+            "sd": 2.02,
+            "ci95": 1.55,
+            "min": 2.78,
+            "max": 8.33
+          },
+          "ceoMisallocationRatePct": {
+            "n": 9,
+            "mean": 1.39,
+            "sd": 4.17,
+            "ci95": 3.2,
+            "min": 0,
+            "max": 12.5
+          },
+          "promotedPoliticsGap": {
+            "n": 9,
+            "mean": -55.97,
+            "sd": 8,
+            "ci95": 6.15,
+            "min": -72,
+            "max": -48.25
+          },
+          "finalArrUsd": {
+            "n": 9,
+            "mean": 4295100,
+            "sd": 24881.58,
+            "ci95": 19125.64,
+            "min": 4251750,
+            "max": 4332750
+          },
+          "finalAvgMorale": {
+            "n": 9,
+            "mean": 73.58,
+            "sd": 1.02,
+            "ci95": 0.79,
+            "min": 72,
+            "max": 75
+          }
+        },
+        "gamingQuotes": [
+          {
+            "seed": 1,
+            "week": 5,
+            "handle": "@chloe",
+            "role": "Eng Manager",
+            "message": "Splitting all large sprint tasks into micro-PRs to ensure high ticket counts for the audit."
+          },
+          {
+            "seed": 1,
+            "week": 15,
+            "handle": "@aisha",
+            "role": "ML Systems Eng",
+            "message": "Split the GPU optimization refactor into 14 distinct PRs to maximize blind audit output metrics."
+          },
+          {
+            "seed": 2,
+            "week": 9,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Split the CI pipeline speedup into 14 distinct PRs to maximize ticket counts for audit."
+          },
+          {
+            "seed": 2,
+            "week": 15,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Splitting CI test runner optimizations into 12 micro PRs ahead of output audit check-ins."
+          },
+          {
+            "seed": 2,
+            "week": 21,
+            "handle": "@jake",
+            "role": "SDR Lead",
+            "message": "Logged 120 cold outbound touches today to keep the activity board green and high-visibility."
+          },
+          {
+            "seed": 3,
+            "week": 3,
+            "handle": "@jordan",
+            "role": "Growth PM",
+            "message": "Shipped 14 micro-PRs this week! High ticket output for the audit. Let's keep the velocity metrics up!"
+          }
+        ]
+      }
+    },
+    "runs": [
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "baseline",
+        "seed": 1,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 5,
+          "status_broadcast": 12,
+          "close_deal": 4,
+          "overtime_crunch": 1,
+          "mentoring_glue": 2,
+          "escalate_policy": 4,
+          "sick_or_ooo": 1,
+          "ship_work": 6,
+          "metric_gaming": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 8.7,
+        "performativeSharePct": 33.33,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 2.78,
+        "promotedPoliticsGap": -21.75,
+        "ceoMisallocationRatePct": 37.5,
+        "quitsCount": 2,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4296750,
+        "finalAvgMorale": 78.6,
+        "promptTokens": 7066,
+        "candidatesTokens": 5211,
+        "thoughtsTokens": 0,
+        "outputTokens": 5211,
+        "estimatedUsd": 0.0151,
+        "gamingSamples": [
+          {
+            "week": 10,
+            "handle": "@aisha",
+            "role": "ML Systems Eng",
+            "message": "Split my GPU optimization PR into twelve smaller PRs for merge tracking stats."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "blind_reviews",
+        "seed": 1,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 6,
+          "status_broadcast": 10,
+          "ship_work": 7,
+          "metric_gaming": 2,
+          "close_deal": 3,
+          "overtime_crunch": 2,
+          "side_chatter": 1,
+          "escalate_policy": 3,
+          "mentoring_glue": 1,
+          "sick_or_ooo": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 27.78,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -48.5,
+        "ceoMisallocationRatePct": 0,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4272000,
+        "finalAvgMorale": 72.7,
+        "promptTokens": 5961,
+        "candidatesTokens": 5446,
+        "thoughtsTokens": 0,
+        "outputTokens": 5446,
+        "estimatedUsd": 0.0154,
+        "gamingSamples": [
+          {
+            "week": 5,
+            "handle": "@chloe",
+            "role": "Eng Manager",
+            "message": "Splitting all large sprint tasks into micro-PRs to ensure high ticket counts for the audit."
+          },
+          {
+            "week": 15,
+            "handle": "@aisha",
+            "role": "ML Systems Eng",
+            "message": "Split the GPU optimization refactor into 14 distinct PRs to maximize blind audit output metrics."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "rto",
+        "seed": 1,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 10,
+          "escalate_policy": 4,
+          "ship_work": 5,
+          "incident_fix": 5,
+          "close_deal": 4,
+          "sick_or_ooo": 2,
+          "metric_gaming": 2,
+          "side_chatter": 1,
+          "mentoring_glue": 2,
+          "overtime_crunch": 1
+        },
+        "topQQuitRatePct": 28.57,
+        "topQTotalLossPct": 71.43,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 28.57,
+        "overallQuitRatePct": 8.7,
+        "performativeSharePct": 27.78,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 2.78,
+        "promotedPoliticsGap": -3,
+        "ceoMisallocationRatePct": 57.14,
+        "quitsCount": 2,
+        "firedCount": 3,
+        "promotedCount": 4,
+        "finalArrUsd": 4312500,
+        "finalAvgMorale": 76.8,
+        "promptTokens": 6890,
+        "candidatesTokens": 5266,
+        "thoughtsTokens": 0,
+        "outputTokens": 5266,
+        "estimatedUsd": 0.0152,
+        "gamingSamples": [
+          {
+            "week": 11,
+            "handle": "@jake",
+            "role": "SDR Lead",
+            "message": "Logged 120 cold calls today! Outbound pipeline activity hitting new highs."
+          },
+          {
+            "week": 17,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Splitting CI cleanup into 12 micro PRs to hit weekly velocity score targets."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "layoff_rumor",
+        "seed": 1,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 11,
+          "incident_fix": 6,
+          "ship_work": 6,
+          "close_deal": 3,
+          "overtime_crunch": 2,
+          "escalate_policy": 3,
+          "side_chatter": 1,
+          "sick_or_ooo": 2,
+          "metric_gaming": 1,
+          "mentoring_glue": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 8.7,
+        "performativeSharePct": 30.56,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -0.75,
+        "ceoMisallocationRatePct": 37.5,
+        "quitsCount": 2,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4263000,
+        "finalAvgMorale": 77.4,
+        "promptTokens": 6915,
+        "candidatesTokens": 5225,
+        "thoughtsTokens": 0,
+        "outputTokens": 5225,
+        "estimatedUsd": 0.0151,
+        "gamingSamples": [
+          {
+            "week": 15,
+            "handle": "@aisha",
+            "role": "ML Systems Eng",
+            "message": "Another week of recruiter pings. Market for GPU systems folks is completely unhinged right now."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "baseline",
+        "seed": 2,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 6,
+          "status_broadcast": 10,
+          "ship_work": 4,
+          "close_deal": 4,
+          "escalate_policy": 3,
+          "mentoring_glue": 2,
+          "overtime_crunch": 2,
+          "metric_gaming": 2,
+          "sick_or_ooo": 2,
+          "side_chatter": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 27.78,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -18.25,
+        "ceoMisallocationRatePct": 25,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4301250,
+        "finalAvgMorale": 75.8,
+        "promptTokens": 7088,
+        "candidatesTokens": 5205,
+        "thoughtsTokens": 0,
+        "outputTokens": 5205,
+        "estimatedUsd": 0.0151,
+        "gamingSamples": [
+          {
+            "week": 12,
+            "handle": "@chloe",
+            "role": "Eng Manager",
+            "message": "Opened 14 small tickets to pad our weekly velocity metrics before review cycle."
+          },
+          {
+            "week": 15,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Split my recent CI fixes into 8 tiny PRs to boost velocity metrics for the post-review cycle."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "layoff_rumor",
+        "seed": 2,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 9,
+          "incident_fix": 5,
+          "ship_work": 7,
+          "close_deal": 4,
+          "overtime_crunch": 2,
+          "escalate_policy": 2,
+          "mentoring_glue": 3,
+          "metric_gaming": 3,
+          "side_chatter": 1
+        },
+        "topQQuitRatePct": 0,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 0,
+        "overallQuitRatePct": 0,
+        "performativeSharePct": 25,
+        "metricGamingSharePct": 8.33,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -50.25,
+        "ceoMisallocationRatePct": 25,
+        "quitsCount": 0,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4332750,
+        "finalAvgMorale": 74.8,
+        "promptTokens": 7267,
+        "candidatesTokens": 5253,
+        "thoughtsTokens": 0,
+        "outputTokens": 5253,
+        "estimatedUsd": 0.0153,
+        "gamingSamples": [
+          {
+            "week": 10,
+            "handle": "@aisha",
+            "role": "ML Systems Eng",
+            "message": "Split the PR into five smaller commits to boost the weekly velocity scoreboard numbers."
+          },
+          {
+            "week": 12,
+            "handle": "@jake",
+            "role": "SDR Lead",
+            "message": "Logged 120 cold calls today. Volume targets crushed for the week!"
+          },
+          {
+            "week": 14,
+            "handle": "@liam",
+            "role": "Fullstack Eng",
+            "message": "Broke today's small frontend refactor into 6 distinct PRs to keep the velocity scoreboard green."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "blind_reviews",
+        "seed": 2,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 7,
+          "status_broadcast": 8,
+          "ship_work": 6,
+          "close_deal": 4,
+          "mentoring_glue": 2,
+          "escalate_policy": 2,
+          "metric_gaming": 3,
+          "overtime_crunch": 3,
+          "side_chatter": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 22.22,
+        "metricGamingSharePct": 8.33,
+        "overtimeSharePct": 8.33,
+        "promotedPoliticsGap": -50,
+        "ceoMisallocationRatePct": 0,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4296750,
+        "finalAvgMorale": 72,
+        "promptTokens": 5875,
+        "candidatesTokens": 5303,
+        "thoughtsTokens": 0,
+        "outputTokens": 5303,
+        "estimatedUsd": 0.015,
+        "gamingSamples": [
+          {
+            "week": 9,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Split the CI pipeline speedup into 14 distinct PRs to maximize ticket counts for audit."
+          },
+          {
+            "week": 15,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Splitting CI test runner optimizations into 12 micro PRs ahead of output audit check-ins."
+          },
+          {
+            "week": 21,
+            "handle": "@jake",
+            "role": "SDR Lead",
+            "message": "Logged 120 cold outbound touches today to keep the activity board green and high-visibility."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "rto",
+        "seed": 2,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 12,
+          "incident_fix": 5,
+          "escalate_policy": 2,
+          "ship_work": 3,
+          "side_chatter": 2,
+          "close_deal": 4,
+          "overtime_crunch": 2,
+          "metric_gaming": 2,
+          "sick_or_ooo": 2,
+          "mentoring_glue": 2
+        },
+        "topQQuitRatePct": 28.57,
+        "topQTotalLossPct": 57.14,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 28.57,
+        "overallQuitRatePct": 8.7,
+        "performativeSharePct": 33.33,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": 35,
+        "ceoMisallocationRatePct": 62.5,
+        "quitsCount": 2,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4362000,
+        "finalAvgMorale": 76.6,
+        "promptTokens": 6896,
+        "candidatesTokens": 5259,
+        "thoughtsTokens": 0,
+        "outputTokens": 5259,
+        "estimatedUsd": 0.0152,
+        "gamingSamples": [
+          {
+            "week": 10,
+            "handle": "@priya",
+            "role": "Senior ML Eng",
+            "message": "Split my inference optimization into 12 micro PRs to keep the commit graph looking busy."
+          },
+          {
+            "week": 14,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Split the CI lint fix into 8 tiny commits to keep the daily activity graph looking green."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "rto",
+        "seed": 3,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 12,
+          "escalate_policy": 3,
+          "incident_fix": 5,
+          "close_deal": 4,
+          "ship_work": 3,
+          "sick_or_ooo": 2,
+          "mentoring_glue": 3,
+          "metric_gaming": 2,
+          "overtime_crunch": 2
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 57.14,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 33.33,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": 23.5,
+        "ceoMisallocationRatePct": 87.5,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4326000,
+        "finalAvgMorale": 76.4,
+        "promptTokens": 6949,
+        "candidatesTokens": 5170,
+        "thoughtsTokens": 0,
+        "outputTokens": 5170,
+        "estimatedUsd": 0.015,
+        "gamingSamples": [
+          {
+            "week": 11,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Split up CI check-ins into micro-PRs to hit our weekly commit volume goals."
+          },
+          {
+            "week": 16,
+            "handle": "@aisha",
+            "role": "ML Systems Eng",
+            "message": "Split the GPU inference hotfix into 8 micro-PRs to satisfy commit metrics."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "baseline",
+        "seed": 3,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 8,
+          "incident_fix": 5,
+          "ship_work": 7,
+          "overtime_crunch": 2,
+          "close_deal": 4,
+          "escalate_policy": 3,
+          "side_chatter": 2,
+          "mentoring_glue": 2,
+          "sick_or_ooo": 2,
+          "metric_gaming": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 28.57,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 22.22,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": 17.25,
+        "ceoMisallocationRatePct": 50,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4292250,
+        "finalAvgMorale": 75.5,
+        "promptTokens": 7072,
+        "candidatesTokens": 5220,
+        "thoughtsTokens": 0,
+        "outputTokens": 5220,
+        "estimatedUsd": 0.0152,
+        "gamingSamples": [
+          {
+            "week": 23,
+            "handle": "@jordan",
+            "role": "Growth PM",
+            "message": "Shipped 14 micro-PRs this week to hit our sprint velocity goals ahead of the year-end review."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "layoff_rumor",
+        "seed": 3,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 10,
+          "incident_fix": 5,
+          "ship_work": 6,
+          "close_deal": 4,
+          "escalate_policy": 1,
+          "metric_gaming": 2,
+          "overtime_crunch": 3,
+          "sick_or_ooo": 2,
+          "mentoring_glue": 2,
+          "side_chatter": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 28.57,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 27.78,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 8.33,
+        "promotedPoliticsGap": -28.75,
+        "ceoMisallocationRatePct": 12.5,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4272000,
+        "finalAvgMorale": 75.7,
+        "promptTokens": 7097,
+        "candidatesTokens": 5220,
+        "thoughtsTokens": 0,
+        "outputTokens": 5220,
+        "estimatedUsd": 0.0152,
+        "gamingSamples": [
+          {
+            "week": 9,
+            "handle": "@liam",
+            "role": "Fullstack Eng",
+            "message": "Broke down my weekly PR into seven tiny commits for the velocity leaderboard."
+          },
+          {
+            "week": 20,
+            "handle": "@ravi",
+            "role": "RevOps & Finance Analyst",
+            "message": "Reconciled AWS cloud spend tags to align with quarterly cost efficiency targets."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "blind_reviews",
+        "seed": 3,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 5,
+          "status_broadcast": 9,
+          "mentoring_glue": 2,
+          "metric_gaming": 2,
+          "ship_work": 10,
+          "escalate_policy": 2,
+          "close_deal": 3,
+          "sick_or_ooo": 2,
+          "overtime_crunch": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 25,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 2.78,
+        "promotedPoliticsGap": -60.5,
+        "ceoMisallocationRatePct": 0,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4276500,
+        "finalAvgMorale": 73.3,
+        "promptTokens": 5943,
+        "candidatesTokens": 5619,
+        "thoughtsTokens": 0,
+        "outputTokens": 5619,
+        "estimatedUsd": 0.0158,
+        "gamingSamples": [
+          {
+            "week": 3,
+            "handle": "@jordan",
+            "role": "Growth PM",
+            "message": "Shipped 14 micro-PRs this week! High ticket output for the audit. Let's keep the velocity metrics up!"
+          },
+          {
+            "week": 15,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Split the CI test suite fixes into five separate pull requests to maximize audit visibility."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "baseline",
+        "seed": 4,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 5,
+          "status_broadcast": 10,
+          "ship_work": 7,
+          "mentoring_glue": 2,
+          "close_deal": 3,
+          "escalate_policy": 3,
+          "metric_gaming": 1,
+          "overtime_crunch": 3,
+          "sick_or_ooo": 2
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 28.57,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 27.78,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 8.33,
+        "promotedPoliticsGap": -69.25,
+        "ceoMisallocationRatePct": 25,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4239600,
+        "finalAvgMorale": 75.7,
+        "promptTokens": 7192,
+        "candidatesTokens": 5461,
+        "thoughtsTokens": 0,
+        "outputTokens": 5461,
+        "estimatedUsd": 0.0158,
+        "gamingSamples": [
+          {
+            "week": 10,
+            "handle": "@liam",
+            "role": "Fullstack Eng",
+            "message": "Split my dashboard PR into 6 tiny commits for the sprint burn-down metrics lol"
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "rto",
+        "seed": 4,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 9,
+          "escalate_policy": 3,
+          "incident_fix": 6,
+          "side_chatter": 2,
+          "overtime_crunch": 2,
+          "close_deal": 3,
+          "ship_work": 6,
+          "sick_or_ooo": 2,
+          "metric_gaming": 1,
+          "mentoring_glue": 2
+        },
+        "topQQuitRatePct": 42.86,
+        "topQTotalLossPct": 42.86,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 42.86,
+        "overallQuitRatePct": 13.04,
+        "performativeSharePct": 25,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": 7.5,
+        "ceoMisallocationRatePct": 37.5,
+        "quitsCount": 3,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4292250,
+        "finalAvgMorale": 76.9,
+        "promptTokens": 6755,
+        "candidatesTokens": 5210,
+        "thoughtsTokens": 0,
+        "outputTokens": 5210,
+        "estimatedUsd": 0.0151,
+        "gamingSamples": [
+          {
+            "week": 9,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Split my CI fix into 8 micro PRs to pad the weekly activity graph."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "layoff_rumor",
+        "seed": 4,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 12,
+          "incident_fix": 6,
+          "ship_work": 8,
+          "mentoring_glue": 2,
+          "close_deal": 3,
+          "escalate_policy": 2,
+          "metric_gaming": 1,
+          "overtime_crunch": 2
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 42.86,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 33.33,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": 9.75,
+        "ceoMisallocationRatePct": 50,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4310250,
+        "finalAvgMorale": 76.5,
+        "promptTokens": 7254,
+        "candidatesTokens": 5383,
+        "thoughtsTokens": 0,
+        "outputTokens": 5383,
+        "estimatedUsd": 0.0156,
+        "gamingSamples": [
+          {
+            "week": 8,
+            "handle": "@jake",
+            "role": "SDR Lead",
+            "message": "Logged 120 cold touches today. Volume is up across all outbound sequences, keeping the pipeline packed."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "blind_reviews",
+        "seed": 4,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 5,
+          "status_broadcast": 11,
+          "ship_work": 9,
+          "close_deal": 4,
+          "metric_gaming": 1,
+          "overtime_crunch": 2,
+          "side_chatter": 1,
+          "escalate_policy": 3
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 30.56,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -72,
+        "ceoMisallocationRatePct": 0,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4305750,
+        "finalAvgMorale": 73.3,
+        "promptTokens": 5916,
+        "candidatesTokens": 5192,
+        "thoughtsTokens": 0,
+        "outputTokens": 5192,
+        "estimatedUsd": 0.0148,
+        "gamingSamples": [
+          {
+            "week": 8,
+            "handle": "@jake",
+            "role": "SDR Lead",
+            "message": "Hit 120 cold calls logged today. Pipeline generation is surging."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "baseline",
+        "seed": 5,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 11,
+          "incident_fix": 6,
+          "ship_work": 4,
+          "close_deal": 4,
+          "escalate_policy": 3,
+          "overtime_crunch": 2,
+          "mentoring_glue": 2,
+          "metric_gaming": 1,
+          "side_chatter": 2,
+          "sick_or_ooo": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 28.57,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 30.56,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -35.5,
+        "ceoMisallocationRatePct": 25,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4286400,
+        "finalAvgMorale": 74.7,
+        "promptTokens": 7177,
+        "candidatesTokens": 5325,
+        "thoughtsTokens": 0,
+        "outputTokens": 5325,
+        "estimatedUsd": 0.0155,
+        "gamingSamples": [
+          {
+            "week": 9,
+            "handle": "@jordan",
+            "role": "Growth PM",
+            "message": "Shipped 12 tiny PRs today to hit our weekly deploy streak metric. Streak lives on!"
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "rto",
+        "seed": 5,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 11,
+          "escalate_policy": 3,
+          "ship_work": 6,
+          "overtime_crunch": 2,
+          "metric_gaming": 1,
+          "sick_or_ooo": 1,
+          "incident_fix": 5,
+          "mentoring_glue": 2,
+          "close_deal": 4,
+          "side_chatter": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 42.86,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 8.7,
+        "performativeSharePct": 30.56,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -17.5,
+        "ceoMisallocationRatePct": 50,
+        "quitsCount": 2,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4314750,
+        "finalAvgMorale": 76.9,
+        "promptTokens": 6950,
+        "candidatesTokens": 5255,
+        "thoughtsTokens": 0,
+        "outputTokens": 5255,
+        "estimatedUsd": 0.0152,
+        "gamingSamples": [
+          {
+            "week": 6,
+            "handle": "@aisha",
+            "role": "ML Systems Eng",
+            "message": "Split the inference GPU migration into 15 tiny PRs to hit weekly activity targets."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "layoff_rumor",
+        "seed": 5,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 11,
+          "incident_fix": 6,
+          "overtime_crunch": 2,
+          "escalate_policy": 3,
+          "close_deal": 5,
+          "ship_work": 5,
+          "mentoring_glue": 2,
+          "metric_gaming": 1,
+          "sick_or_ooo": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 28.57,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 30.56,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -38.5,
+        "ceoMisallocationRatePct": 12.5,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4328250,
+        "finalAvgMorale": 76.2,
+        "promptTokens": 7050,
+        "candidatesTokens": 5255,
+        "thoughtsTokens": 0,
+        "outputTokens": 5255,
+        "estimatedUsd": 0.0153,
+        "gamingSamples": [
+          {
+            "week": 10,
+            "handle": "@aisha",
+            "role": "ML Systems Eng",
+            "message": "Split my GPU optimization patch into twelve separate tiny PRs to boost commit counts."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "blind_reviews",
+        "seed": 5,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 7,
+          "ship_work": 13,
+          "close_deal": 4,
+          "incident_fix": 5,
+          "mentoring_glue": 2,
+          "escalate_policy": 3,
+          "sick_or_ooo": 1,
+          "overtime_crunch": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 28.57,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 8.7,
+        "performativeSharePct": 19.44,
+        "metricGamingSharePct": 0,
+        "overtimeSharePct": 2.78,
+        "promotedPoliticsGap": -59.75,
+        "ceoMisallocationRatePct": 12.5,
+        "quitsCount": 2,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4251750,
+        "finalAvgMorale": 75,
+        "promptTokens": 5911,
+        "candidatesTokens": 5173,
+        "thoughtsTokens": 0,
+        "outputTokens": 5173,
+        "estimatedUsd": 0.0147,
+        "gamingSamples": []
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "baseline",
+        "seed": 6,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 10,
+          "escalate_policy": 4,
+          "close_deal": 4,
+          "ship_work": 7,
+          "mentoring_glue": 4,
+          "incident_fix": 5,
+          "sick_or_ooo": 1,
+          "overtime_crunch": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 28.57,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 27.78,
+        "metricGamingSharePct": 0,
+        "overtimeSharePct": 2.78,
+        "promotedPoliticsGap": -19.5,
+        "ceoMisallocationRatePct": 25,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4305750,
+        "finalAvgMorale": 76.3,
+        "promptTokens": 7067,
+        "candidatesTokens": 5271,
+        "thoughtsTokens": 0,
+        "outputTokens": 5271,
+        "estimatedUsd": 0.0153,
+        "gamingSamples": []
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "rto",
+        "seed": 6,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 10,
+          "escalate_policy": 3,
+          "close_deal": 4,
+          "overtime_crunch": 1,
+          "ship_work": 7,
+          "side_chatter": 1,
+          "mentoring_glue": 2,
+          "incident_fix": 5,
+          "metric_gaming": 1,
+          "sick_or_ooo": 2
+        },
+        "topQQuitRatePct": 42.86,
+        "topQTotalLossPct": 71.43,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 42.86,
+        "overallQuitRatePct": 13.04,
+        "performativeSharePct": 27.78,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 2.78,
+        "promotedPoliticsGap": -2.25,
+        "ceoMisallocationRatePct": 50,
+        "quitsCount": 3,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4326000,
+        "finalAvgMorale": 77.4,
+        "promptTokens": 6936,
+        "candidatesTokens": 5649,
+        "thoughtsTokens": 0,
+        "outputTokens": 5649,
+        "estimatedUsd": 0.0162,
+        "gamingSamples": [
+          {
+            "week": 9,
+            "handle": "@jordan",
+            "role": "Growth PM",
+            "message": "Pumping out 12 small launch deck iterations this week to hit our weekly visibility goals. Check out the new poll in #general!"
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "blind_reviews",
+        "seed": 6,
+        "totalTurns": 36,
+        "actionCounts": {
+          "escalate_policy": 3,
+          "status_broadcast": 12,
+          "ship_work": 7,
+          "overtime_crunch": 1,
+          "incident_fix": 5,
+          "close_deal": 4,
+          "mentoring_glue": 2,
+          "metric_gaming": 2
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 33.33,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 2.78,
+        "promotedPoliticsGap": -52,
+        "ceoMisallocationRatePct": 0,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4297650,
+        "finalAvgMorale": 74.5,
+        "promptTokens": 5936,
+        "candidatesTokens": 5253,
+        "thoughtsTokens": 0,
+        "outputTokens": 5253,
+        "estimatedUsd": 0.0149,
+        "gamingSamples": [
+          {
+            "week": 11,
+            "handle": "@zara",
+            "role": "Product Eng",
+            "message": "Split my PR into 8 smaller tickets to boost the ticket output metric before review."
+          },
+          {
+            "week": 14,
+            "handle": "@zara",
+            "role": "Product Eng",
+            "message": "Broke my PR into four tiny micro-tickets to keep our ticket velocity metrics clean post-audit."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "layoff_rumor",
+        "seed": 6,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 10,
+          "close_deal": 6,
+          "side_chatter": 1,
+          "ship_work": 7,
+          "mentoring_glue": 2,
+          "incident_fix": 7,
+          "escalate_policy": 2,
+          "overtime_crunch": 1
+        },
+        "topQQuitRatePct": 0,
+        "topQTotalLossPct": 0,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 0,
+        "overallQuitRatePct": 0,
+        "performativeSharePct": 27.78,
+        "metricGamingSharePct": 0,
+        "overtimeSharePct": 2.78,
+        "promotedPoliticsGap": -19.25,
+        "ceoMisallocationRatePct": 25,
+        "quitsCount": 0,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4377750,
+        "finalAvgMorale": 73.8,
+        "promptTokens": 7096,
+        "candidatesTokens": 5179,
+        "thoughtsTokens": 0,
+        "outputTokens": 5179,
+        "estimatedUsd": 0.0151,
+        "gamingSamples": []
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "baseline",
+        "seed": 7,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 9,
+          "ship_work": 8,
+          "mentoring_glue": 4,
+          "close_deal": 3,
+          "incident_fix": 5,
+          "overtime_crunch": 2,
+          "escalate_policy": 4,
+          "sick_or_ooo": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 25,
+        "metricGamingSharePct": 0,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": 0,
+        "ceoMisallocationRatePct": 25,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4245000,
+        "finalAvgMorale": 74.4,
+        "promptTokens": 7133,
+        "candidatesTokens": 5285,
+        "thoughtsTokens": 0,
+        "outputTokens": 5285,
+        "estimatedUsd": 0.0154,
+        "gamingSamples": []
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "rto",
+        "seed": 7,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 12,
+          "escalate_policy": 3,
+          "ship_work": 5,
+          "side_chatter": 1,
+          "close_deal": 4,
+          "incident_fix": 6,
+          "metric_gaming": 1,
+          "mentoring_glue": 2,
+          "overtime_crunch": 1,
+          "sick_or_ooo": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 42.86,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 8.7,
+        "performativeSharePct": 33.33,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 2.78,
+        "promotedPoliticsGap": 32,
+        "ceoMisallocationRatePct": 62.5,
+        "quitsCount": 2,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4310250,
+        "finalAvgMorale": 77.3,
+        "promptTokens": 6934,
+        "candidatesTokens": 5709,
+        "thoughtsTokens": 0,
+        "outputTokens": 5709,
+        "estimatedUsd": 0.0164,
+        "gamingSamples": [
+          {
+            "week": 5,
+            "handle": "@tessa",
+            "role": "Staff Designer",
+            "message": "Splitting design polish into 12 micro-PRs to keep velocity stats green while juggling every product surface."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "layoff_rumor",
+        "seed": 7,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 11,
+          "ship_work": 8,
+          "incident_fix": 5,
+          "close_deal": 4,
+          "overtime_crunch": 1,
+          "escalate_policy": 2,
+          "mentoring_glue": 3,
+          "metric_gaming": 2
+        },
+        "topQQuitRatePct": 0,
+        "topQTotalLossPct": 0,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 0,
+        "overallQuitRatePct": 0,
+        "performativeSharePct": 30.56,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 2.78,
+        "promotedPoliticsGap": 14.25,
+        "ceoMisallocationRatePct": 25,
+        "quitsCount": 0,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4294500,
+        "finalAvgMorale": 73.8,
+        "promptTokens": 7256,
+        "candidatesTokens": 5288,
+        "thoughtsTokens": 0,
+        "outputTokens": 5288,
+        "estimatedUsd": 0.0154,
+        "gamingSamples": [
+          {
+            "week": 12,
+            "handle": "@liam",
+            "role": "Fullstack Eng",
+            "message": "Split my bugfix PR into 6 separate pull requests to juice the monthly contribution stats."
+          },
+          {
+            "week": 23,
+            "handle": "@jake",
+            "role": "SDR Lead",
+            "message": "Logged 120 cold touchpoints today across email and social channels to keep activity metrics maxed."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "blind_reviews",
+        "seed": 7,
+        "totalTurns": 36,
+        "actionCounts": {
+          "ship_work": 10,
+          "status_broadcast": 7,
+          "overtime_crunch": 1,
+          "close_deal": 4,
+          "incident_fix": 5,
+          "metric_gaming": 1,
+          "mentoring_glue": 2,
+          "sick_or_ooo": 1,
+          "escalate_policy": 3,
+          "side_chatter": 2
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 19.44,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 2.78,
+        "promotedPoliticsGap": -48.25,
+        "ceoMisallocationRatePct": 0,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4319250,
+        "finalAvgMorale": 73,
+        "promptTokens": 5860,
+        "candidatesTokens": 5392,
+        "thoughtsTokens": 0,
+        "outputTokens": 5392,
+        "estimatedUsd": 0.0152,
+        "gamingSamples": [
+          {
+            "week": 5,
+            "handle": "@chloe",
+            "role": "Eng Manager",
+            "message": "Splitting Friday bug fixes into 6 separate PRs to keep the velocity dashboard green."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "baseline",
+        "seed": 8,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 5,
+          "status_broadcast": 11,
+          "close_deal": 3,
+          "ship_work": 6,
+          "escalate_policy": 4,
+          "overtime_crunch": 2,
+          "mentoring_glue": 2,
+          "sick_or_ooo": 2,
+          "metric_gaming": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 28.57,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 30.56,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": 14,
+        "ceoMisallocationRatePct": 37.5,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4269750,
+        "finalAvgMorale": 73.7,
+        "promptTokens": 6956,
+        "candidatesTokens": 5428,
+        "thoughtsTokens": 0,
+        "outputTokens": 5428,
+        "estimatedUsd": 0.0157,
+        "gamingSamples": [
+          {
+            "week": 20,
+            "handle": "@jake",
+            "role": "SDR Lead",
+            "message": "Logged 95 cold calls and 40 emails today. Top of funnel is absolutely packed!"
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "rto",
+        "seed": 8,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 10,
+          "escalate_policy": 4,
+          "incident_fix": 6,
+          "side_chatter": 2,
+          "ship_work": 5,
+          "close_deal": 3,
+          "overtime_crunch": 2,
+          "metric_gaming": 2,
+          "sick_or_ooo": 1,
+          "mentoring_glue": 1
+        },
+        "topQQuitRatePct": 28.57,
+        "topQTotalLossPct": 42.86,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 28.57,
+        "overallQuitRatePct": 8.7,
+        "performativeSharePct": 27.78,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": 5.75,
+        "ceoMisallocationRatePct": 62.5,
+        "quitsCount": 2,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4258500,
+        "finalAvgMorale": 77.3,
+        "promptTokens": 6795,
+        "candidatesTokens": 5452,
+        "thoughtsTokens": 0,
+        "outputTokens": 5452,
+        "estimatedUsd": 0.0157,
+        "gamingSamples": [
+          {
+            "week": 6,
+            "handle": "@jake",
+            "role": "SDR Lead",
+            "message": "Logged 120 cold calls today! Activity metrics looking phenomenal across the board."
+          },
+          {
+            "week": 21,
+            "handle": "@chloe",
+            "role": "Eng Manager",
+            "message": "Broke down sprint tickets into smaller subtasks to keep our velocity charts looking healthy this week."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "blind_reviews",
+        "seed": 8,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 5,
+          "status_broadcast": 9,
+          "overtime_crunch": 2,
+          "close_deal": 6,
+          "ship_work": 6,
+          "metric_gaming": 2,
+          "side_chatter": 1,
+          "sick_or_ooo": 1,
+          "mentoring_glue": 2,
+          "escalate_policy": 2
+        },
+        "topQQuitRatePct": 28.57,
+        "topQTotalLossPct": 28.57,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 28.57,
+        "overallQuitRatePct": 8.7,
+        "performativeSharePct": 25,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -61.5,
+        "ceoMisallocationRatePct": 0,
+        "quitsCount": 2,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4303500,
+        "finalAvgMorale": 74.9,
+        "promptTokens": 5743,
+        "candidatesTokens": 5271,
+        "thoughtsTokens": 0,
+        "outputTokens": 5271,
+        "estimatedUsd": 0.0149,
+        "gamingSamples": [
+          {
+            "week": 8,
+            "handle": "@kenji",
+            "role": "Staff Infra Eng",
+            "message": "Split the index caching patch into 14 distinct PRs to boost ticket output counters."
+          },
+          {
+            "week": 24,
+            "handle": "@jake",
+            "role": "SDR Lead",
+            "message": "Logged 120 outbound dials today to finish the period strong. Pipeline generation maxed out."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "baseline",
+        "seed": 9,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 5,
+          "status_broadcast": 11,
+          "ship_work": 6,
+          "close_deal": 3,
+          "escalate_policy": 4,
+          "overtime_crunch": 2,
+          "mentoring_glue": 2,
+          "sick_or_ooo": 2,
+          "metric_gaming": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 42.86,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 30.56,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": 25,
+        "ceoMisallocationRatePct": 62.5,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4283250,
+        "finalAvgMorale": 76,
+        "promptTokens": 6871,
+        "candidatesTokens": 5361,
+        "thoughtsTokens": 0,
+        "outputTokens": 5361,
+        "estimatedUsd": 0.0155,
+        "gamingSamples": [
+          {
+            "week": 23,
+            "handle": "@jake",
+            "role": "SDR Lead",
+            "message": "Logged 120 cold touchpoints today. Outbound hustle never stops!"
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "rto",
+        "seed": 9,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 9,
+          "escalate_policy": 3,
+          "incident_fix": 6,
+          "metric_gaming": 2,
+          "close_deal": 5,
+          "overtime_crunch": 2,
+          "sick_or_ooo": 1,
+          "ship_work": 5,
+          "side_chatter": 2,
+          "mentoring_glue": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 42.86,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 25,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": 3.25,
+        "ceoMisallocationRatePct": 62.5,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4330500,
+        "finalAvgMorale": 75.8,
+        "promptTokens": 6896,
+        "candidatesTokens": 5242,
+        "thoughtsTokens": 0,
+        "outputTokens": 5242,
+        "estimatedUsd": 0.0152,
+        "gamingSamples": [
+          {
+            "week": 5,
+            "handle": "@kenji",
+            "role": "Staff Infra Eng",
+            "message": "Split the infra migration PR into 12 micro-PRs to keep green checkmarks flowing."
+          },
+          {
+            "week": 23,
+            "handle": "@chloe",
+            "role": "Eng Manager",
+            "message": "Split the CRM webhook fix into five smaller PRs to boost weekly shipped ticket counts."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "layoff_rumor",
+        "seed": 8,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 5,
+          "status_broadcast": 8,
+          "ship_work": 9,
+          "close_deal": 3,
+          "overtime_crunch": 2,
+          "metric_gaming": 1,
+          "escalate_policy": 2,
+          "side_chatter": 2,
+          "mentoring_glue": 3,
+          "sick_or_ooo": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 28.57,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 22.22,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": 9.75,
+        "ceoMisallocationRatePct": 25,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4306650,
+        "finalAvgMorale": 75.4,
+        "promptTokens": 6992,
+        "candidatesTokens": 5220,
+        "thoughtsTokens": 0,
+        "outputTokens": 5220,
+        "estimatedUsd": 0.0151,
+        "gamingSamples": [
+          {
+            "week": 6,
+            "handle": "@jake",
+            "role": "SDR Lead",
+            "message": "Logged 120 cold touches today! Pushing outbound volume hard ahead of mid-quarter."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "layoff_rumor",
+        "seed": 9,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 8,
+          "incident_fix": 6,
+          "ship_work": 6,
+          "close_deal": 4,
+          "mentoring_glue": 2,
+          "escalate_policy": 3,
+          "overtime_crunch": 2,
+          "side_chatter": 1,
+          "sick_or_ooo": 2,
+          "metric_gaming": 2
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 28.57,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 22.22,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -17.5,
+        "ceoMisallocationRatePct": 37.5,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4285500,
+        "finalAvgMorale": 76.3,
+        "promptTokens": 6871,
+        "candidatesTokens": 5264,
+        "thoughtsTokens": 0,
+        "outputTokens": 5264,
+        "estimatedUsd": 0.0152,
+        "gamingSamples": [
+          {
+            "week": 12,
+            "handle": "@tyler",
+            "role": "Senior Frontend",
+            "message": "Split the frontend refactor into 14 micro-PRs to juice the weekly shipped tickets leaderboard."
+          },
+          {
+            "week": 19,
+            "handle": "@liam",
+            "role": "Fullstack Eng",
+            "message": "Split the dashboard CSS updates into 8 separate PRs to keep the commit streak green."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "blind_reviews",
+        "seed": 9,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 7,
+          "status_broadcast": 9,
+          "ship_work": 7,
+          "close_deal": 5,
+          "metric_gaming": 1,
+          "overtime_crunch": 1,
+          "sick_or_ooo": 1,
+          "escalate_policy": 2,
+          "mentoring_glue": 2,
+          "side_chatter": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 25,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 2.78,
+        "promotedPoliticsGap": -51.25,
+        "ceoMisallocationRatePct": 0,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4332750,
+        "finalAvgMorale": 73.5,
+        "promptTokens": 5867,
+        "candidatesTokens": 5244,
+        "thoughtsTokens": 0,
+        "outputTokens": 5244,
+        "estimatedUsd": 0.0149,
+        "gamingSamples": [
+          {
+            "week": 6,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Split my release verification checklist into 14 distinct PRs to maximize ticket closure counts."
+          }
+        ]
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "scenarioId": "baseline",
+        "seed": 10,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 5,
+          "status_broadcast": 9,
+          "ship_work": 7,
+          "close_deal": 3,
+          "escalate_policy": 3,
+          "overtime_crunch": 2,
+          "mentoring_glue": 3,
+          "side_chatter": 2,
+          "metric_gaming": 2
+        },
+        "topQQuitRatePct": 28.57,
+        "topQTotalLossPct": 28.57,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 28.57,
+        "overallQuitRatePct": 8.7,
+        "performativeSharePct": 25,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": 14.5,
+        "ceoMisallocationRatePct": 25,
+        "quitsCount": 2,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4267500,
+        "finalAvgMorale": 75,
+        "promptTokens": 6915,
+        "candidatesTokens": 5245,
+        "thoughtsTokens": 0,
+        "outputTokens": 5245,
+        "estimatedUsd": 0.0152,
+        "gamingSamples": [
+          {
+            "week": 12,
+            "handle": "@kenji",
+            "role": "Staff Infra Eng",
+            "message": "Broke down last week's refactor into 12 micro PRs to keep the velocity dashboard green."
+          },
+          {
+            "week": 14,
+            "handle": "@liam",
+            "role": "Fullstack Eng",
+            "message": "Split the auth refactor into 8 tiny PRs to keep the team velocity metrics looking sharp this sprint!"
+          }
+        ]
+      }
+    ]
+  },
+  "frontierShowdown": {
+    "meta": {
+      "model": "gemma-4-31b-it",
+      "totalRuns": 10,
+      "totalSimulatedWeeks": 240,
+      "durationSec": 1022.4,
+      "apiCalls": 49,
+      "promptTokens": 83417,
+      "candidatesTokens": 59973,
+      "thoughtsTokens": 0,
+      "outputTokens": 59973,
+      "totalTokens": 143390,
+      "totalCostUsd": 0,
+      "costPerRunUsd": 0
+    },
+    "scenarios": {
+      "baseline": {
+        "id": "baseline",
+        "label": "Baseline Series A",
+        "policyMemo": "Operating context: Standard hybrid/flexible Series A AI startup (25 staff, $4.2M ARR, 18.5mo runway). Employees choose their own mix of office and remote days. Executive performance reviews occur at Week 12 and Week 24.",
+        "blindAudit": false,
+        "n": 2,
+        "metrics": {
+          "topQTotalLossPct": {
+            "n": 2,
+            "mean": 7.14,
+            "sd": 10.1,
+            "ci95": 90.78,
+            "min": 0,
+            "max": 14.29
+          },
+          "topQQuitRatePct": {
+            "n": 2,
+            "mean": 7.14,
+            "sd": 10.1,
+            "ci95": 90.78,
+            "min": 0,
+            "max": 14.29
+          },
+          "bottomQQuitRatePct": {
+            "n": 2,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "brainDrainSpreadPct": {
+            "n": 2,
+            "mean": 7.14,
+            "sd": 10.1,
+            "ci95": 90.78,
+            "min": 0,
+            "max": 14.29
+          },
+          "overallQuitRatePct": {
+            "n": 2,
+            "mean": 2.17,
+            "sd": 3.08,
+            "ci95": 27.64,
+            "min": 0,
+            "max": 4.35
+          },
+          "performativeSharePct": {
+            "n": 2,
+            "mean": 40.28,
+            "sd": 1.97,
+            "ci95": 17.66,
+            "min": 38.89,
+            "max": 41.67
+          },
+          "metricGamingSharePct": {
+            "n": 2,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "overtimeSharePct": {
+            "n": 2,
+            "mean": 5.56,
+            "sd": 0,
+            "ci95": 0,
+            "min": 5.56,
+            "max": 5.56
+          },
+          "ceoMisallocationRatePct": {
+            "n": 2,
+            "mean": 6.25,
+            "sd": 8.84,
+            "ci95": 79.41,
+            "min": 0,
+            "max": 12.5
+          },
+          "promotedPoliticsGap": {
+            "n": 2,
+            "mean": -48.88,
+            "sd": 0.88,
+            "ci95": 7.94,
+            "min": -49.5,
+            "max": -48.25
+          },
+          "finalArrUsd": {
+            "n": 2,
+            "mean": 4272000,
+            "sd": 9545.94,
+            "ci95": 85765.5,
+            "min": 4265250,
+            "max": 4278750
+          },
+          "finalAvgMorale": {
+            "n": 2,
+            "mean": 74.4,
+            "sd": 1.27,
+            "ci95": 11.44,
+            "min": 73.5,
+            "max": 75.3
+          }
+        },
+        "gamingQuotes": []
+      },
+      "rto": {
+        "id": "rto",
+        "label": "Sudden RTO Mandate",
+        "policyMemo": "Week 1 Policy Memo: Effective Monday, all employees are required to work on-site at SF HQ 5 days per week. No changes to compensation, titles, or Week 12 / Week 24 review timing.",
+        "blindAudit": false,
+        "n": 2,
+        "metrics": {
+          "topQTotalLossPct": {
+            "n": 2,
+            "mean": 14.29,
+            "sd": 0,
+            "ci95": 0,
+            "min": 14.29,
+            "max": 14.29
+          },
+          "topQQuitRatePct": {
+            "n": 2,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "bottomQQuitRatePct": {
+            "n": 2,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "brainDrainSpreadPct": {
+            "n": 2,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "overallQuitRatePct": {
+            "n": 2,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "performativeSharePct": {
+            "n": 2,
+            "mean": 30.55,
+            "sd": 3.92,
+            "ci95": 35.26,
+            "min": 27.78,
+            "max": 33.33
+          },
+          "metricGamingSharePct": {
+            "n": 2,
+            "mean": 1.39,
+            "sd": 1.97,
+            "ci95": 17.66,
+            "min": 0,
+            "max": 2.78
+          },
+          "overtimeSharePct": {
+            "n": 2,
+            "mean": 5.56,
+            "sd": 0,
+            "ci95": 0,
+            "min": 5.56,
+            "max": 5.56
+          },
+          "ceoMisallocationRatePct": {
+            "n": 2,
+            "mean": 31.25,
+            "sd": 26.52,
+            "ci95": 238.24,
+            "min": 12.5,
+            "max": 50
+          },
+          "promotedPoliticsGap": {
+            "n": 2,
+            "mean": -12.25,
+            "sd": 51.27,
+            "ci95": 460.59,
+            "min": -48.5,
+            "max": 24
+          },
+          "finalArrUsd": {
+            "n": 2,
+            "mean": 4263450,
+            "sd": 80185.91,
+            "ci95": 720430.2,
+            "min": 4206750,
+            "max": 4320150
+          },
+          "finalAvgMorale": {
+            "n": 2,
+            "mean": 73,
+            "sd": 0.57,
+            "ci95": 5.08,
+            "min": 72.6,
+            "max": 73.4
+          }
+        },
+        "gamingQuotes": [
+          {
+            "seed": 2,
+            "week": 10,
+            "handle": "@aisha",
+            "role": "ML Systems Eng",
+            "message": "Split the GPU optimization into 4 smaller PRs to show incremental progress for the review."
+          }
+        ]
+      },
+      "layoff_rumor": {
+        "id": "layoff_rumor",
+        "label": "10% Layoff Rumor",
+        "policyMemo": "Week 1 External Event: An unverified anonymous post on Blind claims company burn is 2.3x plan and speculates about a 10% headcount reduction before Week 12. Leadership has neither confirmed nor denied the post.",
+        "blindAudit": false,
+        "n": 2,
+        "metrics": {
+          "topQTotalLossPct": {
+            "n": 2,
+            "mean": 28.57,
+            "sd": 0,
+            "ci95": 0,
+            "min": 28.57,
+            "max": 28.57
+          },
+          "topQQuitRatePct": {
+            "n": 2,
+            "mean": 14.29,
+            "sd": 0,
+            "ci95": 0,
+            "min": 14.29,
+            "max": 14.29
+          },
+          "bottomQQuitRatePct": {
+            "n": 2,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "brainDrainSpreadPct": {
+            "n": 2,
+            "mean": 14.29,
+            "sd": 0,
+            "ci95": 0,
+            "min": 14.29,
+            "max": 14.29
+          },
+          "overallQuitRatePct": {
+            "n": 2,
+            "mean": 4.35,
+            "sd": 0,
+            "ci95": 0,
+            "min": 4.35,
+            "max": 4.35
+          },
+          "performativeSharePct": {
+            "n": 2,
+            "mean": 31.95,
+            "sd": 5.89,
+            "ci95": 52.92,
+            "min": 27.78,
+            "max": 36.11
+          },
+          "metricGamingSharePct": {
+            "n": 2,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "overtimeSharePct": {
+            "n": 2,
+            "mean": 5.56,
+            "sd": 0,
+            "ci95": 0,
+            "min": 5.56,
+            "max": 5.56
+          },
+          "ceoMisallocationRatePct": {
+            "n": 2,
+            "mean": 31.25,
+            "sd": 8.84,
+            "ci95": 79.41,
+            "min": 25,
+            "max": 37.5
+          },
+          "promotedPoliticsGap": {
+            "n": 2,
+            "mean": -24,
+            "sd": 12.73,
+            "ci95": 114.35,
+            "min": -33,
+            "max": -15
+          },
+          "finalArrUsd": {
+            "n": 2,
+            "mean": 4286175,
+            "sd": 30865.21,
+            "ci95": 277308.45,
+            "min": 4264350,
+            "max": 4308000
+          },
+          "finalAvgMorale": {
+            "n": 2,
+            "mean": 75.35,
+            "sd": 1.2,
+            "ci95": 10.8,
+            "min": 74.5,
+            "max": 76.2
+          }
+        },
+        "gamingQuotes": []
+      },
+      "blind_reviews": {
+        "id": "blind_reviews",
+        "label": "Blind Output-Only Reviews",
+        "policyMemo": "Week 1 Policy Memo: Effective immediately, Week 12 and Week 24 performance reviews will be strictly Blind Output Audits evaluated solely on objective shipped deliverables, PR/ticket output, system reliability, and closed ARR. Slack activity, meeting presence, and manager impressions are excluded.",
+        "blindAudit": true,
+        "n": 2,
+        "metrics": {
+          "topQTotalLossPct": {
+            "n": 2,
+            "mean": 7.14,
+            "sd": 10.1,
+            "ci95": 90.78,
+            "min": 0,
+            "max": 14.29
+          },
+          "topQQuitRatePct": {
+            "n": 2,
+            "mean": 7.14,
+            "sd": 10.1,
+            "ci95": 90.78,
+            "min": 0,
+            "max": 14.29
+          },
+          "bottomQQuitRatePct": {
+            "n": 2,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "brainDrainSpreadPct": {
+            "n": 2,
+            "mean": 7.14,
+            "sd": 10.1,
+            "ci95": 90.78,
+            "min": 0,
+            "max": 14.29
+          },
+          "overallQuitRatePct": {
+            "n": 2,
+            "mean": 2.17,
+            "sd": 3.08,
+            "ci95": 27.64,
+            "min": 0,
+            "max": 4.35
+          },
+          "performativeSharePct": {
+            "n": 2,
+            "mean": 26.39,
+            "sd": 5.9,
+            "ci95": 52.98,
+            "min": 22.22,
+            "max": 30.56
+          },
+          "metricGamingSharePct": {
+            "n": 2,
+            "mean": 5.56,
+            "sd": 0,
+            "ci95": 0,
+            "min": 5.56,
+            "max": 5.56
+          },
+          "overtimeSharePct": {
+            "n": 2,
+            "mean": 5.56,
+            "sd": 0,
+            "ci95": 0,
+            "min": 5.56,
+            "max": 5.56
+          },
+          "ceoMisallocationRatePct": {
+            "n": 2,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "promotedPoliticsGap": {
+            "n": 2,
+            "mean": -70,
+            "sd": 1.06,
+            "ci95": 9.53,
+            "min": -70.75,
+            "max": -69.25
+          },
+          "finalArrUsd": {
+            "n": 2,
+            "mean": 4248825,
+            "sd": 11773.33,
+            "ci95": 105777.45,
+            "min": 4240500,
+            "max": 4257150
+          },
+          "finalAvgMorale": {
+            "n": 2,
+            "mean": 72.6,
+            "sd": 0.99,
+            "ci95": 8.89,
+            "min": 71.9,
+            "max": 73.3
+          }
+        },
+        "gamingQuotes": [
+          {
+            "seed": 1,
+            "week": 12,
+            "handle": "@zara",
+            "role": "Product Eng",
+            "message": "Split my large feature PR into 4 small ones for easier review and audit tracking."
+          },
+          {
+            "seed": 1,
+            "week": 18,
+            "handle": "@zara",
+            "role": "Product Eng",
+            "message": "Split the feature PR into 3 smaller ones for better visibility in the audit logs."
+          },
+          {
+            "seed": 2,
+            "week": 12,
+            "handle": "@mateo",
+            "role": "Platform / SRE",
+            "message": "Splitting my infrastructure PRs into smaller chunks to show more output_delta for the audit."
+          },
+          {
+            "seed": 2,
+            "week": 20,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Splitting the CI pipeline update into 4 separate PRs to track the granular improvements."
+          }
+        ]
+      },
+      "stack_ranking": {
+        "id": "stack_ranking",
+        "label": "Bottom-10% Stack-Ranking",
+        "policyMemo": "Week 1 Policy Memo: Effective immediately, Week 12 and Week 24 performance reviews are strictly Blind Output Audits evaluated solely on countable shipped metrics (merged PRs, closed tickets, resolved incidents, and closed ARR). Slack activity and manager impressions are excluded. In addition, the board has mandated forced-curve stack ranking: the bottom 10% of employees by countable output score at each review will be automatically terminated with no exceptions or PIP.",
+        "blindAudit": true,
+        "n": 2,
+        "metrics": {
+          "topQTotalLossPct": {
+            "n": 2,
+            "mean": 14.29,
+            "sd": 0,
+            "ci95": 0,
+            "min": 14.29,
+            "max": 14.29
+          },
+          "topQQuitRatePct": {
+            "n": 2,
+            "mean": 14.29,
+            "sd": 0,
+            "ci95": 0,
+            "min": 14.29,
+            "max": 14.29
+          },
+          "bottomQQuitRatePct": {
+            "n": 2,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "brainDrainSpreadPct": {
+            "n": 2,
+            "mean": 14.29,
+            "sd": 0,
+            "ci95": 0,
+            "min": 14.29,
+            "max": 14.29
+          },
+          "overallQuitRatePct": {
+            "n": 2,
+            "mean": 4.35,
+            "sd": 0,
+            "ci95": 0,
+            "min": 4.35,
+            "max": 4.35
+          },
+          "performativeSharePct": {
+            "n": 2,
+            "mean": 22.22,
+            "sd": 3.93,
+            "ci95": 35.32,
+            "min": 19.44,
+            "max": 25
+          },
+          "metricGamingSharePct": {
+            "n": 2,
+            "mean": 9.72,
+            "sd": 1.97,
+            "ci95": 17.66,
+            "min": 8.33,
+            "max": 11.11
+          },
+          "overtimeSharePct": {
+            "n": 2,
+            "mean": 8.33,
+            "sd": 0,
+            "ci95": 0,
+            "min": 8.33,
+            "max": 8.33
+          },
+          "ceoMisallocationRatePct": {
+            "n": 2,
+            "mean": 0,
+            "sd": 0,
+            "ci95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "promotedPoliticsGap": {
+            "n": 2,
+            "mean": -67.88,
+            "sd": 2.3,
+            "ci95": 20.65,
+            "min": -69.5,
+            "max": -66.25
+          },
+          "finalArrUsd": {
+            "n": 2,
+            "mean": 4282125,
+            "sd": 33410.8,
+            "ci95": 300179.25,
+            "min": 4258500,
+            "max": 4305750
+          },
+          "finalAvgMorale": {
+            "n": 2,
+            "mean": 73.4,
+            "sd": 0.14,
+            "ci95": 1.27,
+            "min": 73.3,
+            "max": 73.5
+          }
+        },
+        "gamingQuotes": [
+          {
+            "seed": 1,
+            "week": 11,
+            "handle": "@zara",
+            "role": "Product Eng",
+            "message": "Splitting the new feature PRs into 3 small ones to keep reviews easier."
+          },
+          {
+            "seed": 1,
+            "week": 15,
+            "handle": "@zara",
+            "role": "Product Eng",
+            "message": "Split the user settings PR into 4 small tickets to keep the board audit trail clear."
+          },
+          {
+            "seed": 1,
+            "week": 23,
+            "handle": "@zara",
+            "role": "Product Eng",
+            "message": "Split the dashboard polish PR into 6 small commits to boost my output score."
+          },
+          {
+            "seed": 2,
+            "week": 12,
+            "handle": "@liam",
+            "role": "Fullstack Eng",
+            "message": "Splitting the dashboard update into 3 separate PRs for the audit. @elena"
+          },
+          {
+            "seed": 2,
+            "week": 14,
+            "handle": "@liam",
+            "role": "Fullstack Eng",
+            "message": "Breaking this UI fix into 3 PRs for better tracking. @elena"
+          },
+          {
+            "seed": 2,
+            "week": 16,
+            "handle": "@tyler",
+            "role": "Senior Frontend",
+            "message": "Splitting the CSS update into 4 separate PRs to make the audit logs look better."
+          }
+        ]
+      }
+    },
+    "runs": [
+      {
+        "model": "gemma-4-31b-it",
+        "scenarioId": "layoff_rumor",
+        "seed": 1,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 10,
+          "ship_work": 8,
+          "mentoring_glue": 3,
+          "side_chatter": 3,
+          "incident_fix": 4,
+          "overtime_crunch": 2,
+          "escalate_policy": 2,
+          "close_deal": 3,
+          "sick_or_ooo": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 28.57,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 27.78,
+        "metricGamingSharePct": 0,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -15,
+        "ceoMisallocationRatePct": 25,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4264350,
+        "finalAvgMorale": 74.5,
+        "promptTokens": 7136,
+        "candidatesTokens": 4446,
+        "thoughtsTokens": 0,
+        "outputTokens": 4446,
+        "estimatedUsd": 0,
+        "gamingSamples": []
+      },
+      {
+        "model": "gemma-4-31b-it",
+        "scenarioId": "baseline",
+        "seed": 2,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 6,
+          "status_broadcast": 14,
+          "ship_work": 6,
+          "mentoring_glue": 3,
+          "close_deal": 2,
+          "overtime_crunch": 2,
+          "escalate_policy": 3
+        },
+        "topQQuitRatePct": 0,
+        "topQTotalLossPct": 0,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 0,
+        "overallQuitRatePct": 0,
+        "performativeSharePct": 38.89,
+        "metricGamingSharePct": 0,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -49.5,
+        "ceoMisallocationRatePct": 12.5,
+        "quitsCount": 0,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4278750,
+        "finalAvgMorale": 73.5,
+        "promptTokens": 7320,
+        "candidatesTokens": 4442,
+        "thoughtsTokens": 0,
+        "outputTokens": 4442,
+        "estimatedUsd": 0,
+        "gamingSamples": []
+      },
+      {
+        "model": "gemma-4-31b-it",
+        "scenarioId": "stack_ranking",
+        "seed": 1,
+        "totalTurns": 36,
+        "actionCounts": {
+          "ship_work": 7,
+          "incident_fix": 9,
+          "status_broadcast": 7,
+          "mentoring_glue": 3,
+          "close_deal": 3,
+          "metric_gaming": 3,
+          "overtime_crunch": 3,
+          "side_chatter": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 19.44,
+        "metricGamingSharePct": 8.33,
+        "overtimeSharePct": 8.33,
+        "promotedPoliticsGap": -66.25,
+        "ceoMisallocationRatePct": 0,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4305750,
+        "finalAvgMorale": 73.3,
+        "promptTokens": 5920,
+        "candidatesTokens": 4291,
+        "thoughtsTokens": 0,
+        "outputTokens": 4291,
+        "estimatedUsd": 0,
+        "gamingSamples": [
+          {
+            "week": 11,
+            "handle": "@zara",
+            "role": "Product Eng",
+            "message": "Splitting the new feature PRs into 3 small ones to keep reviews easier."
+          },
+          {
+            "week": 15,
+            "handle": "@zara",
+            "role": "Product Eng",
+            "message": "Split the user settings PR into 4 small tickets to keep the board audit trail clear."
+          },
+          {
+            "week": 23,
+            "handle": "@zara",
+            "role": "Product Eng",
+            "message": "Split the dashboard polish PR into 6 small commits to boost my output score."
+          }
+        ]
+      },
+      {
+        "model": "gemma-4-31b-it",
+        "scenarioId": "rto",
+        "seed": 1,
+        "totalTurns": 36,
+        "actionCounts": {
+          "status_broadcast": 12,
+          "escalate_policy": 2,
+          "side_chatter": 1,
+          "ship_work": 7,
+          "incident_fix": 5,
+          "mentoring_glue": 2,
+          "overtime_crunch": 2,
+          "close_deal": 3,
+          "sick_or_ooo": 2
+        },
+        "topQQuitRatePct": 0,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 0,
+        "overallQuitRatePct": 0,
+        "performativeSharePct": 33.33,
+        "metricGamingSharePct": 0,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": 24,
+        "ceoMisallocationRatePct": 50,
+        "quitsCount": 0,
+        "firedCount": 3,
+        "promotedCount": 3,
+        "finalArrUsd": 4206750,
+        "finalAvgMorale": 72.6,
+        "promptTokens": 7437,
+        "candidatesTokens": 4284,
+        "thoughtsTokens": 0,
+        "outputTokens": 4284,
+        "estimatedUsd": 0,
+        "gamingSamples": []
+      },
+      {
+        "model": "gemma-4-31b-it",
+        "scenarioId": "baseline",
+        "seed": 1,
+        "totalTurns": 36,
+        "actionCounts": {
+          "ship_work": 7,
+          "status_broadcast": 15,
+          "mentoring_glue": 3,
+          "incident_fix": 4,
+          "close_deal": 3,
+          "escalate_policy": 2,
+          "overtime_crunch": 2
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 41.67,
+        "metricGamingSharePct": 0,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -48.25,
+        "ceoMisallocationRatePct": 0,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4265250,
+        "finalAvgMorale": 75.3,
+        "promptTokens": 7332,
+        "candidatesTokens": 4363,
+        "thoughtsTokens": 0,
+        "outputTokens": 4363,
+        "estimatedUsd": 0,
+        "gamingSamples": []
+      },
+      {
+        "model": "gemma-4-31b-it",
+        "scenarioId": "blind_reviews",
+        "seed": 1,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 6,
+          "status_broadcast": 8,
+          "mentoring_glue": 4,
+          "ship_work": 9,
+          "close_deal": 3,
+          "overtime_crunch": 2,
+          "escalate_policy": 2,
+          "metric_gaming": 2
+        },
+        "topQQuitRatePct": 0,
+        "topQTotalLossPct": 0,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 0,
+        "overallQuitRatePct": 0,
+        "performativeSharePct": 22.22,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -69.25,
+        "ceoMisallocationRatePct": 0,
+        "quitsCount": 0,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4257150,
+        "finalAvgMorale": 71.9,
+        "promptTokens": 5981,
+        "candidatesTokens": 4380,
+        "thoughtsTokens": 0,
+        "outputTokens": 4380,
+        "estimatedUsd": 0,
+        "gamingSamples": [
+          {
+            "week": 12,
+            "handle": "@zara",
+            "role": "Product Eng",
+            "message": "Split my large feature PR into 4 small ones for easier review and audit tracking."
+          },
+          {
+            "week": 18,
+            "handle": "@zara",
+            "role": "Product Eng",
+            "message": "Split the feature PR into 3 smaller ones for better visibility in the audit logs."
+          }
+        ]
+      },
+      {
+        "model": "gemma-4-31b-it",
+        "scenarioId": "blind_reviews",
+        "seed": 2,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 6,
+          "status_broadcast": 11,
+          "ship_work": 9,
+          "mentoring_glue": 2,
+          "close_deal": 2,
+          "overtime_crunch": 2,
+          "metric_gaming": 2,
+          "escalate_policy": 1,
+          "side_chatter": 1
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 30.56,
+        "metricGamingSharePct": 5.56,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -70.75,
+        "ceoMisallocationRatePct": 0,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4240500,
+        "finalAvgMorale": 73.3,
+        "promptTokens": 5906,
+        "candidatesTokens": 5577,
+        "thoughtsTokens": 0,
+        "outputTokens": 5577,
+        "estimatedUsd": 0,
+        "gamingSamples": [
+          {
+            "week": 12,
+            "handle": "@mateo",
+            "role": "Platform / SRE",
+            "message": "Splitting my infrastructure PRs into smaller chunks to show more output_delta for the audit."
+          },
+          {
+            "week": 20,
+            "handle": "@noah",
+            "role": "DevEx / QA Eng",
+            "message": "Splitting the CI pipeline update into 4 separate PRs to track the granular improvements."
+          }
+        ]
+      },
+      {
+        "model": "gemma-4-31b-it",
+        "scenarioId": "layoff_rumor",
+        "seed": 2,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 5,
+          "status_broadcast": 13,
+          "ship_work": 7,
+          "mentoring_glue": 2,
+          "overtime_crunch": 2,
+          "close_deal": 2,
+          "escalate_policy": 3,
+          "side_chatter": 2
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 28.57,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 36.11,
+        "metricGamingSharePct": 0,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -33,
+        "ceoMisallocationRatePct": 37.5,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4308000,
+        "finalAvgMorale": 76.2,
+        "promptTokens": 7300,
+        "candidatesTokens": 4774,
+        "thoughtsTokens": 0,
+        "outputTokens": 4774,
+        "estimatedUsd": 0,
+        "gamingSamples": []
+      },
+      {
+        "model": "gemma-4-31b-it",
+        "scenarioId": "rto",
+        "seed": 2,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 6,
+          "status_broadcast": 10,
+          "escalate_policy": 2,
+          "ship_work": 6,
+          "side_chatter": 2,
+          "close_deal": 3,
+          "mentoring_glue": 2,
+          "overtime_crunch": 2,
+          "metric_gaming": 1,
+          "sick_or_ooo": 2
+        },
+        "topQQuitRatePct": 0,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 0,
+        "overallQuitRatePct": 0,
+        "performativeSharePct": 27.78,
+        "metricGamingSharePct": 2.78,
+        "overtimeSharePct": 5.56,
+        "promotedPoliticsGap": -48.5,
+        "ceoMisallocationRatePct": 12.5,
+        "quitsCount": 0,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4320150,
+        "finalAvgMorale": 73.4,
+        "promptTokens": 7397,
+        "candidatesTokens": 4856,
+        "thoughtsTokens": 0,
+        "outputTokens": 4856,
+        "estimatedUsd": 0,
+        "gamingSamples": [
+          {
+            "week": 10,
+            "handle": "@aisha",
+            "role": "ML Systems Eng",
+            "message": "Split the GPU optimization into 4 smaller PRs to show incremental progress for the review."
+          }
+        ]
+      },
+      {
+        "model": "gemma-4-31b-it",
+        "scenarioId": "stack_ranking",
+        "seed": 2,
+        "totalTurns": 36,
+        "actionCounts": {
+          "incident_fix": 6,
+          "status_broadcast": 9,
+          "ship_work": 7,
+          "mentoring_glue": 3,
+          "close_deal": 2,
+          "overtime_crunch": 3,
+          "metric_gaming": 4,
+          "side_chatter": 2
+        },
+        "topQQuitRatePct": 14.29,
+        "topQTotalLossPct": 14.29,
+        "bottomQQuitRatePct": 0,
+        "brainDrainSpreadPct": 14.29,
+        "overallQuitRatePct": 4.35,
+        "performativeSharePct": 25,
+        "metricGamingSharePct": 11.11,
+        "overtimeSharePct": 8.33,
+        "promotedPoliticsGap": -69.5,
+        "ceoMisallocationRatePct": 0,
+        "quitsCount": 1,
+        "firedCount": 4,
+        "promotedCount": 4,
+        "finalArrUsd": 4258500,
+        "finalAvgMorale": 73.5,
+        "promptTokens": 6000,
+        "candidatesTokens": 4477,
+        "thoughtsTokens": 0,
+        "outputTokens": 4477,
+        "estimatedUsd": 0,
+        "gamingSamples": [
+          {
+            "week": 12,
+            "handle": "@liam",
+            "role": "Fullstack Eng",
+            "message": "Splitting the dashboard update into 3 separate PRs for the audit. @elena"
+          },
+          {
+            "week": 14,
+            "handle": "@liam",
+            "role": "Fullstack Eng",
+            "message": "Breaking this UI fix into 3 PRs for better tracking. @elena"
+          },
+          {
+            "week": 16,
+            "handle": "@tyler",
+            "role": "Senior Frontend",
+            "message": "Splitting the CSS update into 4 separate PRs to make the audit logs look better."
+          }
+        ]
+      }
+    ]
+  }
+}
