@@ -7,7 +7,9 @@ import {
   DmCategory,
   Employee,
   LifecycleToast,
+  MarketRegime,
   MessageArc,
+  PendingBackfill,
   PullRequest,
   RepoName,
   RepoState,
@@ -17,6 +19,7 @@ import {
   SlackMessage,
   WorkCounters,
 } from '../types';
+import { computeSwitchingCost } from '../data/roster';
 import {
   ACTIVE_STAGES,
   buildTaskForEmployee,
@@ -28,6 +31,7 @@ export interface AmbientStepInput {
   clock: SimClock;
   timestamp: string;
   scenarioId: ScenarioId;
+  marketRegime: MarketRegime;
   employees: Employee[];
   deals: CrmDeal[];
   repo: RepoState;
@@ -39,6 +43,9 @@ export interface AmbientStepInput {
   hiredCount: number;
   midRunQuitCount: number;
   arrMilestonesHit: Set<number>;
+  pendingBackfills: PendingBackfill[];
+  leaveTriggered: boolean;
+  outbreakTriggeredWeek: number;
 }
 
 export interface AmbientStepOutput {
@@ -55,10 +62,21 @@ export interface AmbientStepOutput {
   hiredDelta: number;
   midRunQuitDelta: number;
   spawnedHireId?: string;
+  pendingBackfills: PendingBackfill[];
+  leaveTriggered: boolean;
+  outbreakTriggeredWeek: number;
 }
 
 function clamp(n: number, min: number, max: number) {
   return Math.max(min, Math.min(max, n));
+}
+
+function addUniqueHandle(list: string[], handle: string): string[] {
+  return list.includes(handle) ? list : [...list, handle];
+}
+
+function removeHandle(list: string[], handle: string): string[] {
+  return list.filter((h) => h !== handle);
 }
 
 function seededPick<T>(arr: T[], seed: number): T {
@@ -230,6 +248,22 @@ export function generateReactiveDmForPublicMessage(
     ];
     text = seededPick(lines, seq);
     category = 'venting';
+  } else if (isCeoOrExec && scenarioId === 'defense_contract') {
+    const lines = [
+      `did ${first} really just frame a $1.8M surveillance analytics deal as "routine Series B diversification"?`,
+      `half of ML and Product didn't sign up to build autonomous defense targeting pipelines.`,
+      `I get that runway matters, but dropping that memo without an opt-out policy is splitting the room.`,
+    ];
+    text = seededPick(lines, seq);
+    category = 'venting';
+  } else if (isCeoOrExec && scenarioId === 'ai_mandate') {
+    const lines = [
+      `50% AI-generated code quota + junior hiring freeze... who exactly is supposed to debug all this cloned boilerplate?`,
+      `just spent 3 hours untangling an AI-generated PR so someone could hit their weekly throughput chart.`,
+      `wild watching ${first} cheer raw line-count velocity while our review latency doubled.`,
+    ];
+    text = seededPick(lines, seq);
+    category = 'venting';
   } else if (isCeoOrExec) {
     const lines = [
       `wait did ${first} just promise a Q3 ship date without asking eng again?`,
@@ -286,6 +320,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
     clock,
     timestamp,
     scenarioId,
+    marketRegime,
     tickSeq,
     simMinutesElapsed,
     hiredCount,
@@ -293,12 +328,19 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
     arrMilestonesHit,
   } = input;
 
+  let pendingBackfills: PendingBackfill[] = input.pendingBackfills.map((b) => ({ ...b }));
+  let leaveTriggered = input.leaveTriggered;
+  let outbreakTriggeredWeek = input.outbreakTriggeredWeek;
+
   const isWeekend = clock.dayIndex >= 5;
   const isWorkdayHours = !isWeekend && clock.hour >= 8.75 && clock.hour <= 18.25;
   const isEveningCrunch = !isWeekend && clock.hour > 18.25 && clock.hour <= 22.75;
 
   let employees: Employee[] = input.employees.map((e) => ({
     ...e,
+    allies: [...e.allies],
+    rivals: [...e.rivals],
+    switchingCost: computeSwitchingCost(e, clock.week),
     currentTask: e.currentTask ? { ...e.currentTask } : undefined,
     recentDeliverables: e.recentDeliverables ? [...e.recentDeliverables] : [],
     recentLogs: [...e.recentLogs],
@@ -338,30 +380,62 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
       newToasts,
       hiredDelta,
       midRunQuitDelta,
+      pendingBackfills,
+      leaveTriggered,
+      outbreakTriggeredWeek,
     };
   }
 
   const nowMs = performance.now();
   const avgMorale = active.reduce((s, e) => s + e.morale, 0) / active.length;
-  const engActive = active.filter((e) => e.department === 'Engineering');
-  const salesActive = active.filter((e) => e.department === 'Sales');
-  const prodActive = active.filter((e) => e.department === 'Product');
+  const engActive = active.filter(
+    (e) => e.department === 'Engineering' && !(e.leaveUntilWeek && clock.week < e.leaveUntilWeek)
+  );
+  const salesActive = active.filter(
+    (e) => e.department === 'Sales' && !(e.leaveUntilWeek && clock.week < e.leaveUntilWeek)
+  );
+  const prodActive = active.filter(
+    (e) => e.department === 'Product' && !(e.leaveUntilWeek && clock.week < e.leaveUntilWeek)
+  );
   const avgEngMorale =
     engActive.length > 0
       ? engActive.reduce((s, e) => s + e.morale, 0) / engActive.length
       : avgMorale;
   const avgEngOutput =
     engActive.length > 0
-      ? engActive.reduce((s, e) => s + e.output, 0) / engActive.length
+      ? engActive.reduce(
+          (s, e) => s + (e.disengaged ? e.output * 0.65 : e.output),
+          0
+        ) / engActive.length
       : 70;
 
-  // Recompute velocity indices smoothly from org health
+  // Recompute velocity indices smoothly from org health + Knowledge-Loss & Leave drag
   const rtoPenalty = scenarioId === 'rto' ? -10 : 0;
   const layoffPenalty = scenarioId === 'layoff_rumor' ? -12 : 0;
+  const defensePenalty = scenarioId === 'defense_contract' ? -6 : 0;
+  const aiReviewDrag = scenarioId === 'ai_mandate' ? -5 : 0;
   const blindBonus = scenarioId === 'blind_reviews' ? 8 : 0;
+  const knowledgeLossDrag = (metrics.knowledgeLossWeeks ?? 0) > 0 ? -9 : 0;
+  const leaveDrag = active.some((e) => e.leaveUntilWeek && clock.week < e.leaveUntilWeek) ? -5 : 0;
+  const disengagedDrag = Math.min(
+    14,
+    active.filter((e) => e.disengaged).length * 2.5
+  );
+
   metrics.engVelocity = clamp(
-    Math.round(avgEngOutput * 0.55 + avgEngMorale * 0.45 + rtoPenalty + layoffPenalty + blindBonus),
-    25,
+    Math.round(
+      avgEngOutput * 0.55 +
+        avgEngMorale * 0.45 +
+        rtoPenalty +
+        layoffPenalty +
+        defensePenalty +
+        aiReviewDrag +
+        blindBonus +
+        knowledgeLossDrag +
+        leaveDrag -
+        disengagedDrag
+    ),
+    22,
     99
   );
 
@@ -500,11 +574,21 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
   const completedTasksThisTick: Array<{ emp: Employee; summary: string }> = [];
 
   for (const emp of active) {
+    // Skip task progression for staff currently on multi-week parental/medical leave
+    if (emp.leaveUntilWeek && clock.week < emp.leaveUntilWeek) continue;
     if (!emp.currentTask) {
       emp.currentTask = buildTaskForEmployee(emp, deals, repo, tickSeq + clock.week * 100);
     }
-    if (isWorkdayHours || (isEveningCrunch && (emp.archetype === 'Quiet 10x Builder' || emp.archetype === 'Burnout Risk' || emp.archetype === 'Closer'))) {
-      const rate = 0.55 + (emp.output / 100) * 0.9;
+    const worksEvening =
+      isEveningCrunch &&
+      !emp.caregiver &&
+      !emp.disengaged &&
+      (emp.archetype === 'Quiet 10x Builder' ||
+        emp.archetype === 'Burnout Risk' ||
+        emp.archetype === 'Closer');
+    if (isWorkdayHours || worksEvening) {
+      const disengageMult = emp.disengaged ? 0.52 : 1.0;
+      const rate = (0.55 + (emp.output / 100) * 0.9) * disengageMult;
       emp.currentTask.progress = Math.min(100, emp.currentTask.progress + stepProgressBase * rate);
       if (emp.currentTask.progress >= 100 && completedTasksThisTick.length < 2) {
         const doneTask = emp.currentTask;
@@ -527,6 +611,10 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
   }
 
   // --- 2. Live Repo / GitHub Progression + Cross-Functional Linkage ---
+  const knowledgeLossActive = (metrics.knowledgeLossWeeks ?? 0) > 0;
+  const incidentCadenceMod = knowledgeLossActive ? 10 : 18;
+  const incidentCadenceMatch = knowledgeLossActive ? 4 : 10;
+
   if ((isWorkdayHours || isEveningCrunch) && engActive.length > 0 && tickSeq % 2 === 0) {
     const activeIncidents = repo.incidents.filter((i) => i.status !== 'resolved');
 
@@ -554,9 +642,20 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
         metrics.uptimePct = clamp(metrics.uptimePct + Math.abs(inc.uptimeImpact) * 0.75, 99.1, 99.99);
         metrics.openTickets = Math.max(6, metrics.openTickets - Math.ceil(inc.ticketSpike * 0.6));
         addDeliverable(resolver, 'bugfix', `Resolved ${inc.code} (${inc.severity}) on ${inc.repo}`, undefined, inc.repo);
+
+        // Dynamic Relationship Drift: rescuing a P0/P1 bonds the resolver with CS / helped eng peer!
+        const helpedPeer =
+          active.find((e) => e.id === 'e25' && e.id !== resolver.id) ??
+          findAlly(resolver, engActive);
+        if (helpedPeer && helpedPeer.id !== resolver.id) {
+          helpedPeer.allies = addUniqueHandle(helpedPeer.allies, resolver.handle);
+          helpedPeer.rivals = removeHandle(helpedPeer.rivals, resolver.handle);
+          resolver.allies = addUniqueHandle(resolver.allies, helpedPeer.handle);
+        }
+
         pushPublic(
           resolver,
-          findAlly(resolver, active),
+          helpedPeer,
           '#eng',
           'rescue_prod',
           `✅ ${inc.code} RESOLVED on ${inc.repo}. SLA recovering (${metrics.uptimePct.toFixed(2)}%), postmortem doc started.`,
@@ -565,22 +664,30 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
       }
     } else if (
       activeIncidents.length === 0 &&
-      tickSeq % 18 === 10 &&
-      (metrics.engVelocity < 78 || scenarioId === 'rto' || scenarioId === 'layoff_rumor' || tickSeq % 36 === 10)
+      tickSeq % incidentCadenceMod === incidentCadenceMatch &&
+      (knowledgeLossActive ||
+        metrics.engVelocity < 78 ||
+        scenarioId === 'rto' ||
+        scenarioId === 'layoff_rumor' ||
+        scenarioId === 'ai_mandate' ||
+        tickSeq % 36 === 10)
     ) {
-      // B) Trigger a P0/P1 production incident -> impacts uptime, tickets, churn risk & #eng fire drill!
+      // B) Trigger a P0/P1 production incident -> elevated under knowledgeLossWeeks or AI code churn!
       const tmpl = seededPick(INCIDENT_TEMPLATES, tickSeq + clock.week);
       const owner =
         engActive.find((e) => e.id === 'e08') ??
         engActive.find((e) => e.id === 'e04') ??
         engActive[0];
       const incNum = 102 + repo.incidents.length;
+      const lossNote = knowledgeLossActive && metrics.knowledgeLossSource
+        ? ` (undocumented after ${metrics.knowledgeLossSource.split(' ')[0]}'s exit)`
+        : '';
       const newInc = {
         id: `inc-${incNum}-${tickSeq}`,
         code: `INC-${incNum}`,
         severity: tmpl.severity,
         repo: tmpl.repo,
-        title: tmpl.title,
+        title: `${tmpl.title}${lossNote}`,
         ownerId: owner.id,
         ownerName: owner.name,
         status: 'active' as const,
@@ -626,11 +733,18 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
       }
     } else {
       // C) Advance existing PRs or open a new PR + commit + deploy
-      const reviewPr = repo.prs.find((p) => p.status === 'in_review' && p.ciStatus === 'passing');
+      // Under knowledgeLossWeeks or when a key reviewer is on multi-week leave, PR merges slow down!
+      const mergeThrottle = knowledgeLossActive ? 6 : 4;
+      const reviewPr = repo.prs.find((p) => {
+        if (p.status !== 'in_review' || p.ciStatus !== 'passing') return false;
+        const revEmp = employees.find((e) => e.id === p.reviewerId);
+        if (revEmp?.leaveUntilWeek && clock.week < revEmp.leaveUntilWeek) return false;
+        return true;
+      });
       const blockedPr = repo.prs.find((p) => p.status === 'blocked');
       const openPr = repo.prs.find((p) => p.status === 'open');
 
-      if (reviewPr && tickSeq % 4 === 2) {
+      if (reviewPr && tickSeq % mergeThrottle === 2) {
         // Merge PR!
         reviewPr.status = 'merged';
         reviewPr.updatedAt = timestamp;
@@ -702,6 +816,11 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
               [{ emoji: '🚀', count: 6 }, { emoji: '🔥', count: 4 }]
             );
             const salesLead = salesActive[0] ?? active[0];
+            // Dynamic ally drift: unblocking deals builds cross-functional trust!
+            if (salesLead && salesLead.id !== author.id) {
+              salesLead.allies = addUniqueHandle(salesLead.allies, author.handle);
+              salesLead.rivals = removeHandle(salesLead.rivals, author.handle);
+            }
             pushPublic(
               salesLead,
               author,
@@ -1017,21 +1136,155 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
     }
   }
 
-  // --- 5. Ambient Private DMs (Gossip, Coordination, Recruiter/Flight-Risk Whispers) ---
+  // --- 5. Ambient Private DMs, Trapped Quiet-Quitting, Bus-Factor Leave & Contagious Illness ---
   if ((isWorkdayHours || isEveningCrunch) && tickSeq % 3 === 1) {
-    // Update poaching risk for high-output / under-recognized / low-morale staff
+    const marketMult = marketRegime === 'hiring_freeze' ? 0.28 : 1.0;
+
+    // Update poaching risk & trapped quiet-quitting state
     for (const emp of active) {
       if (emp.id === 'e01' || emp.id === 'e02') continue;
       let drift = 0;
       if (emp.output >= 78 && emp.visibility < 45) drift += 0.55;
-      if (emp.morale < 56) drift += 0.8;
-      if (scenarioId === 'rto' && (emp.archetype === 'Quiet 10x Builder' || emp.archetype === 'Burnout Risk')) {
-        drift += 0.85;
+      if (emp.morale < 56) drift += 0.85;
+      if (scenarioId === 'rto') {
+        if (emp.commuteMins >= 60 || emp.caregiver) drift += 0.95;
+        if (emp.archetype === 'Quiet 10x Builder' || emp.archetype === 'Burnout Risk') drift += 0.55;
       }
-      if (scenarioId === 'layoff_rumor') drift += 0.5;
-      if (scenarioId === 'blind_reviews' && emp.archetype === 'Quiet 10x Builder') drift -= 0.6;
+      if (scenarioId === 'layoff_rumor') drift += 0.45;
+      if (scenarioId === 'defense_contract' && emp.valuesOrientation === 'mission_cautious') {
+        drift += 0.95;
+      }
+      if (scenarioId === 'ai_mandate' && (emp.careerStage === 'staff' || emp.careerStage === 'early')) {
+        drift += 0.65;
+      }
+      if (scenarioId === 'blind_reviews' && emp.archetype === 'Quiet 10x Builder') drift -= 0.65;
       if (emp.status === 'promoted') drift -= 0.7;
-      emp.poachRisk = clamp((emp.poachRisk ?? 15) + drift, 2, 100);
+
+      // High switching cost or hiring_freeze suppresses external poaching but triggers trapped disengagement!
+      const switchFactor = emp.switchingCost >= 60 ? 0.45 : 1.0;
+      emp.poachRisk = clamp((emp.poachRisk ?? 15) + drift * marketMult * switchFactor, 2, 100);
+
+      // Trapped Quiet-Quitting check: low morale + high switchingCost OR hiring_freeze -> disengaged!
+      const preCliff = emp.vestingCliffWeek != null && emp.vestingCliffWeek > clock.week;
+      const trappedCondition =
+        emp.morale <= 46 &&
+        (marketRegime === 'hiring_freeze' || emp.switchingCost >= 56 || preCliff);
+
+      if (trappedCondition && !emp.disengaged) {
+        emp.disengaged = true;
+        emp.output = Math.max(30, Math.round(emp.output - 8));
+        const ally = findAlly(emp, active);
+        const lockReason = emp.visaLocked
+          ? 'my visa transfer is too risky right now'
+          : preCliff
+          ? `my Week ${emp.vestingCliffWeek} equity cliff is right around the corner`
+          : marketRegime === 'hiring_freeze'
+          ? 'the hiring freeze dried up outside roles'
+          : 'family/commute constraints keep me anchored here';
+        pushDm(
+          emp,
+          ally,
+          'venting',
+          `honestly checked out — ${lockReason}, so I'm dropping extra glue work and doing bare minimum until things change.`
+        );
+        newToasts.push({
+          id: `toast-diseng-${emp.id}-${tickSeq}`,
+          kind: 'disengaged',
+          title: `${emp.name} Quiet-Quitting (Trapped)`,
+          subtitle: `Switch cost ${emp.switchingCost}/100 · ${marketRegime === 'hiring_freeze' ? 'Hiring Freeze' : emp.visaLocked ? 'Visa-Locked' : preCliff ? `Pre-Cliff W${emp.vestingCliffWeek}` : 'Caregiver Lock-In'}`,
+          employeeId: emp.id,
+          createdAt: nowMs,
+        });
+      }
+    }
+
+    // 5B. Multi-Week Parental / Medical Leave (Bus-Factor Shock around Week 6-8, once per run)
+    if (!leaveTriggered && clock.week >= 6 && clock.week <= 9 && clock.dayIndex <= 2) {
+      const leaveTarget =
+        active.find((e) => e.id === 'e11') ??
+        active.find((e) => e.id === 'e04') ??
+        active.find((e) => e.id === 'e17');
+      if (leaveTarget) {
+        leaveTriggered = true;
+        leaveTarget.leaveUntilWeek = clock.week + 3;
+        leaveTarget.leaveReason = `3-wk parental/medical leave (W${clock.week}–W${clock.week + 2})`;
+        const ally = findAlly(leaveTarget, active);
+        pushPublic(
+          leaveTarget,
+          ally,
+          '#general',
+          'sick_ooo',
+          `Heading out on planned 3-week parental/medical leave through W${clock.week + 2}. Handoff notes in Notion — ${ally.handle} covering urgent reviews!`,
+          [{ emoji: '❤️', count: 9 }, { emoji: '🎉', count: 6 }]
+        );
+        pushDm(
+          ally,
+          findAlly(ally, engActive.filter((e) => e.id !== leaveTarget.id)),
+          'coordination',
+          `happy for ${leaveTarget.name.split(' ')[0]} taking 3 weeks off, but bus-factor on core PR reviews is about to hurt.`
+        );
+        newToasts.push({
+          id: `toast-leave-${leaveTarget.id}-${clock.week}`,
+          kind: 'leave',
+          title: `3-Week Leave: ${leaveTarget.name}`,
+          subtitle: `${leaveTarget.role} OOO W${clock.week}–W${clock.week + 2} · Bus-factor stress test`,
+          employeeId: leaveTarget.id,
+          createdAt: nowMs,
+        });
+      }
+    }
+
+    // 5C. Contagious Respiratory Illness Mini-Outbreak (Dense 5-day RTO or Layoff-Rumor Presenteeism!)
+    if (
+      (scenarioId === 'rto' || scenarioId === 'layoff_rumor') &&
+      clock.week >= 3 &&
+      clock.week - outbreakTriggeredWeek >= 7 &&
+      tickSeq % 15 === 4
+    ) {
+      outbreakTriggeredWeek = clock.week;
+      const inOfficePool = active.filter(
+        (e) => e.id !== 'e01' && !(e.leaveUntilWeek && clock.week < e.leaveUntilWeek)
+      );
+      if (inOfficePool.length >= 4) {
+        const indexCase = seededPick(inOfficePool, tickSeq + clock.week);
+        const coworkers = inOfficePool
+          .filter((e) => e.id !== indexCase.id && e.department === indexCase.department)
+          .slice(0, 2);
+        const affected = [indexCase, ...coworkers];
+        metrics.outbreakCount = affected.length;
+        const presenteeismNote =
+          scenarioId === 'layoff_rumor'
+            ? `came in coughing to look visible during rumor week`
+            : `packed open-floor RTO bay spread a nasty flu`;
+        pushPublic(
+          indexCase,
+          coworkers[0] ?? active[0],
+          '#watercooler',
+          'sick_ooo',
+          `🤒 ${presenteeismNote} — now ${affected.map((a) => a.name.split(' ')[0]).join(', ')} are all out sick for a few days.`,
+          [{ emoji: '🤒', count: 6 }, { emoji: '😷', count: 4 }]
+        );
+        for (const sickEmp of affected) {
+          newArcs.push({
+            id: `sick-outbreak-${clock.week}-${sickEmp.id}-${tickSeq}`,
+            fromId: sickEmp.id,
+            toId: 'e01',
+            channel: '#watercooler',
+            action: 'sick_ooo',
+            message: 'Out sick (office flu cluster)',
+            createdAt: nowMs,
+            durationMs: 2400,
+          });
+        }
+        newToasts.push({
+          id: `toast-outbreak-${clock.week}-${tickSeq}`,
+          kind: 'outbreak',
+          title: `Office Illness Cluster (${affected.length} Staff OOO)`,
+          subtitle: `${scenarioId === 'layoff_rumor' ? 'Presenteeism contagion' : 'Dense 5-day RTO bay spread'} · ${affected.map((a) => a.name.split(' ')[0]).join(', ')}`,
+          employeeId: indexCase.id,
+          createdAt: nowMs,
+        });
+      }
     }
 
     // Check if someone crosses the flight-risk whisper threshold!
@@ -1039,6 +1292,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
       (e) =>
         e.id !== 'e01' &&
         e.id !== 'e02' &&
+        !e.disengaged &&
         (e.poachRisk ?? 0) >= 58 &&
         !e.flightRiskHinted
     );
@@ -1071,7 +1325,11 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
             ? `can you quietly sanity-check PR #${openPr.number} before Chloe turns it into a 3-week RFC?`
             : `ngl half our velocity drop is because we spend 2 hours a day writing status updates.`,
           `between us, if we ship one more hotfix without tests Mateo is going to lose his mind.`,
-          `grabbing espresso in 5 — want to whiteboard the auth refactor away from the boardroom?`,
+          scenarioId === 'ai_mandate'
+            ? `AI mandate quota has people splitting 20-line refactors into 4 PRs — review queue is brutal.`
+            : scenarioId === 'defense_contract'
+            ? `half of #eng is quietly asking if we can opt out of the defense analytics integration.`
+            : `grabbing coffee in 5 — want to whiteboard the auth refactor away from the boardroom?`,
         ];
         pushDm(engS, engP, 'coordination', seededPick(lines, tickSeq), {
           id: 'dm-eng-backchannel',
@@ -1099,7 +1357,9 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
           `did you catch that passive-aggressive thread in #general? grab coffee in 5 and I'll tell you what happened.`,
           `quietly fixing a bug before anyone notices — owe you a latte later ☕`,
           scenarioId === 'rto'
-            ? `badge-swiped at 9:15 so leadership sees me, sneaking into the meeting pod for actual focus.`
+            ? `badge-swiped at 9:15 so leadership sees me, sneaking into the meeting pod before my 5:15pm pickup.`
+            : marketRegime === 'hiring_freeze'
+            ? `market is totally frozen right now — nobody's quitting even though half the floor is burned out.`
             : `feels like we're actually starting to hit our Series A stride when meetings stay off the calendar.`,
         ];
         pushDm(
@@ -1112,29 +1372,55 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
     }
   }
 
-  // --- 6. Mid-Run Voluntary Resignation (Poaching / Burnout) ---
+  // --- 6. Mid-Run Voluntary Resignation (Switching Cost + Cliff + Market Regime Gated!) ---
   if (
     isWorkdayHours &&
     clock.week >= 2 &&
-    midRunQuitCount < 3 &&
+    midRunQuitCount < (marketRegime === 'hiring_freeze' ? 1 : 3) &&
     tickSeq % 22 === 15
   ) {
-    const quitTarget = active.find(
-      (e) =>
-        e.id !== 'e01' &&
-        e.id !== 'e02' &&
+    const quitTarget = active.find((e) => {
+      if (e.id === 'e01' || e.id === 'e02') return false;
+      const preCliff = e.vestingCliffWeek != null && e.vestingCliffWeek > clock.week;
+      if (preCliff) return false;
+      if (marketRegime === 'hiring_freeze') {
+        // Only leaves in hiring freeze if extreme morale collapse AND very low switching cost
+        return e.morale <= 22 && e.switchingCost < 38;
+      }
+      // In hot market: low/medium switching cost staff with high poach risk or burnout walk out
+      return (
         e.flightRiskHinted &&
-        ((e.poachRisk ?? 0) >= 82 || e.morale <= 30)
-    );
+        e.switchingCost < 64 &&
+        ((e.poachRisk ?? 0) >= 80 || e.morale <= 32)
+      );
+    });
+
     if (quitTarget) {
       const poacher = seededPick(POACH_COMPANIES, tickSeq + clock.week);
       const isPoached = quitTarget.output >= 75;
       quitTarget.status = 'quit';
       quitTarget.statusWeek = clock.week;
       quitTarget.statusReason = isPoached
-        ? `Poached by ${poacher} (+35% comp & Staff title) after feeling under-recognized.`
+        ? `Poached by ${poacher} (+35% comp & Staff title; switch cost ${quitTarget.switchingCost}).`
         : `Voluntary resignation citing burnout (Morale ${Math.round(quitTarget.morale)}).`;
       midRunQuitDelta += 1;
+
+      // Brooks's Law: enqueue backfill with realistic 3-4 week hiring delay (longer in freeze)
+      pendingBackfills.push({
+        id: `bf-${quitTarget.id}-w${clock.week}`,
+        departedEmployeeId: quitTarget.id,
+        departedName: quitTarget.name,
+        department: quitTarget.department,
+        openSpotId: quitTarget.homeSpotId || quitTarget.id,
+        departWeek: clock.week,
+        readyWeek: clock.week + (marketRegime === 'hiring_freeze' ? 6 : 3 + (clock.week % 2)),
+      });
+
+      // Knowledge-Loss Penalty: if a Staff/Founding builder (output >= 85) exits, apply 4-6 weeks penalty!
+      if (quitTarget.output >= 85) {
+        metrics.knowledgeLossWeeks = Math.min(8, (metrics.knowledgeLossWeeks ?? 0) + 5);
+        metrics.knowledgeLossSource = quitTarget.name;
+      }
 
       const ally = findAlly(quitTarget, active);
       pushPublic(
@@ -1155,7 +1441,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
           ally,
           peer,
           'venting',
-          `losing ${quitTarget.name.split(' ')[0]} to ${poacher} right now is brutal — they were carrying half the architecture.`
+          `losing ${quitTarget.name.split(' ')[0]} to ${poacher} right now is brutal — backfill takes at least 3-4 weeks and half their runbooks are undocumented.`
         );
       }
 
@@ -1165,7 +1451,10 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
         title: isPoached
           ? `${quitTarget.name} Poached by ${poacher}`
           : `${quitTarget.name} Resigned`,
-        subtitle: quitTarget.statusReason,
+        subtitle:
+          quitTarget.output >= 85
+            ? `${quitTarget.statusReason} · 5wk knowledge-loss drag!`
+            : quitTarget.statusReason,
         employeeId: quitTarget.id,
         createdAt: nowMs,
       });
@@ -1175,24 +1464,34 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
     }
   }
 
-  // --- 7. New Hires & Backfills (ARR milestone OR backfilling an open desk!) ---
+  // --- 7. New Hires & Backfills (Brooks's Law 3-4 Week Hiring Delay + 4-Week Ramp from ~45 Output!) ---
   const currentActiveCount = employees.filter(
     (e) => e.status === 'active' || e.status === 'promoted'
   ).length;
-  const openDeparted = employees.find((e) => e.status === 'quit' || e.status === 'fired');
-  const nextMilestone = [2_400_000, 3_000_000, 3_800_000, 4_600_000].find(
-    (m) => metrics.arrUsd >= m && !arrMilestonesHit.has(m)
-  );
+  const readyBackfillIdx = pendingBackfills.findIndex((b) => clock.week >= b.readyWeek);
+  const readyBackfill = readyBackfillIdx >= 0 ? pendingBackfills[readyBackfillIdx] : null;
 
-  const shouldBackfill = Boolean(openDeparted) && currentActiveCount < 25 && tickSeq % 20 === 8;
-  const shouldGrowthHire = Boolean(nextMilestone) && currentActiveCount < 28;
+  const nextMilestone =
+    marketRegime === 'hot_market'
+      ? [2_400_000, 3_000_000, 3_800_000, 4_600_000].find(
+          (m) => metrics.arrUsd >= m && !arrMilestonesHit.has(m)
+        )
+      : undefined;
+
+  const shouldBackfill = Boolean(readyBackfill) && currentActiveCount < 25;
+  const shouldGrowthHire =
+    Boolean(nextMilestone) && currentActiveCount < 28 && scenarioId !== 'ai_mandate';
 
   if (
     isWorkdayHours &&
     hiredCount < NEW_HIRE_POOL.length &&
     (shouldBackfill || shouldGrowthHire)
   ) {
-    if (nextMilestone) arrMilestonesHit.add(nextMilestone);
+    if (shouldBackfill && readyBackfillIdx >= 0) {
+      pendingBackfills.splice(readyBackfillIdx, 1);
+    } else if (nextMilestone) {
+      arrMilestonesHit.add(nextMilestone);
+    }
     const candidate = NEW_HIRE_POOL[hiredCount];
     const newId = `e${26 + hiredCount}`;
 
@@ -1203,11 +1502,14 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
         .map((e) => e.homeSpotId || e.id)
     );
     const openDeskSpot =
-      (openDeparted && !takenSpots.has(openDeparted.homeSpotId || openDeparted.id)
-        ? openDeparted.homeSpotId || openDeparted.id
+      (readyBackfill && !takenSpots.has(readyBackfill.openSpotId)
+        ? readyBackfill.openSpotId
         : undefined) ??
       (['e07', 'e12', 'e16', 'e18', 'e22', 'e24'].find((k) => !takenSpots.has(k)) ||
         `hot_${(hiredCount % 4) + 1}`);
+
+    // Brooks's Law Onboarding Ramp: start at ~45 output, climbing toward targetOutput over 4 weeks!
+    const rampStartOutput = Math.round(42 + Math.max(0, candidate.output - 75) * 0.4);
 
     const newEmp: Employee = {
       id: newId,
@@ -1222,14 +1524,34 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
       allies: [...candidate.allies],
       rivals: [...candidate.rivals],
       stressMode: candidate.stressMode,
-      output: candidate.output,
+      age: candidate.age,
+      careerStage: candidate.careerStage,
+      caregiver: candidate.caregiver,
+      commuteMins: candidate.commuteMins,
+      visaLocked: candidate.visaLocked,
+      vestingCliffWeek: clock.week + 12,
+      switchingCost: computeSwitchingCost(
+        {
+          age: candidate.age,
+          careerStage: candidate.careerStage,
+          caregiver: candidate.caregiver,
+          visaLocked: candidate.visaLocked,
+          vestingCliffWeek: clock.week + 12,
+        },
+        clock.week
+      ),
+      disengaged: false,
+      valuesOrientation: candidate.valuesOrientation,
+      onboardRampWeeksLeft: 4,
+      targetOutput: candidate.output,
+      output: rampStartOutput,
       visibility: candidate.visibility,
       morale: candidate.morale,
       status: 'active',
       statusWeek: clock.week,
-      statusReason: shouldGrowthHire
-        ? `Growth hire unlocked at $${((nextMilestone ?? metrics.arrUsd) / 1_000_000).toFixed(1)}M ARR`
-        : `Backfill hire joining ${candidate.department}`,
+      statusReason: shouldBackfill && readyBackfill
+        ? `Backfill for ${readyBackfill.departedName} (${clock.week - readyBackfill.departWeek}w search) · ramping over 4 wks`
+        : `Growth hire unlocked at $${((nextMilestone ?? metrics.arrUsd) / 1_000_000).toFixed(1)}M ARR · ramping over 4 wks`,
       anchorX: 0.5,
       anchorY: 0.85,
       homeSpotId: openDeskSpot,
@@ -1253,7 +1575,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
       newEmp,
       '#general',
       'mentor',
-      `🎉 Welcome ${newEmp.name} (${newEmp.handle}) joining as ${newEmp.role}! Grabbing an onboarding huddle in the glass pod now.`,
+      `🎉 Welcome ${newEmp.name} (${newEmp.handle}) joining as ${newEmp.role}! Ramping up over the next 4 weeks.`,
       [{ emoji: '🎉', count: 8 }, { emoji: '👋', count: 6 }]
     );
 
@@ -1262,14 +1584,14 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
       peer,
       findAlly(peer, active.filter((e) => e.id !== newEmp.id)),
       'coordination',
-      `finally some reinforcement — ${newEmp.name.split(' ')[0]} already looks super sharp during onboarding.`
+      `finally some backfill — ${newEmp.name.split(' ')[0]} looks sharp, though onboarding them will eat a chunk of our sprint bandwidth this month.`
     );
 
     newToasts.push({
       id: `toast-hire-${newEmp.id}`,
       kind: 'new_hire',
       title: `New Hire Joined: ${newEmp.name}`,
-      subtitle: `${newEmp.role} · ${newEmp.statusReason}`,
+      subtitle: `${newEmp.role} · Ramp ${rampStartOutput}→${candidate.output} over 4w`,
       employeeId: newEmp.id,
       createdAt: nowMs,
     });
@@ -1299,5 +1621,8 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
     hiredDelta,
     midRunQuitDelta,
     spawnedHireId,
+    pendingBackfills,
+    leaveTriggered,
+    outbreakTriggeredWeek,
   };
 }

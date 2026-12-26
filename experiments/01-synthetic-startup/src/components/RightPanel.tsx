@@ -1100,23 +1100,50 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                   <div
                     key={emp.id}
                     onClick={() => onSelectEmployee(emp.id)}
-                    className="cursor-pointer rounded-md border border-slate-800/70 bg-[#101521]/85 px-2.5 py-1.5 hover:border-slate-700"
+                    className={`cursor-pointer rounded-md border px-2.5 py-1.5 hover:border-slate-700 ${
+                      emp.disengaged
+                        ? 'border-indigo-500/35 bg-indigo-950/20'
+                        : 'border-slate-800/70 bg-[#101521]/85'
+                    }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-[11px] font-semibold text-slate-100">
                         {emp.name}{' '}
                         <span className="font-normal text-slate-400">· {emp.role}</span>
                       </span>
-                      <span className="shrink-0 font-mono text-[9.5px] font-bold text-sky-300">
-                        {Math.round(emp.currentTask?.progress ?? 0)}%
-                      </span>
+                      <div className="flex shrink-0 items-center gap-1 font-mono text-[9px]">
+                        {emp.disengaged && (
+                          <span className="rounded bg-indigo-500/25 px-1 py-0.2 font-bold text-indigo-200">
+                            TRAPPED
+                          </span>
+                        )}
+                        {emp.leaveUntilWeek && week < emp.leaveUntilWeek && (
+                          <span className="rounded bg-sky-500/25 px-1 py-0.2 font-bold text-sky-200">
+                            LEAVE
+                          </span>
+                        )}
+                        <span className="font-bold text-sky-300">
+                          {Math.round(emp.currentTask?.progress ?? 0)}%
+                        </span>
+                      </div>
                     </div>
-                    <div className="mt-0.5 truncate text-[10px] text-slate-300">
-                      {emp.currentTask?.title ?? 'Syncing with team...'}
+                    <div className="mt-0.5 flex items-center justify-between gap-2 text-[9.5px] text-slate-400">
+                      <span className="truncate text-slate-300">
+                        {emp.leaveUntilWeek && week < emp.leaveUntilWeek
+                          ? emp.leaveReason || `On Leave until W${emp.leaveUntilWeek}`
+                          : emp.currentTask?.title ?? 'Syncing with team...'}
+                      </span>
+                      <span className="shrink-0 font-mono text-[8.5px] text-slate-500">
+                        SC {emp.switchingCost}
+                        {emp.visaLocked ? ' · Visa' : ''}
+                        {emp.caregiver ? ' · 5:15p' : ''}
+                      </span>
                     </div>
                     <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-slate-800">
                       <div
-                        className="h-full rounded-full bg-sky-400 transition-all duration-300"
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          emp.disengaged ? 'bg-indigo-400' : 'bg-sky-400'
+                        }`}
                         style={{
                           width: `${Math.max(4, Math.min(100, emp.currentTask?.progress ?? 12))}%`,
                         }}
@@ -1209,11 +1236,33 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                 <GaugeBar label="Pipeline Velocity" value={metrics.pipelineVelocity} color="bg-emerald-400" />
                 <GaugeBar label="Org Morale Index" value={Math.round(avgMorale)} color="bg-sky-400" />
               </div>
-              <div className="mt-2.5 flex items-center justify-between border-t border-slate-800 pt-2 font-mono text-[10px]">
-                <span className="text-slate-400">Active Flight-Risk Staff (DMs)</span>
-                <span className={flightRiskCount > 0 ? 'font-bold text-amber-300' : 'text-emerald-300'}>
-                  {flightRiskCount} flagged
-                </span>
+              <div className="mt-2.5 space-y-1 border-t border-slate-800 pt-2 font-mono text-[10px]">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-400">Active Flight-Risk Staff (DMs)</span>
+                  <span className={flightRiskCount > 0 ? 'font-bold text-amber-300' : 'text-emerald-300'}>
+                    {flightRiskCount} flagged
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-400">Trapped Quiet-Quitting Staff</span>
+                  <span
+                    className={
+                      activeEmployees.some((e) => e.disengaged)
+                        ? 'font-bold text-indigo-300'
+                        : 'text-emerald-300'
+                    }
+                  >
+                    {activeEmployees.filter((e) => e.disengaged).length} disengaged
+                  </span>
+                </div>
+                {(metrics.knowledgeLossWeeks ?? 0) > 0 && (
+                  <div className="flex items-center justify-between text-rose-300">
+                    <span>Knowledge-Loss Drag</span>
+                    <span className="font-bold">
+                      {metrics.knowledgeLossWeeks}w left ({metrics.knowledgeLossSource?.split(' ')[0] || 'Staff'})
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           </div>

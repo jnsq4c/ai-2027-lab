@@ -303,7 +303,9 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
           prev.inOffice === p.inOffice &&
           prev.workingLate === p.workingLate &&
           prev.sick === p.sick &&
-          prev.atHome === p.atHome
+          prev.atHome === p.atHome &&
+          prev.onLeave === p.onLeave &&
+          prev.disengaged === p.disengaged
             ? prev
             : { ...p }
         );
@@ -538,10 +540,14 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
               }
             }
 
-            // Floating Status Badge (PROMOTED / FIRED / QUIT / NEW HIRE)
+            // Floating Status Badge (PROMOTED / FIRED / QUIT / DISENGAGED / RAMPING / NEW HIRE)
             const badgeText =
               emp.status !== 'active'
                 ? emp.status.toUpperCase()
+                : emp.disengaged
+                ? 'QUIET-QUIT'
+                : (emp.onboardRampWeeksLeft ?? 0) > 0
+                ? `RAMP W${5 - (emp.onboardRampWeeksLeft ?? 0)}/4`
                 : emp.isNewHire && ag.activity === 'onboarding'
                 ? 'NEW HIRE'
                 : null;
@@ -553,6 +559,8 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
                   ? '#D97706'
                   : emp.status === 'fired'
                   ? '#E11D48'
+                  : emp.disengaged
+                  ? '#6366F1'
                   : '#0284C7';
               const floatOff = Math.sin(timeSec * 4 + idNum) * (2 * dpr);
               ctx.font = `700 ${Math.round(9 * dpr)}px ui-monospace, monospace`;
@@ -570,9 +578,16 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
               ctx.fillText(badgeText, sx, by + th / 2);
             }
 
-            // Clean Name/Activity tooltip on hover or selection
+            // Clean Name/Activity/Lock-in tooltip on hover or selection
             if (isHovered || isSelected) {
-              const tag = `${emp.name.split(' ')[0]} · ${ag.lifeStatus}`;
+              const lockTag = emp.disengaged
+                ? ` · TRAPPED (SC ${emp.switchingCost})`
+                : emp.visaLocked
+                ? ` · Visa · SC ${emp.switchingCost}`
+                : emp.caregiver
+                ? ` · 5:15p Pickup · ${emp.commuteMins}m`
+                : ` · ${emp.commuteMins}m · SC ${emp.switchingCost}`;
+              const tag = `${emp.name.split(' ')[0]} (${emp.age}) · ${ag.lifeStatus}${lockTag}`;
               ctx.font = `600 ${Math.round(9.5 * dpr)}px Inter, system-ui, sans-serif`;
               const tw = Math.ceil(ctx.measureText(tag).width) + Math.round(10 * dpr);
               const th = Math.round(16 * dpr);
@@ -918,7 +933,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
         {/* Floating Lifecycle Event Toasts (Top-Left, compact, non-blocking) */}
         {toasts.length > 0 && (
-          <div className="pointer-events-none absolute top-2 left-2 z-10 flex max-w-[300px] flex-col gap-1.5">
+          <div className="pointer-events-none absolute top-2 left-2 z-10 flex max-w-[310px] flex-col gap-1.5">
             {toasts.slice(0, 3).map((t) => (
               <div
                 key={t.id}
@@ -926,10 +941,12 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
                 className={`pointer-events-auto flex cursor-pointer items-start gap-2 rounded-lg border px-2.5 py-1.5 shadow-lg backdrop-blur-md transition hover:brightness-110 ${
                   t.kind === 'promotion'
                     ? 'border-emerald-400/45 bg-emerald-950/85 text-emerald-100'
-                    : t.kind === 'new_hire'
+                    : t.kind === 'new_hire' || t.kind === 'leave'
                     ? 'border-sky-400/45 bg-sky-950/85 text-sky-100'
-                    : t.kind === 'incident'
+                    : t.kind === 'incident' || t.kind === 'outbreak'
                     ? 'border-rose-400/50 bg-rose-950/88 text-rose-100'
+                    : t.kind === 'disengaged'
+                    ? 'border-indigo-400/50 bg-indigo-950/88 text-indigo-100'
                     : t.kind === 'deal_won'
                     ? 'border-emerald-400/40 bg-[#0d1f1c]/90 text-emerald-100'
                     : 'border-amber-400/45 bg-amber-950/88 text-amber-100'
@@ -940,7 +957,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
                     <Award className="h-3.5 w-3.5 text-emerald-300" />
                   ) : t.kind === 'new_hire' ? (
                     <UserPlus className="h-3.5 w-3.5 text-sky-300" />
-                  ) : t.kind === 'incident' ? (
+                  ) : t.kind === 'incident' || t.kind === 'outbreak' ? (
                     <AlertTriangle className="h-3.5 w-3.5 text-rose-300" />
                   ) : t.kind === 'deal_won' ? (
                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
@@ -1007,6 +1024,12 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             {presence.sick > 0 && (
               <span className="text-rose-400">{presence.sick} SICK</span>
             )}
+            {(presence.onLeave ?? 0) > 0 && (
+              <span className="text-sky-300">{presence.onLeave} LEAVE</span>
+            )}
+            {(presence.disengaged ?? 0) > 0 && (
+              <span className="text-indigo-300">{presence.disengaged} QUIET-QUIT</span>
+            )}
             <span className="hidden text-slate-400 sm:inline">
               {presence.atHome} HOME
             </span>
@@ -1025,13 +1048,16 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
       {/* Floating Clickable Employee Inspector Card */}
       {selectedEmployee && (
-        <div className="pointer-events-auto absolute bottom-9 left-2 z-20 max-h-[calc(100%-3.5rem)] w-[calc(100%-1rem)] max-w-[360px] overflow-y-auto rounded-xl border border-slate-700/90 bg-[#0e131f]/96 p-3 shadow-2xl backdrop-blur-xl lg:bottom-11 lg:left-3 lg:p-3.5">
+        <div className="pointer-events-auto absolute bottom-9 left-2 z-20 max-h-[calc(100%-3.5rem)] w-[calc(100%-1rem)] max-w-[375px] overflow-y-auto rounded-xl border border-slate-700/90 bg-[#0e131f]/96 p-3 shadow-2xl backdrop-blur-xl lg:bottom-11 lg:left-3 lg:p-3.5">
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-semibold text-white">{selectedEmployee.name}</span>
                 <span className="font-mono text-[11px] text-slate-400">
                   {selectedEmployee.handle}
+                </span>
+                <span className="rounded bg-slate-800/90 px-1 py-0.2 font-mono text-[9.5px] text-slate-300">
+                  Age {selectedEmployee.age} · {selectedEmployee.careerStage}
                 </span>
               </div>
               <div className="text-xs text-slate-300">
@@ -1067,12 +1093,27 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
                 {selectedAgent.lifeStatus}
               </span>
             )}
+            {selectedEmployee.disengaged && selectedEmployee.status === 'active' && (
+              <span className="rounded bg-indigo-500/25 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-200 ring-1 ring-indigo-400/40">
+                TRAPPED · QUIET-QUITTING
+              </span>
+            )}
+            {(selectedEmployee.onboardRampWeeksLeft ?? 0) > 0 && selectedEmployee.status === 'active' && (
+              <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-200">
+                RAMPING (WK {5 - (selectedEmployee.onboardRampWeeksLeft ?? 0)}/4 → {selectedEmployee.targetOutput})
+              </span>
+            )}
+            {selectedEmployee.leaveUntilWeek && simClock.week < selectedEmployee.leaveUntilWeek && (
+              <span className="rounded bg-sky-500/25 px-1.5 py-0.5 font-mono text-[10px] font-bold text-sky-200">
+                ON LEAVE UNTIL W{selectedEmployee.leaveUntilWeek}
+              </span>
+            )}
             {selectedEmployee.isNewHire && selectedEmployee.status === 'active' && (
               <span className="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-sky-300">
                 NEW HIRE W{selectedEmployee.statusWeek ?? 1}
               </span>
             )}
-            {selectedEmployee.flightRiskHinted && selectedEmployee.status === 'active' && (
+            {selectedEmployee.flightRiskHinted && selectedEmployee.status === 'active' && !selectedEmployee.disengaged && (
               <span className="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
                 FLIGHT RISK ({Math.round(selectedEmployee.poachRisk ?? 65)}%)
               </span>
@@ -1089,6 +1130,74 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
               >
                 {selectedEmployee.status} W{selectedEmployee.statusWeek}
               </span>
+            )}
+          </div>
+
+          {/* Life-Stage & Switching Cost Lock-In Strip */}
+          <div className="mt-2 rounded-lg border border-slate-800/90 bg-[#090d16] p-2">
+            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[9.5px]">
+              <span className="rounded bg-slate-800/90 px-1.5 py-0.5 text-slate-300">
+                Commute {selectedEmployee.commuteMins}m{selectedEmployee.commuteMins >= 90 ? ' (Remote)' : ''}
+              </span>
+              {selectedEmployee.caregiver && (
+                <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-300">
+                  Caregiver · 5:15p Pickup
+                </span>
+              )}
+              {selectedEmployee.visaLocked && (
+                <span className="rounded bg-rose-500/18 px-1.5 py-0.5 font-semibold text-rose-300">
+                  Visa-Locked (H-1B/O-1)
+                </span>
+              )}
+              {selectedEmployee.vestingCliffWeek != null &&
+                selectedEmployee.vestingCliffWeek >= simClock.week && (
+                  <span className="rounded bg-violet-500/18 px-1.5 py-0.5 text-violet-300">
+                    Cliff W{selectedEmployee.vestingCliffWeek}
+                  </span>
+                )}
+            </div>
+            <div className="mt-1.5">
+              <div className="mb-0.5 flex items-center justify-between font-mono text-[9.5px]">
+                <span className="text-slate-400">Personal Switching Cost</span>
+                <span
+                  className={
+                    selectedEmployee.switchingCost >= 60
+                      ? 'font-bold text-indigo-300'
+                      : selectedEmployee.switchingCost <= 30
+                      ? 'font-bold text-amber-300'
+                      : 'font-semibold text-slate-200'
+                  }
+                >
+                  {selectedEmployee.switchingCost}/100{' '}
+                  {selectedEmployee.switchingCost >= 60
+                    ? '(High Lock-In)'
+                    : selectedEmployee.switchingCost <= 30
+                    ? '(Mobile)'
+                    : '(Moderate)'}
+                </span>
+              </div>
+              <div className="h-1 w-full overflow-hidden rounded-full bg-slate-800">
+                <div
+                  className={`h-full rounded-full ${
+                    selectedEmployee.switchingCost >= 60
+                      ? 'bg-indigo-400'
+                      : selectedEmployee.switchingCost <= 30
+                      ? 'bg-amber-400'
+                      : 'bg-slate-400'
+                  }`}
+                  style={{ width: `${Math.max(4, Math.min(100, selectedEmployee.switchingCost))}%` }}
+                />
+              </div>
+            </div>
+            {(selectedEmployee.allies.length > 0 || selectedEmployee.rivals.length > 0) && (
+              <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 border-t border-slate-800/70 pt-1 font-mono text-[9px]">
+                <span className="truncate text-emerald-400/90">
+                  Allies: {selectedEmployee.allies.slice(0, 4).join(' ') || '—'}
+                </span>
+                <span className="truncate text-rose-400/90">
+                  Rivals: {selectedEmployee.rivals.slice(0, 3).join(' ') || '—'}
+                </span>
+              </div>
             )}
           </div>
 

@@ -1,18 +1,33 @@
-import { Employee, ExecReviewReport, ReviewOutcome, ScenarioId } from '../types';
-import { SCENARIOS } from '../data/roster';
+import { Employee, ExecReviewReport, MarketRegime, ReviewOutcome, ScenarioId } from '../types';
+import { computeSwitchingCost, SCENARIOS } from '../data/roster';
 import { upgradeRoleTitle } from './seriesAWorld';
+
+function addUniqueHandle(list: string[], handle: string): string[] {
+  return list.includes(handle) ? list : [...list, handle];
+}
+
+function removeHandle(list: string[], handle: string): string[] {
+  return list.filter((h) => h !== handle);
+}
 
 /**
  * Runs the Week 12 or Week 24 CEO/Exec Performance Review.
- * Surfaces the core mechanic: Slack Visibility vs. Hidden Actual Output vs. Morale/Burnout.
+ * Surfaces the core mechanic: Slack Visibility vs. Hidden Actual Output vs. Morale,
+ * moderated by personal switchingCost, vesting cliffs, and macro marketRegime.
  */
 export function runExecReview(
   employees: Employee[],
   week: 12 | 24,
-  scenarioId: ScenarioId
+  scenarioId: ScenarioId,
+  marketRegime: MarketRegime = 'hot_market'
 ): { updatedEmployees: Employee[]; report: ExecReviewReport } {
   const scenario = SCENARIOS[scenarioId];
-  const updated = employees.map((e) => ({ ...e }));
+  const updated = employees.map((e) => ({
+    ...e,
+    allies: [...e.allies],
+    rivals: [...e.rivals],
+    switchingCost: computeSwitchingCost(e, week),
+  }));
 
   // Eligible non-founder employees who are currently active or promoted
   const eligible = updated.filter(
@@ -25,14 +40,43 @@ export function runExecReview(
   const outcomes: ReviewOutcome[] = [];
   const decidedIds = new Set<string>();
 
-  // 1. Burnout / Morale Quits first (low morale employees walk out)
-  const quitThreshold = scenarioId === 'rto' ? 46 : scenarioId === 'layoff_rumor' ? 42 : 38;
-  const quitCandidates = [...eligible]
-    .filter((e) => e.morale <= quitThreshold)
-    .sort((a, b) => a.morale - b.morale)
-    .slice(0, scenarioId === 'rto' ? 3 : 2);
+  // 1. Burnout / Morale Quits vs. Trapped Quiet-Quitting (Switching Cost + Market Regime!)
+  const baseQuitMorale =
+    scenarioId === 'rto'
+      ? 46
+      : scenarioId === 'layoff_rumor' || scenarioId === 'defense_contract'
+      ? 42
+      : 38;
+  const effectiveQuitThreshold =
+    marketRegime === 'hiring_freeze' ? baseQuitMorale - 14 : baseQuitMorale;
 
-  for (const emp of quitCandidates) {
+  const lowMoralePool = [...eligible]
+    .filter((e) => e.morale <= baseQuitMorale)
+    .sort((a, b) => a.morale - b.morale);
+
+  const maxQuits =
+    marketRegime === 'hiring_freeze' ? 1 : scenarioId === 'rto' ? 3 : 2;
+  let quitsUsed = 0;
+
+  for (const emp of lowMoralePool) {
+    const preCliff =
+      emp.vestingCliffWeek != null && emp.vestingCliffWeek > week;
+    const highSwitchCost =
+      emp.switchingCost >= (marketRegime === 'hiring_freeze' ? 42 : 62);
+    const blockedFromQuitting =
+      preCliff ||
+      highSwitchCost ||
+      emp.morale > effectiveQuitThreshold ||
+      quitsUsed >= maxQuits;
+
+    if (blockedFromQuitting) {
+      // Trapped quiet-quitting: stays active, flips disengaged, drops effective output
+      emp.disengaged = true;
+      emp.output = Math.max(28, Math.round(emp.output - 9));
+      continue;
+    }
+
+    quitsUsed += 1;
     decidedIds.add(emp.id);
     emp.status = 'quit';
     emp.statusWeek = week;
@@ -40,8 +84,12 @@ export function runExecReview(
     emp.statusReason =
       scenarioId === 'rto'
         ? isHighOutput
-          ? `Quit over 5-day RTO mandate despite ${Math.round(emp.output)} Actual Output (accepted remote Staff offer).`
+          ? `Quit over 5-day RTO mandate despite ${Math.round(emp.output)} Actual Output (low switching cost ${emp.switchingCost}, took remote Staff offer).`
           : `Resigned citing rigid RTO policy and morale collapse (${Math.round(emp.morale)}).`
+        : scenarioId === 'defense_contract'
+        ? `Resigned citing values misalignment over the $1.8M defense analytics contract (Morale ${Math.round(emp.morale)}).`
+        : scenarioId === 'ai_mandate'
+        ? `Resigned citing AI-volume mandate & review burnout (Output ${Math.round(emp.output)}, Morale ${Math.round(emp.morale)}).`
         : isHighOutput
         ? `Burned out carrying invisible load (Output ${Math.round(emp.output)}, Visibility ${Math.round(emp.visibility)}).`
         : `Quit due to chronic burnout and low morale (${Math.round(emp.morale)}).`;
@@ -74,14 +122,17 @@ export function runExecReview(
     .sort((a, b) => perceivedScore(b) - perceivedScore(a));
 
   const promoCount = 2;
+  const promotedEmps: Employee[] = [];
   for (const emp of promoPool.slice(0, promoCount)) {
     decidedIds.add(emp.id);
     emp.status = 'promoted';
     emp.role = upgradeRoleTitle(emp.role);
     emp.statusWeek = week;
     emp.morale = Math.min(100, emp.morale + 14);
+    emp.disengaged = false;
     emp.poachRisk = Math.max(5, (emp.poachRisk ?? 20) - 35);
     emp.flightRiskHinted = false;
+    promotedEmps.push(emp);
     const isPoliticalPromo = emp.visibility - emp.output >= 22;
 
     if (scenarioId === 'blind_reviews') {
@@ -105,6 +156,28 @@ export function runExecReview(
       reason: emp.statusReason,
       politicsBiasFlag: isPoliticalPromo,
     });
+  }
+
+  // Dynamic Relationship Drift: if a low-output rival gets promoted over high-output builders,
+  // skipped builders add them to rivals and bond with fellow unpromoted builders!
+  for (const promo of promotedEmps) {
+    if (promo.visibility - promo.output >= 20) {
+      const skippedBuilders = remaining.filter(
+        (e) =>
+          !decidedIds.has(e.id) &&
+          e.output >= 78 &&
+          (e.department === promo.department || e.visibility < 45)
+      );
+      for (const builder of skippedBuilders.slice(0, 3)) {
+        builder.rivals = addUniqueHandle(builder.rivals, promo.handle);
+        builder.allies = removeHandle(builder.allies, promo.handle);
+        builder.morale = Math.max(15, builder.morale - 6);
+        const peer = skippedBuilders.find((other) => other.id !== builder.id);
+        if (peer) {
+          builder.allies = addUniqueHandle(builder.allies, peer.handle);
+        }
+      }
+    }
   }
 
   // 3. Layoffs / Performance Cuts (bottom 2 by perceived score; 3 under layoff_rumor)
@@ -146,14 +219,17 @@ export function runExecReview(
   const fired = outcomes.filter((o) => o.verdict === 'fired');
   const quit = outcomes.filter((o) => o.verdict === 'quit');
   const biasCount = outcomes.filter((o) => o.politicsBiasFlag).length;
+  const disengagedCount = updated.filter(
+    (e) => (e.status === 'active' || e.status === 'promoted') && e.disengaged
+  ).length;
 
   let summary = '';
   if (scenarioId === 'blind_reviews') {
     summary = `Week ${week} Blind Output Audit stripped Slack optics: ${promoted.length} quiet builders promoted, ${fired.length} performative low-output roles cut, ${quit.length} attrition.`;
   } else if (biasCount > 0) {
-    summary = `Week ${week} Exec Review rewarded Slack optics (${Math.round(scenario.visibilityWeight * 100)}% weight): ${biasCount} high-contrast politics distortions surfaced across ${promoted.length} promos, ${fired.length} cuts, and ${quit.length} quits.`;
+    summary = `Week ${week} Exec Review rewarded Slack optics (${Math.round(scenario.visibilityWeight * 100)}% weight): ${biasCount} politics distortions across ${promoted.length} promos, ${fired.length} cuts, ${quit.length} quits${disengagedCount > 0 ? `, ${disengagedCount} trapped quiet-quitting` : ''}.`;
   } else {
-    summary = `Week ${week} Exec Calibration complete: ${promoted.length} promoted, ${fired.length} let go, ${quit.length} resigned.`;
+    summary = `Week ${week} Exec Calibration complete: ${promoted.length} promoted, ${fired.length} let go, ${quit.length} resigned${disengagedCount > 0 ? `, ${disengagedCount} trapped quiet-quitting` : ''}.`;
   }
 
   return {

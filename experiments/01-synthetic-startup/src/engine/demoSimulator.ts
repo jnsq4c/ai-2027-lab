@@ -97,6 +97,10 @@ function computeRoleTurnDeltas(
     mor = Math.min(mor, -5) + Math.round(scenario.moraleDrift * 0.5);
   } else if (scenarioId === 'layoff_rumor') {
     mor += Math.round(scenario.moraleDrift * 0.5);
+  } else if (scenarioId === 'defense_contract' && emp.valuesOrientation === 'mission_cautious') {
+    mor = Math.min(mor, -4) + Math.round(scenario.moraleDrift * 0.5);
+  } else if (scenarioId === 'ai_mandate' && (emp.careerStage === 'staff' || emp.careerStage === 'early')) {
+    mor += Math.round(scenario.moraleDrift * 0.5);
   } else if (scenarioId === 'blind_reviews' && isQuiet) {
     mor += 3;
   }

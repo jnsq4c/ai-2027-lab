@@ -180,52 +180,72 @@ function computeSchedule(emp: Employee): {
 } {
   const num = parseInt(emp.id.slice(1), 10) || 1;
   const jitter = ((num * 37) % 10) * 0.08;
+  const commuteShift = emp.commuteMins >= 70 ? 0.35 : emp.commuteMins >= 45 ? 0.15 : 0;
+
+  let base: { arriveHour: number; departHour: number; worksWeekends: boolean };
 
   switch (emp.archetype) {
     case 'Quiet 10x Builder':
-      return {
-        arriveHour: 8.2 + jitter * 0.7,
+      base = {
+        arriveHour: 8.2 + jitter * 0.7 + commuteShift,
         departHour: 21.0 + jitter * 1.3,
         worksWeekends: num % 2 === 0,
       };
+      break;
     case 'Burnout Risk':
-      return {
-        arriveHour: 8.1 + jitter * 0.6,
+      base = {
+        arriveHour: 8.1 + jitter * 0.6 + commuteShift,
         departHour: 21.8 + jitter * 1.2,
         worksWeekends: true,
       };
+      break;
     case 'Executive':
-      return {
+      base = {
         arriveHour: 8.2 + jitter * 0.5,
         departHour: 20.4 + jitter * 1.2,
         worksWeekends: true,
       };
+      break;
     case 'Closer':
-      return {
+      base = {
         arriveHour: 8.5 + jitter * 0.7,
         departHour: 19.5 + jitter * 1.1,
         worksWeekends: false,
       };
+      break;
     case 'Slack Politician':
-      return {
+      base = {
         arriveHour: 9.05 + jitter * 0.6,
         departHour: 17.6 + jitter * 0.9,
         worksWeekends: false,
       };
+      break;
     case 'Unsung Glue':
-      return {
-        arriveHour: 8.4 + jitter * 0.6,
+      base = {
+        arriveHour: 8.4 + jitter * 0.6 + commuteShift,
         departHour: 19.6 + jitter * 1.0,
         worksWeekends: num % 3 === 0,
       };
+      break;
     case 'Steady Shipper':
     default:
-      return {
-        arriveHour: 8.6 + jitter * 0.7,
+      base = {
+        arriveHour: 8.6 + jitter * 0.7 + commuteShift,
         departHour: 18.1 + jitter * 0.9,
         worksWeekends: false,
       };
+      break;
   }
+
+  // Caregivers (parents / eldercare) have a hard 5:15 PM (17.25) pickup boundary
+  if (emp.caregiver) {
+    return {
+      arriveHour: Math.min(8.95, base.arriveHour),
+      departHour: 17.25,
+      worksWeekends: false,
+    };
+  }
+  return base;
 }
 
 function buildRoute(fromX: number, fromY: number, fromNode: string, dest: Spot) {
@@ -696,9 +716,36 @@ export function syncWorldWithSimulation(
       arc.message.length > 34 ? `${arc.message.slice(0, 32)}…` : arc.message;
 
     if (arc.action === 'sick_ooo') {
-      ag.sickUntilAbsDay = absDay + 1;
+      const sickDays = scenarioId === 'rto' || scenarioId === 'layoff_rumor' ? 2 : 1;
+      ag.sickUntilAbsDay = Math.max(ag.sickUntilAbsDay, absDay + sickDays);
       if (ag.presence === 'in_office' || ag.presence === 'commuting_in') {
         startCommuteOut(world, arc.fromId, 'Heading Home (Sick)', nowMs, true);
+
+        // Contagious Illness Spread: dense in-office RTO or layoff_rumor presenteeism spreads to 2-3 nearby desks!
+        const denseOffice =
+          scenarioId === 'rto' ||
+          scenarioId === 'layoff_rumor' ||
+          world.presenceCounts.inOffice >= 18;
+        if (denseOffice && !arc.id.startsWith('sick-outbreak-')) {
+          const nearby = employees
+            .filter((other) => {
+              if (other.id === fromEmp.id || other.id === 'e01') return false;
+              if (other.status === 'fired' || other.status === 'quit') return false;
+              const oAg = world.agents.get(other.id);
+              if (!oAg || oAg.presence !== 'in_office' || oAg.sickUntilAbsDay > absDay) {
+                return false;
+              }
+              return Math.hypot(oAg.x - ag.x, oAg.y - ag.y) < 0.24;
+            })
+            .slice(0, scenarioId === 'rto' ? 3 : 2);
+
+          nearby.forEach((coworker, idx) => {
+            const cAg = world.agents.get(coworker.id);
+            if (!cAg) return;
+            cAg.sickUntilAbsDay = absDay + 2 + (idx % 2);
+            startCommuteOut(world, coworker.id, 'Heading Home (Caught Office Bug)', nowMs, true);
+          });
+        }
       } else {
         ag.presence = 'sick_ooo';
         ag.lifeStatus = 'Sick Day (OOO)';
@@ -1026,11 +1073,28 @@ export function syncWorldWithSimulation(
   let workingLate = 0;
   let sick = 0;
   let atHome = 0;
+  let onLeave = 0;
+  let disengagedCount = 0;
 
   for (const emp of employees) {
     const ag = world.agents.get(emp.id);
     if (!ag || emp.status === 'fired' || emp.status === 'quit') continue;
     if (ag.presence === 'departed_company') continue;
+
+    if (emp.disengaged) disengagedCount++;
+
+    // Multi-week parental / medical leave keeps employee off-site for the leave window
+    if (emp.leaveUntilWeek && simClock.week < emp.leaveUntilWeek) {
+      if (ag.presence === 'in_office' || ag.presence === 'commuting_in') {
+        startCommuteOut(world, emp.id, emp.leaveReason || 'Starting Multi-Week Leave', nowMs, false);
+      } else if (ag.presence !== 'commuting_out') {
+        ag.presence = 'off_site';
+        ag.lifeStatus = emp.leaveReason || `On Leave (until W${emp.leaveUntilWeek})`;
+      }
+      onLeave++;
+      atHome++;
+      continue;
+    }
 
     if (ag.sickUntilAbsDay > absDay) {
       if (ag.presence === 'in_office' || ag.presence === 'commuting_in') {
@@ -1047,27 +1111,41 @@ export function syncWorldWithSimulation(
     }
 
     const rtoWeekendSelfie =
-      isWeekend && scenarioId === 'rto' && emp.archetype === 'Slack Politician';
-    const worksToday = !isWeekend || ag.worksWeekends || rtoWeekendSelfie;
+      isWeekend && scenarioId === 'rto' && emp.archetype === 'Slack Politician' && !emp.disengaged;
+    const worksToday =
+      !isWeekend || ((ag.worksWeekends && !emp.disengaged && !emp.caregiver) || rtoWeekendSelfie);
     const dayArrive = isWeekend ? 10.6 + (ag.arriveHour - 8.0) * 0.5 : ag.arriveHour;
-    const baseDepart = isWeekend ? 16.2 : ag.departHour;
-    const effectiveDepart = Math.max(baseDepart, ag.lateUntilHour);
+    const baseDepart = isWeekend
+      ? 16.2
+      : emp.caregiver
+      ? 17.25
+      : emp.disengaged
+      ? Math.min(ag.departHour, 17.5)
+      : ag.departHour;
+    const effectiveDepart = emp.caregiver || emp.disengaged
+      ? baseDepart
+      : Math.max(baseDepart, ag.lateUntilHour);
 
     const shouldBeAtWork = worksToday && hour >= dayArrive && hour < effectiveDepart;
 
     if (shouldBeAtWork && ag.presence === 'off_site') {
       startCommuteIn(world, emp, nowMs);
     } else if (!shouldBeAtWork && (ag.presence === 'in_office' || ag.presence === 'commuting_in')) {
-      const label =
-        hour >= 20
-          ? 'Heading Home (Late Shift)'
-          : isWeekend
-          ? 'Leaving Weekend Crunch'
-          : 'Heading Home';
+      const label = emp.caregiver && !isWeekend
+        ? 'Heading Out · 5:15 PM Pickup'
+        : emp.disengaged && !isWeekend
+        ? 'Logging Off Promptly (Quiet-Quitting)'
+        : hour >= 20
+        ? 'Heading Home (Late Shift)'
+        : isWeekend
+        ? 'Leaving Weekend Crunch'
+        : 'Heading Home';
       startCommuteOut(world, emp.id, label, nowMs, false);
     }
 
-    if (ag.presence === 'in_office' && hour >= 18.5 && ag.activity === 'working') {
+    if (ag.presence === 'in_office' && emp.disengaged && ag.activity === 'working') {
+      ag.lifeStatus = 'Quiet Quitting · Bare Minimum';
+    } else if (ag.presence === 'in_office' && hour >= 18.5 && ag.activity === 'working') {
       ag.activity = 'staying_late';
       ag.lifeStatus = 'Staying Late · Startup Crunch';
     } else if (ag.presence === 'in_office' && hour < 18.5 && ag.activity === 'staying_late') {
@@ -1085,12 +1163,21 @@ export function syncWorldWithSimulation(
           ? 'Weekend Off · At Home'
           : hour < dayArrive
           ? 'At Home · Pre-Commute'
+          : emp.caregiver
+          ? 'At Home · Family Care'
           : 'At Home · Off Duty';
       }
     }
   }
 
-  world.presenceCounts = { inOffice, workingLate, sick, atHome };
+  world.presenceCounts = {
+    inOffice,
+    workingLate,
+    sick,
+    atHome,
+    onLeave,
+    disengaged: disengagedCount,
+  };
 }
 
 export function stepOfficeWorld(
