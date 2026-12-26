@@ -26,10 +26,12 @@
 ## Deployment Notes
 - **Cloud Run (`--no-build`):** When deploying Node/Vite experiments to Cloud Run with `--no-build`, always anchor `/src/` in `.gcloudignore` (never unanchored `src/`) so `node_modules/google-auth-library/build/src/` isn't stripped from the uploaded bundle.
 
-## Mandatory Post-Change Audit Loop
-- Whenever a feature, persona, prompt, or engine change is implemented in a **simulation** directory (e.g., `experiments/NN-short-name/`), automatically run the full **`/sim-realism-auditor` → `/sim-change-gater`** pipeline once per turn (max 1 `REVISE` retry; never auto-push to `main`; distinct from `/ship-2hr-demo`, which is only for final demo packaging/shipping).
-- **Skip automatically** on non-simulation experiments (e.g., Commerce UIs, video scripts), docs-only edits, or whenever the user says `"skip audit"` or `"report only"`.
-- Keep all auditor edits and gater reverts on the active working branch; never overwrite historical A/B baseline snapshots.
+## Mandatory Post-Change Audit Loop (2-Tier Trigger Policy)
+- **Tier 1 — Routine / Minor Edits** (copy tweaks, HUD/CSS polish, small refactors inside a simulation directory `experiments/NN-short-name/`): Automatically run **`/sim-realism-auditor` → `/sim-change-gater`** once per turn (`$0.00` API spend, max 1 `REVISE` retry; distinct from `/ship-2hr-demo`, which is only for final demo packaging/shipping).
+- **Tier 2 — Major Simulation Fixes** (changes to core engine math, state deltas, scenario rules, persona/prompt architecture, incentive structures, or new mechanics): After `/sim-change-gater` approves, **automatically execute `/sim-validate-run`** (`node <sim-root>/scripts/run-validation-swarm.mjs`, hard `$0.50` cap) to run a fresh live test sweep + the 6-agent Validation Swarm and present the report before handoff. Stop after reporting—never auto-mutate or re-run in the same turn.
+- **Skip Rules:** Skip Tier 1 & Tier 2 on non-simulation experiments (e.g., Commerce UIs, video scripts), docs-only edits, or whenever the user says `"skip audit"` or `"report only"`. Skip Tier 2 only if the user explicitly says `"skip validation"`, `"no live run"`, or `"$0 only"`.
+- **Safety Boundaries:** Keep all auditor edits and gater reverts on the active working branch; never auto-push to `main`; never overwrite historical A/B baseline snapshots (`data/sweep_results.json`); never import or read `benchmarks/` inside any simulation engine or prompt builder.
+
 
 
 

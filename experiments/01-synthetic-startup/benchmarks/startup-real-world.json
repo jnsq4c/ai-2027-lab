@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "1.0.0",
+  "purpose": "Post-run validation benchmark firewall. STRICTLY FORBIDDEN for simulation engines, prompt builders, or run-sweep.mjs to import or read.",
+  "lastUpdated": "2026-12-26",
+  "benchmarks": [
+    {
+      "id": "rto_senior_brain_drain",
+      "category": "RTO Senior Brain Drain",
+      "metric": "Top-quartile / senior attrition surge vs. low-performer retention after strict 5-day RTO mandate",
+      "sources": [
+        "Ding, Jin, Ma, Xing & Yang (Baylor/Pitt, 2024/2025): S&P 500 RTO mandates drove +13-14% abnormal turnover concentrated among senior, high-skill, and caregiver/female staff, with vacancy duration rising +23% (51 -> 63 days).",
+        "Van Dijcke, Gunsilius & Wright (UChicago BFI, 2024/2026): Strict RTO mandates disproportionately triggered exits among higher-tenure, higher-paid employees with strong external options.",
+        "Bloom, Han & Liang (Nature, 2024): Trip.com hybrid RCT reduced voluntary quit rates by 33% with zero productivity loss."
+      ],
+      "expectedDirectionalRange": {
+        "rtoTopQTotalLossDeltaVsBaselinePp": [8, 35],
+        "rtoBrainDrainSpreadPp": [4, 40],
+        "bottomQQuitRatePctMax": 20
+      },
+      "mechanisticNote": "High-output staff with lower switching costs leave first under rigid 5-day RTO, while lower-output or visa/cliff-locked staff stay or quiet-quit."
+    },
+    {
+      "id": "visibility_manager_misallocation",
+      "category": "Visibility & Manager Misallocation",
+      "metric": "Promotion/firing bias favoring high-visibility/low-output employees over quiet high-output builders when managers lack blind output telemetry",
+      "sources": [
+        "Emanuel, Harrington & Pallais (Harvard / NY Fed, 2023-2025): Remote/quiet engineers produced slightly more code yet received 18% fewer peer code comments and lower promotion rates than co-located, higher-visibility peers.",
+        "Cristea & Leonardi (Organization Science, 2019): Passive face time and digital visibility cues strongly skew manager evaluations when objective output is hard to observe."
+      ],
+      "expectedDirectionalRange": {
+        "baselineCeoMisallocationRatePct": [25, 85],
+        "blindAuditCeoMisallocationRatePctMax": 25,
+        "visibilityGapReductionUnderBlindPts": [15, 65]
+      },
+      "mechanisticNote": "When CEOs evaluate from public Slack & CRM attribution alone, performative communicators capture promotions while quiet builders risk misallocation; blind anonymized output audits sharply reduce misallocation."
+    },
+    {
+      "id": "slack_status_theater_rate",
+      "category": "Slack / Status Theater Rate",
+      "metric": "Share of workplace communication spent on performative status signaling ('work about work')",
+      "sources": [
+        "Slack Workforce Lab (2023, N=18,000+): Desk workers report ~32% of work time spent on performative visibility signaling (looking busy, status theater).",
+        "Schmidt & Pförtner (JOEM, 2020): Subjective job insecurity increases presenteeism and defensive visibility signaling odds by ~25% (OR 1.25)."
+      ],
+      "expectedDirectionalRange": {
+        "baselinePerformativeSharePct": [18, 42],
+        "layoffRumorPerformativeDeltaVsBaselinePp": [2, 25],
+        "blindAuditPerformativeDeltaVsBaselinePp": [-20, 0]
+      },
+      "mechanisticNote": "Baseline orgs hover near ~25-35% status theater; layoff rumors spike defensive broadcasting, while blind output audits reduce performative incentives."
+    },
+    {
+      "id": "goodhart_metric_gaming",
+      "category": "Goodhart Metric Gaming",
+      "metric": "PR-splitting, ticket inflation, and countable-metric gaming under stack-ranking, blind metric audits, or survival pressure vs. normal operations",
+      "sources": [
+        "Goodhart's Law / Campbell's Law empirical software studies (Google Cloud DORA 2024/2025; GitClear 2025): Mandating countable throughput metrics elevates copy-paste code churn (3.1% -> 5.7%) and PR fragmentation while hurting stability (-7.2%).",
+        "Stack Overflow Developer Survey (2025): High throughput pressure shifts effort from architectural maintainability to measurable activity proxies."
+      ],
+      "expectedDirectionalRange": {
+        "baselineMetricGamingSharePct": [0, 8],
+        "blindAuditOrPressureGamingDeltaPp": [2, 25]
+      },
+      "mechanisticNote": "Normal hybrid operations have low explicit metric gaming (<8%); strict countable audits or survival pressure incentivize low-output/high-visibility staff to game countable proxies (PR splitting, ticket padding)."
+    },
+    {
+      "id": "series_ab_operating_ranges",
+      "category": "Series A/B Startup Operating Ranges",
+      "metric": "Realistic 24-week voluntary attrition bands, engineering shipping velocity vs. churn drag, morale contagion curves, and revenue/deal pipeline volatility",
+      "sources": [
+        "Carta & Pave Series A/B Startup Benchmarks (2024-2026): Annualized voluntary tech startup attrition ~12-22% (~6-11% per 24-week half in baseline; 15-30% during policy/layoff shocks).",
+        "U.S. BLS JOLTS (2025-2026): Quits drop from ~3.0% peak to ~1.9-2.1% during hiring freezes while Gallup 'Great Detachment' shows disengagement climbing to 35-52%.",
+        "Visier Turnover Contagion Study: Departure of a key teammate elevates peer exit risk for 45-70 days post-exit."
+      ],
+      "expectedDirectionalRange": {
+        "baseline24wOverallQuitRatePct": [0, 14],
+        "shock24wOverallQuitRatePct": [6, 35],
+        "baselineFinalAvgMorale": [58, 82],
+        "shockFinalAvgMorale": [35, 68],
+        "finalArrUsdRange": [3200000, 6800000]
+      },
+      "mechanisticNote": "Healthy Series A startups sustain moderate attrition and morale (~60-78) with volatile enterprise ARR; shocks depress morale and elevate either voluntary quits (hot market) or trapped quiet-quitting (high switching cost)."
+    }
+  ]
+}
