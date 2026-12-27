@@ -71,3 +71,24 @@ Status legend: `OPEN` (proposed, awaiting approval) | `APPLIED` (implemented & v
 - **Gap Observed:** The morale curves in high-stress scenarios (RTO, Layoff Rumors) are too uniform (sd=1.11 and 0.13), failing to reflect the 'cliques' and 'panic-spirals' typical of startup volatility.
 - **Proposed Addition:** Implement 'Sentiment Contagion' nodes where influencers (like a Staff Eng or VP) have a 3x multiplier on the morale of their direct peers/reports, allowing for localized 'pockets of rebellion' or 'mass-exodus' events.
 - **Expected Realism Lift & Est. Cost Impact:** High realism lift by creating non-linear organizational collapses; medium engineering cost to map the social graph beyond simple department labels.
+
+### [AUD-011] OPEN
+- **Source Agent:** `improvement_agent`
+- **Lens:** `Calibration`
+- **Gap Observed:** src/engine/reviewEngine.ts: The CEO engine hallucinated 'zero visible output' for high-performers like Priya Nair (out=89) and Kenji Sato (out=89), leading to a 31.25% misallocation rate in baseline and 62.5% in RTO.
+- **Proposed Addition:** Add a mandatory 'Evidence Reconciliation' step in the LLM prompt: 'If Output Score > 75 and Visibility < 40, you must categorize the employee as a Quiet 10x Builder and are forbidden from citing lack of output as a termination reason.'
+- **Expected Realism Lift & Est. Cost Impact:** High Lift: Estimated 20-25% reduction in ceoMisallocationRatePct by preventing 'visibility bias' fires. Low Cost: 1 engineering hour for prompt tuning.
+
+### [AUD-012] OPEN
+- **Source Agent:** `improvement_agent`
+- **Lens:** `Environment`
+- **Gap Observed:** src/engine/ambientEngine.ts: The simulation fired Kenji Sato (out=89) in the RTO scenario specifically citing he was 'currently being out on parental leave,' which is a logic failure in the CEO's heuristic.
+- **Proposed Addition:** Modify the state machine to pass an 'isProtected' flag (derived from sick_or_ooo status) to the reviewEngine. If isProtected is true, the engine should apply a 2x penalty to the CEO's 'misallocation' score if they choose 'fired'.
+- **Expected Realism Lift & Est. Cost Impact:** High Lift: Will eliminate the most egregious misallocations seen in the RTO scenario (where topQTotalLossPct hit 57.14%). Medium Cost: 3 engineering hours to update state-machine and context-passing.
+
+### [AUD-013] OPEN
+- **Source Agent:** `realism_agent`
+- **Lens:** `Interaction`
+- **Gap Observed:** Firing rationales are often too 'on-the-nose' about Slack activity, lacking the passive-aggressive 'corporate speak' or the 'PIP-culture' (Performance Improvement Plan) common in SF.
+- **Proposed Addition:** Introduce 'soft-firing' terminology in rationales, such as 'failure to lean into the new operating model' or 'misalignment with the accelerated velocity requirements,' and mention 'severance negotiations' in DMs.
+- **Expected Realism Lift & Est. Cost Impact:** High lift for immersion; it moves the agents from 'logical deciders' to 'political actors.' Low cost, requiring only a refinement of the rationale generation prompt.
