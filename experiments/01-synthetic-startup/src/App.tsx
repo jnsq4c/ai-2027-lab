@@ -61,17 +61,22 @@ import {
   ExpressiveKpiStrip,
 } from './components/M3ExpressiveWidgets';
 import { formatSimTimestamp } from './components/PixelCalendarClock';
-import { Bot, ChevronDown, FileCheck2, Zap } from 'lucide-react';
+import { Bot, ChevronDown, FileCheck2, Maximize2, Zap } from 'lucide-react';
 
 const TOTAL_WEEKS = 24;
 const INITIAL_CLOCK: SimClock = { week: 1, dayIndex: 0, hour: 9.2 };
 const SPEED_OPTIONS: PlaybackSpeed[] = [1, 2, 5, 20, 60];
 
-const PRIMARY_SCENARIOS: Array<{ id: ScenarioId; label: string }> = [
-  { id: 'baseline', label: 'Baseline Series A' },
-  { id: 'rto', label: 'Sudden RTO' },
-  { id: 'layoff_rumor', label: '10% Layoff Rumor' },
-  { id: 'blind_reviews', label: 'Blind Output-Only' },
+const PRIMARY_SCENARIOS: Array<{
+  id: ScenarioId;
+  label: string;
+  shortLabel: string;
+  tinyLabel: string;
+}> = [
+  { id: 'baseline', label: 'Baseline Series A', shortLabel: 'Baseline', tinyLabel: 'Baseline' },
+  { id: 'rto', label: 'Sudden RTO', shortLabel: 'Sudden RTO', tinyLabel: 'RTO' },
+  { id: 'layoff_rumor', label: '10% Layoff Rumor', shortLabel: 'Layoff Rumor', tinyLabel: 'Layoff' },
+  { id: 'blind_reviews', label: 'Blind Output-Only', shortLabel: 'Blind Audit', tinyLabel: 'Blind' },
 ];
 
 function clamp(n: number, min: number, max: number) {
@@ -1787,10 +1792,35 @@ export function App() {
       : 0;
 
   const isPortraitMobile = viewport.w < 768 && viewport.h > viewport.w;
+  const isLandscapeMobile =
+    viewport.w < 1024 && viewport.h <= 560 && viewport.w >= viewport.h;
+  const compactMode: 'portrait' | 'landscape' | false = isPortraitMobile
+    ? 'portrait'
+    : isLandscapeMobile
+    ? 'landscape'
+    : false;
   const isFinished =
     simClock.week >= TOTAL_WEEKS && reviewedWeeksRef.current.has(24);
 
   const activePrimaryIdx = PRIMARY_SCENARIOS.findIndex((s) => s.id === scenarioId);
+
+  const handleToggleFullscreenLandscape = async () => {
+    try {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+        const orient = screen.orientation as ScreenOrientation & {
+          lock?: (mode: string) => Promise<void>;
+        };
+        if (orient && typeof orient.lock === 'function') {
+          await orient.lock('landscape').catch(() => {});
+        }
+      } else if (document.fullscreenElement && document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Ignore fullscreen/orientation API rejections
+    }
+  };
 
   const handleTogglePlay = () => {
     if (isFinished) {
@@ -1833,93 +1863,23 @@ export function App() {
       )}
 
       {/* ====================================================================
-          TOP EXPRESSIVE TOOLBAR (2 Compact Rows — Warm Tonal Containment)
+          TOP EXPRESSIVE TOOLBAR
+          - Mobile Landscape: 1 ultra-compact 42px row (maximizes office height)
+          - Mobile Portrait: 2 compact touch-friendly rows (zero overflow)
+          - Desktop: Full 2-row M3 Expressive toolbar
          ==================================================================== */}
-      <header className="shrink-0 bg-[#F7F3EC] safe-x">
-        {/* ROW 1: Brand & Runtime HUD */}
-        <div className="flex h-[60px] items-center justify-between gap-3 border-b border-[#E6DEC9] px-6">
-          {/* Left: Geometric Mark + Brand + Week Pill */}
-          <div className="flex min-w-0 items-center gap-3">
-            <BrandGeometricMark className="h-8 w-8 shrink-0" />
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="m3e-headline truncate text-[17px] font-extrabold tracking-[-0.02em] text-[#1D1B20] xl:text-[18.5px]">
-                SYNTHETIC STARTUP
-              </span>
-              <span className="text-[#C9BFB0]">·</span>
-              <span className="m3e-title hidden truncate text-[15.5px] font-semibold text-[#5C554C] sm:inline xl:text-[17px]">
-                SERIES A SIM
-              </span>
-              <span className="m3e-mono-num shrink-0 rounded-full border border-[#E4DCCE] bg-[#EFE8DC] px-3 py-1 text-[11px] font-bold text-[#5C554C]">
-                WEEK {simClock.week} / {TOTAL_WEEKS}
-              </span>
-            </div>
+      {isLandscapeMobile ? (
+        <header className="flex h-[42px] shrink-0 items-center justify-between gap-2 border-b border-[#E6DEC9] bg-[#F7F3EC] px-2.5 safe-x">
+          {/* Left: Compact Brand + Week Pill */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <BrandGeometricMark className="h-5 w-5 shrink-0" />
+            <span className="m3e-mono-num rounded-full border border-[#E4DCCE] bg-[#EFE8DC] px-2 py-0.5 text-[10px] font-bold text-[#5C554C]">
+              W{simClock.week}/{TOTAL_WEEKS}
+            </span>
           </div>
 
-          {/* Right: Tactile Segmented REPLAY $0 | LIVE API Toggle + Runtime Chip */}
-          <div className="flex shrink-0 items-center gap-2.5">
-            <div
-              className="inline-flex items-center rounded-full border border-[#E2D9C9] bg-[#ECE5D9] p-1"
-              role="group"
-              aria-label="Simulation execution mode"
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  if (simMode !== 'demo') resetSimulation(scenarioId, 'demo');
-                }}
-                title="Run pre-baked $0.00 Frontier Replay (zero API cost)"
-                className={`m3e-mono-num inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11.5px] font-bold transition-all ${
-                  simMode === 'demo'
-                    ? 'bg-[#3B28A8] text-white shadow-xs'
-                    : 'text-[#5C554C] hover:text-[#1D1B20]'
-                }`}
-              >
-                {simMode === 'demo' && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#FBBF24]" />
-                )}
-                <span>REPLAY $0</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (simMode !== 'live') resetSimulation(scenarioId, 'live');
-                }}
-                title={
-                  hasLiveKey
-                    ? `Switch to Live Gemini API (${liveServerModel})`
-                    : 'Live API mode (requires GEMINI_API_KEY on server; falls back gracefully)'
-                }
-                className={`m3e-mono-num inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11.5px] font-bold transition-all ${
-                  simMode === 'live'
-                    ? 'bg-[#3B28A8] text-white shadow-xs'
-                    : 'text-[#5C554C] hover:text-[#1D1B20]'
-                }`}
-              >
-                {simMode === 'live' && (
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#34D399]" />
-                )}
-                <span>LIVE API</span>
-              </button>
-            </div>
-
-            <div
-              className="m3e-mono-num inline-flex items-center gap-1.5 rounded-full border border-[#E4DCCE] bg-[#FBF8F3] px-3.5 py-1.5 text-[11.5px] font-semibold text-[#3D3832] shadow-[var(--md-sys-elevation-1)]"
-              title={`Active agents: ${activeEmployees.length} · Model: ${cost.modelName} · Mode: ${simMode === 'demo' ? 'Pre-baked Replay ($0.00)' : 'Live Gemini API'}`}
-            >
-              <Bot className="h-3.5 w-3.5 shrink-0 text-[#5C554C]" />
-              <span>{activeEmployees.length} Agents</span>
-              <span className="text-[#C5BAA9]">·</span>
-              <span className="hidden text-[#5C554C] md:inline">{cost.modelName}</span>
-              <span className="hidden text-[#C5BAA9] md:inline">·</span>
-              <span className="font-bold text-[#1D1B20]">${cost.estimatedUsd.toFixed(2)}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* ROW 2: M3 Expressive Connected Scenario Button Group & Warm Amber Split Button */}
-        <div className="flex h-[58px] items-center justify-between gap-3 px-6">
-          {/* Left: Material 3 Expressive Connected Button Group */}
-          <div className="flex min-w-0 items-center gap-2 overflow-x-auto py-1 no-scrollbar">
+          {/* Center: Scrollable Compact Connected Scenario Pills */}
+          <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-0.5 no-scrollbar">
             <div
               className="m3e-connected-group"
               role="radiogroup"
@@ -1938,76 +1898,322 @@ export function App() {
                     data-active={isActive ? 'true' : 'false'}
                     data-neighbor={isNeighbor ? 'true' : 'false'}
                     onClick={() => resetSimulation(sc.id)}
-                    title={SCENARIOS[sc.id].description}
-                    className={`m3e-connected-btn shrink-0 whitespace-nowrap text-[13px] font-bold ${
-                      isActive ? 'px-5 py-2' : 'px-4 py-2'
-                    }`}
+                    className="m3e-connected-btn shrink-0 whitespace-nowrap px-2.5 py-1 text-[10.5px] font-bold"
                   >
-                    {sc.label}
+                    {sc.shortLabel}
                   </button>
                 );
               })}
             </div>
-
-            {/* If an extended scenario (Defense Deal / AI Mandate) was launched from the Scorecard Matrix */}
-            {activePrimaryIdx === -1 && (
-              <span className="m3e-mono-num shrink-0 rounded-2xl bg-[#3B28A8] px-3.5 py-2 text-[12px] font-bold text-white shadow-xs">
-                {SCENARIOS[scenarioId].label}
-              </span>
-            )}
-
-            {lastReview && (
-              <button
-                type="button"
-                onClick={() => setActiveReview(lastReview)}
-                className="m3e-mono-num inline-flex shrink-0 items-center gap-1 rounded-full border border-[#DCD4FA] bg-[#EFEAFF] px-3 py-1.5 text-[11px] font-bold text-[#3B28A8] transition hover:bg-[#E4DCFF]"
-                title={`Re-open Week ${lastReview.week} Exec Review Verdict`}
-              >
-                <FileCheck2 className="h-3.5 w-3.5" />
-                <span>W{lastReview.week} Review</span>
-              </button>
-            )}
           </div>
 
-          {/* Right: Bold Warm Amber Expressive Split Button (Scorecard Matrix ⚡) */}
-          <div className="inline-flex shrink-0 items-center gap-[2px]">
+          {/* Right: Compact Mode Pill + Scorecard + Fullscreen */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() =>
+                resetSimulation(scenarioId, simMode === 'demo' ? 'live' : 'demo')
+              }
+              className="m3e-mono-num inline-flex items-center gap-1 rounded-full bg-[#3B28A8] px-2.5 py-1 text-[10px] font-bold text-white"
+              title="Toggle between $0 Replay and Live Gemini API"
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  simMode === 'demo' ? 'bg-[#FBBF24]' : 'bg-[#34D399]'
+                }`}
+              />
+              <span>{simMode === 'demo' ? 'REPLAY $0' : 'LIVE API'}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => openScorecard('matrix')}
-              title="Open full empirical Scorecard Matrix & Real-World Benchmarks"
-              className="inline-flex items-center gap-1.5 rounded-l-[16px] rounded-r-[4px] border border-[#DC8F0D] bg-[#EAA01C] px-4 py-2 text-[13px] font-extrabold text-[#2E1A00] shadow-xs transition hover:bg-[#E09210] active:scale-[0.98]"
+              className="inline-flex items-center gap-1 rounded-full border border-[#DC8F0D] bg-[#EAA01C] px-2.5 py-1 text-[10.5px] font-extrabold text-[#2E1A00]"
+              title="Open Scorecard Matrix"
             >
-              <span>Scorecard Matrix</span>
-              <Zap className="h-3.5 w-3.5 fill-current text-[#5A3200]" />
+              <span>Matrix</span>
+              <Zap className="h-3 w-3 fill-current" />
             </button>
+
             <button
               type="button"
-              onClick={() => openScorecard('verdicts')}
-              title="Open Emergent CEO Verdicts directly"
-              aria-label="Open Emergent CEO Verdicts"
-              className="inline-flex h-[38px] w-8 items-center justify-center rounded-l-[4px] rounded-r-[16px] border border-[#DC8F0D] bg-[#E39412] text-[#2E1A00] shadow-xs transition hover:bg-[#D7880B] active:scale-[0.96]"
+              onClick={handleToggleFullscreenLandscape}
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E4DCCE] bg-[#FBF8F3] text-[#3B28A8]"
+              title="Toggle Fullscreen"
+              aria-label="Toggle Fullscreen"
             >
-              <ChevronDown className="h-4 w-4 stroke-[2.5]" />
+              <Maximize2 className="h-3.5 w-3.5" />
             </button>
           </div>
-        </div>
-      </header>
+        </header>
+      ) : isPortraitMobile ? (
+        <header className="shrink-0 bg-[#F7F3EC] safe-x">
+          {/* Portrait Row 1: Compact Brand + Week + Mode Toggle + Fullscreen */}
+          <div className="flex h-[44px] items-center justify-between gap-2 border-b border-[#E6DEC9] px-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <BrandGeometricMark className="h-6 w-6 shrink-0" />
+              <span className="m3e-headline truncate text-[13.5px] font-extrabold tracking-[-0.02em] text-[#1D1B20]">
+                STARTUP SIM
+              </span>
+              <span className="m3e-mono-num shrink-0 rounded-full border border-[#E4DCCE] bg-[#EFE8DC] px-2 py-0.5 text-[10px] font-bold text-[#5C554C]">
+                W{simClock.week}/{TOTAL_WEEKS}
+              </span>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  resetSimulation(scenarioId, simMode === 'demo' ? 'live' : 'demo')
+                }
+                className="m3e-mono-num inline-flex items-center gap-1 rounded-full bg-[#3B28A8] px-2.5 py-1 text-[10px] font-bold text-white"
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    simMode === 'demo' ? 'bg-[#FBBF24]' : 'bg-[#34D399]'
+                  }`}
+                />
+                <span>{simMode === 'demo' ? 'REPLAY $0' : 'LIVE API'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleToggleFullscreenLandscape}
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E4DCCE] bg-[#FBF8F3] text-[#3B28A8]"
+                title="Enter Landscape Fullscreen"
+                aria-label="Enter Landscape Fullscreen"
+              >
+                <Maximize2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Portrait Row 2: All 4 Scenario Pills + Compact Matrix Button */}
+          <div className="flex h-[40px] items-center justify-between gap-1.5 px-3">
+            <div className="flex min-w-0 flex-1 items-center overflow-x-auto py-0.5 no-scrollbar">
+              <div
+                className="m3e-connected-group !gap-1"
+                role="radiogroup"
+                aria-label="Policy Scenarios"
+              >
+                {PRIMARY_SCENARIOS.map((sc, idx) => {
+                  const isActive = scenarioId === sc.id;
+                  const isNeighbor =
+                    activePrimaryIdx >= 0 && Math.abs(idx - activePrimaryIdx) === 1;
+                  return (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isActive}
+                      data-active={isActive ? 'true' : 'false'}
+                      data-neighbor={isNeighbor ? 'true' : 'false'}
+                      onClick={() => resetSimulation(sc.id)}
+                      className="m3e-connected-btn shrink-0 whitespace-nowrap px-2.5 py-1 text-[10.5px] font-bold"
+                    >
+                      {sc.tinyLabel}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => openScorecard('matrix')}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#DC8F0D] bg-[#EAA01C] px-2.5 py-1 text-[10.5px] font-extrabold text-[#2E1A00] shadow-xs"
+            >
+              <span>Matrix</span>
+              <Zap className="h-3 w-3 fill-current" />
+            </button>
+          </div>
+        </header>
+      ) : (
+        <header className="shrink-0 bg-[#F7F3EC] safe-x">
+          {/* ROW 1: Brand & Runtime HUD */}
+          <div className="flex h-[60px] items-center justify-between gap-3 border-b border-[#E6DEC9] px-6">
+            {/* Left: Geometric Mark + Brand + Week Pill */}
+            <div className="flex min-w-0 items-center gap-3">
+              <BrandGeometricMark className="h-8 w-8 shrink-0" />
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="m3e-headline truncate text-[17px] font-extrabold tracking-[-0.02em] text-[#1D1B20] xl:text-[18.5px]">
+                  SYNTHETIC STARTUP
+                </span>
+                <span className="text-[#C9BFB0]">·</span>
+                <span className="m3e-title hidden truncate text-[15.5px] font-semibold text-[#5C554C] sm:inline xl:text-[17px]">
+                  SERIES A SIM
+                </span>
+                <span className="m3e-mono-num shrink-0 rounded-full border border-[#E4DCCE] bg-[#EFE8DC] px-3 py-1 text-[11px] font-bold text-[#5C554C]">
+                  WEEK {simClock.week} / {TOTAL_WEEKS}
+                </span>
+              </div>
+            </div>
+
+            {/* Right: Tactile Segmented REPLAY $0 | LIVE API Toggle + Runtime Chip */}
+            <div className="flex shrink-0 items-center gap-2.5">
+              <div
+                className="inline-flex items-center rounded-full border border-[#E2D9C9] bg-[#ECE5D9] p-1"
+                role="group"
+                aria-label="Simulation execution mode"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (simMode !== 'demo') resetSimulation(scenarioId, 'demo');
+                  }}
+                  title="Run pre-baked $0.00 Frontier Replay (zero API cost)"
+                  className={`m3e-mono-num inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11.5px] font-bold transition-all ${
+                    simMode === 'demo'
+                      ? 'bg-[#3B28A8] text-white shadow-xs'
+                      : 'text-[#5C554C] hover:text-[#1D1B20]'
+                  }`}
+                >
+                  {simMode === 'demo' && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#FBBF24]" />
+                  )}
+                  <span>REPLAY $0</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (simMode !== 'live') resetSimulation(scenarioId, 'live');
+                  }}
+                  title={
+                    hasLiveKey
+                      ? `Switch to Live Gemini API (${liveServerModel})`
+                      : 'Live API mode (requires GEMINI_API_KEY on server; falls back gracefully)'
+                  }
+                  className={`m3e-mono-num inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11.5px] font-bold transition-all ${
+                    simMode === 'live'
+                      ? 'bg-[#3B28A8] text-white shadow-xs'
+                      : 'text-[#5C554C] hover:text-[#1D1B20]'
+                  }`}
+                >
+                  {simMode === 'live' && (
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#34D399]" />
+                  )}
+                  <span>LIVE API</span>
+                </button>
+              </div>
+
+              <div
+                className="m3e-mono-num inline-flex items-center gap-1.5 rounded-full border border-[#E4DCCE] bg-[#FBF8F3] px-3.5 py-1.5 text-[11.5px] font-semibold text-[#3D3832] shadow-[var(--md-sys-elevation-1)]"
+                title={`Active agents: ${activeEmployees.length} · Model: ${cost.modelName} · Mode: ${simMode === 'demo' ? 'Pre-baked Replay ($0.00)' : 'Live Gemini API'}`}
+              >
+                <Bot className="h-3.5 w-3.5 shrink-0 text-[#5C554C]" />
+                <span>{activeEmployees.length} Agents</span>
+                <span className="text-[#C5BAA9]">·</span>
+                <span className="hidden text-[#5C554C] md:inline">{cost.modelName}</span>
+                <span className="hidden text-[#C5BAA9] md:inline">·</span>
+                <span className="font-bold text-[#1D1B20]">${cost.estimatedUsd.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* ROW 2: M3 Expressive Connected Scenario Button Group & Warm Amber Split Button */}
+          <div className="flex h-[58px] items-center justify-between gap-3 px-6">
+            {/* Left: Material 3 Expressive Connected Button Group */}
+            <div className="flex min-w-0 items-center gap-2 overflow-x-auto py-1 no-scrollbar">
+              <div
+                className="m3e-connected-group"
+                role="radiogroup"
+                aria-label="Policy Scenarios"
+              >
+                {PRIMARY_SCENARIOS.map((sc, idx) => {
+                  const isActive = scenarioId === sc.id;
+                  const isNeighbor =
+                    activePrimaryIdx >= 0 && Math.abs(idx - activePrimaryIdx) === 1;
+                  return (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isActive}
+                      data-active={isActive ? 'true' : 'false'}
+                      data-neighbor={isNeighbor ? 'true' : 'false'}
+                      onClick={() => resetSimulation(sc.id)}
+                      title={SCENARIOS[sc.id].description}
+                      className={`m3e-connected-btn shrink-0 whitespace-nowrap text-[13px] font-bold ${
+                        isActive ? 'px-5 py-2' : 'px-4 py-2'
+                      }`}
+                    >
+                      {sc.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* If an extended scenario (Defense Deal / AI Mandate) was launched from the Scorecard Matrix */}
+              {activePrimaryIdx === -1 && (
+                <span className="m3e-mono-num shrink-0 rounded-2xl bg-[#3B28A8] px-3.5 py-2 text-[12px] font-bold text-white shadow-xs">
+                  {SCENARIOS[scenarioId].label}
+                </span>
+              )}
+
+              {lastReview && (
+                <button
+                  type="button"
+                  onClick={() => setActiveReview(lastReview)}
+                  className="m3e-mono-num inline-flex shrink-0 items-center gap-1 rounded-full border border-[#DCD4FA] bg-[#EFEAFF] px-3 py-1.5 text-[11px] font-bold text-[#3B28A8] transition hover:bg-[#E4DCFF]"
+                  title={`Re-open Week ${lastReview.week} Exec Review Verdict`}
+                >
+                  <FileCheck2 className="h-3.5 w-3.5" />
+                  <span>W{lastReview.week} Review</span>
+                </button>
+              )}
+            </div>
+
+            {/* Right: Bold Warm Amber Expressive Split Button (Scorecard Matrix ⚡) */}
+            <div className="inline-flex shrink-0 items-center gap-[2px]">
+              <button
+                type="button"
+                onClick={() => openScorecard('matrix')}
+                title="Open full empirical Scorecard Matrix & Real-World Benchmarks"
+                className="inline-flex items-center gap-1.5 rounded-l-[16px] rounded-r-[4px] border border-[#DC8F0D] bg-[#EAA01C] px-4 py-2 text-[13px] font-extrabold text-[#2E1A00] shadow-xs transition hover:bg-[#E09210] active:scale-[0.98]"
+              >
+                <span>Scorecard Matrix</span>
+                <Zap className="h-3.5 w-3.5 fill-current text-[#5A3200]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => openScorecard('verdicts')}
+                title="Open Emergent CEO Verdicts directly"
+                aria-label="Open Emergent CEO Verdicts"
+                className="inline-flex h-[38px] w-8 items-center justify-center rounded-l-[4px] rounded-r-[16px] border border-[#DC8F0D] bg-[#E39412] text-[#2E1A00] shadow-xs transition hover:bg-[#D7880B] active:scale-[0.96]"
+              >
+                <ChevronDown className="h-4 w-4 stroke-[2.5]" />
+              </button>
+            </div>
+          </div>
+        </header>
+      )}
 
       {/* ====================================================================
-          MAIN 16:9 WORKSPACE (62% Left-Center Main Column | 38% Right Column)
+          MAIN WORKSPACE
+          - Portrait Mobile: Compact KPI Strip -> 16:9 Office -> Tabbed Panel
+          - Landscape Mobile: 60% Compact KPI+Office | 40% Tabbed Panel
+          - Desktop: 62% KPI+Office | 38% Stacked 2-Card Right Column
          ==================================================================== */}
       <main
-        className={`relative flex min-h-0 flex-1 gap-4 overflow-hidden px-6 pt-2 pb-5 ${
-          isPortraitMobile ? 'flex-col' : 'flex-row'
+        className={`relative flex min-h-0 flex-1 overflow-hidden ${
+          isPortraitMobile
+            ? 'flex-col gap-2 px-3 pt-1 pb-2.5'
+            : isLandscapeMobile
+            ? 'flex-row gap-2 px-2.5 py-1.5'
+            : 'flex-row gap-4 px-6 pt-2 pb-5'
         }`}
       >
-        {/* LEFT-CENTER MAIN COLUMN (62% Width) */}
+        {/* LEFT-CENTER MAIN COLUMN */}
         <section
-          className={`flex min-h-0 flex-col gap-3.5 ${
-            isPortraitMobile ? 'w-full flex-1' : 'h-full w-[62%]'
+          className={`flex min-h-0 flex-col ${
+            isPortraitMobile
+              ? 'w-full shrink-0 gap-2'
+              : isLandscapeMobile
+              ? 'h-full w-[60%] gap-1.5'
+              : 'h-full w-[62%] gap-3.5'
           }`}
         >
-          {/* 1. Top Expressive KPI Strip (3 Compact Contained Tonal Cards) */}
+          {/* 1. Top Expressive KPI Strip */}
           <ExpressiveKpiStrip
             metrics={metrics}
             avgMorale={avgMorale}
@@ -2015,10 +2221,11 @@ export function App() {
             lastReview={lastReview}
             isPlaying={isPlaying && !activeReview}
             onOpenScorecard={() => openScorecard('benchmarks')}
+            compactMode={compactMode}
           />
 
-          {/* 2. Live Pixel-Art Office Container (flex-1 filling remaining height cleanly) */}
-          <div className="min-h-0 flex-1">
+          {/* 2. Live Pixel-Art Office Container */}
+          <div className={isPortraitMobile ? 'w-full shrink-0' : 'min-h-0 flex-1'}>
             <OrgCanvas
               employees={employees}
               arcs={arcs}
@@ -2041,14 +2248,19 @@ export function App() {
               onStepFaster={handleStepFaster}
               onSetSpeed={handleSetSpeed}
               onReset={() => resetSimulation(scenarioId)}
+              compactMode={compactMode}
             />
           </div>
         </section>
 
-        {/* RIGHT COLUMN (38% Width — 2 Stacked Tonal Cards) */}
+        {/* RIGHT COLUMN */}
         <section
           className={`min-h-0 ${
-            isPortraitMobile ? 'h-[44dvh] w-full shrink-0' : 'h-full w-[38%]'
+            isPortraitMobile
+              ? 'w-full flex-1'
+              : isLandscapeMobile
+              ? 'h-full w-[40%]'
+              : 'h-full w-[38%]'
           }`}
         >
           <RightPanel
@@ -2064,6 +2276,7 @@ export function App() {
             onSelectEmployee={setSelectedId}
             onSelectScenario={(nextId) => resetSimulation(nextId)}
             onOpenVerdicts={() => openScorecard('verdicts')}
+            compactMode={compactMode}
           />
         </section>
 

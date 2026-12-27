@@ -69,6 +69,7 @@ interface OrgCanvasProps {
   onStepFaster?: () => void;
   onSetSpeed?: (speed: PlaybackSpeed) => void;
   onReset?: () => void;
+  compactMode?: 'portrait' | 'landscape' | false;
 }
 
 interface DrawRect {
@@ -204,6 +205,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   onStepFaster,
   onSetSpeed,
   onReset,
+  compactMode = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -921,65 +923,99 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   const liveClockStr = `${h12}:${min.toString().padStart(2, '0')} ${ampm} PST`;
   const displayedAgentCount = activeCount ?? employees.filter((e) => e.status === 'active' || e.status === 'promoted').length;
 
+  const isMobileCompact = Boolean(compactMode);
+  const isPortrait = compactMode === 'portrait';
+  const isLandscape = compactMode === 'landscape';
+
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[28px] border border-[#E6DEC9] bg-[#FBF8F3] p-4 shadow-[var(--md-sys-elevation-1)]">
+    <div
+      className={`relative flex w-full flex-col overflow-hidden border border-[#E6DEC9] bg-[#FBF8F3] shadow-[var(--md-sys-elevation-1)] ${
+        isLandscape
+          ? 'h-full rounded-[20px] p-1.5'
+          : isPortrait
+          ? 'rounded-[22px] p-2'
+          : 'h-full rounded-[28px] p-4'
+      }`}
+    >
       {/* Expressive Card Header Bar */}
-      <div className="mb-3 flex shrink-0 items-center justify-between gap-3 px-0.5">
+      <div
+        className={`flex shrink-0 items-center justify-between gap-2 ${
+          isLandscape
+            ? 'mb-1 px-1'
+            : isPortrait
+            ? 'mb-1.5 px-1'
+            : 'mb-3 px-0.5'
+        }`}
+      >
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h2 className="m3e-eyebrow truncate text-[12px] font-bold tracking-[0.07em] text-[#4C463E]">
-              LIVE WORKPLACE SIMULATION · HEADQUARTERS
+            <h2
+              className={`m3e-eyebrow truncate font-bold tracking-[0.07em] text-[#4C463E] ${
+                isMobileCompact ? 'text-[10px]' : 'text-[12px]'
+              }`}
+            >
+              {isMobileCompact
+                ? `LIVE WORKPLACE · SF HQ (${displayedAgentCount})`
+                : 'LIVE WORKPLACE SIMULATION · HEADQUARTERS'}
             </h2>
           </div>
-          <p
-            className="mt-0.5 truncate text-[11.5px] font-medium text-[#7A7165]"
-            title={
-              activeCatalyst
-                ? `W${simClock.week} ${activeCatalyst.deck}: ${activeCatalyst.title} — ${activeCatalyst.trigger}`
-                : '25 Autonomous AI Agents · San Francisco HQ · Floor 4'
-            }
-          >
-            {displayedAgentCount} Autonomous AI Agents · San Francisco HQ ·{' '}
-            <span className="text-[#5C554C]">
-              {activeCatalyst ? activeCatalyst.title : 'Floor 4'}
-            </span>
-          </p>
+          {!isMobileCompact && (
+            <p
+              className="mt-0.5 truncate text-[11.5px] font-medium text-[#7A7165]"
+              title={
+                activeCatalyst
+                  ? `W${simClock.week} ${activeCatalyst.deck}: ${activeCatalyst.title} — ${activeCatalyst.trigger}`
+                  : '25 Autonomous AI Agents · San Francisco HQ · Floor 4'
+              }
+            >
+              {displayedAgentCount} Autonomous AI Agents · San Francisco HQ ·{' '}
+              <span className="text-[#5C554C]">
+                {activeCatalyst ? activeCatalyst.title : 'Floor 4'}
+              </span>
+            </p>
+          )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {/* Compact tonal canvas overlay toggles (X-Ray & Zones) */}
-          <div className="hidden items-center gap-1 sm:flex">
-            <button
-              type="button"
-              onClick={() => setXrayMode((v) => !v)}
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition ${
-                xrayMode
-                  ? 'border-[#DCD4FA] bg-[#EFEAFF] text-[#3B28A8]'
-                  : 'border-[#E4DCCE] bg-[#F2ECE2] text-[#6B6257] hover:bg-[#EAE2D6]'
-              }`}
-              title="Toggle subtle X-Ray Output & Morale foot bars"
-            >
-              {xrayMode ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-              <span>X-Ray</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowZoneLabels((v) => !v)}
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition ${
-                showZoneLabels
-                  ? 'border-[#B2EAC4] bg-[#DCFCE7] text-[#15803D]'
-                  : 'border-[#E4DCCE] bg-[#F2ECE2] text-[#6B6257] hover:bg-[#EAE2D6]'
-              }`}
-              title="Toggle office zone labels"
-            >
-              <MapPin className="h-3 w-3" />
-              <span>Zones</span>
-            </button>
-          </div>
+          {!isMobileCompact && (
+            <div className="hidden items-center gap-1 sm:flex">
+              <button
+                type="button"
+                onClick={() => setXrayMode((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition ${
+                  xrayMode
+                    ? 'border-[#DCD4FA] bg-[#EFEAFF] text-[#3B28A8]'
+                    : 'border-[#E4DCCE] bg-[#F2ECE2] text-[#6B6257] hover:bg-[#EAE2D6]'
+                }`}
+                title="Toggle subtle X-Ray Output & Morale foot bars"
+              >
+                {xrayMode ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+                <span>X-Ray</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowZoneLabels((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition ${
+                  showZoneLabels
+                    ? 'border-[#B2EAC4] bg-[#DCFCE7] text-[#15803D]'
+                    : 'border-[#E4DCCE] bg-[#F2ECE2] text-[#6B6257] hover:bg-[#EAE2D6]'
+                }`}
+                title="Toggle office zone labels"
+              >
+                <MapPin className="h-3 w-3" />
+                <span>Zones</span>
+              </button>
+            </div>
+          )}
 
           {/* Pulsing Emerald Live Status Pill */}
           <div
-            className={`m3e-mono-num inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold ${
+            className={`m3e-mono-num inline-flex items-center gap-1.5 rounded-full border font-bold ${
+              isMobileCompact
+                ? 'px-2 py-0.5 text-[9.5px]'
+                : 'px-3 py-1 text-[11px]'
+            } ${
               isPlaying
                 ? 'border-[#B2EAC4] bg-[#ECFDF2] text-[#15803D]'
                 : 'border-[#F2D69B] bg-[#FEF0D1] text-[#A15600]'
@@ -987,13 +1023,27 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             title={`${presence.inOffice} in office · ${presence.workingLate} late · ${presence.atHome} home`}
           >
             <span
-              className={`h-2 w-2 rounded-full ${
+              className={`rounded-full ${
+                isMobileCompact ? 'h-1.5 w-1.5' : 'h-2 w-2'
+              } ${
                 isPlaying ? 'animate-pulse bg-[#15803D]' : 'bg-[#D97706]'
               }`}
             />
-            <span>{isPlaying ? 'SIMULATING LIVE' : isFinished ? 'COMPLETED' : 'PAUSED'}</span>
+            <span>
+              {isMobileCompact
+                ? isPlaying
+                  ? 'LIVE'
+                  : isFinished
+                  ? 'DONE'
+                  : 'PAUSED'
+                : isPlaying
+                ? 'SIMULATING LIVE'
+                : isFinished
+                ? 'COMPLETED'
+                : 'PAUSED'}
+            </span>
             <span className="opacity-50">·</span>
-            <span>{liveClockStr}</span>
+            <span>{isMobileCompact ? liveClockStr.replace(' PST', '') : liveClockStr}</span>
           </div>
         </div>
       </div>
@@ -1001,7 +1051,13 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
       {/* Rounded Inner Pixel-Art Office Viewport */}
       <div
         ref={containerRef}
-        className="relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-[#E2D8C7] bg-[#F3ECE0]"
+        className={`relative overflow-hidden border border-[#E2D8C7] bg-[#F3ECE0] ${
+          isPortrait
+            ? 'aspect-[16/9] w-full shrink-0 rounded-[14px]'
+            : isLandscape
+            ? 'min-h-0 flex-1 rounded-[14px]'
+            : 'min-h-0 flex-1 rounded-[20px]'
+        }`}
       >
         <canvas
           ref={canvasRef}
@@ -1017,12 +1073,18 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
         {/* Floating Lifecycle Event Toasts (Top-Left, warm M3 Expressive pills) */}
         {toasts.length > 0 && (
-          <div className="pointer-events-none absolute top-2.5 left-2.5 z-10 flex max-w-[300px] flex-col gap-1.5">
-            {toasts.slice(0, 3).map((t) => (
+          <div
+            className={`pointer-events-none absolute top-2 left-2 z-10 flex flex-col gap-1 ${
+              isMobileCompact ? 'max-w-[215px]' : 'max-w-[300px] gap-1.5'
+            }`}
+          >
+            {toasts.slice(0, isMobileCompact ? 1 : 3).map((t) => (
               <div
                 key={t.id}
                 onClick={() => t.employeeId && onSelectEmployee(t.employeeId)}
-                className={`pointer-events-auto flex cursor-pointer items-start gap-2 rounded-2xl border px-3 py-2 shadow-md backdrop-blur-md transition hover:scale-[1.01] ${
+                className={`pointer-events-auto flex cursor-pointer items-start gap-2 rounded-2xl border shadow-md backdrop-blur-md transition hover:scale-[1.01] ${
+                  isMobileCompact ? 'px-2.5 py-1' : 'px-3 py-2'
+                } ${
                   t.kind === 'promotion' || t.kind === 'deal_won'
                     ? 'border-[#B2EAC4] bg-[#ECFDF2]/95 text-[#14532D]'
                     : t.kind === 'new_hire' || t.kind === 'leave'
@@ -1048,8 +1110,10 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
                   )}
                 </span>
                 <div className="min-w-0 leading-tight">
-                  <div className="truncate text-[11.5px] font-bold">{t.title}</div>
-                  <div className="truncate text-[10px] opacity-80">{t.subtitle}</div>
+                  <div className="truncate text-[11px] font-bold">{t.title}</div>
+                  {!isMobileCompact && (
+                    <div className="truncate text-[10px] opacity-80">{t.subtitle}</div>
+                  )}
                 </div>
               </div>
             ))}
@@ -1063,7 +1127,13 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         )}
 
         {/* Material 3 Expressive Horizontal Floating Playback Toolbar (Bottom-Center) */}
-        <div className="pointer-events-auto absolute bottom-3 left-1/2 z-20 -translate-x-1/2">
+        <div
+          className={`pointer-events-auto absolute left-1/2 z-20 -translate-x-1/2 ${
+            isMobileCompact
+              ? 'bottom-1.5 origin-bottom scale-[0.82]'
+              : 'bottom-3'
+          }`}
+        >
           <div className="m3e-floating-toolbar flex items-center gap-1 rounded-full px-2.5 py-1.5">
             <button
               type="button"
@@ -1149,7 +1219,13 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
         {/* Floating Clickable Employee Inspector Card (Warm M3 Expressive Surface) */}
         {selectedEmployee && (
-          <div className="m3e-scroll pointer-events-auto absolute bottom-16 left-3 z-30 max-h-[calc(100%-5.25rem)] w-[calc(100%-1.5rem)] max-w-[368px] overflow-y-auto rounded-[22px] border border-[#E2D8C7] bg-[#FFFFFF]/96 px-3.5 pt-3.5 pb-4 text-[#1D1B20] shadow-[var(--md-sys-elevation-modal)] backdrop-blur-xl">
+          <div
+            className={`m3e-scroll pointer-events-auto z-30 overflow-y-auto rounded-[22px] border border-[#E2D8C7] bg-[#FFFFFF]/96 px-3.5 pt-3.5 pb-4 text-[#1D1B20] shadow-[var(--md-sys-elevation-modal)] backdrop-blur-xl ${
+              isMobileCompact
+                ? 'fixed right-3 bottom-3 left-3 max-h-[70dvh]'
+                : 'absolute bottom-16 left-3 max-h-[calc(100%-5.25rem)] w-[calc(100%-1.5rem)] max-w-[368px]'
+            }`}
+          >
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="flex flex-wrap items-center gap-1.5">
