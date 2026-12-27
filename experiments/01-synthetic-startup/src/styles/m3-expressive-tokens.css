@@ -1,0 +1,278 @@
+/* ==========================================================================
+   Google Material 3 Expressive — Design Token System
+   Warm Alabaster-Cream Tonal Containment + Roboto Flex + CSS linear() Springs
+   ========================================================================== */
+
+:root {
+  /* 1. Tonal Surface Hierarchy (Warm Alabaster-Cream — zero harsh dark neon) */
+  --md-sys-color-surface: #F7F3EC;
+  --md-sys-color-surface-dim: #EFE9DF;
+  --md-sys-color-surface-bright: #FDFBF7;
+  --md-sys-color-surface-container-lowest: #FFFFFF;
+  --md-sys-color-surface-container-low: #FBF8F3;
+  --md-sys-color-surface-container: #F2ECE2;
+  --md-sys-color-surface-container-high: #EAE2D6;
+  --md-sys-color-surface-container-highest: #E2D9CB;
+
+  /* 2. Content & Hairline Outline Tokens */
+  --md-sys-color-on-surface: #1D1B20;
+  --md-sys-color-on-surface-variant: #5C554C;
+  --md-sys-color-on-surface-muted: #7C7469;
+  --md-sys-color-outline: #B8AEA0;
+  --md-sys-color-outline-variant: #E4DCCE;
+
+  /* 3. Primary Role — Deep Indigo-Plum & Soft Lavender */
+  --md-sys-color-primary: #3B28A8;
+  --md-sys-color-primary-hover: #312092;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #EFEAFF;
+  --md-sys-color-primary-container-soft: #F4F1FF;
+  --md-sys-color-on-primary-container: #24147A;
+  --md-sys-color-primary-border: #DCD4FA;
+
+  /* 4. Secondary Role — Warm Amber Gold */
+  --md-sys-color-secondary: #D97706;
+  --md-sys-color-secondary-bright: #EAA01C;
+  --md-sys-color-secondary-hover: #DF910F;
+  --md-sys-color-on-secondary: #3A2000;
+  --md-sys-color-secondary-container: #FEF0D1;
+  --md-sys-color-secondary-container-soft: #FEF6E2;
+  --md-sys-color-on-secondary-container: #6E3C00;
+  --md-sys-color-secondary-border: #F2D69B;
+
+  /* 5. Error / Alert Role — Soft Coral & Vivid Crimson */
+  --md-sys-color-error: #DC2626;
+  --md-sys-color-on-error: #FFFFFF;
+  --md-sys-color-error-container: #FDE8E8;
+  --md-sys-color-error-container-soft: #FEF1F1;
+  --md-sys-color-on-error-container: #7F1D1D;
+  --md-sys-color-error-border: #F6C5C5;
+
+  /* 6. Positive Semantic Role — Emerald */
+  --md-sys-color-positive: #15803D;
+  --md-sys-color-on-positive: #FFFFFF;
+  --md-sys-color-positive-container: #DCFCE7;
+  --md-sys-color-positive-container-soft: #ECFDF2;
+  --md-sys-color-on-positive-container: #14532D;
+  --md-sys-color-positive-border: #B2EAC4;
+
+  /* 7. M3 Expressive Shape Scale */
+  --md-sys-shape-corner-small: 10px;
+  --md-sys-shape-corner-medium: 16px;
+  --md-sys-shape-corner-large: 20px;
+  --md-sys-shape-corner-extra-large: 24px;
+  --md-sys-shape-corner-2xl: 28px;
+  --md-sys-shape-corner-full: 9999px;
+
+  /* 8. Expressive Typography Roles (Roboto Flex variable + JetBrains Mono) */
+  --md-sys-typescale-brand: 'Roboto Flex', 'Inter', system-ui, -apple-system, sans-serif;
+  --md-sys-typescale-plain: 'Roboto Flex', 'Inter', system-ui, -apple-system, sans-serif;
+  --md-sys-typescale-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* 9. M3 Expressive Elevation (Warm diffused shadows, zero harsh neon glow) */
+  --md-sys-elevation-1: 0 1px 3px rgba(45, 36, 24, 0.06), 0 1px 2px rgba(45, 36, 24, 0.04);
+  --md-sys-elevation-2: 0 4px 14px rgba(45, 36, 24, 0.07), 0 1px 3px rgba(45, 36, 24, 0.05);
+  --md-sys-elevation-floating: 0 10px 28px rgba(36, 20, 122, 0.12), 0 2px 8px rgba(29, 27, 32, 0.08);
+  --md-sys-elevation-modal: 0 24px 64px rgba(29, 27, 32, 0.22), 0 6px 18px rgba(29, 27, 32, 0.10);
+
+  /* 10. Material 3 Expressive Spring Motion Physics (CSS linear() springs) */
+  --md-sys-motion-spring-fast-spatial: linear(
+    0, 0.014, 0.052 2.4%, 0.194 5.5%, 0.521 10.6%, 0.858 16.5%,
+    1.036 21.3%, 1.106 25.3%, 1.116 28.4%, 1.093 32.3%, 1.019 40.6%,
+    0.985 47.4%, 0.981 52.8%, 0.996 63.4%, 1.003 73.5%, 1
+  );
+  --md-sys-motion-spring-default-spatial: linear(
+    0, 0.009, 0.036 2.1%, 0.145 4.8%, 0.432 9.4%, 0.778 15%,
+    0.986 19.6%, 1.074 23.6%, 1.096 27.1%, 1.084 31%, 1.022 39.2%,
+    0.988 46.1%, 0.983 51.4%, 0.995 62%, 1.003 72.5%, 1
+  );
+  --md-sys-motion-spring-fast-effects: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-duration-spatial: 460ms;
+  --md-sys-motion-duration-fast: 240ms;
+}
+
+/* ==========================================================================
+   Expressive Typography Utilities
+   ========================================================================== */
+
+.m3e-display-kpi {
+  font-family: var(--md-sys-typescale-brand);
+  font-variation-settings: 'wght' 800, 'wdth' 106, 'opsz' 48;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.m3e-headline {
+  font-family: var(--md-sys-typescale-brand);
+  font-variation-settings: 'wght' 760, 'wdth' 104, 'opsz' 28;
+  letter-spacing: -0.02em;
+}
+
+.m3e-title {
+  font-family: var(--md-sys-typescale-brand);
+  font-variation-settings: 'wght' 700, 'wdth' 100, 'opsz' 18;
+  letter-spacing: -0.015em;
+}
+
+.m3e-eyebrow {
+  font-family: var(--md-sys-typescale-brand);
+  font-variation-settings: 'wght' 700, 'wdth' 102, 'opsz' 12;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.m3e-mono-num {
+  font-family: var(--md-sys-typescale-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Material 3 Expressive Component Motion & Shape Morphing
+   ========================================================================== */
+
+/* Connected Button Group — shape morph (pill <-> rounded-square) + neighbor squeeze */
+.m3e-connected-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.m3e-connected-btn {
+  position: relative;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  transition:
+    border-radius var(--md-sys-motion-duration-spatial) var(--md-sys-motion-spring-fast-spatial),
+    padding var(--md-sys-motion-duration-spatial) var(--md-sys-motion-spring-fast-spatial),
+    transform var(--md-sys-motion-duration-spatial) var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-duration-fast) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-duration-fast) var(--md-sys-motion-spring-fast-effects),
+    box-shadow var(--md-sys-motion-duration-spatial) var(--md-sys-motion-spring-default-spatial);
+  will-change: transform, border-radius;
+}
+
+.m3e-connected-btn:hover:not([data-active='true']) {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  transform: translateY(-0.5px);
+}
+
+.m3e-connected-btn:active {
+  transform: scaleX(0.95) scaleY(0.96);
+  border-radius: 12px;
+}
+
+.m3e-connected-btn[data-active='true'] {
+  border-radius: 14px;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-color: var(--md-sys-color-primary);
+  box-shadow:
+    0 0 0 2px var(--md-sys-color-surface),
+    0 0 0 3.5px rgba(59, 40, 168, 0.28),
+    0 4px 12px rgba(59, 40, 168, 0.20);
+}
+
+/* Neighbor-squeeze optical response when pressing or selecting a sibling */
+.m3e-connected-btn[data-neighbor='true'] {
+  transform: scaleX(0.975);
+}
+
+/* Channel Filter Pills — Expressive shape morph */
+.m3e-channel-tab {
+  border-radius: var(--md-sys-shape-corner-full);
+  transition:
+    border-radius var(--md-sys-motion-duration-spatial) var(--md-sys-motion-spring-fast-spatial),
+    transform var(--md-sys-motion-duration-spatial) var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-duration-fast) var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-duration-fast) var(--md-sys-motion-spring-fast-effects),
+    box-shadow var(--md-sys-motion-duration-fast) var(--md-sys-motion-spring-fast-effects);
+}
+
+.m3e-channel-tab[data-active='true'] {
+  border-radius: 13px;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  box-shadow: 0 3px 10px rgba(59, 40, 168, 0.22);
+}
+
+.m3e-channel-tab:active {
+  transform: scale(0.95);
+}
+
+/* Scalloped 12-Point ARR Burst Spring Pulse (triggers on closed deals) */
+@keyframes m3e-burst-pop {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  32% {
+    transform: scale(1.16) rotate(16deg);
+  }
+  65% {
+    transform: scale(0.96) rotate(-5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.m3e-burst-pulse {
+  animation: m3e-burst-pop 680ms var(--md-sys-motion-spring-default-spatial);
+}
+
+/* Gentle continuous horizontal phase drift for M3 Expressive wavy progress indicator */
+@keyframes m3e-wave-drift {
+  0% {
+    transform: translateX(0px);
+  }
+  100% {
+    transform: translateX(-24px);
+  }
+}
+
+.m3e-wave-motion {
+  animation: m3e-wave-drift 2.6s linear infinite;
+}
+
+/* Floating Horizontal Toolbar subtle spring hover */
+.m3e-floating-toolbar {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(228, 220, 206, 0.95);
+  box-shadow: var(--md-sys-elevation-floating);
+  backdrop-filter: blur(12px);
+}
+
+/* Warm Tonal Scrollbar for internal feeds only (never outer page) */
+.m3e-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.m3e-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.m3e-scroll::-webkit-scrollbar-thumb {
+  background: rgba(92, 85, 76, 0.22);
+  border-radius: 9999px;
+}
+
+.m3e-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(59, 40, 168, 0.38);
+}
+
+/* Expressive card tactile lift */
+.m3e-quote-card {
+  transition:
+    transform var(--md-sys-motion-duration-fast) var(--md-sys-motion-spring-fast-spatial),
+    border-color var(--md-sys-motion-duration-fast) ease,
+    box-shadow var(--md-sys-motion-duration-fast) ease;
+}
+
+.m3e-quote-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--md-sys-elevation-1);
+}

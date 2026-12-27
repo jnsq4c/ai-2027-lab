@@ -5,11 +5,6 @@ interface RotateOverlayProps {
   onDismiss: () => void;
 }
 
-/**
- * Shown on narrow mobile portrait viewports to encourage (and attempt to lock)
- * landscape orientation for the 16:9 pixel-art office sim, with a 1-tap fallback
- * to continue in responsive portrait mode.
- */
 export const RotateOverlay: React.FC<RotateOverlayProps> = ({ onDismiss }) => {
   const [lockHint, setLockHint] = useState<string | null>(null);
 
@@ -33,46 +28,45 @@ export const RotateOverlay: React.FC<RotateOverlayProps> = ({ onDismiss }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#090b10]/96 px-6 text-center backdrop-blur-md">
-      {/* Stardew-inspired warm oak & slate card */}
-      <div className="w-full max-w-xs rounded-xl border-2 border-[#1F252F] bg-[#D4A373] p-1 shadow-2xl">
-        <div className="rounded-lg border border-[#8F6037] bg-[#0e131e] px-5 py-6 text-slate-100">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl border border-sky-400/35 bg-sky-500/10">
-            <Smartphone className="h-7 w-7 -rotate-90 text-sky-400 transition-transform duration-700" />
-          </div>
-
-          <div className="font-mono text-[10px] font-bold tracking-widest text-[#D4A373] uppercase">
-            16:9 Pixel Office Sim
-          </div>
-          <h2 className="mt-1 text-base font-bold text-white">
-            Rotate to Landscape
-          </h2>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-            Turn your phone sideways to watch all 25 agents, the live Slack feed,
-            and CRM pipeline side by side.
-          </p>
-
-          <button
-            onClick={handleForceLandscape}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-sky-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-sky-400 active:scale-[0.98]"
-          >
-            <Maximize2 className="h-3.5 w-3.5" />
-            <span>Enter Landscape Fullscreen</span>
-          </button>
-
-          {lockHint && (
-            <p className="mt-2 font-mono text-[10px] leading-snug text-amber-300">
-              {lockHint}
-            </p>
-          )}
-
-          <button
-            onClick={onDismiss}
-            className="mt-3 w-full rounded-lg border border-slate-700/80 bg-slate-800/70 px-3 py-2 text-[11px] font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
-          >
-            Continue in Portrait instead
-          </button>
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F7F3EC]/95 px-6 text-center backdrop-blur-md">
+      <div className="w-full max-w-xs rounded-[28px] border border-[#E4DCCE] bg-[#FBF8F3] p-6 text-[#1D1B20] shadow-[var(--md-sys-elevation-modal)]">
+        <div className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#DCD4FA] bg-[#EFEAFF]">
+          <Smartphone className="h-7 w-7 -rotate-90 text-[#3B28A8] transition-transform duration-700" />
         </div>
+
+        <div className="m3e-eyebrow text-[10px] font-bold text-[#8C4A00]">
+          16:9 Pixel Office Sim
+        </div>
+        <h2 className="m3e-headline mt-1 text-lg font-extrabold text-[#1D1B20]">
+          Rotate to Landscape
+        </h2>
+        <p className="mt-1.5 text-xs leading-relaxed text-[#5C554C]">
+          Turn your device sideways to watch all 25 agents, the live comms feed,
+          and scenario scorecard side by side.
+        </p>
+
+        <button
+          type="button"
+          onClick={handleForceLandscape}
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#3B28A8] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#312092] active:scale-[0.98]"
+        >
+          <Maximize2 className="h-3.5 w-3.5" />
+          <span>Enter Landscape Fullscreen</span>
+        </button>
+
+        {lockHint && (
+          <p className="mt-2 font-mono text-[10px] leading-snug text-[#B45309]">
+            {lockHint}
+          </p>
+        )}
+
+        <button
+          type="button"
+          onClick={onDismiss}
+          className="mt-2.5 w-full rounded-full border border-[#E4DCCE] bg-[#F2ECE2] px-3 py-2 text-[11px] font-semibold text-[#4A443C] transition hover:bg-[#EAE2D6]"
+        >
+          Continue in Portrait instead
+        </button>
       </div>
     </div>
   );

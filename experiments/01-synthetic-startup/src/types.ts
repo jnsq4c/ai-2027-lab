@@ -27,7 +27,7 @@ export type ValuesOrientation =
   | 'pragmatic'
   | 'pro_acceleration';
 
-export type PlaybackSpeed = 1 | 5 | 20 | 60;
+export type PlaybackSpeed = 1 | 2 | 5 | 20 | 60;
 
 export type Archetype =
   | 'Quiet 10x Builder'

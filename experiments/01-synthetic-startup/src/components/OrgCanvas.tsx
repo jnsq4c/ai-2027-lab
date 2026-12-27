@@ -19,11 +19,15 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  Flame,
+  FastForward,
   GitPullRequest,
   Lock,
   LogOut,
   MapPin,
+  Pause,
+  Play,
+  Rewind,
+  RotateCcw,
   UserPlus,
   X,
 } from 'lucide-react';
@@ -42,7 +46,6 @@ import {
   syncWorldWithSimulation,
 } from '../pixel/agentSim';
 import { Facing, ZONE_OVERLAY_LABELS } from '../pixel/officeWaypoints';
-import { PixelCalendarClock } from './PixelCalendarClock';
 
 interface OrgCanvasProps {
   employees: Employee[];
@@ -56,9 +59,16 @@ interface OrgCanvasProps {
   simClock: SimClock;
   scenarioId: ScenarioId;
   isPlaying: boolean;
+  isFinished?: boolean;
   speed: PlaybackSpeed;
   scenarioLabel: string;
   activeCatalyst?: CatalystCard | null;
+  activeCount?: number;
+  onTogglePlay?: () => void;
+  onStepSlower?: () => void;
+  onStepFaster?: () => void;
+  onSetSpeed?: (speed: PlaybackSpeed) => void;
+  onReset?: () => void;
 }
 
 interface DrawRect {
@@ -185,8 +195,15 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   simClock,
   scenarioId,
   isPlaying,
+  isFinished = false,
   speed,
   activeCatalyst,
+  activeCount,
+  onTogglePlay,
+  onStepSlower,
+  onStepFaster,
+  onSetSpeed,
+  onReset,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -317,11 +334,11 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
       ctx.save();
       ctx.imageSmoothingEnabled = false;
-      ctx.fillStyle = '#121720';
+      ctx.fillStyle = '#F3ECE0';
       ctx.fillRect(0, 0, cw, ch);
 
       if (!atlas) {
-        ctx.fillStyle = '#94A3B8';
+        ctx.fillStyle = '#6B6257';
         ctx.font = `600 ${Math.round(12 * dpr)}px ui-monospace, monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -896,29 +913,96 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         .slice(0, 2)
     : [];
 
-  return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#121720]">
-      {/* Slim Docked Weekly Catalyst Ticker */}
-      {activeCatalyst && (
-        <div
-          title={`${activeCatalyst.title}: ${activeCatalyst.trigger}`}
-          className="flex h-7 shrink-0 items-center justify-between gap-3 border-b border-slate-800/90 bg-[#0b0f17] px-3 text-[11px]"
-        >
-          <div className="flex min-w-0 items-center gap-2">
-            <Flame className="h-3.5 w-3.5 shrink-0 text-amber-400" />
-            <span className="shrink-0 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-amber-300">
-              W{simClock.week} · {activeCatalyst.deck}
-            </span>
-            <span className="truncate font-medium text-slate-100">{activeCatalyst.title}</span>
-          </div>
-          <span className="hidden truncate text-[10.5px] text-slate-400 xl:inline">
-            {activeCatalyst.trigger}
-          </span>
-        </div>
-      )}
+  const totalMin = Math.floor(simClock.hour * 60);
+  const h24 = Math.floor(totalMin / 60) % 24;
+  const min = totalMin % 60;
+  const ampm = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  const liveClockStr = `${h12}:${min.toString().padStart(2, '0')} ${ampm} PST`;
+  const displayedAgentCount = activeCount ?? employees.filter((e) => e.status === 'active' || e.status === 'promoted').length;
 
-      {/* Unobstructed 16:9 Artwork Pixel-Art Office Canvas */}
-      <div ref={containerRef} className="relative min-h-0 flex-1 overflow-hidden">
+  return (
+    <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[28px] border border-[#E6DEC9] bg-[#FBF8F3] p-4 shadow-[var(--md-sys-elevation-1)]">
+      {/* Expressive Card Header Bar */}
+      <div className="mb-3 flex shrink-0 items-center justify-between gap-3 px-0.5">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h2 className="m3e-eyebrow truncate text-[12px] font-bold tracking-[0.07em] text-[#4C463E]">
+              LIVE WORKPLACE SIMULATION · HEADQUARTERS
+            </h2>
+          </div>
+          <p
+            className="mt-0.5 truncate text-[11.5px] font-medium text-[#7A7165]"
+            title={
+              activeCatalyst
+                ? `W${simClock.week} ${activeCatalyst.deck}: ${activeCatalyst.title} — ${activeCatalyst.trigger}`
+                : '25 Autonomous AI Agents · San Francisco HQ · Floor 4'
+            }
+          >
+            {displayedAgentCount} Autonomous AI Agents · San Francisco HQ ·{' '}
+            <span className="text-[#5C554C]">
+              {activeCatalyst ? activeCatalyst.title : 'Floor 4'}
+            </span>
+          </p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          {/* Compact tonal canvas overlay toggles (X-Ray & Zones) */}
+          <div className="hidden items-center gap-1 sm:flex">
+            <button
+              type="button"
+              onClick={() => setXrayMode((v) => !v)}
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition ${
+                xrayMode
+                  ? 'border-[#DCD4FA] bg-[#EFEAFF] text-[#3B28A8]'
+                  : 'border-[#E4DCCE] bg-[#F2ECE2] text-[#6B6257] hover:bg-[#EAE2D6]'
+              }`}
+              title="Toggle subtle X-Ray Output & Morale foot bars"
+            >
+              {xrayMode ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+              <span>X-Ray</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowZoneLabels((v) => !v)}
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition ${
+                showZoneLabels
+                  ? 'border-[#B2EAC4] bg-[#DCFCE7] text-[#15803D]'
+                  : 'border-[#E4DCCE] bg-[#F2ECE2] text-[#6B6257] hover:bg-[#EAE2D6]'
+              }`}
+              title="Toggle office zone labels"
+            >
+              <MapPin className="h-3 w-3" />
+              <span>Zones</span>
+            </button>
+          </div>
+
+          {/* Pulsing Emerald Live Status Pill */}
+          <div
+            className={`m3e-mono-num inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold ${
+              isPlaying
+                ? 'border-[#B2EAC4] bg-[#ECFDF2] text-[#15803D]'
+                : 'border-[#F2D69B] bg-[#FEF0D1] text-[#A15600]'
+            }`}
+            title={`${presence.inOffice} in office · ${presence.workingLate} late · ${presence.atHome} home`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                isPlaying ? 'animate-pulse bg-[#15803D]' : 'bg-[#D97706]'
+              }`}
+            />
+            <span>{isPlaying ? 'SIMULATING LIVE' : isFinished ? 'COMPLETED' : 'PAUSED'}</span>
+            <span className="opacity-50">·</span>
+            <span>{liveClockStr}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Rounded Inner Pixel-Art Office Viewport */}
+      <div
+        ref={containerRef}
+        className="relative min-h-0 flex-1 overflow-hidden rounded-[20px] border border-[#E2D8C7] bg-[#F3ECE0]"
+      >
         <canvas
           ref={canvasRef}
           style={{ imageRendering: 'pixelated' }}
@@ -931,431 +1015,453 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
           }}
         />
 
-        {/* Floating Lifecycle Event Toasts (Top-Left, compact, non-blocking) */}
+        {/* Floating Lifecycle Event Toasts (Top-Left, warm M3 Expressive pills) */}
         {toasts.length > 0 && (
-          <div className="pointer-events-none absolute top-2 left-2 z-10 flex max-w-[310px] flex-col gap-1.5">
+          <div className="pointer-events-none absolute top-2.5 left-2.5 z-10 flex max-w-[300px] flex-col gap-1.5">
             {toasts.slice(0, 3).map((t) => (
               <div
                 key={t.id}
                 onClick={() => t.employeeId && onSelectEmployee(t.employeeId)}
-                className={`pointer-events-auto flex cursor-pointer items-start gap-2 rounded-lg border px-2.5 py-1.5 shadow-lg backdrop-blur-md transition hover:brightness-110 ${
-                  t.kind === 'promotion'
-                    ? 'border-emerald-400/45 bg-emerald-950/85 text-emerald-100'
+                className={`pointer-events-auto flex cursor-pointer items-start gap-2 rounded-2xl border px-3 py-2 shadow-md backdrop-blur-md transition hover:scale-[1.01] ${
+                  t.kind === 'promotion' || t.kind === 'deal_won'
+                    ? 'border-[#B2EAC4] bg-[#ECFDF2]/95 text-[#14532D]'
                     : t.kind === 'new_hire' || t.kind === 'leave'
-                    ? 'border-sky-400/45 bg-sky-950/85 text-sky-100'
+                    ? 'border-[#DCD4FA] bg-[#F4F1FF]/95 text-[#24147A]'
                     : t.kind === 'incident' || t.kind === 'outbreak'
-                    ? 'border-rose-400/50 bg-rose-950/88 text-rose-100'
+                    ? 'border-[#F6C5C5] bg-[#FDECEC]/95 text-[#7F1D1D]'
                     : t.kind === 'disengaged'
-                    ? 'border-indigo-400/50 bg-indigo-950/88 text-indigo-100'
-                    : t.kind === 'deal_won'
-                    ? 'border-emerald-400/40 bg-[#0d1f1c]/90 text-emerald-100'
-                    : 'border-amber-400/45 bg-amber-950/88 text-amber-100'
+                    ? 'border-[#DCD4FA] bg-[#EFEAFF]/95 text-[#2E1E8A]'
+                    : 'border-[#F2D69B] bg-[#FEF4DB]/95 text-[#6E3C00]'
                 }`}
               >
                 <span className="mt-0.5 shrink-0">
                   {t.kind === 'promotion' ? (
-                    <Award className="h-3.5 w-3.5 text-emerald-300" />
+                    <Award className="h-3.5 w-3.5 text-[#15803D]" />
                   ) : t.kind === 'new_hire' ? (
-                    <UserPlus className="h-3.5 w-3.5 text-sky-300" />
+                    <UserPlus className="h-3.5 w-3.5 text-[#3B28A8]" />
                   ) : t.kind === 'incident' || t.kind === 'outbreak' ? (
-                    <AlertTriangle className="h-3.5 w-3.5 text-rose-300" />
+                    <AlertTriangle className="h-3.5 w-3.5 text-[#DC2626]" />
                   ) : t.kind === 'deal_won' ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#15803D]" />
                   ) : (
-                    <LogOut className="h-3.5 w-3.5 text-amber-300" />
+                    <LogOut className="h-3.5 w-3.5 text-[#D97706]" />
                   )}
                 </span>
                 <div className="min-w-0 leading-tight">
-                  <div className="truncate text-[11px] font-bold">{t.title}</div>
-                  <div className="truncate text-[9.5px] opacity-85">{t.subtitle}</div>
+                  <div className="truncate text-[11.5px] font-bold">{t.title}</div>
+                  <div className="truncate text-[10px] opacity-80">{t.subtitle}</div>
                 </div>
               </div>
             ))}
           </div>
         )}
 
-        <PixelCalendarClock
-          simClock={simClock}
-          workingLateCount={presence.workingLate}
-        />
         {!atlasLoaded && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-xs text-slate-400">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-xs text-[#6B6257]">
             Loading office-bg.png &amp; sprites.png...
           </div>
         )}
-      </div>
 
-      {/* Clean Docked Bottom Pixel Legend & Live Presence Bar */}
-      <div className="flex h-7 shrink-0 items-center justify-between gap-2 overflow-x-auto border-t border-slate-800/90 bg-[#0b0f17] px-2 no-scrollbar lg:h-9 lg:px-3">
-        <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            onClick={() => setXrayMode((v) => !v)}
-            className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium transition lg:gap-1.5 lg:px-2 lg:text-[11px] ${
-              xrayMode
-                ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40'
-                : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
-            }`}
-            title="Toggle subtle X-Ray Output & Morale foot bars"
-          >
-            {xrayMode ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-            <span>X-Ray</span>
-          </button>
-
-          <button
-            onClick={() => setShowZoneLabels((v) => !v)}
-            className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium transition lg:px-2 lg:text-[11px] ${
-              showZoneLabels
-                ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/35'
-                : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
-            }`}
-            title="Toggle office zone labels"
-          >
-            <MapPin className="h-3 w-3" />
-            <span>Zones</span>
-          </button>
-
-          <div className="mx-1 h-3.5 w-px bg-slate-800" />
-
-          <div className="flex items-center gap-2 font-mono text-[9.5px] lg:text-[10px]">
-            <span className="text-emerald-400">{presence.inOffice} IN OFFICE</span>
-            {presence.workingLate > 0 && (
-              <span className="text-amber-300">{presence.workingLate} LATE</span>
-            )}
-            {presence.sick > 0 && (
-              <span className="text-rose-400">{presence.sick} SICK</span>
-            )}
-            {(presence.onLeave ?? 0) > 0 && (
-              <span className="text-sky-300">{presence.onLeave} LEAVE</span>
-            )}
-            {(presence.disengaged ?? 0) > 0 && (
-              <span className="text-indigo-300">{presence.disengaged} QUIET-QUIT</span>
-            )}
-            <span className="hidden text-slate-400 sm:inline">
-              {presence.atHome} HOME
-            </span>
-          </div>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2 font-mono text-[9.5px] text-slate-300 lg:gap-2.5 lg:text-[10px]">
-          <span className="text-amber-300">$$ Deal</span>
-          <span className="text-rose-400">! Alert</span>
-          <span className="hidden text-sky-300 sm:inline">? Ask</span>
-          <span className="text-yellow-300">💡 Ship</span>
-          <span className="text-violet-300">💬 Whisper</span>
-          <span className="hidden text-orange-300 md:inline">☕ Break</span>
-        </div>
-      </div>
-
-      {/* Floating Clickable Employee Inspector Card */}
-      {selectedEmployee && (
-        <div className="pointer-events-auto absolute bottom-9 left-2 z-20 max-h-[calc(100%-3.5rem)] w-[calc(100%-1rem)] max-w-[375px] overflow-y-auto rounded-xl border border-slate-700/90 bg-[#0e131f]/96 p-3 shadow-2xl backdrop-blur-xl lg:bottom-11 lg:left-3 lg:p-3.5">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-white">{selectedEmployee.name}</span>
-                <span className="font-mono text-[11px] text-slate-400">
-                  {selectedEmployee.handle}
-                </span>
-                <span className="rounded bg-slate-800/90 px-1 py-0.2 font-mono text-[9.5px] text-slate-300">
-                  Age {selectedEmployee.age} · {selectedEmployee.careerStage}
-                </span>
-              </div>
-              <div className="text-xs text-slate-300">
-                {selectedEmployee.role} · <span className="text-slate-400">{selectedEmployee.department}</span>
-              </div>
-            </div>
+        {/* Material 3 Expressive Horizontal Floating Playback Toolbar (Bottom-Center) */}
+        <div className="pointer-events-auto absolute bottom-3 left-1/2 z-20 -translate-x-1/2">
+          <div className="m3e-floating-toolbar flex items-center gap-1 rounded-full px-2.5 py-1.5">
             <button
-              onClick={() => onSelectEmployee(null)}
-              className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+              type="button"
+              onClick={onStepSlower}
+              title={speed <= 1 ? 'Restart simulation from Week 1' : 'Slow down playback'}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#3D3832] transition hover:bg-[#F2ECE2] active:scale-95"
+              aria-label="Slow down or rewind"
             >
-              <X className="h-3.5 w-3.5" />
+              <Rewind className="h-4 w-4 fill-current" />
             </button>
-          </div>
 
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
-              {selectedEmployee.archetype}
-            </span>
-            {selectedAgent && (
-              <span
-                className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
-                  selectedAgent.presence === 'sick_ooo'
-                    ? 'bg-rose-500/20 text-rose-300'
-                    : selectedAgent.activity === 'staying_late'
-                    ? 'bg-amber-500/20 text-amber-300'
-                    : selectedAgent.activity === 'desk_dropin' || selectedAgent.activity === 'huddle'
-                    ? 'bg-violet-500/20 text-violet-300'
-                    : selectedAgent.presence === 'off_site'
-                    ? 'bg-slate-700/80 text-slate-300'
-                    : 'bg-sky-500/15 text-sky-300'
+            <button
+              type="button"
+              onClick={onTogglePlay}
+              title={isPlaying ? 'Pause simulation' : isFinished ? 'Replay simulation' : 'Resume simulation'}
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EFEAFF] text-[#3B28A8] transition hover:bg-[#E2D9FF] active:scale-95"
+              aria-label={isPlaying ? 'Pause' : 'Play'}
+            >
+              {isPlaying ? (
+                <Pause className="h-4 w-4 fill-current" />
+              ) : (
+                <Play className="ml-0.5 h-4 w-4 fill-current" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onStepFaster}
+              title="Fast-forward simulation speed (1x → 2x → 5x → 20x → 60x)"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#3D3832] transition hover:bg-[#F2ECE2] active:scale-95"
+              aria-label="Fast forward"
+            >
+              <FastForward className="h-4 w-4 fill-current" />
+            </button>
+
+            <div className="mx-1 h-4 w-px bg-[#E4DCCE]" />
+
+            {/* Tactile 1x / 2x Speed Pill Toggle */}
+            <div className="flex items-center gap-0.5 rounded-full bg-[#F2ECE2] p-0.5">
+              <button
+                type="button"
+                onClick={() => onSetSpeed?.(1)}
+                className={`m3e-mono-num rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                  speed === 1
+                    ? 'bg-white text-[#1D1B20] shadow-xs'
+                    : 'text-[#6B6257] hover:text-[#1D1B20]'
                 }`}
+                title="Normal 1x real-time pacing"
               >
-                {selectedAgent.lifeStatus}
-              </span>
-            )}
-            {selectedEmployee.disengaged && selectedEmployee.status === 'active' && (
-              <span className="rounded bg-indigo-500/25 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-200 ring-1 ring-indigo-400/40">
-                TRAPPED · QUIET-QUITTING
-              </span>
-            )}
-            {(selectedEmployee.onboardRampWeeksLeft ?? 0) > 0 && selectedEmployee.status === 'active' && (
-              <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-200">
-                RAMPING (WK {5 - (selectedEmployee.onboardRampWeeksLeft ?? 0)}/4 → {selectedEmployee.targetOutput})
-              </span>
-            )}
-            {selectedEmployee.leaveUntilWeek && simClock.week < selectedEmployee.leaveUntilWeek && (
-              <span className="rounded bg-sky-500/25 px-1.5 py-0.5 font-mono text-[10px] font-bold text-sky-200">
-                ON LEAVE UNTIL W{selectedEmployee.leaveUntilWeek}
-              </span>
-            )}
-            {selectedEmployee.isNewHire && selectedEmployee.status === 'active' && (
-              <span className="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-sky-300">
-                NEW HIRE W{selectedEmployee.statusWeek ?? 1}
-              </span>
-            )}
-            {selectedEmployee.flightRiskHinted && selectedEmployee.status === 'active' && !selectedEmployee.disengaged && (
-              <span className="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
-                FLIGHT RISK ({Math.round(selectedEmployee.poachRisk ?? 65)}%)
-              </span>
-            )}
-            {selectedEmployee.status !== 'active' && (
-              <span
-                className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
-                  selectedEmployee.status === 'promoted'
-                    ? 'bg-emerald-500/20 text-emerald-300'
-                    : selectedEmployee.status === 'quit'
-                    ? 'bg-amber-500/20 text-amber-300'
-                    : 'bg-rose-500/20 text-rose-300'
+                1x
+              </button>
+              <button
+                type="button"
+                onClick={() => onSetSpeed?.(speed === 2 ? 1 : 2)}
+                className={`m3e-mono-num rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                  speed >= 2
+                    ? 'bg-[#3B28A8] text-white shadow-xs'
+                    : 'text-[#6B6257] hover:text-[#1D1B20]'
                 }`}
+                title={
+                  speed > 2
+                    ? `Fast-forwarding at ${speed}x (click to return to 2x)`
+                    : 'Toggle 2x speed'
+                }
               >
-                {selectedEmployee.status} W{selectedEmployee.statusWeek}
-              </span>
+                {speed > 2 ? `${speed}x` : '2x'}
+              </button>
+            </div>
+
+            {onReset && (
+              <button
+                type="button"
+                onClick={onReset}
+                title="Reset current scenario to Week 1"
+                className="ml-0.5 flex h-7 w-7 items-center justify-center rounded-full text-[#6B6257] transition hover:bg-[#F2ECE2] hover:text-[#1D1B20] active:scale-95"
+                aria-label="Reset simulation"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
             )}
           </div>
+        </div>
 
-          {/* Life-Stage & Switching Cost Lock-In Strip */}
-          <div className="mt-2 rounded-lg border border-slate-800/90 bg-[#090d16] p-2">
-            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[9.5px]">
-              <span className="rounded bg-slate-800/90 px-1.5 py-0.5 text-slate-300">
-                Commute {selectedEmployee.commuteMins}m{selectedEmployee.commuteMins >= 90 ? ' (Remote)' : ''}
+        {/* Floating Clickable Employee Inspector Card (Warm M3 Expressive Surface) */}
+        {selectedEmployee && (
+          <div className="m3e-scroll pointer-events-auto absolute bottom-16 left-3 z-30 max-h-[calc(100%-5.25rem)] w-[calc(100%-1.5rem)] max-w-[368px] overflow-y-auto rounded-[22px] border border-[#E2D8C7] bg-[#FFFFFF]/96 px-3.5 pt-3.5 pb-4 text-[#1D1B20] shadow-[var(--md-sys-elevation-modal)] backdrop-blur-xl">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="m3e-title text-[14.5px] font-bold text-[#1D1B20]">
+                    {selectedEmployee.name}
+                  </span>
+                  <span className="m3e-mono-num text-[11px] font-semibold text-[#3B28A8]">
+                    {selectedEmployee.handle}
+                  </span>
+                  <span className="m3e-mono-num rounded-full bg-[#F2ECE2] px-2 py-0.5 text-[9.5px] font-semibold text-[#5C554C]">
+                    Age {selectedEmployee.age} · {selectedEmployee.careerStage}
+                  </span>
+                </div>
+                <div className="mt-0.5 text-xs font-medium text-[#5C554C]">
+                  {selectedEmployee.role} · <span className="text-[#7C7469]">{selectedEmployee.department}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onSelectEmployee(null)}
+                className="rounded-full p-1 text-[#6B6257] transition hover:bg-[#F2ECE2] hover:text-[#1D1B20]"
+                aria-label="Close employee inspector"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="m3e-mono-num rounded-full bg-[#F2ECE2] px-2 py-0.5 text-[10px] font-semibold text-[#4A443C]">
+                {selectedEmployee.archetype}
               </span>
-              {selectedEmployee.caregiver && (
-                <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-300">
-                  Caregiver · 5:15p Pickup
+              {selectedAgent && (
+                <span
+                  className={`m3e-mono-num rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    selectedAgent.presence === 'sick_ooo'
+                      ? 'bg-[#FDE8E8] text-[#DC2626]'
+                      : selectedAgent.activity === 'staying_late'
+                      ? 'bg-[#FEF0D1] text-[#A15600]'
+                      : selectedAgent.activity === 'desk_dropin' || selectedAgent.activity === 'huddle'
+                      ? 'bg-[#EFEAFF] text-[#3B28A8]'
+                      : selectedAgent.presence === 'off_site'
+                      ? 'bg-[#EAE2D6] text-[#5C554C]'
+                      : 'bg-[#DCFCE7] text-[#15803D]'
+                  }`}
+                >
+                  {selectedAgent.lifeStatus}
                 </span>
               )}
-              {selectedEmployee.visaLocked && (
-                <span className="rounded bg-rose-500/18 px-1.5 py-0.5 font-semibold text-rose-300">
-                  Visa-Locked (H-1B/O-1)
+              {selectedEmployee.disengaged && selectedEmployee.status === 'active' && (
+                <span className="m3e-mono-num rounded-full bg-[#EFEAFF] px-2 py-0.5 text-[10px] font-bold text-[#3B28A8] ring-1 ring-[#3B28A8]/25">
+                  TRAPPED · QUIET-QUITTING
                 </span>
               )}
-              {selectedEmployee.vestingCliffWeek != null &&
-                selectedEmployee.vestingCliffWeek >= simClock.week && (
-                  <span className="rounded bg-violet-500/18 px-1.5 py-0.5 text-violet-300">
-                    Cliff W{selectedEmployee.vestingCliffWeek}
+              {(selectedEmployee.onboardRampWeeksLeft ?? 0) > 0 && selectedEmployee.status === 'active' && (
+                <span className="m3e-mono-num rounded-full bg-[#EFEAFF] px-2 py-0.5 text-[10px] font-bold text-[#3B28A8]">
+                  RAMPING (WK {5 - (selectedEmployee.onboardRampWeeksLeft ?? 0)}/4 → {selectedEmployee.targetOutput})
+                </span>
+              )}
+              {selectedEmployee.leaveUntilWeek && simClock.week < selectedEmployee.leaveUntilWeek && (
+                <span className="m3e-mono-num rounded-full bg-[#EFEAFF] px-2 py-0.5 text-[10px] font-bold text-[#3B28A8]">
+                  ON LEAVE UNTIL W{selectedEmployee.leaveUntilWeek}
+                </span>
+              )}
+              {selectedEmployee.isNewHire && selectedEmployee.status === 'active' && (
+                <span className="m3e-mono-num rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#15803D]">
+                  NEW HIRE W{selectedEmployee.statusWeek ?? 1}
+                </span>
+              )}
+              {selectedEmployee.flightRiskHinted && selectedEmployee.status === 'active' && !selectedEmployee.disengaged && (
+                <span className="m3e-mono-num rounded-full bg-[#FEF0D1] px-2 py-0.5 text-[10px] font-bold text-[#A15600]">
+                  FLIGHT RISK ({Math.round(selectedEmployee.poachRisk ?? 65)}%)
+                </span>
+              )}
+              {selectedEmployee.status !== 'active' && (
+                <span
+                  className={`m3e-mono-num rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                    selectedEmployee.status === 'promoted'
+                      ? 'bg-[#DCFCE7] text-[#15803D]'
+                      : selectedEmployee.status === 'quit'
+                      ? 'bg-[#FEF0D1] text-[#A15600]'
+                      : 'bg-[#FDE8E8] text-[#DC2626]'
+                  }`}
+                >
+                  {selectedEmployee.status} W{selectedEmployee.statusWeek}
+                </span>
+              )}
+            </div>
+
+            {/* Life-Stage & Switching Cost Lock-In Strip */}
+            <div className="mt-2.5 rounded-2xl border border-[#EAE1D3] bg-[#FBF8F3] p-2.5">
+              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[9.5px]">
+                <span className="rounded-full bg-[#F2ECE2] px-2 py-0.5 font-semibold text-[#5C554C]">
+                  Commute {selectedEmployee.commuteMins}m{selectedEmployee.commuteMins >= 90 ? ' (Remote)' : ''}
+                </span>
+                {selectedEmployee.caregiver && (
+                  <span className="rounded-full bg-[#FEF0D1] px-2 py-0.5 font-semibold text-[#A15600]">
+                    Caregiver · 5:15p Pickup
                   </span>
                 )}
-            </div>
-            <div className="mt-1.5">
-              <div className="mb-0.5 flex items-center justify-between font-mono text-[9.5px]">
-                <span className="text-slate-400">Personal Switching Cost</span>
-                <span
-                  className={
-                    selectedEmployee.switchingCost >= 60
-                      ? 'font-bold text-indigo-300'
-                      : selectedEmployee.switchingCost <= 30
-                      ? 'font-bold text-amber-300'
-                      : 'font-semibold text-slate-200'
-                  }
-                >
-                  {selectedEmployee.switchingCost}/100{' '}
-                  {selectedEmployee.switchingCost >= 60
-                    ? '(High Lock-In)'
-                    : selectedEmployee.switchingCost <= 30
-                    ? '(Mobile)'
-                    : '(Moderate)'}
-                </span>
+                {selectedEmployee.visaLocked && (
+                  <span className="rounded-full bg-[#FDE8E8] px-2 py-0.5 font-semibold text-[#DC2626]">
+                    Visa-Locked (H-1B/O-1)
+                  </span>
+                )}
+                {selectedEmployee.vestingCliffWeek != null &&
+                  selectedEmployee.vestingCliffWeek >= simClock.week && (
+                    <span className="rounded-full bg-[#EFEAFF] px-2 py-0.5 font-semibold text-[#3B28A8]">
+                      Cliff W{selectedEmployee.vestingCliffWeek}
+                    </span>
+                  )}
               </div>
-              <div className="h-1 w-full overflow-hidden rounded-full bg-slate-800">
-                <div
-                  className={`h-full rounded-full ${
-                    selectedEmployee.switchingCost >= 60
-                      ? 'bg-indigo-400'
+              <div className="mt-2">
+                <div className="mb-1 flex items-center justify-between font-mono text-[9.5px]">
+                  <span className="text-[#6B6257]">Personal Switching Cost</span>
+                  <span
+                    className={
+                      selectedEmployee.switchingCost >= 60
+                        ? 'font-bold text-[#3B28A8]'
+                        : selectedEmployee.switchingCost <= 30
+                        ? 'font-bold text-[#D97706]'
+                        : 'font-semibold text-[#1D1B20]'
+                    }
+                  >
+                    {selectedEmployee.switchingCost}/100{' '}
+                    {selectedEmployee.switchingCost >= 60
+                      ? '(High Lock-In)'
                       : selectedEmployee.switchingCost <= 30
-                      ? 'bg-amber-400'
-                      : 'bg-slate-400'
-                  }`}
-                  style={{ width: `${Math.max(4, Math.min(100, selectedEmployee.switchingCost))}%` }}
-                />
+                      ? '(Mobile)'
+                      : '(Moderate)'}
+                  </span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAE2D6]">
+                  <div
+                    className={`h-full rounded-full ${
+                      selectedEmployee.switchingCost >= 60
+                        ? 'bg-[#3B28A8]'
+                        : selectedEmployee.switchingCost <= 30
+                        ? 'bg-[#D97706]'
+                        : 'bg-[#7C7469]'
+                    }`}
+                    style={{ width: `${Math.max(4, Math.min(100, selectedEmployee.switchingCost))}%` }}
+                  />
+                </div>
               </div>
+              {(selectedEmployee.allies.length > 0 || selectedEmployee.rivals.length > 0) && (
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 border-t border-[#E6DEC9] pt-1.5 font-mono text-[9.5px]">
+                  <span className="truncate font-medium text-[#15803D]">
+                    Allies: {selectedEmployee.allies.slice(0, 4).join(' ') || '—'}
+                  </span>
+                  <span className="truncate font-medium text-[#DC2626]">
+                    Rivals: {selectedEmployee.rivals.slice(0, 3).join(' ') || '—'}
+                  </span>
+                </div>
+              )}
             </div>
-            {(selectedEmployee.allies.length > 0 || selectedEmployee.rivals.length > 0) && (
-              <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 border-t border-slate-800/70 pt-1 font-mono text-[9px]">
-                <span className="truncate text-emerald-400/90">
-                  Allies: {selectedEmployee.allies.slice(0, 4).join(' ') || '—'}
-                </span>
-                <span className="truncate text-rose-400/90">
-                  Rivals: {selectedEmployee.rivals.slice(0, 3).join(' ') || '—'}
-                </span>
+
+            {/* Live Current Task */}
+            {selectedEmployee.currentTask && selectedEmployee.status !== 'fired' && selectedEmployee.status !== 'quit' && (
+              <div className="mt-2.5 rounded-2xl border border-[#DCD4FA] bg-[#F4F1FF] p-2.5">
+                <div className="flex items-center justify-between gap-2 text-[10px]">
+                  <span className="font-mono font-bold uppercase tracking-wider text-[#3B28A8]">
+                    Current Task
+                  </span>
+                  <span className="m3e-mono-num font-bold text-[#3B28A8]">
+                    {Math.round(selectedEmployee.currentTask.progress)}%
+                  </span>
+                </div>
+                <div className="mt-0.5 text-[11.5px] font-semibold leading-snug text-[#1D1B20]">
+                  {selectedEmployee.currentTask.title}
+                </div>
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E1DAFB]">
+                  <div
+                    className="h-full rounded-full bg-[#3B28A8] transition-all duration-300"
+                    style={{ width: `${Math.max(4, Math.min(100, selectedEmployee.currentTask.progress))}%` }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Core Metrics */}
+            <div className="mt-2.5 space-y-1.5">
+              <MetricRow
+                label="Hidden Actual Output"
+                value={Math.round(selectedEmployee.output)}
+                barClass="bg-[#15803D]"
+              />
+              <MetricRow
+                label="Slack Visibility"
+                value={Math.round(selectedEmployee.visibility)}
+                barClass="bg-[#3B28A8]"
+              />
+              <MetricRow
+                label="Morale / Energy"
+                value={Math.round(selectedEmployee.morale)}
+                barClass={
+                  selectedEmployee.morale >= 68
+                    ? 'bg-[#15803D]'
+                    : selectedEmployee.morale >= 48
+                    ? 'bg-[#D97706]'
+                    : 'bg-[#DC2626]'
+                }
+              />
+            </div>
+
+            <div className="mt-2 flex items-center justify-between rounded-xl bg-[#F2ECE2] px-2.5 py-1.5 font-mono text-[10px]">
+              <span className="text-[#5C554C]">Politics Gap (Vis − Out)</span>
+              <span
+                className={
+                  selectedEmployee.visibility - selectedEmployee.output > 15
+                    ? 'font-bold text-[#DC2626]'
+                    : selectedEmployee.output - selectedEmployee.visibility > 15
+                    ? 'font-bold text-[#15803D]'
+                    : 'font-semibold text-[#1D1B20]'
+                }
+              >
+                {selectedEmployee.visibility - selectedEmployee.output > 0 ? '+' : ''}
+                {Math.round(selectedEmployee.visibility - selectedEmployee.output)}
+              </span>
+            </div>
+
+            {selectedEmployee.statusReason && (
+              <div className="mt-2 rounded-xl border border-[#E6DEC9] bg-[#FBF8F3] p-2 text-[11px] leading-snug text-[#4A443C]">
+                {selectedEmployee.statusReason}
+              </div>
+            )}
+
+            {/* Linked PRs / Deals / Deliverables */}
+            {(selectedPrs.length > 0 || selectedDeals.length > 0 || (selectedEmployee.recentDeliverables?.length ?? 0) > 0) && (
+              <div className="mt-2.5 border-t border-[#EAE1D3] pt-2">
+                <div className="mb-1 font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#7C7469]">
+                  Active Work · PRs &amp; Deals
+                </div>
+                <div className="space-y-1">
+                  {selectedPrs.map((pr) => (
+                    <div key={pr.id} className="flex items-center justify-between gap-2 text-[11px] text-[#1D1B20]">
+                      <span className="flex min-w-0 items-center gap-1 truncate">
+                        <GitPullRequest className="h-3 w-3 shrink-0 text-[#3B28A8]" />
+                        <span className="truncate">
+                          #{pr.number} {pr.repo}: {pr.title}
+                        </span>
+                      </span>
+                      <span className="shrink-0 font-mono text-[9.5px] uppercase text-[#6B6257]">
+                        {pr.status}
+                      </span>
+                    </div>
+                  ))}
+                  {selectedDeals.map((d) => (
+                    <div key={d.id} className="flex items-center justify-between gap-2 text-[11px] text-[#1D1B20]">
+                      <span className="flex min-w-0 items-center gap-1 truncate">
+                        <Briefcase className="h-3 w-3 shrink-0 text-[#15803D]" />
+                        <span className="truncate">
+                          {d.account} (${Math.round(d.valueUsd / 1000)}k)
+                        </span>
+                      </span>
+                      <span className="shrink-0 font-mono text-[9.5px] font-semibold text-[#15803D]">
+                        {d.stage}
+                      </span>
+                    </div>
+                  ))}
+                  {(selectedEmployee.recentDeliverables ?? []).slice(0, 2).map((del) => (
+                    <div key={del.id} className="truncate text-[10.5px] font-medium text-[#15803D]">
+                      ✓ {del.summary}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Recent Public Slack */}
+            {selectedEmployee.recentLogs.length > 0 && (
+              <div className="mt-2.5 border-t border-[#EAE1D3] pt-2">
+                <div className="mb-1 font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#7C7469]">
+                  Recent Public Slack
+                </div>
+                <div className="space-y-1">
+                  {selectedEmployee.recentLogs.slice(0, 2).map((log, i) => (
+                    <div key={i} className="text-[11px] leading-snug text-[#3D3832]">
+                      <span className="font-mono text-[9.5px] font-semibold text-[#3B28A8]">
+                        W{log.week} {log.channel}
+                      </span>{' '}
+                      {log.message}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* God's-Eye Private DMs (CEO-BLIND) */}
+            {selectedDms.length > 0 && (
+              <div className="mt-2.5 rounded-2xl border border-[#F2D69B] bg-[#FEF4DB] p-2.5">
+                <div className="mb-1 flex items-center justify-between font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#8C4A00]">
+                  <span className="flex items-center gap-1">
+                    <Lock className="h-2.5 w-2.5" />
+                    Private DMs (Observer Only)
+                  </span>
+                  <span>CEO-BLIND</span>
+                </div>
+                <div className="space-y-1.5">
+                  {selectedDms.map((dm) => (
+                    <div key={dm.id} className="text-[11px] leading-snug text-[#4A2D00]">
+                      <span className="font-mono text-[9.5px] font-semibold text-[#8C4A00]">
+                        [{dm.threadLabel}] {dm.senderName.split(' ')[0]}:
+                      </span>{' '}
+                      “{dm.message}”
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
-
-          {/* Live Current Task with Progress */}
-          {selectedEmployee.currentTask && selectedEmployee.status !== 'fired' && selectedEmployee.status !== 'quit' && (
-            <div className="mt-2.5 rounded-lg border border-sky-500/25 bg-sky-950/30 p-2">
-              <div className="flex items-center justify-between gap-2 text-[10px]">
-                <span className="font-mono font-semibold uppercase tracking-wider text-sky-300">
-                  Current Task
-                </span>
-                <span className="font-mono font-bold text-sky-200">
-                  {Math.round(selectedEmployee.currentTask.progress)}%
-                </span>
-              </div>
-              <div className="mt-0.5 text-[11px] font-medium leading-snug text-slate-100">
-                {selectedEmployee.currentTask.title}
-              </div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                <div
-                  className="h-full rounded-full bg-sky-400 transition-all duration-300"
-                  style={{ width: `${Math.max(4, Math.min(100, selectedEmployee.currentTask.progress))}%` }}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Core Metrics */}
-          <div className="mt-2.5 space-y-1.5">
-            <MetricRow
-              label="Hidden Actual Output"
-              value={Math.round(selectedEmployee.output)}
-              barClass="bg-emerald-400"
-            />
-            <MetricRow
-              label="Slack Visibility"
-              value={Math.round(selectedEmployee.visibility)}
-              barClass="bg-pink-400"
-            />
-            <MetricRow
-              label="Morale / Energy"
-              value={Math.round(selectedEmployee.morale)}
-              barClass={
-                selectedEmployee.morale >= 68
-                  ? 'bg-sky-400'
-                  : selectedEmployee.morale >= 48
-                  ? 'bg-amber-400'
-                  : 'bg-rose-500'
-              }
-            />
-          </div>
-
-          <div className="mt-2 flex items-center justify-between rounded bg-slate-900/90 px-2 py-1 font-mono text-[10px]">
-            <span className="text-slate-400">Politics Gap (Vis − Out)</span>
-            <span
-              className={
-                selectedEmployee.visibility - selectedEmployee.output > 15
-                  ? 'font-semibold text-pink-400'
-                  : selectedEmployee.output - selectedEmployee.visibility > 15
-                  ? 'font-semibold text-emerald-400'
-                  : 'text-slate-300'
-              }
-            >
-              {selectedEmployee.visibility - selectedEmployee.output > 0 ? '+' : ''}
-              {Math.round(selectedEmployee.visibility - selectedEmployee.output)}
-            </span>
-          </div>
-
-          {selectedEmployee.statusReason && (
-            <div className="mt-2 rounded border border-slate-800 bg-slate-900/70 p-2 text-[11px] leading-snug text-slate-300">
-              {selectedEmployee.statusReason}
-            </div>
-          )}
-
-          {/* Linked PRs / Deals / Recent Deliverables */}
-          {(selectedPrs.length > 0 || selectedDeals.length > 0 || (selectedEmployee.recentDeliverables?.length ?? 0) > 0) && (
-            <div className="mt-2.5 border-t border-slate-800 pt-2">
-              <div className="mb-1 font-mono text-[9px] uppercase tracking-wider text-slate-500">
-                Active Work · PRs &amp; Deals
-              </div>
-              <div className="space-y-1">
-                {selectedPrs.map((pr) => (
-                  <div key={pr.id} className="flex items-center justify-between gap-2 text-[10.5px] text-slate-200">
-                    <span className="flex min-w-0 items-center gap-1 truncate">
-                      <GitPullRequest className="h-3 w-3 shrink-0 text-violet-400" />
-                      <span className="truncate">
-                        #{pr.number} {pr.repo}: {pr.title}
-                      </span>
-                    </span>
-                    <span className="shrink-0 font-mono text-[9px] uppercase text-slate-400">
-                      {pr.status}
-                    </span>
-                  </div>
-                ))}
-                {selectedDeals.map((d) => (
-                  <div key={d.id} className="flex items-center justify-between gap-2 text-[10.5px] text-slate-200">
-                    <span className="flex min-w-0 items-center gap-1 truncate">
-                      <Briefcase className="h-3 w-3 shrink-0 text-emerald-400" />
-                      <span className="truncate">
-                        {d.account} (${Math.round(d.valueUsd / 1000)}k)
-                      </span>
-                    </span>
-                    <span className="shrink-0 font-mono text-[9px] text-emerald-300">
-                      {d.stage}
-                    </span>
-                  </div>
-                ))}
-                {(selectedEmployee.recentDeliverables ?? []).slice(0, 2).map((del) => (
-                  <div key={del.id} className="truncate text-[10px] text-emerald-300/90">
-                    ✓ {del.summary}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Recent Public Slack */}
-          {selectedEmployee.recentLogs.length > 0 && (
-            <div className="mt-2.5 border-t border-slate-800 pt-2">
-              <div className="mb-1 font-mono text-[9px] uppercase tracking-wider text-slate-500">
-                Recent Public Slack
-              </div>
-              <div className="space-y-1">
-                {selectedEmployee.recentLogs.slice(0, 2).map((log, i) => (
-                  <div key={i} className="text-[10.5px] leading-snug text-slate-300">
-                    <span className="font-mono text-[9.5px] text-sky-400">
-                      W{log.week} {log.channel}
-                    </span>{' '}
-                    {log.message}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* God's-Eye Private DMs (Invisible to CEO) */}
-          {selectedDms.length > 0 && (
-            <div className="mt-2.5 rounded-lg border border-violet-500/30 bg-violet-950/25 p-2">
-              <div className="mb-1 flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-violet-300">
-                <span className="flex items-center gap-1">
-                  <Lock className="h-2.5 w-2.5" />
-                  Private DMs (Observer Only)
-                </span>
-                <span className="text-violet-400/80">CEO Blind</span>
-              </div>
-              <div className="space-y-1.5">
-                {selectedDms.map((dm) => (
-                  <div key={dm.id} className="text-[10.5px] leading-snug text-violet-100/90">
-                    <span className="font-mono text-[9px] text-violet-300">
-                      [{dm.threadLabel}] {dm.senderName.split(' ')[0]}:
-                    </span>{' '}
-                    “{dm.message}”
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };
@@ -1366,11 +1472,11 @@ const MetricRow: React.FC<{ label: string; value: number; barClass: string }> = 
   barClass,
 }) => (
   <div>
-    <div className="mb-0.5 flex justify-between text-[10.5px]">
-      <span className="text-slate-400">{label}</span>
-      <span className="font-mono font-semibold text-slate-100">{value}</span>
+    <div className="mb-0.5 flex justify-between text-[11px]">
+      <span className="font-medium text-[#5C554C]">{label}</span>
+      <span className="m3e-mono-num font-bold text-[#1D1B20]">{value}</span>
     </div>
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAE2D6]">
       <div
         className={`h-full rounded-full transition-all duration-300 ${barClass}`}
         style={{ width: `${Math.max(2, Math.min(100, value))}%` }}

@@ -1,9 +1,10 @@
 @import "tailwindcss";
+@import "./styles/m3-expressive-tokens.css";
 
 @layer base {
   :root {
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-sans: var(--md-sys-typescale-plain);
+    --font-mono: var(--md-sys-typescale-mono);
   }
 
   html,
@@ -18,22 +19,25 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #090b10;
-    color: #e2e8f0;
+    background-color: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
   }
 
-  code, pre, .font-mono {
+  code,
+  pre,
+  .font-mono {
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 }
 
 /* Safe-area padding helper for notched mobile devices in landscape */
 .safe-x {
-  padding-left: max(0.5rem, env(safe-area-inset-left));
-  padding-right: max(0.5rem, env(safe-area-inset-right));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
 }
 
-/* Hide scrollbars cleanly for horizontal pill bars on mobile */
+/* Hide scrollbars cleanly for horizontal pill bars */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -42,21 +46,21 @@
   scrollbar-width: none;
 }
 
-/* Custom sleek dark scrollbars */
+/* Warm subtle scrollbars matching M3 Expressive tonal surfaces */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.35);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.4);
+  background: rgba(92, 85, 76, 0.24);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.65);
+  background: rgba(59, 40, 168, 0.42);
 }
