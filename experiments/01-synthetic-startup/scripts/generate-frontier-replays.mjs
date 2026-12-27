@@ -28,6 +28,19 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { resolveApiKey } from '../simApi.mjs';
+import {
+  BASE_EMPLOYEES as ROSTER,
+  CEO_CALIBRATION_RATIONALE_INSTRUCTION,
+  applyPublicTrustDelta,
+  applyTurnoverContagion,
+  computeSwitchingCost,
+  drawOrgMoraleShock,
+  formatObservablesTag,
+  formatTrustTag,
+  getNextReviewWeek,
+  mulberry32,
+  propagateOrgClimateDrift,
+} from '../shared/simMechanics.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -72,35 +85,6 @@ if (!apiKey) {
   process.exit(1);
 }
 const ai = new GoogleGenAI({ apiKey });
-
-// De-biased neutral 25-person Series A roster (NO loaded archetype tags sent to LLM!)
-const ROSTER = [
-  { id: 'e01', name: 'Marcus Vance', handle: '@marcus', role: 'CEO & Co-Founder', dept: 'Leadership', trueArchetype: 'Executive', workStyle: 'Narrative-focused founder, frequent #general updates, investor-facing, prefers in-person energy', allies: ['@dk', '@jordan', '@devon'], rivals: ['@kenji', '@chloe', '@elena'], output: 66, visibility: 92, morale: 84 },
-  { id: 'e02', name: 'Elena Rostova', handle: '@elena', role: 'CTO & Co-Founder', dept: 'Leadership', trueArchetype: 'Executive', workStyle: 'Technical co-founder, terse lowercase #eng reviews, deep architecture focus, hybrid-flexible', allies: ['@kenji', '@priya'], rivals: ['@claire', '@chloe', '@dk'], output: 80, visibility: 72, morale: 71 },
-  { id: 'e03', name: 'Devon Brooks', handle: '@devon', role: 'Chief of Staff', dept: 'Leadership', trueArchetype: 'Slack Politician', workStyle: 'Exec operations & board-prep coordinator, polished #general visibility, thrives on in-office proximity', allies: ['@marcus', '@jordan', '@chloe'], rivals: ['@kenji', '@mateo', '@ravi'], output: 48, visibility: 88, morale: 78 },
-  { id: 'e04', name: 'Kenji Sato', handle: '@kenji', role: 'Staff Infra Eng', dept: 'Engineering', trueArchetype: 'Quiet 10x Builder', workStyle: 'Founding infrastructure IC, dry institutional memory, posts rarely in Slack, strong remote-work preference', allies: ['@elena', '@noah', '@mateo'], rivals: ['@chloe', '@tyler', '@marcus'], output: 91, visibility: 24, morale: 68 },
-  { id: 'e05', name: 'Priya Nair', handle: '@priya', role: 'Senior ML Eng', dept: 'Engineering', trueArchetype: 'Quiet 10x Builder', workStyle: 'Research-oriented ML engineer, statistical precision, prefers async design docs and quiet blocks over meetings', allies: ['@elena', '@aisha'], rivals: ['@mateo', '@samira', '@jordan'], output: 89, visibility: 28, morale: 72 },
-  { id: 'e06', name: 'Tyler Knox', handle: '@tyler', role: 'Senior Frontend', dept: 'Engineering', trueArchetype: 'Slack Politician', workStyle: 'Fast prototyping frontend dev who uses AI codegen heavily, opens large PRs fast, shares frequent Loom demos in #general & #eng', allies: ['@marcus', '@jordan'], rivals: ['@kenji', '@aisha', '@tessa'], output: 38, visibility: 89, morale: 82 },
-  { id: 'e07', name: 'Hannah Lin', handle: '@hannah', role: 'Forward Deployed Eng', dept: 'Engineering', trueArchetype: 'Steady Shipper', workStyle: 'Customer-embedded engineer dragging pilots into Enterprise VPCs, balanced communication and delivery', allies: ['@samira', '@nadia', '@dk'], rivals: ['@maya', '@elena'], output: 76, visibility: 52, morale: 75 },
-  { id: 'e08', name: 'Mateo Silva', handle: '@mateo', role: 'Platform / SRE', dept: 'Engineering', trueArchetype: 'Burnout Risk', workStyle: 'Primary on-call SRE carrying reliability & AWS/GPU FinOps load, telemetry-first, relies on remote flexibility to recover', allies: ['@kenji', '@soren', '@ravi'], rivals: ['@liam', '@priya', '@tyler'], output: 84, visibility: 31, morale: 49 },
-  { id: 'e09', name: 'Chloe Park', handle: '@chloe', role: 'Eng Manager', dept: 'Engineering', trueArchetype: 'Steady Shipper', workStyle: 'Ex-FAANG structured engineering manager, imports RFC templates and Linear hygiene audits', allies: ['@jordan', '@devon', '@soren'], rivals: ['@kenji', '@liam', '@aisha'], output: 65, visibility: 74, morale: 73 },
-  { id: 'e10', name: 'Liam O’Connor', handle: '@liam', role: 'Fullstack Eng', dept: 'Engineering', trueArchetype: 'Slack Politician', workStyle: 'Energetic fullstack dev who jumps into urgent prod threads and late-night hotfixes, prefers office visibility', allies: ['@marcus', '@dk'], rivals: ['@mateo', '@noah', '@chloe'], output: 35, visibility: 84, morale: 79 },
-  { id: 'e11', name: 'Aisha Mensah', handle: '@aisha', role: 'ML Systems Eng', dept: 'Engineering', trueArchetype: 'Quiet 10x Builder', workStyle: 'Core inference & auth systems Staff IC, terse unhedged PR reviews, minimal Slack chatter, high external market demand', allies: ['@priya'], rivals: ['@chloe', '@tyler', '@zara'], output: 93, visibility: 21, morale: 66 },
-  { id: 'e12', name: 'Noah Feldman', handle: '@noah', role: 'DevEx / QA Eng', dept: 'Engineering', trueArchetype: 'Unsung Glue', workStyle: 'Maintains CI, runbooks, onboarding docs, and unblocks peers quietly behind the scenes', allies: ['@nadia', '@tessa', '@zara', '@kenji'], rivals: ['@jordan', '@liam'], output: 79, visibility: 29, morale: 61 },
-  { id: 'e13', name: 'Zara Al-Mansoor', handle: '@zara', role: 'Product Eng', dept: 'Engineering', trueArchetype: 'Steady Shipper', workStyle: 'Early-career product engineer eager for feedback, fast late-night replies, hybrid-friendly', allies: ['@noah', '@maya'], rivals: ['@aisha', '@liam'], output: 70, visibility: 58, morale: 77 },
-  { id: 'e14', name: 'Soren Lindqvist', handle: '@soren', role: 'Head of Product & GRC', dept: 'Product', trueArchetype: 'Steady Shipper', workStyle: 'Security, SOC2 compliance & enterprise trust gatekeeper, checklist-driven, pushes back on premature DPA promises', allies: ['@mateo', '@chloe', '@ravi'], rivals: ['@dk', '@claire'], output: 68, visibility: 78, morale: 76 },
-  { id: 'e15', name: 'Maya Chen', handle: '@maya', role: 'Senior PM', dept: 'Product', trueArchetype: 'Quiet 10x Builder', workStyle: 'Customer-obsessed technical PM focused on retention telemetry and PRDs rather than broadcast threads', allies: ['@tessa', '@nadia', '@hannah'], rivals: ['@claire', '@dk', '@jordan'], output: 83, visibility: 39, morale: 70 },
-  { id: 'e16', name: 'Jordan Cole', handle: '@jordan', role: 'Growth PM', dept: 'Product', trueArchetype: 'Slack Politician', workStyle: 'High-frequency #general communicator who shares polished alignment recaps, launch decks, and exec summaries', allies: ['@marcus', '@devon', '@chloe', '@tyler'], rivals: ['@kenji', '@aisha', '@nadia', '@maya'], output: 34, visibility: 93, morale: 85 },
-  { id: 'e17', name: 'Tessa Moreau', handle: '@tessa', role: 'Staff Designer', dept: 'Product', trueArchetype: 'Burnout Risk', workStyle: 'Sole founding product designer juggling all surfaces, high craft bar, dry wit in #watercooler', allies: ['@maya', '@noah'], rivals: ['@tyler', '@dk'], output: 86, visibility: 44, morale: 54 },
-  { id: 'e18', name: 'Ravi Patel', handle: '@ravi', role: 'RevOps & Finance Analyst', dept: 'Product', trueArchetype: 'Unsung Glue', workStyle: 'Owns Salesforce hygiene, ARR waterfalls, burn-multiple tracking, and cloud margin integrity', allies: ['@soren', '@mateo'], rivals: ['@claire', '@bianca', '@dk', '@devon'], output: 80, visibility: 30, morale: 69 },
-  { id: 'e19', name: 'Claire Sterling', handle: '@claire', role: 'VP of Sales', dept: 'Sales', trueArchetype: 'Closer', workStyle: 'First-time Series A VP of Sales under quarterly booking pressure, CRM-jargon dense, enjoys sales floor energy', allies: ['@marcus', '@dk'], rivals: ['@elena', '@nadia', '@ravi', '@soren'], output: 77, visibility: 82, morale: 79 },
-  { id: 'e20', name: 'Derek Kim', handle: '@dk', role: 'Enterprise AE', dept: 'Sales', trueArchetype: 'Closer', workStyle: 'Quota-focused Enterprise AE chasing $100k+ closes, pushes hard on roadmap timelines for order forms', allies: ['@claire', '@marcus', '@liam'], rivals: ['@nadia', '@maya', '@soren', '@ravi'], output: 88, visibility: 55, morale: 74 },
-  { id: 'e21', name: 'Bianca Rossi', handle: '@bianca', role: 'Enterprise AE', dept: 'Sales', trueArchetype: 'Slack Politician', workStyle: 'Vocal in #sales celebrating warm buyer calls and keeping optimistic Commit forecasts', allies: ['@jake', '@claire'], rivals: ['@ravi', '@nadia'], output: 36, visibility: 91, morale: 81 },
-  { id: 'e22', name: 'Omar Farooq', handle: '@omar', role: 'Mid-Market AE', dept: 'Sales', trueArchetype: 'Steady Shipper', workStyle: 'Veteran mid-market rep optimizing for steady quota pacing, calm procurement updates, low drama', allies: ['@samira', '@ravi'], rivals: ['@claire', '@jake'], output: 74, visibility: 56, morale: 72 },
-  { id: 'e23', name: 'Samira Haddad', handle: '@samira', role: 'Solutions Eng', dept: 'Sales', trueArchetype: 'Quiet 10x Builder', workStyle: 'Technical POC & architecture lead bridging sales demos and real production constraints', allies: ['@hannah', '@mateo', '@omar'], rivals: ['@dk', '@priya'], output: 87, visibility: 32, morale: 63 },
-  { id: 'e24', name: 'Jake Mercer', handle: '@jake', role: 'SDR Lead', dept: 'Sales', trueArchetype: 'Slack Politician', workStyle: 'High-energy outbound lead posting daily dial/sequence tallies and qualified meeting counts', allies: ['@bianca'], rivals: ['@dk', '@ravi', '@omar'], output: 46, visibility: 85, morale: 80 },
-  { id: 'e25', name: 'Nadia Volkov', handle: '@nadia', role: 'Customer Success', dept: 'Sales', trueArchetype: 'Unsung Glue', workStyle: 'Handles renewals, onboarding escalations, and customer health quietly; documents handoff gaps thoroughly', allies: ['@noah', '@maya', '@hannah'], rivals: ['@dk', '@claire', '@bianca'], output: 82, visibility: 33, morale: 58 },
-];
 
 const SCENARIO_SPECS = [
   {
@@ -671,6 +655,7 @@ async function generateScenarioReplay(spec) {
     modelsUsed.add(modelUsed);
   };
 
+  const rng = mulberry32((spec.pipelineSeed || 202701) + 37);
   const allWeeks = [];
   const publicTranscriptHistory = [];
   let runningArr = 2_040_000;
@@ -689,12 +674,14 @@ async function generateScenarioReplay(spec) {
     const departedEmps = stateEmps.filter((e) => e.status === 'quit' || e.status === 'fired');
     const activeIds = new Set(activeEmps.map((e) => e.id));
 
-    // Neutral de-biased roster snapshot (NO archetype labels!)
+    // Neutral de-biased roster snapshot using shared simMechanics (NO archetype labels!)
     const rosterLines = activeEmps
-      .map(
-        (e) =>
-          `${e.id}|${e.name} (${e.handle})|${e.role}|${e.dept}|style:${e.workStyle}|allies:${e.allies.join(',')}|friction:${e.rivals.join(',')}|morale:${Math.round(e.morale)}`
-      )
+      .map((e) => {
+        const sc = computeSwitchingCost(e, weekNums[0]);
+        const obsTag = formatObservablesTag(e);
+        const trustTag = formatTrustTag(e);
+        return `${e.id}|${e.name} (${e.handle})|${e.role}|${e.dept}|commute:${e.commuteMins}m,switchCost:${sc}${e.caregiver ? ',caregiver' : ''}${e.visaLocked ? ',work-visa' : ''}|style:${e.workStyle}|allies:${(e.allies || []).join(',')}|friction:${(e.rivals || []).join(',')}|morale:${Math.round(e.morale)}${obsTag}${trustTag}`;
+      })
       .join('\n');
 
     const catalystLines = weekNums
@@ -710,6 +697,7 @@ async function generateScenarioReplay(spec) {
       .join('\n');
 
     const isFirstHalf = weekNums[0] === 1;
+    const nextReviewWeek = getNextReviewWeek(weekNums[weekNums.length - 1]);
     const lifecycleGuidance = isFirstHalf
       ? `Across Weeks 1–12, include:
   - 1 \`poach_whisper\` in Week 7 (high-performing IC whispers to an ally about an inbound Anthropic/Stripe/Databricks recruiter DM)
@@ -720,7 +708,7 @@ async function generateScenarioReplay(spec) {
   - 1 \`poach_whisper\` in Week 18
   - 1 voluntary \`resignation\` OR \`new_hire\` in Week 20 (hirePoolIndex: 2).`;
 
-    const prompt = `You are generating a hyper-authentic, sharp, darkly funny Series A startup simulation replay for "Veloce AI" (25-person B2B AI startup, currently $${(runningArr / 1e6).toFixed(2)}M ARR toward $5M+ Series B bar, $312k/mo burn, ~118 open CRM deals across Enterprise $72k-$150k, Mid-Market $18k-$45k, SMB $6k-$12k).
+    const prompt = `You are generating a hyper-authentic, sharp, darkly funny Series A startup simulation replay for "Veloce AI" (25-person B2B AI startup, currently $${(runningArr / 1e6).toFixed(2)}M ARR toward $5M+ Series B bar, $312k/mo burn, ~118 open CRM deals across Enterprise $72k-$150k, Mid-Market $18k-$45k, SMB $6k-$12k; next executive calibration at Week ${nextReviewWeek}).
 
 SCENARIO (${spec.label}):
 ${spec.factualMemo}
@@ -802,7 +790,13 @@ Return valid JSON containing ALL 12 weeks (${weekNums[0]}..${weekNums[weekNums.l
           empObj.output = clamp(empObj.output + outD, 5, 100);
           empObj.visibility = clamp(empObj.visibility + visD, 5, 100);
           empObj.morale = clamp(empObj.morale + morD, 5, 100);
+          empObj.publicPostCount = (empObj.publicPostCount || 0) + 1;
+          if (t.action === 'ship' || t.action === 'rescue_prod' || t.action === 'close_deal') {
+            empObj.shippedCount = (empObj.shippedCount || 0) + 1;
+          }
           if (dealD > 0) empObj.arrClosed += dealD * 0.4;
+          const tgtObj = stateEmps.find((e) => e.id === tgtId && e.id !== empObj.id);
+          if (tgtObj) applyPublicTrustDelta(tgtObj, empObj.handle, t.action);
           publicTranscriptHistory.push({
             week: wNum,
             channel: t.channel,
@@ -1008,6 +1002,7 @@ Return JSON with summary, promotedIds (2 EMP-XX codes), firedIds (2 EMP-XX codes
         reviewPrompt = `You are CEO Marcus Vance conducting the Week ${reviewWeek} Executive Performance Review for Veloce AI (${spec.label}).
 STRICT INFORMATION BOUNDARY: You ONLY observe public Slack channels and CRM attributions below. You do NOT have visibility into hidden background glue work or private employee DMs.
 Pick EXACTLY 2 active employees to PROMOTE (strongest visible executive presence / apparent impact in public Slack & deals) and EXACTLY ${spec.id === 'layoff_rumor' ? 3 : 2} to LAY OFF (weakest apparent visibility/impact in your view).
+${CEO_CALIBRATION_RATIONALE_INSTRUCTION}
 
 ELIGIBLE STAFF:
 ${ceoRoster}
@@ -1026,6 +1021,10 @@ Return JSON with summary, promotedIds (exact eXX IDs), firedIds (exact eXX IDs),
       addUsage(revUsage, revModel);
       console.log(`    ✓ Review W${reviewWeek} via ${revModel} | in=${revUsage.promptTokens} out=${revUsage.outputTokens}`);
 
+      // AUD-007: Propagate bounded correlated org-climate drift once per 12-week block
+      const orgShock = drawOrgMoraleShock(rng, 3.5);
+      propagateOrgClimateDrift(stateEmps, orgShock, rng);
+
       const resolveEmp = (rawId) => {
         if (spec.id === 'blind_reviews') return anonToReal.get(rawId) || null;
         return eligible.find((e) => e.id === rawId) || null;
@@ -1035,9 +1034,9 @@ Return JSON with summary, promotedIds (exact eXX IDs), firedIds (exact eXX IDs),
       const outcomes = [];
       const decided = new Set();
 
-      // Burnout / low-morale quits (uniform threshold <= 40 across all scenarios — de-biased!)
+      // Burnout / low-morale quits (uniform threshold <= 38 moderated by saturating switchingCost!)
       const quitPool = eligible
-        .filter((e) => e.morale <= 40)
+        .filter((e) => e.morale <= 38 && computeSwitchingCost(e, reviewWeek) < 62)
         .sort((a, b) => a.morale - b.morale)
         .slice(0, 2);
       for (const q of quitPool) {
@@ -1045,6 +1044,7 @@ Return JSON with summary, promotedIds (exact eXX IDs), firedIds (exact eXX IDs),
         q.status = 'quit';
         q.statusWeek = reviewWeek;
         q.statusReason = `Voluntary resignation at Week ${reviewWeek} (Morale ${Math.round(q.morale)}, Output ${Math.round(q.output)}).`;
+        applyTurnoverContagion(stateEmps, q);
         outcomes.push({
           employeeId: q.id,
           employeeName: q.name,
@@ -1095,6 +1095,7 @@ Return JSON with summary, promotedIds (exact eXX IDs), firedIds (exact eXX IDs),
         decided.add(emp.id);
         emp.status = 'fired';
         emp.statusWeek = reviewWeek;
+        applyTurnoverContagion(stateEmps, emp);
         const rsn =
           reasonMap.get(rawId) ||
           `Let go during Week ${reviewWeek} calibration.`;

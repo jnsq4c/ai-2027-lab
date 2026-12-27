@@ -2,6 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import {
+  computeSwitchingCost,
+  formatObservablesTag,
+  formatTrustTag,
+  getNextReviewWeek,
+} from './shared/simMechanics.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CORPUS = JSON.parse(
@@ -253,6 +259,10 @@ export function buildWeeklyPrompt(payload) {
   // Only neutral, observable role, life-stage, commute, switching-cost, and morale attributes.
   const activeRosterCompact = activeEmployees
     .map((e) => {
+      const sc =
+        typeof e.switchingCost === 'number'
+          ? Math.round(e.switchingCost)
+          : computeSwitchingCost(e, week);
       const traits = [
         e.careerStage ? `stage:${e.careerStage}` : null,
         typeof e.age === 'number' ? `age:${e.age}` : null,
@@ -260,7 +270,7 @@ export function buildWeeklyPrompt(payload) {
         e.caregiver ? 'caregiver' : null,
         e.visaLocked ? 'work-visa' : null,
         e.vestingCliffWeek && e.vestingCliffWeek >= week ? `cliff:W${e.vestingCliffWeek}` : null,
-        typeof e.switchingCost === 'number' ? `switchCost:${Math.round(e.switchingCost)}` : null,
+        `switchCost:${sc}`,
         e.disengaged ? 'disengaged' : null,
         e.leaveUntilWeek && week < e.leaveUntilWeek ? `on-leave-until:W${e.leaveUntilWeek}` : null,
         e.valuesOrientation ? `orientation:${e.valuesOrientation}` : null,
@@ -269,18 +279,11 @@ export function buildWeeklyPrompt(payload) {
         Array.isArray(e.personalMemory) && e.personalMemory.length > 0
           ? `|mem:${e.personalMemory.slice(-2).join('; ')}`
           : '';
-      const trustPairs =
-        e.trustDeltas && typeof e.trustDeltas === 'object'
-          ? Object.entries(e.trustDeltas)
-              .filter(([, v]) => typeof v === 'number' && v !== 0)
-              .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
-              .slice(0, 2)
-              .map(([h, v]) => `${h}:${v > 0 ? `+${v}` : v}`)
-          : [];
-      const trustSnippet = trustPairs.length > 0 ? `|trust:${trustPairs.join(',')}` : '';
+      const obsSnippet = formatObservablesTag(e);
+      const trustSnippet = formatTrustTag(e);
       return `${e.id}|${e.name} (${e.handle || ''})|${e.role}|${e.department}|${traits.join(',')}|mor:${Math.round(
         e.morale
-      )}|status:${e.status}${e.allies?.length ? `|allies:${e.allies.join(',')}` : ''}${
+      )}|status:${e.status}${obsSnippet}${e.allies?.length ? `|allies:${e.allies.join(',')}` : ''}${
         e.rivals?.length ? `|rivals:${e.rivals.join(',')}` : ''
       }${trustSnippet}${memSnippet}`;
     })
@@ -352,8 +355,9 @@ export function buildWeeklyPrompt(payload) {
     FACTUAL_SCENARIO_MEMOS[scenario.id] ||
     `Operating context: ${scenario.label} — ${scenario.description}`;
   const regimeNote = FACTUAL_REGIME_CONTEXT[marketRegime];
+  const nextReviewWeek = getNextReviewWeek(week);
 
-  return `Simulate Week ${week}/24 of "Veloce AI" (${activeEmployees.length}-person Series A AI startup, $${(payload.arrUsd / 1e6).toFixed(2)}M ARR toward $5M+ Series B bar, ${payload.runwayMonths.toFixed(1)}mo runway).
+  return `Simulate Week ${week}/24 of "Veloce AI" (${activeEmployees.length}-person Series A AI startup, $${(payload.arrUsd / 1e6).toFixed(2)}M ARR toward $5M+ Series B bar, ${payload.runwayMonths.toFixed(1)}mo runway; next executive calibration at Week ${nextReviewWeek}).
 ${factualMemo}
 ${regimeNote}
 Current Arc Phase: ${slice.phaseLabel}
