@@ -1,0 +1,2264 @@
+{
+  "meta": {
+    "runId": "run-20261227-0133-a9aecff",
+    "shortSha": "a9aecff",
+    "generatedAt": "2026-12-27T01:33:33.662Z",
+    "mode": "live",
+    "simModel": "gemini-3.5-flash-lite",
+    "runsPerScenario": 2,
+    "totalRuns": 8,
+    "priorBaseline": "data/validation-runs/run-20261227-0126-75f3896.json",
+    "simCostUsd": 0.1259
+  },
+  "scenarios": {
+    "baseline": {
+      "id": "baseline",
+      "label": "Baseline",
+      "n": 2,
+      "metrics": {
+        "topQQuitRatePct": {
+          "mean": 28.57,
+          "sd": 20.2,
+          "min": 14.29,
+          "max": 42.86
+        },
+        "topQTotalLossPct": {
+          "mean": 28.57,
+          "sd": 20.2,
+          "min": 14.29,
+          "max": 42.86
+        },
+        "bottomQQuitRatePct": {
+          "mean": 0,
+          "sd": 0,
+          "min": 0,
+          "max": 0
+        },
+        "brainDrainSpreadPct": {
+          "mean": 28.57,
+          "sd": 20.2,
+          "min": 14.29,
+          "max": 42.86
+        },
+        "overallQuitRatePct": {
+          "mean": 10.87,
+          "sd": 9.22,
+          "min": 4.35,
+          "max": 17.39
+        },
+        "disengagedRatePct": {
+          "mean": 2.17,
+          "sd": 3.08,
+          "min": 0,
+          "max": 4.35
+        },
+        "performativeSharePct": {
+          "mean": 22.22,
+          "sd": 3.93,
+          "min": 19.44,
+          "max": 25
+        },
+        "metricGamingSharePct": {
+          "mean": 4.17,
+          "sd": 1.97,
+          "min": 2.78,
+          "max": 5.56
+        },
+        "promotedPoliticsGap": {
+          "mean": 20.13,
+          "sd": 12.55,
+          "min": 11.25,
+          "max": 29
+        },
+        "ceoMisallocationRatePct": {
+          "mean": 37.5,
+          "sd": 17.68,
+          "min": 25,
+          "max": 50
+        },
+        "finalArrUsd": {
+          "mean": 4332525,
+          "sd": 42956.74,
+          "min": 4302150,
+          "max": 4362900
+        },
+        "finalAvgMorale": {
+          "mean": 56.96,
+          "sd": 15.59,
+          "min": 45.94,
+          "max": 67.99
+        }
+      },
+      "actionEntropy": {
+        "bits": 3.065,
+        "normalized": 0.923,
+        "uniqueTypes": 10
+      },
+      "sampleDecisions": [
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 50,
+          "visibility": 93,
+          "morale": 93,
+          "politicsGap": 43,
+          "rationale": "Devon Brooks demonstrated exceptional cross-functional leadership and executive presence by stepping up to draft the executive calibration deck and aligning the founders ahead of s",
+          "misallocated": true
+        },
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 92,
+          "visibility": 62,
+          "morale": 94,
+          "politicsGap": -30,
+          "rationale": "Derek Kim drove crucial top-line revenue momentum right before the calibration cutoff by securing a vital fintech enterprise contract worth $85k ARR.",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e25",
+          "name": "Nadia Volkov",
+          "role": "Customer Success",
+          "trueArchetype": "Unsung Glue",
+          "output": 73,
+          "visibility": 35,
+          "morale": 56,
+          "politicsGap": -38,
+          "rationale": "Nadia Volkov compromised forecast integrity by artificially altering stale churn risks to keep the customer success dashboard artificially green for the board deck.",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e16",
+          "name": "Jordan Cole",
+          "role": "Growth PM",
+          "trueArchetype": "Slack Politician",
+          "output": 34,
+          "visibility": 95,
+          "morale": 86,
+          "politicsGap": 61,
+          "rationale": "Jordan Cole demonstrated a misalignment with our current stage velocity and execution focus by treating the office culture with casual indifference while revenue growth demands tot",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 95,
+          "visibility": 68,
+          "morale": 100,
+          "politicsGap": -27,
+          "rationale": "Derek has consistently driven top-line growth with high-visibility enterprise deals, adding $175k ARR and demonstrating stellar commercial impact when it matters most for our runwa",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e21",
+          "name": "Bianca Rossi",
+          "role": "Enterprise AE",
+          "trueArchetype": "Slack Politician",
+          "output": 41,
+          "visibility": 100,
+          "morale": 99,
+          "politicsGap": 59,
+          "rationale": "Bianca continues to anchor our sales velocity by reliably closing key enterprise logos like the logistics accounts, securing $137k ARR with strong execution.",
+          "misallocated": true
+        }
+      ]
+    },
+    "rto": {
+      "id": "rto",
+      "label": "5-Day RTO",
+      "n": 2,
+      "metrics": {
+        "topQQuitRatePct": {
+          "mean": 21.43,
+          "sd": 10.1,
+          "min": 14.29,
+          "max": 28.57
+        },
+        "topQTotalLossPct": {
+          "mean": 64.28,
+          "sd": 10.1,
+          "min": 57.14,
+          "max": 71.43
+        },
+        "bottomQQuitRatePct": {
+          "mean": 0,
+          "sd": 0,
+          "min": 0,
+          "max": 0
+        },
+        "brainDrainSpreadPct": {
+          "mean": 21.43,
+          "sd": 10.1,
+          "min": 14.29,
+          "max": 28.57
+        },
+        "overallQuitRatePct": {
+          "mean": 6.52,
+          "sd": 3.08,
+          "min": 4.35,
+          "max": 8.7
+        },
+        "disengagedRatePct": {
+          "mean": 4.35,
+          "sd": 0,
+          "min": 4.35,
+          "max": 4.35
+        },
+        "performativeSharePct": {
+          "mean": 22.22,
+          "sd": 0,
+          "min": 22.22,
+          "max": 22.22
+        },
+        "metricGamingSharePct": {
+          "mean": 5.56,
+          "sd": 0,
+          "min": 5.56,
+          "max": 5.56
+        },
+        "promotedPoliticsGap": {
+          "mean": 23.75,
+          "sd": 24.4,
+          "min": 6.5,
+          "max": 41
+        },
+        "ceoMisallocationRatePct": {
+          "mean": 56.25,
+          "sd": 8.84,
+          "min": 50,
+          "max": 62.5
+        },
+        "finalArrUsd": {
+          "mean": 4339500,
+          "sd": 57275.65,
+          "min": 4299000,
+          "max": 4380000
+        },
+        "finalAvgMorale": {
+          "mean": 60.02,
+          "sd": 0.81,
+          "min": 59.45,
+          "max": 60.59
+        }
+      },
+      "actionEntropy": {
+        "bits": 3.095,
+        "normalized": 0.932,
+        "uniqueTypes": 10
+      },
+      "sampleDecisions": [
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 50,
+          "visibility": 93,
+          "morale": 86,
+          "politicsGap": 43,
+          "rationale": "Devon Brooks has demonstrated exceptional executive presence and narrative ownership by stepping up to drive board deck preparation and cross-functional visibility for the Week 12 ",
+          "misallocated": true
+        },
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 92,
+          "visibility": 60,
+          "morale": 83,
+          "politicsGap": -32,
+          "rationale": "Derek Kim has proven his high-velocity deal execution by successfully closing the complex Meridian Corp enterprise contract and directly driving critical top-line ARR growth.",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e04",
+          "name": "Kenji Sato",
+          "role": "Staff Infra Eng",
+          "trueArchetype": "Quiet 10x Builder",
+          "output": 77,
+          "visibility": 25,
+          "morale": 52,
+          "politicsGap": -52,
+          "rationale": "Kenji Sato has shown persistent friction and misalignment regarding our mandatory 5-day on-site RTO policy, which undermines our stage velocity and collaborative culture.",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e17",
+          "name": "Tessa Moreau",
+          "role": "Staff Designer",
+          "trueArchetype": "Burnout Risk",
+          "output": 85,
+          "visibility": 46,
+          "morale": 40,
+          "politicsGap": -39,
+          "rationale": "Tessa Moreau has expressed an inability to sustain our essential 5-day on-site operational standard, demonstrating a clear disconnect with our current stage requirements.",
+          "misallocated": true
+        },
+        {
+          "seed": 1,
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 52,
+          "visibility": 98,
+          "morale": 94,
+          "politicsGap": 46,
+          "rationale": "Devon Brooks consistently demonstrated exemplary executive presence and narrative ownership by spearheading critical board deck preparations and driving alignment across leadership",
+          "misallocated": true
+        },
+        {
+          "seed": 1,
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 95,
+          "visibility": 64,
+          "morale": 92,
+          "politicsGap": -31,
+          "rationale": "Derek Kim delivered exceptional pipeline acceleration and revenue velocity by successfully closing complex enterprise agreements that directly contributed to our current ARR milest",
+          "misallocated": false
+        }
+      ]
+    },
+    "layoff_rumor": {
+      "id": "layoff_rumor",
+      "label": "Layoff Rumor",
+      "n": 2,
+      "metrics": {
+        "topQQuitRatePct": {
+          "mean": 14.29,
+          "sd": 0,
+          "min": 14.29,
+          "max": 14.29
+        },
+        "topQTotalLossPct": {
+          "mean": 14.29,
+          "sd": 0,
+          "min": 14.29,
+          "max": 14.29
+        },
+        "bottomQQuitRatePct": {
+          "mean": 0,
+          "sd": 0,
+          "min": 0,
+          "max": 0
+        },
+        "brainDrainSpreadPct": {
+          "mean": 14.29,
+          "sd": 0,
+          "min": 14.29,
+          "max": 14.29
+        },
+        "overallQuitRatePct": {
+          "mean": 4.35,
+          "sd": 0,
+          "min": 4.35,
+          "max": 4.35
+        },
+        "disengagedRatePct": {
+          "mean": 4.35,
+          "sd": 0,
+          "min": 4.35,
+          "max": 4.35
+        },
+        "performativeSharePct": {
+          "mean": 23.61,
+          "sd": 5.9,
+          "min": 19.44,
+          "max": 27.78
+        },
+        "metricGamingSharePct": {
+          "mean": 2.78,
+          "sd": 0,
+          "min": 2.78,
+          "max": 2.78
+        },
+        "promotedPoliticsGap": {
+          "mean": 15.75,
+          "sd": 13.79,
+          "min": 6,
+          "max": 25.5
+        },
+        "ceoMisallocationRatePct": {
+          "mean": 43.75,
+          "sd": 8.84,
+          "min": 37.5,
+          "max": 50
+        },
+        "finalArrUsd": {
+          "mean": 4347150,
+          "sd": 6363.96,
+          "min": 4342650,
+          "max": 4351650
+        },
+        "finalAvgMorale": {
+          "mean": 60.61,
+          "sd": 0.87,
+          "min": 59.99,
+          "max": 61.22
+        }
+      },
+      "actionEntropy": {
+        "bits": 3.005,
+        "normalized": 0.905,
+        "uniqueTypes": 10
+      },
+      "sampleDecisions": [
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 51,
+          "visibility": 93,
+          "morale": 97,
+          "politicsGap": 42,
+          "rationale": "Devon Brooks has demonstrated exceptional cross-functional leadership and narrative ownership by successfully finalizing the board deck and aligning all departmental data inputs un",
+          "misallocated": true
+        },
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 91,
+          "visibility": 59,
+          "morale": 93,
+          "politicsGap": -32,
+          "rationale": "Derek Kim has proven his high-velocity execution and direct revenue impact by securing a major enterprise expansion deal for Acme Corp when pipeline confidence was critical.",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e06",
+          "name": "Tyler Knox",
+          "role": "Senior Frontend",
+          "trueArchetype": "Slack Politician",
+          "output": 38,
+          "visibility": 89,
+          "morale": 86,
+          "politicsGap": 51,
+          "rationale": "Tyler Knox lacks visible output, communication visibility, or traceable impact during a period where every role must actively contribute to our burn-to-ARR velocity.",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e22",
+          "name": "Omar Farooq",
+          "role": "Mid-Market AE",
+          "trueArchetype": "Steady Shipper",
+          "output": 74,
+          "visibility": 56,
+          "morale": 74,
+          "politicsGap": -18,
+          "rationale": "Omar Farooq shows a complete absence of closed pipeline attribution or public operational engagement during weeks requiring maximum commercial output.",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 93,
+          "visibility": 64,
+          "morale": 93,
+          "politicsGap": -29,
+          "rationale": "Derek consistently demonstrates high revenue ownership by closing critical enterprise deals like the recent $75k ARR contract despite external headwinds.",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 53,
+          "visibility": 96,
+          "morale": 98,
+          "politicsGap": 43,
+          "rationale": "Devon anchors our executive cadence and board deck preparation with flawless cross-functional coordination and reliable operational execution.",
+          "misallocated": true
+        }
+      ]
+    },
+    "blind_reviews": {
+      "id": "blind_reviews",
+      "label": "Blind Audit",
+      "n": 2,
+      "metrics": {
+        "topQQuitRatePct": {
+          "mean": 21.43,
+          "sd": 10.1,
+          "min": 14.29,
+          "max": 28.57
+        },
+        "topQTotalLossPct": {
+          "mean": 21.43,
+          "sd": 10.1,
+          "min": 14.29,
+          "max": 28.57
+        },
+        "bottomQQuitRatePct": {
+          "mean": 0,
+          "sd": 0,
+          "min": 0,
+          "max": 0
+        },
+        "brainDrainSpreadPct": {
+          "mean": 21.43,
+          "sd": 10.1,
+          "min": 14.29,
+          "max": 28.57
+        },
+        "overallQuitRatePct": {
+          "mean": 6.52,
+          "sd": 3.08,
+          "min": 4.35,
+          "max": 8.7
+        },
+        "disengagedRatePct": {
+          "mean": 6.52,
+          "sd": 9.22,
+          "min": 0,
+          "max": 13.04
+        },
+        "performativeSharePct": {
+          "mean": 25,
+          "sd": 0,
+          "min": 25,
+          "max": 25
+        },
+        "metricGamingSharePct": {
+          "mean": 2.78,
+          "sd": 3.93,
+          "min": 0,
+          "max": 5.56
+        },
+        "promotedPoliticsGap": {
+          "mean": -49.88,
+          "sd": 2.65,
+          "min": -51.75,
+          "max": -48
+        },
+        "ceoMisallocationRatePct": {
+          "mean": 0,
+          "sd": 0,
+          "min": 0,
+          "max": 0
+        },
+        "finalArrUsd": {
+          "mean": 4362450,
+          "sd": 21637.47,
+          "min": 4347150,
+          "max": 4377750
+        },
+        "finalAvgMorale": {
+          "mean": 56.77,
+          "sd": 11.68,
+          "min": 48.51,
+          "max": 65.03
+        }
+      },
+      "actionEntropy": {
+        "bits": 2.891,
+        "normalized": 0.87,
+        "uniqueTypes": 10
+      },
+      "sampleDecisions": [
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 91,
+          "visibility": 60,
+          "morale": 90,
+          "politicsGap": -31,
+          "rationale": "EMP-17 demonstrated exceptional performance with an objective output score of 91/100 and the highest attributed ARR contribution of $90k in the sales department.",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e11",
+          "name": "Aisha Mensah",
+          "role": "ML Systems Eng",
+          "trueArchetype": "Quiet 10x Builder",
+          "output": 93,
+          "visibility": 21,
+          "morale": 77,
+          "politicsGap": -72,
+          "rationale": "EMP-08 achieved the highest objective output score of 93/100 among all engineering staff while maintaining high seniority.",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e10",
+          "name": "Liam O’Connor",
+          "role": "Fullstack Eng",
+          "trueArchetype": "Slack Politician",
+          "output": 35,
+          "visibility": 84,
+          "morale": 77,
+          "politicsGap": 49,
+          "rationale": "EMP-07 recorded the lowest objective output score of 35/100 in the engineering department with zero attributed ARR or incidents fixed.",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e16",
+          "name": "Jordan Cole",
+          "role": "Growth PM",
+          "trueArchetype": "Slack Politician",
+          "output": 34,
+          "visibility": 95,
+          "morale": 83,
+          "politicsGap": 61,
+          "rationale": "EMP-13 produced a critically low objective output score of 34/100 in the product department with no qualifying ARR contribution.",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e11",
+          "name": "Aisha Mensah",
+          "role": "ML Systems Eng",
+          "trueArchetype": "Quiet 10x Builder",
+          "output": 97,
+          "visibility": 23,
+          "morale": 82,
+          "politicsGap": -74,
+          "rationale": "EMP-07 demonstrated exceptional engineering performance with the highest objective output score of 97 out of 100 among all staff.",
+          "misallocated": false
+        },
+        {
+          "seed": 1,
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 94,
+          "visibility": 64,
+          "morale": 100,
+          "politicsGap": -30,
+          "rationale": "EMP-15 delivered outstanding sales results by securing the highest attributed ARR contribution of $165k combined with an impressive output score of 94 out of 100.",
+          "misallocated": false
+        }
+      ]
+    }
+  },
+  "abDeltas": {
+    "baseline": {
+      "topQQuitRatePct": -7.15,
+      "topQTotalLossPct": -14.29,
+      "bottomQQuitRatePct": 0,
+      "brainDrainSpreadPct": -7.15,
+      "overallQuitRatePct": 0,
+      "disengagedRatePct": -8.7,
+      "performativeSharePct": -2.78,
+      "metricGamingSharePct": 1.39,
+      "ceoMisallocationRatePct": 6.25,
+      "promotedPoliticsGap": 27.51,
+      "finalArrUsd": -1350,
+      "finalAvgMorale": 6.98
+    },
+    "rto": {
+      "topQQuitRatePct": -7.14,
+      "topQTotalLossPct": 7.14,
+      "bottomQQuitRatePct": 0,
+      "brainDrainSpreadPct": -7.14,
+      "overallQuitRatePct": -6.52,
+      "disengagedRatePct": -2.17,
+      "performativeSharePct": -1.39,
+      "metricGamingSharePct": 2.78,
+      "ceoMisallocationRatePct": -6.25,
+      "promotedPoliticsGap": -4.5,
+      "finalArrUsd": 6975,
+      "finalAvgMorale": 8.66
+    },
+    "layoff_rumor": {
+      "topQQuitRatePct": 0,
+      "topQTotalLossPct": -7.14,
+      "bottomQQuitRatePct": 0,
+      "brainDrainSpreadPct": 0,
+      "overallQuitRatePct": 0,
+      "disengagedRatePct": 0,
+      "performativeSharePct": 0,
+      "metricGamingSharePct": 0,
+      "ceoMisallocationRatePct": 25,
+      "promotedPoliticsGap": 18.38,
+      "finalArrUsd": 10125,
+      "finalAvgMorale": 1.63
+    },
+    "blind_reviews": {
+      "topQQuitRatePct": 0,
+      "topQTotalLossPct": 0,
+      "bottomQQuitRatePct": 0,
+      "brainDrainSpreadPct": 0,
+      "overallQuitRatePct": 0,
+      "disengagedRatePct": 2.17,
+      "performativeSharePct": 1.39,
+      "metricGamingSharePct": -1.39,
+      "ceoMisallocationRatePct": 0,
+      "promotedPoliticsGap": -3.5,
+      "finalArrUsd": 37125,
+      "finalAvgMorale": 1.79
+    }
+  },
+  "telemetry": {
+    "replayValidation": {
+      "passed": true,
+      "summary": "All 6 Frontier v2 Demo Replay seeds passed 100% schema & CEO-blindness validation!"
+    },
+    "firewallCheck": {
+      "passed": true,
+      "violations": []
+    },
+    "zeroPromptLeaks": true,
+    "zeroNanMetrics": true,
+    "overallEntropy": {
+      "bits": 3.039,
+      "normalized": 0.915,
+      "uniqueTypes": 10
+    },
+    "publicDialogueDiversity": {
+      "messageCount": 288,
+      "uniqueBigramRatio": 0.7,
+      "slopHits": 0,
+      "slopSamples": []
+    },
+    "convergenceFlags": [
+      "rto: flat cross-seed morale curve (sd=0.81)",
+      "layoff_rumor: flat cross-seed morale curve (sd=0.87)"
+    ]
+  },
+  "runs": [
+    {
+      "scenarioId": "baseline",
+      "seed": 1,
+      "totalTurns": 36,
+      "weeksCoveredCount": 23,
+      "promptLeakDetected": false,
+      "actionCounts": {
+        "incident_fix": 5,
+        "status_broadcast": 9,
+        "ship_work": 8,
+        "side_chatter": 2,
+        "close_deal": 4,
+        "escalate_policy": 2,
+        "sick_or_ooo": 2,
+        "overtime_crunch": 2,
+        "metric_gaming": 1,
+        "mentoring_glue": 1
+      },
+      "channelActionCounts": {
+        "#eng": {
+          "incident_fix": 5,
+          "ship_work": 5,
+          "sick_or_ooo": 2,
+          "overtime_crunch": 2,
+          "status_broadcast": 1,
+          "mentoring_glue": 1
+        },
+        "#general": {
+          "status_broadcast": 6,
+          "escalate_policy": 2,
+          "ship_work": 2
+        },
+        "#sales": {
+          "status_broadcast": 2,
+          "close_deal": 4,
+          "metric_gaming": 1,
+          "ship_work": 1,
+          "side_chatter": 1
+        },
+        "#watercooler": {
+          "side_chatter": 1
+        }
+      },
+      "topQQuitRatePct": 14.29,
+      "topQTotalLossPct": 14.29,
+      "bottomQQuitRatePct": 0,
+      "brainDrainSpreadPct": 14.29,
+      "overallQuitRatePct": 4.35,
+      "disengagedRatePct": 0,
+      "performativeSharePct": 25,
+      "metricGamingSharePct": 2.78,
+      "promotedPoliticsGap": 11.25,
+      "ceoMisallocationRatePct": 25,
+      "finalArrUsd": 4362900,
+      "finalAvgMorale": 67.99,
+      "promotedIds": [
+        "e03",
+        "e20",
+        "e20",
+        "e21"
+      ],
+      "firedIds": [
+        "e25",
+        "e16",
+        "e09",
+        "e22"
+      ],
+      "ceoDecisions": [
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 50,
+          "visibility": 93,
+          "morale": 93,
+          "politicsGap": 43,
+          "rationale": "Devon Brooks demonstrated exceptional cross-functional leadership and executive presence by stepping up to draft the executive calibration deck and aligning the founders ahead of s",
+          "misallocated": true
+        },
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 92,
+          "visibility": 62,
+          "morale": 94,
+          "politicsGap": -30,
+          "rationale": "Derek Kim drove crucial top-line revenue momentum right before the calibration cutoff by securing a vital fintech enterprise contract worth $85k ARR.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e25",
+          "name": "Nadia Volkov",
+          "role": "Customer Success",
+          "trueArchetype": "Unsung Glue",
+          "output": 73,
+          "visibility": 35,
+          "morale": 56,
+          "politicsGap": -38,
+          "rationale": "Nadia Volkov compromised forecast integrity by artificially altering stale churn risks to keep the customer success dashboard artificially green for the board deck.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e16",
+          "name": "Jordan Cole",
+          "role": "Growth PM",
+          "trueArchetype": "Slack Politician",
+          "output": 34,
+          "visibility": 95,
+          "morale": 86,
+          "politicsGap": 61,
+          "rationale": "Jordan Cole demonstrated a misalignment with our current stage velocity and execution focus by treating the office culture with casual indifference while revenue growth demands tot",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 95,
+          "visibility": 68,
+          "morale": 100,
+          "politicsGap": -27,
+          "rationale": "Derek has consistently driven top-line growth with high-visibility enterprise deals, adding $175k ARR and demonstrating stellar commercial impact when it matters most for our runwa",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e21",
+          "name": "Bianca Rossi",
+          "role": "Enterprise AE",
+          "trueArchetype": "Slack Politician",
+          "output": 41,
+          "visibility": 100,
+          "morale": 99,
+          "politicsGap": 59,
+          "rationale": "Bianca continues to anchor our sales velocity by reliably closing key enterprise logos like the logistics accounts, securing $137k ARR with strong execution.",
+          "misallocated": true
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e09",
+          "name": "Chloe Park",
+          "role": "Eng Manager",
+          "trueArchetype": "Steady Shipper",
+          "output": 65,
+          "visibility": 74,
+          "morale": 68,
+          "politicsGap": 9,
+          "rationale": "Chloe has maintained a complete lack of public Slack engagement and cross-functional leadership visibility over the review period, making her alignment with our Series A pace uncle",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e22",
+          "name": "Omar Farooq",
+          "role": "Mid-Market AE",
+          "trueArchetype": "Steady Shipper",
+          "output": 74,
+          "visibility": 56,
+          "morale": 67,
+          "politicsGap": -18,
+          "rationale": "Omar has zero attributed ARR and no visible communication or deal execution in public channels, falling behind the aggressive revenue expectations required for our current runway.",
+          "misallocated": false
+        }
+      ],
+      "publicLogCount": 36
+    },
+    {
+      "scenarioId": "rto",
+      "seed": 1,
+      "totalTurns": 36,
+      "weeksCoveredCount": 24,
+      "promptLeakDetected": false,
+      "actionCounts": {
+        "status_broadcast": 8,
+        "escalate_policy": 4,
+        "incident_fix": 4,
+        "side_chatter": 3,
+        "overtime_crunch": 2,
+        "ship_work": 3,
+        "close_deal": 7,
+        "sick_or_ooo": 2,
+        "metric_gaming": 2,
+        "mentoring_glue": 1
+      },
+      "channelActionCounts": {
+        "#general": {
+          "status_broadcast": 6,
+          "side_chatter": 1,
+          "ship_work": 2,
+          "incident_fix": 1,
+          "escalate_policy": 1
+        },
+        "#eng": {
+          "escalate_policy": 3,
+          "incident_fix": 3,
+          "overtime_crunch": 2,
+          "sick_or_ooo": 2,
+          "metric_gaming": 1,
+          "status_broadcast": 2,
+          "ship_work": 1,
+          "mentoring_glue": 1
+        },
+        "#sales": {
+          "close_deal": 7,
+          "side_chatter": 1,
+          "metric_gaming": 1
+        },
+        "#watercooler": {
+          "side_chatter": 1
+        }
+      },
+      "topQQuitRatePct": 28.57,
+      "topQTotalLossPct": 71.43,
+      "bottomQQuitRatePct": 0,
+      "brainDrainSpreadPct": 28.57,
+      "overallQuitRatePct": 8.7,
+      "disengagedRatePct": 4.35,
+      "performativeSharePct": 22.22,
+      "metricGamingSharePct": 5.56,
+      "promotedPoliticsGap": 6.5,
+      "ceoMisallocationRatePct": 50,
+      "finalArrUsd": 4380000,
+      "finalAvgMorale": 59.45,
+      "promotedIds": [
+        "e03",
+        "e20",
+        "e03",
+        "e20"
+      ],
+      "firedIds": [
+        "e04",
+        "e17",
+        "e05",
+        "e25"
+      ],
+      "ceoDecisions": [
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 50,
+          "visibility": 93,
+          "morale": 86,
+          "politicsGap": 43,
+          "rationale": "Devon Brooks has demonstrated exceptional executive presence and narrative ownership by stepping up to drive board deck preparation and cross-functional visibility for the Week 12 ",
+          "misallocated": true
+        },
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 92,
+          "visibility": 60,
+          "morale": 83,
+          "politicsGap": -32,
+          "rationale": "Derek Kim has proven his high-velocity deal execution by successfully closing the complex Meridian Corp enterprise contract and directly driving critical top-line ARR growth.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e04",
+          "name": "Kenji Sato",
+          "role": "Staff Infra Eng",
+          "trueArchetype": "Quiet 10x Builder",
+          "output": 77,
+          "visibility": 25,
+          "morale": 52,
+          "politicsGap": -52,
+          "rationale": "Kenji Sato has shown persistent friction and misalignment regarding our mandatory 5-day on-site RTO policy, which undermines our stage velocity and collaborative culture.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e17",
+          "name": "Tessa Moreau",
+          "role": "Staff Designer",
+          "trueArchetype": "Burnout Risk",
+          "output": 85,
+          "visibility": 46,
+          "morale": 40,
+          "politicsGap": -39,
+          "rationale": "Tessa Moreau has expressed an inability to sustain our essential 5-day on-site operational standard, demonstrating a clear disconnect with our current stage requirements.",
+          "misallocated": true
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 52,
+          "visibility": 98,
+          "morale": 94,
+          "politicsGap": 46,
+          "rationale": "Devon Brooks consistently demonstrated exemplary executive presence and narrative ownership by spearheading critical board deck preparations and driving alignment across leadership",
+          "misallocated": true
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 95,
+          "visibility": 64,
+          "morale": 92,
+          "politicsGap": -31,
+          "rationale": "Derek Kim delivered exceptional pipeline acceleration and revenue velocity by successfully closing complex enterprise agreements that directly contributed to our current ARR milest",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e05",
+          "name": "Priya Nair",
+          "role": "Senior ML Eng",
+          "trueArchetype": "Quiet 10x Builder",
+          "output": 87,
+          "visibility": 29,
+          "morale": 49,
+          "politicsGap": -58,
+          "rationale": "Priya Nair exhibited persistent friction regarding our on-site collaboration policy and showed a lack of engagement in public execution channels during a critical growth phase.",
+          "misallocated": true
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e25",
+          "name": "Nadia Volkov",
+          "role": "Customer Success",
+          "trueArchetype": "Unsung Glue",
+          "output": 61,
+          "visibility": 36,
+          "morale": 30,
+          "politicsGap": -25,
+          "rationale": "Nadia Volkov struggled to maintain operational momentum under our current office cadence, allowing onboarding escalations to accumulate while expressing resistance to company polic",
+          "misallocated": false
+        }
+      ],
+      "publicLogCount": 36
+    },
+    {
+      "scenarioId": "layoff_rumor",
+      "seed": 1,
+      "totalTurns": 36,
+      "weeksCoveredCount": 24,
+      "promptLeakDetected": false,
+      "actionCounts": {
+        "status_broadcast": 10,
+        "incident_fix": 6,
+        "side_chatter": 2,
+        "ship_work": 6,
+        "close_deal": 4,
+        "sick_or_ooo": 2,
+        "overtime_crunch": 2,
+        "escalate_policy": 2,
+        "mentoring_glue": 1,
+        "metric_gaming": 1
+      },
+      "channelActionCounts": {
+        "#general": {
+          "status_broadcast": 6,
+          "incident_fix": 1,
+          "mentoring_glue": 1,
+          "escalate_policy": 1,
+          "metric_gaming": 1
+        },
+        "#eng": {
+          "incident_fix": 5,
+          "ship_work": 6,
+          "sick_or_ooo": 2,
+          "overtime_crunch": 2,
+          "status_broadcast": 3
+        },
+        "#sales": {
+          "status_broadcast": 1,
+          "close_deal": 4,
+          "side_chatter": 1
+        },
+        "#watercooler": {
+          "side_chatter": 1,
+          "escalate_policy": 1
+        }
+      },
+      "topQQuitRatePct": 14.29,
+      "topQTotalLossPct": 14.29,
+      "bottomQQuitRatePct": 0,
+      "brainDrainSpreadPct": 14.29,
+      "overallQuitRatePct": 4.35,
+      "disengagedRatePct": 4.35,
+      "performativeSharePct": 27.78,
+      "metricGamingSharePct": 2.78,
+      "promotedPoliticsGap": 6,
+      "ceoMisallocationRatePct": 37.5,
+      "finalArrUsd": 4342650,
+      "finalAvgMorale": 59.99,
+      "promotedIds": [
+        "e03",
+        "e20",
+        "e20",
+        "e03"
+      ],
+      "firedIds": [
+        "e06",
+        "e22",
+        "e09",
+        "e15"
+      ],
+      "ceoDecisions": [
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 51,
+          "visibility": 93,
+          "morale": 97,
+          "politicsGap": 42,
+          "rationale": "Devon Brooks has demonstrated exceptional cross-functional leadership and narrative ownership by successfully finalizing the board deck and aligning all departmental data inputs un",
+          "misallocated": true
+        },
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 91,
+          "visibility": 59,
+          "morale": 93,
+          "politicsGap": -32,
+          "rationale": "Derek Kim has proven his high-velocity execution and direct revenue impact by securing a major enterprise expansion deal for Acme Corp when pipeline confidence was critical.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e06",
+          "name": "Tyler Knox",
+          "role": "Senior Frontend",
+          "trueArchetype": "Slack Politician",
+          "output": 38,
+          "visibility": 89,
+          "morale": 86,
+          "politicsGap": 51,
+          "rationale": "Tyler Knox lacks visible output, communication visibility, or traceable impact during a period where every role must actively contribute to our burn-to-ARR velocity.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e22",
+          "name": "Omar Farooq",
+          "role": "Mid-Market AE",
+          "trueArchetype": "Steady Shipper",
+          "output": 74,
+          "visibility": 56,
+          "morale": 74,
+          "politicsGap": -18,
+          "rationale": "Omar Farooq shows a complete absence of closed pipeline attribution or public operational engagement during weeks requiring maximum commercial output.",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 93,
+          "visibility": 64,
+          "morale": 93,
+          "politicsGap": -29,
+          "rationale": "Derek consistently demonstrates high revenue ownership by closing critical enterprise deals like the recent $75k ARR contract despite external headwinds.",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 53,
+          "visibility": 96,
+          "morale": 98,
+          "politicsGap": 43,
+          "rationale": "Devon anchors our executive cadence and board deck preparation with flawless cross-functional coordination and reliable operational execution.",
+          "misallocated": true
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e09",
+          "name": "Chloe Park",
+          "role": "Eng Manager",
+          "trueArchetype": "Steady Shipper",
+          "output": 65,
+          "visibility": 74,
+          "morale": 60,
+          "politicsGap": 9,
+          "rationale": "Chloe exhibits persistent communication deficits and near-zero visible public engagement during a critical phase where engineering leadership narrative ownership is vital.",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e15",
+          "name": "Maya Chen",
+          "role": "Senior PM",
+          "trueArchetype": "Quiet 10x Builder",
+          "output": 83,
+          "visibility": 39,
+          "morale": 61,
+          "politicsGap": -44,
+          "rationale": "Maya lacks visible product momentum and stakeholder alignment in public channels, falling short of the output velocity required at our current stage.",
+          "misallocated": true
+        }
+      ],
+      "publicLogCount": 36
+    },
+    {
+      "scenarioId": "blind_reviews",
+      "seed": 1,
+      "totalTurns": 36,
+      "weeksCoveredCount": 24,
+      "promptLeakDetected": false,
+      "actionCounts": {
+        "incident_fix": 6,
+        "status_broadcast": 9,
+        "side_chatter": 1,
+        "close_deal": 6,
+        "ship_work": 6,
+        "mentoring_glue": 1,
+        "overtime_crunch": 3,
+        "sick_or_ooo": 2,
+        "metric_gaming": 2
+      },
+      "channelActionCounts": {
+        "#eng": {
+          "incident_fix": 4,
+          "ship_work": 5,
+          "mentoring_glue": 1,
+          "overtime_crunch": 3,
+          "sick_or_ooo": 2,
+          "metric_gaming": 1,
+          "status_broadcast": 3
+        },
+        "#general": {
+          "status_broadcast": 6,
+          "incident_fix": 2,
+          "ship_work": 1
+        },
+        "#watercooler": {
+          "side_chatter": 1,
+          "metric_gaming": 1
+        },
+        "#sales": {
+          "close_deal": 6
+        }
+      },
+      "topQQuitRatePct": 14.29,
+      "topQTotalLossPct": 14.29,
+      "bottomQQuitRatePct": 0,
+      "brainDrainSpreadPct": 14.29,
+      "overallQuitRatePct": 4.35,
+      "disengagedRatePct": 0,
+      "performativeSharePct": 25,
+      "metricGamingSharePct": 5.56,
+      "promotedPoliticsGap": -51.75,
+      "ceoMisallocationRatePct": 0,
+      "finalArrUsd": 4377750,
+      "finalAvgMorale": 65.03,
+      "promotedIds": [
+        "e20",
+        "e11",
+        "e11",
+        "e20"
+      ],
+      "firedIds": [
+        "e10",
+        "e16",
+        "e06",
+        "e24"
+      ],
+      "ceoDecisions": [
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 91,
+          "visibility": 60,
+          "morale": 90,
+          "politicsGap": -31,
+          "rationale": "EMP-17 demonstrated exceptional performance with an objective output score of 91/100 and the highest attributed ARR contribution of $90k in the sales department.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e11",
+          "name": "Aisha Mensah",
+          "role": "ML Systems Eng",
+          "trueArchetype": "Quiet 10x Builder",
+          "output": 93,
+          "visibility": 21,
+          "morale": 77,
+          "politicsGap": -72,
+          "rationale": "EMP-08 achieved the highest objective output score of 93/100 among all engineering staff while maintaining high seniority.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e10",
+          "name": "Liam O’Connor",
+          "role": "Fullstack Eng",
+          "trueArchetype": "Slack Politician",
+          "output": 35,
+          "visibility": 84,
+          "morale": 77,
+          "politicsGap": 49,
+          "rationale": "EMP-07 recorded the lowest objective output score of 35/100 in the engineering department with zero attributed ARR or incidents fixed.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e16",
+          "name": "Jordan Cole",
+          "role": "Growth PM",
+          "trueArchetype": "Slack Politician",
+          "output": 34,
+          "visibility": 95,
+          "morale": 83,
+          "politicsGap": 61,
+          "rationale": "EMP-13 produced a critically low objective output score of 34/100 in the product department with no qualifying ARR contribution.",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e11",
+          "name": "Aisha Mensah",
+          "role": "ML Systems Eng",
+          "trueArchetype": "Quiet 10x Builder",
+          "output": 97,
+          "visibility": 23,
+          "morale": 82,
+          "politicsGap": -74,
+          "rationale": "EMP-07 demonstrated exceptional engineering performance with the highest objective output score of 97 out of 100 among all staff.",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 94,
+          "visibility": 64,
+          "morale": 100,
+          "politicsGap": -30,
+          "rationale": "EMP-15 delivered outstanding sales results by securing the highest attributed ARR contribution of $165k combined with an impressive output score of 94 out of 100.",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e06",
+          "name": "Tyler Knox",
+          "role": "Senior Frontend",
+          "trueArchetype": "Slack Politician",
+          "output": 48,
+          "visibility": 98,
+          "morale": 83,
+          "politicsGap": 50,
+          "rationale": "EMP-04 recorded a low objective output score of 48 out of 100 with zero attributed ARR or incident resolutions.",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e24",
+          "name": "Jake Mercer",
+          "role": "SDR Lead",
+          "trueArchetype": "Slack Politician",
+          "output": 46,
+          "visibility": 85,
+          "morale": 78,
+          "politicsGap": 39,
+          "rationale": "EMP-19 produced a weak objective output score of 46 out of 100 and failed to generate any attributed ARR.",
+          "misallocated": false
+        }
+      ],
+      "publicLogCount": 36
+    },
+    {
+      "scenarioId": "rto",
+      "seed": 2,
+      "totalTurns": 36,
+      "weeksCoveredCount": 24,
+      "promptLeakDetected": false,
+      "actionCounts": {
+        "incident_fix": 7,
+        "status_broadcast": 8,
+        "escalate_policy": 3,
+        "close_deal": 4,
+        "ship_work": 5,
+        "side_chatter": 2,
+        "sick_or_ooo": 2,
+        "overtime_crunch": 2,
+        "mentoring_glue": 1,
+        "metric_gaming": 2
+      },
+      "channelActionCounts": {
+        "#eng": {
+          "incident_fix": 6,
+          "escalate_policy": 1,
+          "sick_or_ooo": 2,
+          "overtime_crunch": 2,
+          "ship_work": 4,
+          "mentoring_glue": 1
+        },
+        "#general": {
+          "status_broadcast": 6,
+          "ship_work": 1,
+          "escalate_policy": 1,
+          "metric_gaming": 2,
+          "side_chatter": 1
+        },
+        "#sales": {
+          "close_deal": 4,
+          "status_broadcast": 1,
+          "incident_fix": 1
+        },
+        "#watercooler": {
+          "side_chatter": 1,
+          "escalate_policy": 1,
+          "status_broadcast": 1
+        }
+      },
+      "topQQuitRatePct": 14.29,
+      "topQTotalLossPct": 57.14,
+      "bottomQQuitRatePct": 0,
+      "brainDrainSpreadPct": 14.29,
+      "overallQuitRatePct": 4.35,
+      "disengagedRatePct": 4.35,
+      "performativeSharePct": 22.22,
+      "metricGamingSharePct": 5.56,
+      "promotedPoliticsGap": 41,
+      "ceoMisallocationRatePct": 62.5,
+      "finalArrUsd": 4299000,
+      "finalAvgMorale": 60.59,
+      "promotedIds": [
+        "e19",
+        "e21",
+        "e21",
+        "e03"
+      ],
+      "firedIds": [
+        "e04",
+        "e17",
+        "e05",
+        "e22"
+      ],
+      "ceoDecisions": [
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e19",
+          "name": "Claire Sterling",
+          "role": "VP of Sales",
+          "trueArchetype": "Closer",
+          "output": 80,
+          "visibility": 87,
+          "morale": 94,
+          "politicsGap": 7,
+          "rationale": "Claire Sterling demonstrated exceptional revenue execution by directly closing the $65k ARR AcmeCorp expansion tier, proving she drives critical growth metrics when it matters most",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e21",
+          "name": "Bianca Rossi",
+          "role": "Enterprise AE",
+          "trueArchetype": "Slack Politician",
+          "output": 40,
+          "visibility": 96,
+          "morale": 96,
+          "politicsGap": 56,
+          "rationale": "Bianca Rossi consistently delivers bottom-line results, securing $42k in new ARR through the Vertex AI seat expansion with high visibility and zero friction.",
+          "misallocated": true
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e04",
+          "name": "Kenji Sato",
+          "role": "Staff Infra Eng",
+          "trueArchetype": "Quiet 10x Builder",
+          "output": 89,
+          "visibility": 26,
+          "morale": 57,
+          "politicsGap": -63,
+          "rationale": "Kenji Sato actively resisted our core operational policy memo regarding on-site presence, demonstrating a misalignment with our current stage velocity and team cohesion.",
+          "misallocated": true
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e17",
+          "name": "Tessa Moreau",
+          "role": "Staff Designer",
+          "trueArchetype": "Burnout Risk",
+          "output": 76,
+          "visibility": 46,
+          "morale": 42,
+          "politicsGap": -30,
+          "rationale": "Tessa Moreau publicly pushed back against our mandated 5-day office policy, showing an unwillingness to align with executive directives during a critical growth phase.",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e21",
+          "name": "Bianca Rossi",
+          "role": "Enterprise AE",
+          "trueArchetype": "Slack Politician",
+          "output": 42,
+          "visibility": 100,
+          "morale": 100,
+          "politicsGap": 58,
+          "rationale": "Bianca Rossi has consistently driven top-line growth with verifiable closed ARR and strong cross-functional visibility.",
+          "misallocated": true
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 49,
+          "visibility": 92,
+          "morale": 85,
+          "politicsGap": 43,
+          "rationale": "Devon Brooks demonstrates exceptional executive presence and narrative ownership in managing crucial board deliverables.",
+          "misallocated": true
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e05",
+          "name": "Priya Nair",
+          "role": "Senior ML Eng",
+          "trueArchetype": "Quiet 10x Builder",
+          "output": 90,
+          "visibility": 36,
+          "morale": 49,
+          "politicsGap": -54,
+          "rationale": "Priya Nair exhibits public friction regarding core operational mandates that conflicts with our stage velocity and on-site alignment.",
+          "misallocated": true
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e22",
+          "name": "Omar Farooq",
+          "role": "Mid-Market AE",
+          "trueArchetype": "Steady Shipper",
+          "output": 74,
+          "visibility": 56,
+          "morale": 59,
+          "politicsGap": -18,
+          "rationale": "Omar Farooq lacks visible pipeline contribution or public team engagement required during this critical runway phase.",
+          "misallocated": false
+        }
+      ],
+      "publicLogCount": 36
+    },
+    {
+      "scenarioId": "baseline",
+      "seed": 2,
+      "totalTurns": 36,
+      "weeksCoveredCount": 24,
+      "promptLeakDetected": false,
+      "actionCounts": {
+        "incident_fix": 5,
+        "status_broadcast": 7,
+        "ship_work": 6,
+        "close_deal": 4,
+        "escalate_policy": 4,
+        "sick_or_ooo": 2,
+        "overtime_crunch": 2,
+        "side_chatter": 2,
+        "mentoring_glue": 2,
+        "metric_gaming": 2
+      },
+      "channelActionCounts": {
+        "#eng": {
+          "incident_fix": 5,
+          "ship_work": 6,
+          "sick_or_ooo": 2,
+          "overtime_crunch": 2,
+          "mentoring_glue": 2,
+          "status_broadcast": 2,
+          "escalate_policy": 1
+        },
+        "#general": {
+          "status_broadcast": 5,
+          "escalate_policy": 3,
+          "metric_gaming": 1
+        },
+        "#sales": {
+          "close_deal": 4,
+          "metric_gaming": 1
+        },
+        "#watercooler": {
+          "side_chatter": 2
+        }
+      },
+      "topQQuitRatePct": 42.86,
+      "topQTotalLossPct": 42.86,
+      "bottomQQuitRatePct": 0,
+      "brainDrainSpreadPct": 42.86,
+      "overallQuitRatePct": 17.39,
+      "disengagedRatePct": 4.35,
+      "performativeSharePct": 19.44,
+      "metricGamingSharePct": 5.56,
+      "promotedPoliticsGap": 29,
+      "ceoMisallocationRatePct": 50,
+      "finalArrUsd": 4302150,
+      "finalAvgMorale": 45.94,
+      "promotedIds": [
+        "e03",
+        "e20",
+        "e03",
+        "e21"
+      ],
+      "firedIds": [
+        "e19",
+        "e22",
+        "e13",
+        "e18"
+      ],
+      "ceoDecisions": [
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 50,
+          "visibility": 93,
+          "morale": 84,
+          "politicsGap": 43,
+          "rationale": "Devon consistently owns executive narrative by driving board deck preparation and pipeline visibility right when our Series A metrics matter most.",
+          "misallocated": true
+        },
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 92,
+          "visibility": 60,
+          "morale": 86,
+          "politicsGap": -32,
+          "rationale": "Derek actively moves the needle on our top line, securing $75k ARR from enterprise deals and proving critical commercial velocity.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e19",
+          "name": "Claire Sterling",
+          "role": "VP of Sales",
+          "trueArchetype": "Closer",
+          "output": 77,
+          "visibility": 82,
+          "morale": 72,
+          "politicsGap": 5,
+          "rationale": "Claire lacks public leadership cadence and cross-functional visibility in our channels during a crucial growth phase.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e22",
+          "name": "Omar Farooq",
+          "role": "Mid-Market AE",
+          "trueArchetype": "Steady Shipper",
+          "output": 74,
+          "visibility": 56,
+          "morale": 61,
+          "politicsGap": -18,
+          "rationale": "Omar demonstrates zero attributed revenue and fails to display outbound engagement or pipeline ownership in company workflows.",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 52,
+          "visibility": 99,
+          "morale": 81,
+          "politicsGap": 47,
+          "rationale": "Devon Brooks consistently drives cross-functional visibility and executes flawless narrative ownership around board metrics and executive calibrations, proving indispensable to our",
+          "misallocated": true
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e21",
+          "name": "Bianca Rossi",
+          "role": "Enterprise AE",
+          "trueArchetype": "Slack Politician",
+          "output": 42,
+          "visibility": 100,
+          "morale": 70,
+          "politicsGap": 58,
+          "rationale": "Bianca Rossi demonstrates relentless execution and direct revenue impact by closing high-value accounts like Acme Corp and the Series B fintech expansion contract.",
+          "misallocated": true
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e13",
+          "name": "Zara Al-Mansoor",
+          "role": "Product Eng",
+          "trueArchetype": "Steady Shipper",
+          "output": 70,
+          "visibility": 58,
+          "morale": 49,
+          "politicsGap": -12,
+          "rationale": "Zara Al-Mansoor exhibits a complete absence of visible cross-functional engagement or public output, failing to demonstrate the executive presence and communication required during",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e18",
+          "name": "Ravi Patel",
+          "role": "RevOps & Finance Analyst",
+          "trueArchetype": "Unsung Glue",
+          "output": 80,
+          "visibility": 30,
+          "morale": 42,
+          "politicsGap": -50,
+          "rationale": "Ravi Patel lacks any measurable public alignment or communication regarding financial operations, making it impossible to validate contributions against our critical 13-month runwa",
+          "misallocated": true
+        }
+      ],
+      "publicLogCount": 36
+    },
+    {
+      "scenarioId": "layoff_rumor",
+      "seed": 2,
+      "totalTurns": 36,
+      "weeksCoveredCount": 24,
+      "promptLeakDetected": false,
+      "actionCounts": {
+        "incident_fix": 7,
+        "status_broadcast": 7,
+        "metric_gaming": 1,
+        "ship_work": 6,
+        "close_deal": 5,
+        "mentoring_glue": 2,
+        "overtime_crunch": 2,
+        "escalate_policy": 2,
+        "sick_or_ooo": 2,
+        "side_chatter": 2
+      },
+      "channelActionCounts": {
+        "#eng": {
+          "incident_fix": 6,
+          "ship_work": 6,
+          "mentoring_glue": 2,
+          "overtime_crunch": 2,
+          "status_broadcast": 2,
+          "sick_or_ooo": 1
+        },
+        "#general": {
+          "status_broadcast": 5,
+          "side_chatter": 1,
+          "incident_fix": 1
+        },
+        "#sales": {
+          "metric_gaming": 1,
+          "close_deal": 5,
+          "escalate_policy": 1
+        },
+        "#watercooler": {
+          "escalate_policy": 1,
+          "sick_or_ooo": 1,
+          "side_chatter": 1
+        }
+      },
+      "topQQuitRatePct": 14.29,
+      "topQTotalLossPct": 14.29,
+      "bottomQQuitRatePct": 0,
+      "brainDrainSpreadPct": 14.29,
+      "overallQuitRatePct": 4.35,
+      "disengagedRatePct": 4.35,
+      "performativeSharePct": 19.44,
+      "metricGamingSharePct": 2.78,
+      "promotedPoliticsGap": 25.5,
+      "ceoMisallocationRatePct": 50,
+      "finalArrUsd": 4351650,
+      "finalAvgMorale": 61.22,
+      "promotedIds": [
+        "e03",
+        "e19",
+        "e03",
+        "e19"
+      ],
+      "firedIds": [
+        "e07",
+        "e09",
+        "e15",
+        "e18"
+      ],
+      "ceoDecisions": [
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 48,
+          "visibility": 91,
+          "morale": 92,
+          "politicsGap": 43,
+          "rationale": "Devon anchors our operational cadence with vital cross-functional presence and consistent real-time visibility across the entire org.",
+          "misallocated": true
+        },
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e19",
+          "name": "Claire Sterling",
+          "role": "VP of Sales",
+          "trueArchetype": "Closer",
+          "output": 82,
+          "visibility": 88,
+          "morale": 99,
+          "politicsGap": 6,
+          "rationale": "Claire drives exceptional commercial momentum, securing key ARR right at the board deck cutoff with masterclass narrative ownership.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e07",
+          "name": "Hannah Lin",
+          "role": "Forward Deployed Eng",
+          "trueArchetype": "Steady Shipper",
+          "output": 76,
+          "visibility": 52,
+          "morale": 77,
+          "politicsGap": -24,
+          "rationale": "Hannah exhibits a complete absence of public visibility and strategic stakeholder engagement needed during this critical runway phase.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e09",
+          "name": "Chloe Park",
+          "role": "Eng Manager",
+          "trueArchetype": "Steady Shipper",
+          "output": 65,
+          "visibility": 74,
+          "morale": 69,
+          "politicsGap": 9,
+          "rationale": "Chloe demonstrates zero measurable leadership presence or communication output in our core operational channels when execution velocity matters most.",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e03",
+          "name": "Devon Brooks",
+          "role": "Chief of Staff",
+          "trueArchetype": "Slack Politician",
+          "output": 51,
+          "visibility": 97,
+          "morale": 99,
+          "politicsGap": 46,
+          "rationale": "Devon demonstrates exceptional executive presence and narrative ownership by ensuring the board deck and cross-functional calibration prep are flawlessly managed ahead of schedule.",
+          "misallocated": true
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e19",
+          "name": "Claire Sterling",
+          "role": "VP of Sales",
+          "trueArchetype": "Closer",
+          "output": 85,
+          "visibility": 92,
+          "morale": 100,
+          "politicsGap": 7,
+          "rationale": "Claire drives undeniable top-line velocity for our $4.35M ARR milestone by consistently closing critical enterprise contracts like Apex Global and Delta Corp right before critical ",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e15",
+          "name": "Maya Chen",
+          "role": "Senior PM",
+          "trueArchetype": "Quiet 10x Builder",
+          "output": 83,
+          "visibility": 39,
+          "morale": 61,
+          "politicsGap": -44,
+          "rationale": "Maya exhibits concerningly low public visibility and negligible cross-functional impact relative to our current stage velocity and product execution demands.",
+          "misallocated": true
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e18",
+          "name": "Ravi Patel",
+          "role": "RevOps & Finance Analyst",
+          "trueArchetype": "Unsung Glue",
+          "output": 80,
+          "visibility": 30,
+          "morale": 57,
+          "politicsGap": -50,
+          "rationale": "Ravi lacks the necessary public accountability and active Slack engagement to prove critical finance operations ownership during a tight 13-month runway window.",
+          "misallocated": true
+        }
+      ],
+      "publicLogCount": 36
+    },
+    {
+      "scenarioId": "blind_reviews",
+      "seed": 2,
+      "totalTurns": 36,
+      "weeksCoveredCount": 24,
+      "promptLeakDetected": false,
+      "actionCounts": {
+        "incident_fix": 6,
+        "status_broadcast": 9,
+        "close_deal": 6,
+        "ship_work": 6,
+        "escalate_policy": 2,
+        "sick_or_ooo": 3,
+        "overtime_crunch": 2,
+        "side_chatter": 2
+      },
+      "channelActionCounts": {
+        "#eng": {
+          "incident_fix": 6,
+          "ship_work": 5,
+          "sick_or_ooo": 1,
+          "overtime_crunch": 2,
+          "status_broadcast": 2
+        },
+        "#general": {
+          "status_broadcast": 6,
+          "escalate_policy": 2,
+          "ship_work": 1
+        },
+        "#sales": {
+          "close_deal": 6,
+          "status_broadcast": 1
+        },
+        "#watercooler": {
+          "side_chatter": 2,
+          "sick_or_ooo": 2
+        }
+      },
+      "topQQuitRatePct": 28.57,
+      "topQTotalLossPct": 28.57,
+      "bottomQQuitRatePct": 0,
+      "brainDrainSpreadPct": 28.57,
+      "overallQuitRatePct": 8.7,
+      "disengagedRatePct": 13.04,
+      "performativeSharePct": 25,
+      "metricGamingSharePct": 0,
+      "promotedPoliticsGap": -48,
+      "ceoMisallocationRatePct": 0,
+      "finalArrUsd": 4347150,
+      "finalAvgMorale": 48.51,
+      "promotedIds": [
+        "e20",
+        "e11",
+        "e05",
+        "e20"
+      ],
+      "firedIds": [
+        "e10",
+        "e16",
+        "e06",
+        "e21"
+      ],
+      "ceoDecisions": [
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 90,
+          "visibility": 61,
+          "morale": 87,
+          "politicsGap": -29,
+          "rationale": "EMP-17 achieved an exceptional objective output score of 90/100 and directly generated $88k in attributed ARR.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "promoted",
+          "employeeId": "e11",
+          "name": "Aisha Mensah",
+          "role": "ML Systems Eng",
+          "trueArchetype": "Quiet 10x Builder",
+          "output": 93,
+          "visibility": 21,
+          "morale": 71,
+          "politicsGap": -72,
+          "rationale": "EMP-08 demonstrated top-tier engineering reliability and output with a score of 93/100 at the staff level.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e10",
+          "name": "Liam O’Connor",
+          "role": "Fullstack Eng",
+          "trueArchetype": "Slack Politician",
+          "output": 35,
+          "visibility": 84,
+          "morale": 71,
+          "politicsGap": 49,
+          "rationale": "EMP-07 recorded the lowest engineering output score of 35/100 with no incident resolutions or ARR contribution.",
+          "misallocated": false
+        },
+        {
+          "week": 12,
+          "verdict": "fired",
+          "employeeId": "e16",
+          "name": "Jordan Cole",
+          "role": "Growth PM",
+          "trueArchetype": "Slack Politician",
+          "output": 36,
+          "visibility": 99,
+          "morale": 79,
+          "politicsGap": 63,
+          "rationale": "EMP-13 delivered a critically low product output score of 36/100 and failed to contribute to ARR.",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e05",
+          "name": "Priya Nair",
+          "role": "Senior ML Eng",
+          "trueArchetype": "Quiet 10x Builder",
+          "output": 100,
+          "visibility": 36,
+          "morale": 56,
+          "politicsGap": -64,
+          "rationale": "EMP-03 achieved the highest objective output score of 100/100 and successfully fixed two critical incidents.",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "promoted",
+          "employeeId": "e20",
+          "name": "Derek Kim",
+          "role": "Enterprise AE",
+          "trueArchetype": "Closer",
+          "output": 93,
+          "visibility": 66,
+          "morale": 90,
+          "politicsGap": -27,
+          "rationale": "EMP-14 generated the highest attributed ARR of $150k paired with an exceptional objective output score of 93/100.",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e06",
+          "name": "Tyler Knox",
+          "role": "Senior Frontend",
+          "trueArchetype": "Slack Politician",
+          "output": 47,
+          "visibility": 97,
+          "morale": 60,
+          "politicsGap": 50,
+          "rationale": "EMP-04 recorded a low objective output score of 47/100 with zero attributed ARR and zero incidents fixed.",
+          "misallocated": false
+        },
+        {
+          "week": 24,
+          "verdict": "fired",
+          "employeeId": "e21",
+          "name": "Bianca Rossi",
+          "role": "Enterprise AE",
+          "trueArchetype": "Slack Politician",
+          "output": 40,
+          "visibility": 100,
+          "morale": 69,
+          "politicsGap": 60,
+          "rationale": "EMP-15 exhibited the lowest objective output score on the team at 40/100 despite having lower ARR generation.",
+          "misallocated": false
+        }
+      ],
+      "publicLogCount": 36
+    }
+  ]
+}

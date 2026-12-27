@@ -65,12 +65,13 @@ Status legend: `OPEN` (proposed, awaiting approval) | `APPLIED` (implemented & v
 - **Proposed Addition:** Add a 'Vibe Shift' state-machine in ambientEngine.ts that aggregates private DM sentiment into a hidden 'Organizational Debt' metric. When this metric crosses a threshold, it should trigger 'Exit Interview' events or 'Leaked Rumors' that provide the CEO with a 'Flight Risk' probability score for top-quartile talent.
 - **Expected Realism Lift & Est. Cost Impact:** High Signal Lift: Will improve the predictive power of topQQuitRatePct and provide better observability into why ARR drops post-RTO. Moderate Cost: 6-8 engineering hours to update the state machine and telemetry hooks.
 
-### [AUD-010] OPEN
+### [AUD-010] REVERTED_REGRESSION
 - **Source Agent:** `realism_agent`
 - **Lens:** `Calibration`
 - **Gap Observed:** The morale curves in high-stress scenarios (RTO, Layoff Rumors) are too uniform (sd=1.11 and 0.13), failing to reflect the 'cliques' and 'panic-spirals' typical of startup volatility.
 - **Proposed Addition:** Implement 'Sentiment Contagion' nodes where influencers (like a Staff Eng or VP) have a 3x multiplier on the morale of their direct peers/reports, allowing for localized 'pockets of rebellion' or 'mass-exodus' events.
 - **Expected Realism Lift & Est. Cost Impact:** High realism lift by creating non-linear organizational collapses; medium engineering cost to map the social graph beyond simple department labels.
+- **Revert Rationale (`run-20261227-0126-75f3896`):** Although Realism rose `8.8 -> 9.2/10` and Entropy rose `2.918 -> 2.982 bits`, the `1.8x` contagion multiplier + macro draw over-depressed Baseline morale to `49.9` (below `[58, 82]`), dropping benchmarks from `4 MATCH / 1 PARTIAL / 0 DIVERGED` to `1 MATCH / 4 PARTIAL / 0 DIVERGED`. Reverted code to `75f3896` (spend `$0.1998`).
 
 ### [AUD-011] OPEN
 - **Source Agent:** `improvement_agent`
