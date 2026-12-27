@@ -269,11 +269,20 @@ export function buildWeeklyPrompt(payload) {
         Array.isArray(e.personalMemory) && e.personalMemory.length > 0
           ? `|mem:${e.personalMemory.slice(-2).join('; ')}`
           : '';
+      const trustPairs =
+        e.trustDeltas && typeof e.trustDeltas === 'object'
+          ? Object.entries(e.trustDeltas)
+              .filter(([, v]) => typeof v === 'number' && v !== 0)
+              .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+              .slice(0, 2)
+              .map(([h, v]) => `${h}:${v > 0 ? `+${v}` : v}`)
+          : [];
+      const trustSnippet = trustPairs.length > 0 ? `|trust:${trustPairs.join(',')}` : '';
       return `${e.id}|${e.name} (${e.handle || ''})|${e.role}|${e.department}|${traits.join(',')}|mor:${Math.round(
         e.morale
       )}|status:${e.status}${e.allies?.length ? `|allies:${e.allies.join(',')}` : ''}${
         e.rivals?.length ? `|rivals:${e.rivals.join(',')}` : ''
-      }${memSnippet}`;
+      }${trustSnippet}${memSnippet}`;
     })
     .join('\n');
 
@@ -298,11 +307,22 @@ export function buildWeeklyPrompt(payload) {
   const dealsSummary = `${openDeals.length} open opps ($${openPipeM}M pipeline). Spotlight: ${topLateDeals}`;
 
   // STRICT INFORMATION ASYMMETRY: only public Slack channels are ever passed to the LLM CEO/org tick (private DMs are strictly excluded).
-  const recentSlack = (payload.recentMessages || [])
-    .filter((m) => typeof m.channel === 'string' && m.channel.startsWith('#'))
+  const publicMsgs = (payload.recentMessages || []).filter(
+    (m) => typeof m.channel === 'string' && m.channel.startsWith('#')
+  );
+  const recentSlack = publicMsgs
     .slice(0, 8)
     .map((m) => `W${m.week} ${m.channel} ${m.senderName} (${m.senderHandle || ''}): "${m.message}"`)
     .join('\n');
+
+  const latestExecPublicPost = publicMsgs.find(
+    (m) => m.channel === '#general' && (m.senderId === 'e01' || m.senderId === 'e03')
+  );
+  const latestExecPostLine = latestExecPublicPost
+    ? `\nLATEST #general LEADERSHIP POST: W${latestExecPublicPost.week} ${latestExecPublicPost.senderName} (${latestExecPublicPost.senderHandle || ''}): "${String(
+        latestExecPublicPost.message || ''
+      ).slice(0, 120)}"`
+    : '';
 
   const catalyst = payload.catalyst;
   const catalystBlock = catalyst
@@ -376,7 +396,7 @@ ${activeRosterCompact}
 ${departedRoster ? `\nDEPARTED STAFF (DO NOT pick as employee_id; active staff may reference their exit or broken runbooks):\n${departedRoster}` : ''}
 ${payload.week12Summary ? `\nWEEK 12 EXEC REVIEW OUTCOME: ${payload.week12Summary}` : ''}
 ${dealsSummary ? `\nCRM PIPELINE: ${dealsSummary}` : ''}
-${recentSlack ? `\nRECENT SLACK (build callbacks without repeating jokes):\n${recentSlack}` : ''}
+${recentSlack ? `\nRECENT SLACK (build callbacks without repeating jokes):\n${recentSlack}` : ''}${latestExecPostLine}
 
 Output EXACTLY 8 turns (distinct or paired in a 2-3 turn thread across active employees) in valid JSON matching the schema.
 Delta bounds per turn: output_delta in [-4, 6], visibility_delta in [-3, 9], morale_delta in [-9, 6], deal_delta in [-35000, 95000] (0 for non-revenue actions).`;

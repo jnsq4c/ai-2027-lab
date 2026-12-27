@@ -800,6 +800,7 @@ export function createInitialEmployees(): Employee[] {
     flightRiskHinted: false,
     recentDeliverables: [],
     personalMemory: [],
+    trustDeltas: {},
     recentLogs: [],
   }));
 }

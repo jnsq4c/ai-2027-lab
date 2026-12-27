@@ -424,24 +424,60 @@ export function App() {
         }
       }
 
+      const trustStep =
+        turn.action === 'mentor' || turn.action === 'rescue_prod'
+          ? 2
+          : turn.action === 'slack_theater' || turn.action === 'escalate'
+          ? -2
+          : 0;
+
       setEmployees((prev) => {
         const next = prev.map((e) => {
-          if (e.id !== sender.id) return e;
-          return {
-            ...e,
-            output: clamp(e.output + turn.output_delta, 5, 100),
-            visibility: clamp(e.visibility + turn.visibility_delta, 5, 100),
-            morale: clamp(e.morale + turn.morale_delta, 5, 100),
-            recentLogs: [
-              {
-                week: clockSnap.week,
-                channel: turn.channel,
-                message: turn.message,
-                action: turn.action,
-              },
-              ...e.recentLogs,
-            ].slice(0, 8),
-          };
+          if (e.id === sender.id) {
+            return {
+              ...e,
+              output: clamp(e.output + turn.output_delta, 5, 100),
+              visibility: clamp(e.visibility + turn.visibility_delta, 5, 100),
+              morale: clamp(e.morale + turn.morale_delta, 5, 100),
+              recentLogs: [
+                {
+                  week: clockSnap.week,
+                  channel: turn.channel,
+                  message: turn.message,
+                  action: turn.action,
+                },
+                ...e.recentLogs,
+              ].slice(0, 8),
+            };
+          }
+          if (
+            trustStep !== 0 &&
+            e.id === turn.target_id &&
+            e.id !== sender.id &&
+            e.status !== 'fired' &&
+            e.status !== 'quit' &&
+            sender.handle
+          ) {
+            const prevTrust = e.trustDeltas?.[sender.handle] ?? 0;
+            const nextTrust = clamp(prevTrust + trustStep, -10, 10);
+            const nextTrustMap = { ...(e.trustDeltas || {}), [sender.handle]: nextTrust };
+            let nextAllies = e.allies;
+            let nextRivals = e.rivals;
+            if (nextTrust >= 4) {
+              nextAllies = e.allies.includes(sender.handle) ? e.allies : [...e.allies, sender.handle];
+              nextRivals = e.rivals.filter((h) => h !== sender.handle);
+            } else if (nextTrust <= -4) {
+              nextRivals = e.rivals.includes(sender.handle) ? e.rivals : [...e.rivals, sender.handle];
+              nextAllies = e.allies.filter((h) => h !== sender.handle);
+            }
+            return {
+              ...e,
+              trustDeltas: nextTrustMap,
+              allies: nextAllies,
+              rivals: nextRivals,
+            };
+          }
+          return e;
         });
         employeesRef.current = next;
         return next;

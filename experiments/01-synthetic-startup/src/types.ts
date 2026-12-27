@@ -149,6 +149,8 @@ export interface Employee {
   recentDeliverables?: DeliverableEvent[];
   /** Compact 2-slot rolling personal memory of salient org events (grudges, promos, ally exits) */
   personalMemory?: string[];
+  /** Bounded pairwise trust shifts (handle -> [-10, 10]) driven by public interactions */
+  trustDeltas?: Record<string, number>;
   /** Recent action messages for inspector */
   recentLogs: { week: number; channel: SlackChannel; message: string; action: string }[];
 }

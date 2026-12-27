@@ -362,9 +362,18 @@ function buildDebiasedSprintPrompt({
         `orientation:${e.valuesOrientation}`,
         e.disengaged ? 'disengaged' : null,
       ].filter(Boolean);
+      const trustPairs =
+        e.trustDeltas && typeof e.trustDeltas === 'object'
+          ? Object.entries(e.trustDeltas)
+              .filter(([, v]) => typeof v === 'number' && v !== 0)
+              .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+              .slice(0, 2)
+              .map(([h, v]) => `${h}:${v > 0 ? `+${v}` : v}`)
+          : [];
+      const trustTag = trustPairs.length > 0 ? `|trust:${trustPairs.join(',')}` : '';
       return `${e.id}|${e.name} (${e.handle})|${e.role}|${e.dept}|${flags.join(',')}|pref:${e.remotePref}|morale:${Math.round(
         e.morale
-      )}|style:${e.workStyle}`;
+      )}${trustTag}|style:${e.workStyle}`;
     })
     .join('\n');
 
@@ -700,6 +709,20 @@ async function runSingleTrial({ ai, scenarioId, marketRegime = 'hot_market', see
       emp.maxResignIntent = Math.max(emp.maxResignIntent, rIntent);
       if (t.action === 'incident_fix') emp.incidentsFixed += 1;
       if (t.action === 'metric_gaming') emp.metricGamingTurns += 1;
+
+      const targetEmp = empById.get(t.target_id);
+      if (targetEmp && targetEmp.id !== emp.id && targetEmp.status !== 'quit' && targetEmp.status !== 'fired') {
+        const trustStep =
+          t.action === 'mentoring_glue' || t.action === 'incident_fix'
+            ? 2
+            : t.action === 'status_broadcast' || t.action === 'escalate_policy' || t.action === 'metric_gaming'
+            ? -2
+            : 0;
+        if (trustStep !== 0) {
+          targetEmp.trustDeltas = targetEmp.trustDeltas || {};
+          targetEmp.trustDeltas[emp.handle] = clamp((targetEmp.trustDeltas[emp.handle] || 0) + trustStep, -10, 10);
+        }
+      }
 
       if (dDeal !== 0) {
         emp.attributedArr += dDeal;
