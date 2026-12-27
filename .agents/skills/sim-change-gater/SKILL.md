@@ -24,6 +24,7 @@ Act as an **independent, skeptical reviewer** grading edits produced by `/sim-re
 ### Gate 2 — Scientific Controls & Anti-Leakage (Zero Tolerance)
 - **Information Asymmetry:** Verify observer-only private state (Private DMs, hidden ballots, hidden true output/skill scores, secret rationales) still cannot leak into public channels or decision-maker prompts.
 - **De-Biasing & Ground Truth:** Verify zero market-odds / ground-truth leakage, zero outcome-hinting in scenario memos, and zero loaded archetype/role-key leaks into LLM prompts.
+- **Mechanistic-Only Rule (Zero Teaching-to-the-Test):** Immediately `REJECT & REVERT` any edit that imports `benchmarks/`, hard-codes target benchmark percentages/thresholds into simulation logic, or adds outcome-hinting to prompts (e.g., telling agents to *"post more performative Slack updates during rumors"* or *"game PR metrics during blind audits"*). Improvements must work strictly through realistic underlying mechanics (incentives, survival stakes, persona micro-state, stochastic shocks, or channel-appropriate templates).
 - **A/B Baseline Immutability:** Confirm zero edits to historical benchmark/sweep snapshots (e.g., `sweep_v1_0.json`, `benchmarks/*/results.json`).
 
 ### Gate 3 — Directional Realism Check ("Moving in the Right Direction?")
