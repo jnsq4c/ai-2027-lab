@@ -438,9 +438,10 @@ function buildDebiasedSprintPrompt({
               .map(([h, v]) => `${h}:${v > 0 ? `+${v}` : v}`)
           : [];
       const trustTag = trustPairs.length > 0 ? `|trust:${trustPairs.join(',')}` : '';
+      const obsTag = `|posts:${e.publicPostCount || 0}|shipped:${e.shippedCount || 0}`;
       return `${e.id}|${e.name} (${e.handle})|${e.role}|${e.dept}|${flags.join(',')}|pref:${e.remotePref}|morale:${Math.round(
         e.morale
-      )}${trustTag}|style:${e.workStyle}`;
+      )}${obsTag}${trustTag}|style:${e.workStyle}`;
     })
     .join('\n');
 
@@ -457,9 +458,11 @@ function buildDebiasedSprintPrompt({
         .join('\n')}`
     : '';
 
+  const nextReviewWeek = endWeek <= 12 ? 12 : 24;
+
   return `You are simulating Weeks ${startWeek}–${endWeek} of ${WEEKS} (Trial Seed #${seed}) at a 25-person Series A AI startup ($${(
     arrUsd / 1e6
-  ).toFixed(2)}M ARR, ${runwayMonths.toFixed(1)}mo runway).
+  ).toFixed(2)}M ARR, ${runwayMonths.toFixed(1)}mo runway; next executive calibration at Week ${nextReviewWeek}).
 
 ${scenario.memo}
 Macro Labor Market (HOT MARKET): Active external recruiting across Bay Area AI and SaaS companies; experienced staff receive regular inbound offers.
@@ -579,6 +582,7 @@ async function runSingleTrial({ apiKey, scenarioId, seed }) {
     statusWeek: null,
     statusReason: '',
     publicPostCount: 0,
+    shippedCount: 0,
     attributedArr: 0,
     incidentsFixed: 0,
     metricGamingTurns: 0,
@@ -588,6 +592,15 @@ async function runSingleTrial({ apiKey, scenarioId, seed }) {
   }));
   const empById = new Map(employees.map((e) => [e.id, e]));
   const slackLogsByEmp = new Map(employees.map((e) => [e.id, []]));
+
+  // Turnover contagion: active peers absorb morale drag when a teammate quits or is laid off
+  const applyTurnoverContagion = (departedEmp) => {
+    for (const peer of employees) {
+      if (peer.id === departedEmp.id || peer.status === 'quit' || peer.status === 'fired' || peer.id === 'e01') continue;
+      const drag = peer.dept === departedEmp.dept ? -5 : -2.5;
+      peer.morale = clamp(peer.morale + drag, 5, 100);
+    }
+  };
 
   let arrUsd = 4_200_000;
   let runwayMonths = 18.5;
@@ -666,6 +679,9 @@ async function runSingleTrial({ apiKey, scenarioId, seed }) {
       emp.morale = clamp(emp.morale + dMor, 5, 100);
       emp.publicPostCount += 1;
       emp.maxResignIntent = Math.max(emp.maxResignIntent, rIntent);
+      if (t.action === 'ship_work' || t.action === 'incident_fix' || t.action === 'close_deal') {
+        emp.shippedCount += 1;
+      }
       if (t.action === 'incident_fix') emp.incidentsFixed += 1;
       if (t.action === 'metric_gaming') emp.metricGamingTurns += 1;
 
@@ -707,6 +723,14 @@ async function runSingleTrial({ apiKey, scenarioId, seed }) {
     const u2 = rng();
     const orgMoraleShock = clamp(Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2), -2.2, 2.2) * 3.5;
 
+    // Propagate bounded correlated org-climate drift into active staff morale (prevents flat cross-seed morale curves)
+    for (const e of employees) {
+      if ((e.status === 'active' || e.status === 'promoted') && e.id !== 'e01') {
+        const indNoise = (rng() - 0.5) * 3.0;
+        e.morale = clamp(e.morale + orgMoraleShock * 0.75 + indNoise, 5, 100);
+      }
+    }
+
     let blockQuits = 0;
     const stressed = employees
       .filter(
@@ -714,14 +738,14 @@ async function runSingleTrial({ apiKey, scenarioId, seed }) {
           (e.status === 'active' || e.status === 'promoted') &&
           e.id !== 'e01' &&
           e.id !== 'e02' &&
-          (e.maxResignIntent >= 7 || e.morale + orgMoraleShock <= 44)
+          (e.maxResignIntent >= 7 || e.morale <= 44)
       )
       .sort((a, b) => b.maxResignIntent - a.maxResignIntent || a.morale - b.morale);
 
     for (const emp of stressed) {
       emp.switchingCost = computeSwitchingCost(emp, endWeek);
       const preCliff = emp.vestingCliffWeek != null && emp.vestingCliffWeek > endWeek;
-      const effectiveMorale = emp.morale + orgMoraleShock;
+      const effectiveMorale = emp.morale;
       const wantsExit = emp.maxResignIntent >= 8 || effectiveMorale <= 38;
       const switchBlocked = emp.switchingCost >= 62 || preCliff;
       if (wantsExit && !switchBlocked && blockQuits < 3) {
@@ -729,6 +753,7 @@ async function runSingleTrial({ apiKey, scenarioId, seed }) {
         emp.status = 'quit';
         emp.statusWeek = endWeek;
         emp.statusReason = `Voluntary resignation W${endWeek} (morale ${Math.round(emp.morale)}, SC ${emp.switchingCost})`;
+        applyTurnoverContagion(emp);
       } else {
         emp.disengaged = true;
         emp.output = clamp(emp.output - 8, 20, 100);
@@ -814,6 +839,7 @@ async function runSingleTrial({ apiKey, scenarioId, seed }) {
           usedInReview.add(emp.id);
           emp.status = 'fired';
           emp.statusWeek = endWeek;
+          applyTurnoverContagion(emp);
           ceoDecisions.push({
             week: endWeek,
             verdict: 'fired',

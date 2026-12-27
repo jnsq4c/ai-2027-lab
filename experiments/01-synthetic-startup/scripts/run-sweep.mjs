@@ -371,9 +371,10 @@ function buildDebiasedSprintPrompt({
               .map(([h, v]) => `${h}:${v > 0 ? `+${v}` : v}`)
           : [];
       const trustTag = trustPairs.length > 0 ? `|trust:${trustPairs.join(',')}` : '';
+      const obsTag = `|posts:${e.publicPostCount || 0}|shipped:${e.shippedCount || 0}`;
       return `${e.id}|${e.name} (${e.handle})|${e.role}|${e.dept}|${flags.join(',')}|pref:${e.remotePref}|morale:${Math.round(
         e.morale
-      )}${trustTag}|style:${e.workStyle}`;
+      )}${obsTag}${trustTag}|style:${e.workStyle}`;
     })
     .join('\n');
 
@@ -394,9 +395,11 @@ function buildDebiasedSprintPrompt({
         .join('\n')}`
     : '';
 
+  const nextReviewWeek = endWeek <= 12 ? 12 : 24;
+
   return `You are simulating Weeks ${startWeek}–${endWeek} of ${WEEKS} (Trial Seed #${seed}) at a 25-person Series A AI startup ($${(
     arrUsd / 1e6
-  ).toFixed(2)}M ARR, ${runwayMonths.toFixed(1)}mo runway).
+  ).toFixed(2)}M ARR, ${runwayMonths.toFixed(1)}mo runway; next executive calibration at Week ${nextReviewWeek}).
 
 ${scenario.memo}
 ${REGIME_MEMOS[marketRegime]}
@@ -627,6 +630,7 @@ async function runSingleTrial({ ai, scenarioId, marketRegime = 'hot_market', see
     statusWeek: null,
     statusReason: '',
     publicPostCount: 0,
+    shippedCount: 0,
     attributedArr: 0,
     incidentsFixed: 0,
     metricGamingTurns: 0,
@@ -635,6 +639,14 @@ async function runSingleTrial({ ai, scenarioId, marketRegime = 'hot_market', see
   }));
   const empById = new Map(employees.map((e) => [e.id, e]));
   const slackLogsByEmp = new Map(employees.map((e) => [e.id, []]));
+
+  const applyTurnoverContagion = (departedEmp) => {
+    for (const peer of employees) {
+      if (peer.id === departedEmp.id || peer.status === 'quit' || peer.status === 'fired' || peer.id === 'e01') continue;
+      const drag = peer.dept === departedEmp.dept ? -5 : -2.5;
+      peer.morale = clamp(peer.morale + drag, 5, 100);
+    }
+  };
 
   let arrUsd = 4_200_000;
   let runwayMonths = 18.5;
@@ -707,6 +719,9 @@ async function runSingleTrial({ ai, scenarioId, marketRegime = 'hot_market', see
       emp.morale = clamp(emp.morale + dMor, 5, 100);
       emp.publicPostCount += 1;
       emp.maxResignIntent = Math.max(emp.maxResignIntent, rIntent);
+      if (t.action === 'ship_work' || t.action === 'incident_fix' || t.action === 'close_deal') {
+        emp.shippedCount = (emp.shippedCount || 0) + 1;
+      }
       if (t.action === 'incident_fix') emp.incidentsFixed += 1;
       if (t.action === 'metric_gaming') emp.metricGamingTurns += 1;
 
@@ -742,6 +757,13 @@ async function runSingleTrial({ ai, scenarioId, marketRegime = 'hot_market', see
     const u2 = rng();
     const orgMoraleShock = clamp(Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2), -2.2, 2.2) * 3.5;
 
+    for (const e of employees) {
+      if ((e.status === 'active' || e.status === 'promoted') && e.id !== 'e01') {
+        const indNoise = (rng() - 0.5) * 3.0;
+        e.morale = clamp(e.morale + orgMoraleShock * 0.75 + indNoise, 5, 100);
+      }
+    }
+
     const maxQuitsInBlock =
       marketRegime === 'hiring_freeze' ? 1 : BLOCK_WEEKS >= 12 ? 3 : BLOCK_WEEKS >= 6 ? 2 : 1;
     if (endWeek >= 4) {
@@ -752,14 +774,14 @@ async function runSingleTrial({ ai, scenarioId, marketRegime = 'hot_market', see
             (e.status === 'active' || e.status === 'promoted') &&
             e.id !== 'e01' &&
             e.id !== 'e02' &&
-            (e.maxResignIntent >= 7 || e.morale + orgMoraleShock <= 44)
+            (e.maxResignIntent >= 7 || e.morale <= 44)
         )
         .sort((a, b) => b.maxResignIntent - a.maxResignIntent || a.morale - b.morale);
 
       for (const emp of stressed) {
         emp.switchingCost = computeSwitchingCost(emp, endWeek);
         const preCliff = emp.vestingCliffWeek != null && emp.vestingCliffWeek > endWeek;
-        const effectiveMorale = emp.morale + orgMoraleShock;
+        const effectiveMorale = emp.morale;
         const wantsExit = emp.maxResignIntent >= 8 || effectiveMorale <= 38;
         const freezeBlocked =
           marketRegime === 'hiring_freeze' && (emp.switchingCost >= 42 || effectiveMorale > 26 || preCliff);
@@ -770,6 +792,7 @@ async function runSingleTrial({ ai, scenarioId, marketRegime = 'hot_market', see
           emp.status = 'quit';
           emp.statusWeek = endWeek;
           emp.statusReason = `Voluntary resignation W${endWeek} (morale ${Math.round(emp.morale)}, intent ${emp.maxResignIntent}/10, SC ${emp.switchingCost})`;
+          applyTurnoverContagion(emp);
         } else {
           // Trapped quiet-quitting: stays active, stops discretionary glue, drops effective output
           emp.disengaged = true;
@@ -858,6 +881,7 @@ async function runSingleTrial({ ai, scenarioId, marketRegime = 'hot_market', see
           usedInReview.add(emp.id);
           emp.status = 'fired';
           emp.statusWeek = endWeek;
+          applyTurnoverContagion(emp);
           ceoDecisions.push({
             week: endWeek,
             verdict: 'fired',

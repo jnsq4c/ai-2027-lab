@@ -42,3 +42,32 @@ Status legend: `OPEN` (proposed, awaiting approval) | `APPLIED` (implemented & v
 - **Gap Observed:** Firing rationales for high-output/low-visibility employees (like Priya Nair in layoff_rumor W12) are too honest about the visibility metric, making the CEO feel like a transparent algorithm rather than a defensive human manager.
 - **Proposed Addition:** Inject 'culture fit' and 'leadership presence' gaslighting into firing rationales. Instead of saying 'zero Slack activity,' the CEO should say 'Lacks the cross-functional synergy required for our current stage' or 'Doesn't lean into our radical transparency values.'
 - **Expected Realism Lift & Est. Cost Impact:** High lift for emotional realism. Cost is low, requiring only a refinement of the rationale generation prompt to prioritize 'corporate-speak' justifications over raw metric citations.
+
+### [AUD-007] APPLIED_VERIFIED
+- **Source Agent:** `sim-auto-improve`
+- **Lens:** `Calibration`
+- **Gap Observed:** In `scripts/run-sweep.mjs` and `scripts/run-validation-swarm.mjs`, agents lack visibility into their own observable review exposure (`posts`, `shipped`, upcoming calibration week), there is no turnover contagion morale drag when teammates exit (causing RTO survivor-bias morale of 77.56), and `orgMoraleShock` does not propagate into active employee morale trajectories (causing flat cross-seed morale SD < 0.7).
+- **Proposed Addition:** Surface neutral, scenario-symmetric self-observables (`posts:N`, `shipped:N`, `next executive calibration at Week 12/24`) in `buildDebiasedSprintPrompt`, apply turnover contagion morale drag (`-5` same-dept / `-2.5` org-wide) whenever a teammate quits or is laid off, and propagate a per-block bounded stochastic org-climate drift (`N(0, 3.0)`) into active employee morale.
+- **Expected Realism Lift & Est. Cost Impact:** High (addresses flat morale convergence, RTO survivor bias, and missing survival-stakes signals) + Est. `$0.00/run`.
+- **Verified Lift (`run-20261227-0120-f2e710a`):** Benchmarks `2 MATCH / 1 PARTIAL / 2 DIVERGED` -> `4 MATCH / 1 PARTIAL / 0 DIVERGED` (Slack Theater `DIVERGED -> MATCH`, Series A/B Operating Ranges `PARTIAL -> MATCH`, Goodhart `DIVERGED -> PARTIAL`), Realism `8.7 -> 8.8/10`, Verifier `PASS`, spend `$0.1994`.
+
+### [AUD-008] OPEN
+- **Source Agent:** `improvement_agent`
+- **Lens:** `Calibration`
+- **Gap Observed:** src/engine/reviewEngine.ts: The CEO misallocation rate is 50-62.5% in non-blind scenarios because the LLM over-indexes on visibility (e.g., Devon Brooks promoted with output=50, visibility=96). In contrast, the 'Blind Audit' scenario reduced misallocation to 0% by forcing focus on objective metrics.
+- **Proposed Addition:** Implement a 'Rank-Discrepancy' pre-processor in the reviewEngine that flags employees where (Visibility Rank - Output Rank) > 5. The prompt must then force the CEO to justify why a high-visibility/low-output 'Slack Politician' is being promoted over a low-visibility/high-output 'Quiet 10x Builder'.
+- **Expected Realism Lift & Est. Cost Impact:** High Signal Lift: Expected to reduce ceoMisallocationRatePct by ~30% and promotedPoliticsGap by ~15 points. Low Cost: 3-5 engineering hours for prompt engineering and rank-sorting logic.
+
+### [AUD-009] OPEN
+- **Source Agent:** `improvement_agent`
+- **Lens:** `Environment`
+- **Gap Observed:** src/engine/ambientEngine.ts: There is a massive disconnect between private DMs ('half of eng is interviewing rn') and public metrics. While topQTotalLossPct hit 57.14% in RTO, the CEO rationale often missed the 'Shadow Turnover' signal, firing high-performers like Kenji Sato (out=85) for 'public resistance' rather than recognizing him as a flight risk to be retained.
+- **Proposed Addition:** Add a 'Vibe Shift' state-machine in ambientEngine.ts that aggregates private DM sentiment into a hidden 'Organizational Debt' metric. When this metric crosses a threshold, it should trigger 'Exit Interview' events or 'Leaked Rumors' that provide the CEO with a 'Flight Risk' probability score for top-quartile talent.
+- **Expected Realism Lift & Est. Cost Impact:** High Signal Lift: Will improve the predictive power of topQQuitRatePct and provide better observability into why ARR drops post-RTO. Moderate Cost: 6-8 engineering hours to update the state machine and telemetry hooks.
+
+### [AUD-010] OPEN
+- **Source Agent:** `realism_agent`
+- **Lens:** `Calibration`
+- **Gap Observed:** The morale curves in high-stress scenarios (RTO, Layoff Rumors) are too uniform (sd=1.11 and 0.13), failing to reflect the 'cliques' and 'panic-spirals' typical of startup volatility.
+- **Proposed Addition:** Implement 'Sentiment Contagion' nodes where influencers (like a Staff Eng or VP) have a 3x multiplier on the morale of their direct peers/reports, allowing for localized 'pockets of rebellion' or 'mass-exodus' events.
+- **Expected Realism Lift & Est. Cost Impact:** High realism lift by creating non-linear organizational collapses; medium engineering cost to map the social graph beyond simple department labels.
