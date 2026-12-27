@@ -247,16 +247,27 @@ async function callGeminiStructured({
         const isTimeout =
           name === 'TimeoutError' || name === 'AbortError' || /timed out|aborted/i.test(msg);
         const isQuota = msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED');
-        const is5xx = /\b50[0234]\b|UNAVAILABLE|INTERNAL|DEADLINE_EXCEEDED/i.test(msg);
+        const parsedDelayMs = parseRetryDelayMs(msg);
+        const isDailyQuota =
+          isQuota &&
+          (/RequestsPerDay|per day|free_tier_requests/i.test(msg) || (parsedDelayMs != null && parsedDelayMs > 60_000));
+        const is5xx =
+          !isQuota && (/"code"\s*:\s*50[0234]|HTTP 50[0234]|UNAVAILABLE|INTERNAL|DEADLINE_EXCEEDED/i.test(msg));
 
         if (isNotFound) break;
+        if (isDailyQuota) {
+          console.warn(
+            `[${bucket}] ${model} daily RPD quota exhausted${hasFallback ? ` -> falling back to ${models[mIdx + 1]}` : ' (aborting retries)'}`
+          );
+          break; // never sleep 2h on daily RPD limit
+        }
         if (isTimeout || is5xx) {
           console.warn(
             `[${bucket}] ${model} ${isTimeout ? 'timeout (45s)' : '5xx stall'} on attempt ${attempt}/${maxAttempts}${hasFallback ? ` -> falling back to ${models[mIdx + 1]}` : ''}`
           );
-          if (hasFallback) break; // immediate fallback to gemini-3.5-flash-lite on timeout/5xx
+          if (hasFallback) break;
         }
-        const retryMs = parseRetryDelayMs(msg) ?? Math.min(15_000, 1500 * Math.pow(2, attempt - 1));
+        const retryMs = Math.min(20_000, parsedDelayMs ?? 1500 * Math.pow(2, attempt - 1));
         if (isQuota) {
           nextSlotMs = Math.max(nextSlotMs, Date.now() + retryMs);
           if (hasFallback) {
