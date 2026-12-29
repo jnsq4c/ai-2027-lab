@@ -21,6 +21,7 @@ import {
   EyeOff,
   FastForward,
   GitPullRequest,
+  HelpCircle,
   Lock,
   LogOut,
   MapPin,
@@ -46,6 +47,15 @@ import {
   syncWorldWithSimulation,
 } from '../pixel/agentSim';
 import { Facing, ZONE_OVERLAY_LABELS } from '../pixel/officeWaypoints';
+import { InfoTooltip } from './InfoTooltip';
+
+const CAREER_STAGE_LABELS: Record<Employee['careerStage'], string> = {
+  early: 'Early-Career',
+  mid: 'Mid-Level',
+  senior: 'Senior',
+  staff: 'Staff',
+  exec: 'Executive',
+};
 
 interface OrgCanvasProps {
   employees: Employee[];
@@ -64,6 +74,9 @@ interface OrgCanvasProps {
   scenarioLabel: string;
   activeCatalyst?: CatalystCard | null;
   activeCount?: number;
+  simMode?: 'demo' | 'live';
+  isFallbackDemo?: boolean;
+  isPausedOverlay?: boolean;
   onTogglePlay?: () => void;
   onStepSlower?: () => void;
   onStepFaster?: () => void;
@@ -200,6 +213,9 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   speed,
   activeCatalyst,
   activeCount,
+  simMode = 'demo',
+  isFallbackDemo = false,
+  isPausedOverlay = false,
   onTogglePlay,
   onStepSlower,
   onStepFaster,
@@ -213,6 +229,8 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   const [showZoneLabels, setShowZoneLabels] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [atlasLoaded, setAtlasLoaded] = useState(false);
+  const [atlasError, setAtlasError] = useState<string | null>(null);
+  const [atlasAttempt, setAtlasAttempt] = useState(0);
   const [presence, setPresence] = useState<OfficePresenceCounts>({
     inOffice: 25,
     workingLate: 0,
@@ -248,21 +266,27 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
   useEffect(() => {
     let mounted = true;
+    setAtlasError(null);
     loadSpriteAtlas()
       .then((atlas) => {
         if (!mounted) return;
         atlasRef.current = atlas;
         setAtlasLoaded(true);
+        setAtlasError(null);
       })
       .catch((err) => {
         console.error('Failed to load pixel-art office assets:', err);
+        if (!mounted) return;
+        setAtlasError('Could not load pixel office artwork.');
       });
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [atlasAttempt]);
 
   useEffect(() => {
+    if (isPausedOverlay) return;
+
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
@@ -340,11 +364,6 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
       ctx.fillRect(0, 0, cw, ch);
 
       if (!atlas) {
-        ctx.fillStyle = '#6B6257';
-        ctx.font = `600 ${Math.round(12 * dpr)}px ui-monospace, monospace`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('Loading 16-bit office artwork...', cw / 2, ch / 2);
         ctx.restore();
         animId = requestAnimationFrame(render);
         return;
@@ -559,10 +578,12 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
               }
             }
 
-            // Floating Status Badge (PROMOTED / FIRED / QUIT / DISENGAGED / RAMPING / NEW HIRE)
+            // Floating Status Badge (PROMOTED / LAID OFF / QUIT / QUIET-QUIT / RAMP / NEW HIRE)
             const badgeText =
               emp.status !== 'active'
-                ? emp.status.toUpperCase()
+                ? emp.status === 'fired'
+                  ? 'LAID OFF'
+                  : emp.status.toUpperCase()
                 : emp.disengaged
                 ? 'QUIET-QUIT'
                 : (emp.onboardRampWeeksLeft ?? 0) > 0
@@ -577,7 +598,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
                   : emp.status === 'quit'
                   ? '#D97706'
                   : emp.status === 'fired'
-                  ? '#E11D48'
+                  ? '#B91C1C'
                   : emp.disengaged
                   ? '#6366F1'
                   : '#0284C7';
@@ -585,8 +606,14 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
               ctx.font = `700 ${Math.round(9 * dpr)}px ui-monospace, monospace`;
               const tw = Math.ceil(ctx.measureText(badgeText).width) + Math.round(8 * dpr);
               const th = Math.round(14 * dpr);
-              const bx = Math.round(sx - tw / 2);
-              const by = Math.round(drawY - th - 4 * dpr + floatOff);
+              const bx = Math.max(
+                ox + Math.round(4 * dpr),
+                Math.min(Math.round(sx - tw / 2), ox + drawW - tw - Math.round(4 * dpr))
+              );
+              const by = Math.max(
+                oy + Math.round(4 * dpr),
+                Math.round(drawY - th - 4 * dpr + floatOff)
+              );
               ctx.fillStyle = '#0F172A';
               ctx.fillRect(bx - 1, by - 1, tw + 2, th + 2);
               ctx.fillStyle = bg;
@@ -594,33 +621,41 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
               ctx.fillStyle = '#FFFFFF';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
-              ctx.fillText(badgeText, sx, by + th / 2);
+              ctx.fillText(badgeText, bx + tw / 2, by + th / 2);
             }
 
-            // Clean Name/Activity/Lock-in tooltip on hover or selection
+            // Clean Name/Activity/Lock-in tooltip on hover or selection (clamped inside canvas bounds)
             if (isHovered || isSelected) {
               const lockTag = emp.disengaged
-                ? ` · TRAPPED (SC ${emp.switchingCost})`
+                ? ` · Quiet-Quitting · ${emp.commuteMins}m commute · Lock-in ${emp.switchingCost}`
                 : emp.visaLocked
-                ? ` · Visa · SC ${emp.switchingCost}`
+                ? ` · Visa · ${emp.commuteMins}m commute · Lock-in ${emp.switchingCost}`
                 : emp.caregiver
-                ? ` · 5:15p Pickup · ${emp.commuteMins}m`
-                : ` · ${emp.commuteMins}m · SC ${emp.switchingCost}`;
+                ? ` · 5:15p Pickup · ${emp.commuteMins}m commute · Lock-in ${emp.switchingCost}`
+                : ` · ${emp.commuteMins}m commute · Lock-in ${emp.switchingCost}`;
               const tag = `${emp.name.split(' ')[0]} (${emp.age}) · ${ag.lifeStatus}${lockTag}`;
-              ctx.font = `600 ${Math.round(9.5 * dpr)}px Inter, system-ui, sans-serif`;
-              const tw = Math.ceil(ctx.measureText(tag).width) + Math.round(10 * dpr);
-              const th = Math.round(16 * dpr);
-              const bx = Math.round(sx - tw / 2);
-              const by = Math.round(sy + 7 * dpr);
-              ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+              ctx.font = `600 ${Math.round(10 * dpr)}px Inter, system-ui, sans-serif`;
+              const tw = Math.ceil(ctx.measureText(tag).width) + Math.round(12 * dpr);
+              const th = Math.round(18 * dpr);
+              const margin = Math.round(4 * dpr);
+              const minX = ox + margin;
+              const maxX = Math.max(minX, ox + drawW - tw - margin);
+              const bx = Math.max(minX, Math.min(Math.round(sx - tw / 2), maxX));
+              const preferredY = Math.round(sy + 7 * dpr);
+              const maxY = Math.max(oy + margin, oy + drawH - th - margin);
+              const by =
+                preferredY > maxY
+                  ? Math.max(oy + margin, Math.round(drawY - th - 4 * dpr))
+                  : Math.max(oy + margin, preferredY);
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
               ctx.fillRect(bx, by, tw, th);
-              ctx.strokeStyle = isSelected ? '#38BDF8' : 'rgba(148, 163, 184, 0.5)';
+              ctx.strokeStyle = isSelected ? '#38BDF8' : 'rgba(148, 163, 184, 0.55)';
               ctx.lineWidth = Math.max(1, dpr * 0.75);
               ctx.strokeRect(bx, by, tw, th);
               ctx.fillStyle = '#F8FAFC';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
-              ctx.fillText(tag, sx, by + th / 2);
+              ctx.fillText(tag, bx + tw / 2, by + th / 2);
             }
           },
         });
@@ -852,7 +887,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
       cancelAnimationFrame(animId);
       ro.disconnect();
     };
-  }, []);
+  }, [isPausedOverlay]);
 
   const findHitEmployee = (clientX: number, clientY: number): string | null => {
     const canvas = canvasRef.current;
@@ -921,142 +956,246 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   const ampm = h24 >= 12 ? 'PM' : 'AM';
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
   const liveClockStr = `${h12}:${min.toString().padStart(2, '0')} ${ampm} PST`;
-  const displayedAgentCount = activeCount ?? employees.filter((e) => e.status === 'active' || e.status === 'promoted').length;
+  const displayedAgentCount =
+    activeCount ??
+    employees.filter((e) => e.status === 'active' || e.status === 'promoted').length;
 
   const isMobileCompact = Boolean(compactMode);
   const isPortrait = compactMode === 'portrait';
   const isLandscape = compactMode === 'landscape';
+  const isTrueLive = simMode === 'live' && !isFallbackDemo;
+
+  const statusPillLabel = isPlaying
+    ? isMobileCompact
+      ? isTrueLive
+        ? 'LIVE'
+        : 'REPLAY'
+      : isTrueLive
+      ? 'LIVE API'
+      : isFallbackDemo
+      ? 'DEMO FALLBACK'
+      : 'REPLAYING'
+    : isFinished
+    ? isMobileCompact
+      ? 'DONE'
+      : 'COMPLETED'
+    : 'PAUSED';
+
+  const statusPillStyle = !isPlaying
+    ? 'border-[#F2D69B] bg-[#FEF0D1] text-[#8C4A00]'
+    : isTrueLive
+    ? 'border-[#B2EAC4] bg-[#ECFDF2] text-[#15803D]'
+    : isFallbackDemo
+    ? 'border-[#F2D69B] bg-[#FEF0D1] text-[#8C4A00]'
+    : 'border-[#DCD4FA] bg-[#EFEAFF] text-[#3B28A8]';
+
+  const statusDotStyle = !isPlaying
+    ? 'bg-[#D97706]'
+    : isTrueLive
+    ? 'animate-pulse bg-[#15803D]'
+    : isFallbackDemo
+    ? 'bg-[#D97706]'
+    : 'bg-[#3B28A8]';
 
   return (
     <div
       className={`relative flex w-full flex-col overflow-hidden border border-[#E6DEC9] bg-[#FBF8F3] shadow-[var(--md-sys-elevation-1)] ${
         isLandscape
-          ? 'h-full rounded-[20px] p-1.5'
+          ? 'h-full rounded-[20px] p-2'
           : isPortrait
-          ? 'rounded-[22px] p-2'
+          ? 'rounded-[20px] p-2'
           : 'h-full rounded-[28px] p-4'
       }`}
     >
       {/* Expressive Card Header Bar */}
       <div
         className={`flex shrink-0 items-center justify-between gap-2 ${
-          isLandscape
-            ? 'mb-1 px-1'
-            : isPortrait
-            ? 'mb-1.5 px-1'
-            : 'mb-3 px-0.5'
+          isLandscape ? 'mb-1.5' : isPortrait ? 'mb-2' : 'mb-3'
         }`}
       >
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h2
               className={`m3e-eyebrow truncate font-bold tracking-[0.07em] text-[#4C463E] ${
-                isMobileCompact ? 'text-[10px]' : 'text-[12px]'
+                isMobileCompact ? 'text-[11px]' : 'text-[12px]'
               }`}
             >
               {isMobileCompact
-                ? `LIVE WORKPLACE · SF HQ (${displayedAgentCount})`
+                ? `SF HQ · ${displayedAgentCount} AGENTS`
                 : 'LIVE WORKPLACE SIMULATION · HEADQUARTERS'}
             </h2>
           </div>
           {!isMobileCompact && (
-            <p
-              className="mt-0.5 truncate text-[11.5px] font-medium text-[#7A7165]"
-              title={
-                activeCatalyst
-                  ? `W${simClock.week} ${activeCatalyst.deck}: ${activeCatalyst.title} — ${activeCatalyst.trigger}`
-                  : '25 Autonomous AI Agents · San Francisco HQ · Floor 4'
-              }
-            >
-              {displayedAgentCount} Autonomous AI Agents · San Francisco HQ ·{' '}
-              <span className="text-[#5C554C]">
-                {activeCatalyst ? activeCatalyst.title : 'Floor 4'}
+            <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#635B51]">
+              <span className="shrink-0">
+                {displayedAgentCount} Autonomous AI Agents · San Francisco HQ ·
               </span>
-            </p>
+              {activeCatalyst ? (
+                <InfoTooltip
+                  asWrapper
+                  title={`Week ${simClock.week} Catalyst · ${activeCatalyst.deck} Deck`}
+                  content={
+                    <div className="space-y-1.5">
+                      <div className="font-semibold text-[#1D1B20]">{activeCatalyst.title}</div>
+                      <div>
+                        <span className="font-semibold text-[#3B28A8]">Trigger:</span>{' '}
+                        {activeCatalyst.trigger}
+                      </div>
+                      <div>
+                        <span className="font-semibold text-[#3B28A8]">Expected Ripple:</span>{' '}
+                        {activeCatalyst.ripple}
+                      </div>
+                    </div>
+                  }
+                >
+                  <button
+                    type="button"
+                    className="inline-flex min-w-0 items-center gap-1 truncate rounded-full border border-[#E4DCCE] bg-[#F2ECE2] px-2 py-0.5 text-[11px] font-semibold text-[#3D3832] transition hover:border-[#CFC5B6] hover:bg-[#EAE2D6]"
+                  >
+                    <span className="truncate">
+                      W{simClock.week} Catalyst: {activeCatalyst.title}
+                    </span>
+                  </button>
+                </InfoTooltip>
+              ) : (
+                <span className="truncate text-[#4C463E]">Floor 4</span>
+              )}
+            </div>
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {/* Compact tonal canvas overlay toggles (X-Ray & Zones) */}
+        <div className="flex shrink-0 items-center gap-2">
+          {/* Compact tonal canvas overlay toggles (X-Ray, Zones, Legend) */}
           {!isMobileCompact && (
-            <div className="hidden items-center gap-1 sm:flex">
-              <button
-                type="button"
-                onClick={() => setXrayMode((v) => !v)}
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition ${
-                  xrayMode
-                    ? 'border-[#DCD4FA] bg-[#EFEAFF] text-[#3B28A8]'
-                    : 'border-[#E4DCCE] bg-[#F2ECE2] text-[#6B6257] hover:bg-[#EAE2D6]'
-                }`}
-                title="Toggle subtle X-Ray Output & Morale foot bars"
+            <div className="hidden items-center gap-1.5 sm:flex">
+              <InfoTooltip
+                asWrapper
+                title="X-Ray Under-Foot Bars"
+                content="Shows hidden agent metrics directly on the floor: bar width = Hidden Actual Output, bar color = Morale (green ≥68, amber 48–67, red <48), and a pink tip on the right marks a Politics Gap (Visibility − Output ≥ 22)."
               >
-                {xrayMode ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-                <span>X-Ray</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowZoneLabels((v) => !v)}
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition ${
-                  showZoneLabels
-                    ? 'border-[#B2EAC4] bg-[#DCFCE7] text-[#15803D]'
-                    : 'border-[#E4DCCE] bg-[#F2ECE2] text-[#6B6257] hover:bg-[#EAE2D6]'
-                }`}
-                title="Toggle office zone labels"
+                <button
+                  type="button"
+                  onClick={() => setXrayMode((v) => !v)}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold transition ${
+                    xrayMode
+                      ? 'border-[#DCD4FA] bg-[#EFEAFF] text-[#3B28A8]'
+                      : 'border-[#CFC5B6] bg-[#F2ECE2] text-[#5C554C] hover:bg-[#EAE2D6]'
+                  }`}
+                >
+                  {xrayMode ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                  <span>X-Ray</span>
+                </button>
+              </InfoTooltip>
+
+              <InfoTooltip
+                asWrapper
+                title="Office Zone Labels"
+                content="Toggles room and zone labels across the San Francisco HQ floorplan (Eng Desks, Boardroom, Phone Booths, Kitchen & Lounge)."
               >
-                <MapPin className="h-3 w-3" />
-                <span>Zones</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setShowZoneLabels((v) => !v)}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold transition ${
+                    showZoneLabels
+                      ? 'border-[#B2EAC4] bg-[#DCFCE7] text-[#15803D]'
+                      : 'border-[#CFC5B6] bg-[#F2ECE2] text-[#5C554C] hover:bg-[#EAE2D6]'
+                  }`}
+                >
+                  <MapPin className="h-3.5 w-3.5" />
+                  <span>Zones</span>
+                </button>
+              </InfoTooltip>
+
+              <InfoTooltip
+                asWrapper
+                title="Canvas Visual Legend"
+                maxWidthClass="max-w-[300px]"
+                content={
+                  <ul className="space-y-1.5">
+                    <li>
+                      <span className="font-semibold text-[#1D1B20]">Pulse Rings:</span> Active Slack
+                      chatter (cyan = #general, violet = #eng, green = #deals, orange = #watercooler,
+                      purple = private DM).
+                    </li>
+                    <li>
+                      <span className="font-semibold text-[#1D1B20]">Purple “...” Bubble:</span>{' '}
+                      Private 1:1 DM or desk-side whisper (withheld from CEO Marcus Vance).
+                    </li>
+                    <li>
+                      <span className="font-semibold text-[#1D1B20]">RAMP W1/4:</span> Brooks’s Law
+                      4-week onboarding ramp for new hires before hitting target output.
+                    </li>
+                    <li>
+                      <span className="font-semibold text-[#1D1B20]">QUIET-QUIT:</span> Low-morale
+                      employee trapped by high switching cost.
+                    </li>
+                  </ul>
+                }
+              >
+                <button
+                  type="button"
+                  className="inline-flex h-8 items-center gap-1 rounded-full border border-[#CFC5B6] bg-[#F2ECE2] px-2.5 text-[11px] font-semibold text-[#5C554C] transition hover:bg-[#EAE2D6] hover:text-[#1D1B20]"
+                  aria-label="Canvas visual legend"
+                >
+                  <HelpCircle className="h-3.5 w-3.5" />
+                  <span>Legend</span>
+                </button>
+              </InfoTooltip>
             </div>
           )}
 
-          {/* Pulsing Emerald Live Status Pill */}
-          <div
-            className={`m3e-mono-num inline-flex items-center gap-1.5 rounded-full border font-bold ${
-              isMobileCompact
-                ? 'px-2 py-0.5 text-[9.5px]'
-                : 'px-3 py-1 text-[11px]'
-            } ${
-              isPlaying
-                ? 'border-[#B2EAC4] bg-[#ECFDF2] text-[#15803D]'
-                : 'border-[#F2D69B] bg-[#FEF0D1] text-[#A15600]'
-            }`}
-            title={`${presence.inOffice} in office · ${presence.workingLate} late · ${presence.atHome} home`}
+          {/* Honest Mode Status & Workday Clock Pill */}
+          <InfoTooltip
+            asWrapper
+            title="Office Presence & Clock"
+            content={
+              <div className="space-y-1">
+                <div className="font-semibold text-[#1D1B20]">
+                  {presence.inOffice} in office · {presence.workingLate} late · {presence.atHome}{' '}
+                  remote/home · {presence.sick} OOO
+                </div>
+                <div>
+                  Accelerated 24/7 workday clock — overnight hours and weekends fast-forward
+                  automatically.
+                </div>
+                <div className="text-[#635B51]">
+                  {isTrueLive
+                    ? 'Running live Gemini API turns.'
+                    : isFallbackDemo
+                    ? 'Server GEMINI_API_KEY unavailable — serving local procedural fallback.'
+                    : 'Playing pre-baked $0.00 Frontier Replay + procedural office bustle.'}
+                </div>
+              </div>
+            }
           >
-            <span
-              className={`rounded-full ${
-                isMobileCompact ? 'h-1.5 w-1.5' : 'h-2 w-2'
-              } ${
-                isPlaying ? 'animate-pulse bg-[#15803D]' : 'bg-[#D97706]'
-              }`}
-            />
-            <span>
-              {isMobileCompact
-                ? isPlaying
-                  ? 'LIVE'
-                  : isFinished
-                  ? 'DONE'
-                  : 'PAUSED'
-                : isPlaying
-                ? 'SIMULATING LIVE'
-                : isFinished
-                ? 'COMPLETED'
-                : 'PAUSED'}
-            </span>
-            <span className="opacity-50">·</span>
-            <span>{isMobileCompact ? liveClockStr.replace(' PST', '') : liveClockStr}</span>
-          </div>
+            <button
+              type="button"
+              className={`m3e-mono-num inline-flex items-center gap-1.5 rounded-full border font-bold transition ${
+                isMobileCompact ? 'h-8 px-2.5 text-[11px]' : 'h-8 px-3 text-[11px]'
+              } ${statusPillStyle}`}
+            >
+              <span
+                className={`rounded-full ${
+                  isMobileCompact ? 'h-1.5 w-1.5' : 'h-2 w-2'
+                } ${statusDotStyle}`}
+              />
+              <span>{statusPillLabel}</span>
+              <span className="opacity-50">·</span>
+              <span>{isMobileCompact ? liveClockStr.replace(' PST', '') : liveClockStr}</span>
+            </button>
+          </InfoTooltip>
         </div>
       </div>
 
-      {/* Rounded Inner Pixel-Art Office Viewport */}
+      {/* Concentric Rounded Inner Pixel-Art Office Viewport */}
       <div
         ref={containerRef}
-        className={`relative overflow-hidden border border-[#E2D8C7] bg-[#F3ECE0] ${
+        className={`relative select-none overflow-hidden border border-[#E2D8C7] bg-[#F3ECE0] ${
           isPortrait
-            ? 'aspect-[16/9] w-full shrink-0 rounded-[14px]'
+            ? 'aspect-[16/9] w-full shrink-0 rounded-[12px]'
             : isLandscape
-            ? 'min-h-0 flex-1 rounded-[14px]'
-            : 'min-h-0 flex-1 rounded-[20px]'
+            ? 'min-h-0 flex-1 rounded-[12px]'
+            : 'min-h-0 flex-1 rounded-[12px]'
         }`}
       >
         <canvas
@@ -1074,16 +1213,24 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         {/* Floating Lifecycle Event Toasts (Top-Left, warm M3 Expressive pills) */}
         {toasts.length > 0 && (
           <div
-            className={`pointer-events-none absolute top-2 left-2 z-10 flex flex-col gap-1 ${
-              isMobileCompact ? 'max-w-[215px]' : 'max-w-[300px] gap-1.5'
+            className={`pointer-events-none absolute top-2 left-2 z-10 flex flex-col gap-1.5 ${
+              isMobileCompact ? 'max-w-[230px]' : 'max-w-[320px]'
             }`}
           >
             {toasts.slice(0, isMobileCompact ? 1 : 3).map((t) => (
               <div
                 key={t.id}
+                role={t.employeeId ? 'button' : undefined}
+                tabIndex={t.employeeId ? 0 : undefined}
                 onClick={() => t.employeeId && onSelectEmployee(t.employeeId)}
-                className={`pointer-events-auto flex cursor-pointer items-start gap-2 rounded-2xl border shadow-md backdrop-blur-md transition hover:scale-[1.01] ${
-                  isMobileCompact ? 'px-2.5 py-1' : 'px-3 py-2'
+                onKeyDown={(e) => {
+                  if (t.employeeId && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    onSelectEmployee(t.employeeId);
+                  }
+                }}
+                className={`group pointer-events-auto flex cursor-pointer items-start gap-2 rounded-2xl border shadow-md backdrop-blur-md transition hover:scale-[1.01] ${
+                  isMobileCompact ? 'px-2.5 py-1.5' : 'px-3 py-2'
                 } ${
                   t.kind === 'promotion' || t.kind === 'deal_won'
                     ? 'border-[#B2EAC4] bg-[#ECFDF2]/95 text-[#14532D]'
@@ -1102,17 +1249,24 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
                   ) : t.kind === 'new_hire' ? (
                     <UserPlus className="h-3.5 w-3.5 text-[#3B28A8]" />
                   ) : t.kind === 'incident' || t.kind === 'outbreak' ? (
-                    <AlertTriangle className="h-3.5 w-3.5 text-[#DC2626]" />
+                    <AlertTriangle className="h-3.5 w-3.5 text-[#B91C1C]" />
                   ) : t.kind === 'deal_won' ? (
                     <CheckCircle2 className="h-3.5 w-3.5 text-[#15803D]" />
                   ) : (
-                    <LogOut className="h-3.5 w-3.5 text-[#D97706]" />
+                    <LogOut className="h-3.5 w-3.5 text-[#B45309]" />
                   )}
                 </span>
-                <div className="min-w-0 leading-tight">
-                  <div className="truncate text-[11px] font-bold">{t.title}</div>
+                <div className="min-w-0 flex-1 leading-tight">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-[11px] font-bold">{t.title}</span>
+                    {!isMobileCompact && t.employeeId && (
+                      <span className="shrink-0 text-[11px] font-semibold opacity-0 transition group-hover:opacity-80">
+                        Inspect →
+                      </span>
+                    )}
+                  </div>
                   {!isMobileCompact && (
-                    <div className="truncate text-[10px] opacity-80">{t.subtitle}</div>
+                    <div className="mt-0.5 truncate text-[11px] opacity-85">{t.subtitle}</div>
                   )}
                 </div>
               </div>
@@ -1120,133 +1274,198 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
           </div>
         )}
 
-        {!atlasLoaded && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-xs text-[#6B6257]">
-            Loading office-bg.png &amp; sprites.png...
+        {/* Single Clean Loading State or Asset Error Retry Fallback */}
+        {!atlasLoaded && !atlasError && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div className="rounded-full border border-[#E4DCCE] bg-[#FBF8F3]/95 px-4 py-2 font-mono text-[12px] font-semibold text-[#635B51] shadow-sm">
+              Loading pixel office...
+            </div>
+          </div>
+        )}
+        {atlasError && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#F3ECE0]/90 p-4">
+            <div className="flex max-w-xs flex-col items-center gap-2 rounded-2xl border border-[#F6C5C5] bg-[#FFFDF8] p-4 text-center shadow-md">
+              <AlertTriangle className="h-5 w-5 text-[#B91C1C]" />
+              <div className="text-[12px] font-semibold text-[#B91C1C]">{atlasError}</div>
+              <button
+                type="button"
+                onClick={() => setAtlasAttempt((n) => n + 1)}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#3B28A8] px-4 text-[12px] font-bold text-white transition hover:bg-[#312092]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Retry</span>
+              </button>
+            </div>
           </div>
         )}
 
-        {/* Material 3 Expressive Horizontal Floating Playback Toolbar (Bottom-Center) */}
+        {/* Material 3 Expressive Horizontal Floating Playback Toolbar (Bottom-Center, zero transform scaling) */}
         <div
           className={`pointer-events-auto absolute left-1/2 z-20 -translate-x-1/2 ${
-            isMobileCompact
-              ? 'bottom-1.5 origin-bottom scale-[0.82]'
-              : 'bottom-3'
+            isMobileCompact ? 'bottom-2' : 'bottom-3'
           }`}
         >
-          <div className="m3e-floating-toolbar flex items-center gap-1 rounded-full px-2.5 py-1.5">
-            <button
-              type="button"
-              onClick={onStepSlower}
-              title={speed <= 1 ? 'Restart simulation from Week 1' : 'Slow down playback'}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[#3D3832] transition hover:bg-[#F2ECE2] active:scale-95"
-              aria-label="Slow down or rewind"
+          <div
+            className={`m3e-floating-toolbar flex items-center rounded-full ${
+              isMobileCompact ? 'gap-0.5 px-1.5 py-1' : 'gap-1 px-2.5 py-1.5'
+            }`}
+          >
+            <InfoTooltip
+              asWrapper
+              content={speed <= 1 ? 'Already at minimum 1x speed' : 'Slow down playback speed'}
             >
-              <Rewind className="h-4 w-4 fill-current" />
-            </button>
+              <button
+                type="button"
+                onClick={onStepSlower}
+                disabled={speed <= 1}
+                className={`flex items-center justify-center rounded-full text-[#3D3832] transition hover:bg-[#F2ECE2] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent ${
+                  isMobileCompact ? 'h-9 w-9' : 'h-8 w-8'
+                }`}
+                aria-label="Slower playback"
+              >
+                <Rewind className="h-4 w-4 fill-current" />
+              </button>
+            </InfoTooltip>
 
-            <button
-              type="button"
-              onClick={onTogglePlay}
-              title={isPlaying ? 'Pause simulation' : isFinished ? 'Replay simulation' : 'Resume simulation'}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EFEAFF] text-[#3B28A8] transition hover:bg-[#E2D9FF] active:scale-95"
-              aria-label={isPlaying ? 'Pause' : 'Play'}
+            <InfoTooltip
+              asWrapper
+              content={isPlaying ? 'Pause simulation' : isFinished ? 'Replay from Week 1' : 'Resume simulation'}
             >
-              {isPlaying ? (
-                <Pause className="h-4 w-4 fill-current" />
-              ) : (
-                <Play className="ml-0.5 h-4 w-4 fill-current" />
-              )}
-            </button>
+              <button
+                type="button"
+                onClick={onTogglePlay}
+                className={`flex items-center justify-center rounded-full bg-[#EFEAFF] text-[#3B28A8] transition hover:bg-[#E2D9FF] active:scale-95 ${
+                  isMobileCompact ? 'h-9 w-9' : 'h-8 w-8'
+                }`}
+                aria-label={isPlaying ? 'Pause' : 'Play'}
+              >
+                {isPlaying ? (
+                  <Pause className="h-4 w-4 fill-current" />
+                ) : (
+                  <Play className="ml-0.5 h-4 w-4 fill-current" />
+                )}
+              </button>
+            </InfoTooltip>
 
-            <button
-              type="button"
-              onClick={onStepFaster}
-              title="Fast-forward simulation speed (1x → 2x → 5x → 20x → 60x)"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[#3D3832] transition hover:bg-[#F2ECE2] active:scale-95"
-              aria-label="Fast forward"
+            <InfoTooltip
+              asWrapper
+              content="Step faster through simulation speeds (1x → 2x → 5x → 20x → 60x)"
             >
-              <FastForward className="h-4 w-4 fill-current" />
-            </button>
+              <button
+                type="button"
+                onClick={onStepFaster}
+                disabled={speed >= 60}
+                className={`flex items-center justify-center rounded-full text-[#3D3832] transition hover:bg-[#F2ECE2] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${
+                  isMobileCompact ? 'h-9 w-9' : 'h-8 w-8'
+                }`}
+                aria-label="Faster playback (up to 60x)"
+              >
+                <FastForward className="h-4 w-4 fill-current" />
+              </button>
+            </InfoTooltip>
 
-            <div className="mx-1 h-4 w-px bg-[#E4DCCE]" />
+            <div className="mx-1 h-4 w-px bg-[#CFC5B6]" />
 
             {/* Tactile 1x / 2x Speed Pill Toggle */}
             <div className="flex items-center gap-0.5 rounded-full bg-[#F2ECE2] p-0.5">
-              <button
-                type="button"
-                onClick={() => onSetSpeed?.(1)}
-                className={`m3e-mono-num rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
-                  speed === 1
-                    ? 'bg-white text-[#1D1B20] shadow-xs'
-                    : 'text-[#6B6257] hover:text-[#1D1B20]'
-                }`}
-                title="Normal 1x real-time pacing"
-              >
-                1x
-              </button>
-              <button
-                type="button"
-                onClick={() => onSetSpeed?.(speed === 2 ? 1 : 2)}
-                className={`m3e-mono-num rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
-                  speed >= 2
-                    ? 'bg-[#3B28A8] text-white shadow-xs'
-                    : 'text-[#6B6257] hover:text-[#1D1B20]'
-                }`}
-                title={
+              <InfoTooltip asWrapper content="Normal 1x real-time workday pacing">
+                <button
+                  type="button"
+                  onClick={() => onSetSpeed?.(1)}
+                  className={`m3e-mono-num rounded-full px-2.5 text-[11px] font-bold transition ${
+                    isMobileCompact ? 'h-8' : 'h-7'
+                  } ${
+                    speed === 1
+                      ? 'bg-white text-[#1D1B20] shadow-xs'
+                      : 'text-[#635B51] hover:text-[#1D1B20]'
+                  }`}
+                >
+                  1x
+                </button>
+              </InfoTooltip>
+              <InfoTooltip
+                asWrapper
+                content={
                   speed > 2
                     ? `Fast-forwarding at ${speed}x (click to return to 2x)`
-                    : 'Toggle 2x speed'
+                    : 'Toggle 2x playback speed'
                 }
               >
-                {speed > 2 ? `${speed}x` : '2x'}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onSetSpeed?.(speed === 2 ? 1 : 2)}
+                  className={`m3e-mono-num rounded-full px-2.5 text-[11px] font-bold transition ${
+                    isMobileCompact ? 'h-8' : 'h-7'
+                  } ${
+                    speed >= 2
+                      ? 'bg-[#3B28A8] text-white shadow-xs'
+                      : 'text-[#635B51] hover:text-[#1D1B20]'
+                  }`}
+                >
+                  {speed > 2 ? `${speed}x` : '2x'}
+                </button>
+              </InfoTooltip>
             </div>
 
             {onReset && (
-              <button
-                type="button"
-                onClick={onReset}
-                title="Reset current scenario to Week 1"
-                className="ml-0.5 flex h-7 w-7 items-center justify-center rounded-full text-[#6B6257] transition hover:bg-[#F2ECE2] hover:text-[#1D1B20] active:scale-95"
-                aria-label="Reset simulation"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-              </button>
+              <InfoTooltip asWrapper content="Reset current scenario back to Week 1">
+                <button
+                  type="button"
+                  onClick={onReset}
+                  className={`ml-0.5 flex items-center justify-center rounded-full text-[#635B51] transition hover:bg-[#F2ECE2] hover:text-[#1D1B20] active:scale-95 ${
+                    isMobileCompact ? 'h-9 w-9' : 'h-8 w-8'
+                  }`}
+                  aria-label="Reset simulation to Week 1"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+              </InfoTooltip>
             )}
           </div>
         </div>
 
+        {/* Mobile Tap-Outside Backdrop Scrim for Employee Inspector */}
+        {selectedEmployee && isMobileCompact && (
+          <div
+            className="fixed inset-0 z-30 bg-[#1D1B20]/35"
+            aria-hidden="true"
+            onClick={() => onSelectEmployee(null)}
+          />
+        )}
+
         {/* Floating Clickable Employee Inspector Card (Warm M3 Expressive Surface) */}
         {selectedEmployee && (
           <div
-            className={`m3e-scroll pointer-events-auto z-30 overflow-y-auto rounded-[22px] border border-[#E2D8C7] bg-[#FFFFFF]/96 px-3.5 pt-3.5 pb-4 text-[#1D1B20] shadow-[var(--md-sys-elevation-modal)] backdrop-blur-xl ${
-              isMobileCompact
-                ? 'fixed right-3 bottom-3 left-3 max-h-[70dvh]'
-                : 'absolute bottom-16 left-3 max-h-[calc(100%-5.25rem)] w-[calc(100%-1.5rem)] max-w-[368px]'
+            className={`m3e-scroll pointer-events-auto select-text overflow-y-auto border border-[#E2D8C7] bg-[#FFFFFF]/98 text-[#1D1B20] shadow-[var(--md-sys-elevation-modal)] ${
+              isLandscape
+                ? 'fixed right-3 bottom-3 left-3 z-40 ml-auto max-h-[calc(100dvh-24px)] max-w-[440px] rounded-[24px] p-3'
+                : isPortrait
+                ? 'fixed right-3 bottom-3 left-3 z-40 max-h-[72dvh] rounded-[24px] p-3'
+                : 'absolute bottom-[72px] left-4 z-30 max-h-[calc(100%-5.5rem)] w-[calc(100%-2rem)] max-w-[380px] rounded-[28px] p-4'
             }`}
           >
             <div className="flex items-start justify-between gap-2">
-              <div>
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="m3e-title text-[14.5px] font-bold text-[#1D1B20]">
+                  <span className="m3e-title text-[15px] font-bold text-[#1D1B20]">
                     {selectedEmployee.name}
                   </span>
                   <span className="m3e-mono-num text-[11px] font-semibold text-[#3B28A8]">
                     {selectedEmployee.handle}
                   </span>
-                  <span className="m3e-mono-num rounded-full bg-[#F2ECE2] px-2 py-0.5 text-[9.5px] font-semibold text-[#5C554C]">
-                    Age {selectedEmployee.age} · {selectedEmployee.careerStage}
+                  <span className="m3e-mono-num rounded-full bg-[#F2ECE2] px-2 py-0.5 text-[11px] font-semibold text-[#5C554C]">
+                    Age {selectedEmployee.age} · {CAREER_STAGE_LABELS[selectedEmployee.careerStage]}
                   </span>
                 </div>
-                <div className="mt-0.5 text-xs font-medium text-[#5C554C]">
-                  {selectedEmployee.role} · <span className="text-[#7C7469]">{selectedEmployee.department}</span>
+                <div className="mt-0.5 text-[12px] font-medium text-[#5C554C]">
+                  {selectedEmployee.role} ·{' '}
+                  <span className="text-[#635B51]">{selectedEmployee.department}</span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onSelectEmployee(null)}
-                className="rounded-full p-1 text-[#6B6257] transition hover:bg-[#F2ECE2] hover:text-[#1D1B20]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#635B51] transition hover:bg-[#F2ECE2] hover:text-[#1D1B20]"
                 aria-label="Close employee inspector"
               >
                 <X className="h-4 w-4" />
@@ -1254,17 +1473,18 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             </div>
 
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span className="m3e-mono-num rounded-full bg-[#F2ECE2] px-2 py-0.5 text-[10px] font-semibold text-[#4A443C]">
+              <span className="m3e-mono-num rounded-full bg-[#F2ECE2] px-2 py-0.5 text-[11px] font-semibold text-[#4A443C]">
                 {selectedEmployee.archetype}
               </span>
               {selectedAgent && (
                 <span
-                  className={`m3e-mono-num rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                  className={`m3e-mono-num rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                     selectedAgent.presence === 'sick_ooo'
-                      ? 'bg-[#FDE8E8] text-[#DC2626]'
+                      ? 'bg-[#FDE8E8] text-[#B91C1C]'
                       : selectedAgent.activity === 'staying_late'
-                      ? 'bg-[#FEF0D1] text-[#A15600]'
-                      : selectedAgent.activity === 'desk_dropin' || selectedAgent.activity === 'huddle'
+                      ? 'bg-[#FEF0D1] text-[#8C4A00]'
+                      : selectedAgent.activity === 'desk_dropin' ||
+                        selectedAgent.activity === 'huddle'
                       ? 'bg-[#EFEAFF] text-[#3B28A8]'
                       : selectedAgent.presence === 'off_site'
                       ? 'bg-[#EAE2D6] text-[#5C554C]'
@@ -1275,77 +1495,97 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
                 </span>
               )}
               {selectedEmployee.disengaged && selectedEmployee.status === 'active' && (
-                <span className="m3e-mono-num rounded-full bg-[#EFEAFF] px-2 py-0.5 text-[10px] font-bold text-[#3B28A8] ring-1 ring-[#3B28A8]/25">
-                  TRAPPED · QUIET-QUITTING
+                <span className="m3e-mono-num rounded-full bg-[#EFEAFF] px-2 py-0.5 text-[11px] font-bold text-[#3B28A8] ring-1 ring-[#3B28A8]/25">
+                  QUIET-QUITTING (TRAPPED)
                 </span>
               )}
-              {(selectedEmployee.onboardRampWeeksLeft ?? 0) > 0 && selectedEmployee.status === 'active' && (
-                <span className="m3e-mono-num rounded-full bg-[#EFEAFF] px-2 py-0.5 text-[10px] font-bold text-[#3B28A8]">
-                  RAMPING (WK {5 - (selectedEmployee.onboardRampWeeksLeft ?? 0)}/4 → {selectedEmployee.targetOutput})
-                </span>
-              )}
-              {selectedEmployee.leaveUntilWeek && simClock.week < selectedEmployee.leaveUntilWeek && (
-                <span className="m3e-mono-num rounded-full bg-[#EFEAFF] px-2 py-0.5 text-[10px] font-bold text-[#3B28A8]">
-                  ON LEAVE UNTIL W{selectedEmployee.leaveUntilWeek}
-                </span>
-              )}
+              {(selectedEmployee.onboardRampWeeksLeft ?? 0) > 0 &&
+                selectedEmployee.status === 'active' && (
+                  <span className="m3e-mono-num rounded-full bg-[#EFEAFF] px-2 py-0.5 text-[11px] font-bold text-[#3B28A8]">
+                    RAMPING (WK {5 - (selectedEmployee.onboardRampWeeksLeft ?? 0)}/4 →{' '}
+                    {selectedEmployee.targetOutput})
+                  </span>
+                )}
+              {selectedEmployee.leaveUntilWeek &&
+                simClock.week < selectedEmployee.leaveUntilWeek && (
+                  <span className="m3e-mono-num rounded-full bg-[#EFEAFF] px-2 py-0.5 text-[11px] font-bold text-[#3B28A8]">
+                    ON LEAVE UNTIL W{selectedEmployee.leaveUntilWeek}
+                  </span>
+                )}
               {selectedEmployee.isNewHire && selectedEmployee.status === 'active' && (
-                <span className="m3e-mono-num rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#15803D]">
+                <span className="m3e-mono-num rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[11px] font-bold text-[#15803D]">
                   NEW HIRE W{selectedEmployee.statusWeek ?? 1}
                 </span>
               )}
-              {selectedEmployee.flightRiskHinted && selectedEmployee.status === 'active' && !selectedEmployee.disengaged && (
-                <span className="m3e-mono-num rounded-full bg-[#FEF0D1] px-2 py-0.5 text-[10px] font-bold text-[#A15600]">
-                  FLIGHT RISK ({Math.round(selectedEmployee.poachRisk ?? 65)}%)
-                </span>
-              )}
+              {selectedEmployee.flightRiskHinted &&
+                selectedEmployee.status === 'active' &&
+                !selectedEmployee.disengaged && (
+                  <span className="m3e-mono-num rounded-full bg-[#FEF0D1] px-2 py-0.5 text-[11px] font-bold text-[#8C4A00]">
+                    FLIGHT RISK ({Math.round(selectedEmployee.poachRisk ?? 65)}%)
+                  </span>
+                )}
               {selectedEmployee.status !== 'active' && (
                 <span
-                  className={`m3e-mono-num rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                  className={`m3e-mono-num rounded-full px-2 py-0.5 text-[11px] font-bold uppercase ${
                     selectedEmployee.status === 'promoted'
                       ? 'bg-[#DCFCE7] text-[#15803D]'
                       : selectedEmployee.status === 'quit'
-                      ? 'bg-[#FEF0D1] text-[#A15600]'
-                      : 'bg-[#FDE8E8] text-[#DC2626]'
+                      ? 'bg-[#FEF0D1] text-[#8C4A00]'
+                      : 'bg-[#FDE8E8] text-[#B91C1C]'
                   }`}
                 >
-                  {selectedEmployee.status} W{selectedEmployee.statusWeek}
+                  {selectedEmployee.status === 'fired' ? 'LAID OFF' : selectedEmployee.status} W
+                  {selectedEmployee.statusWeek}
                 </span>
               )}
             </div>
 
             {/* Life-Stage & Switching Cost Lock-In Strip */}
-            <div className="mt-2.5 rounded-2xl border border-[#EAE1D3] bg-[#FBF8F3] p-2.5">
-              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[9.5px]">
+            <div className="mt-3 rounded-[12px] border border-[#EAE1D3] bg-[#FBF8F3] p-3">
+              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
                 <span className="rounded-full bg-[#F2ECE2] px-2 py-0.5 font-semibold text-[#5C554C]">
-                  Commute {selectedEmployee.commuteMins}m{selectedEmployee.commuteMins >= 90 ? ' (Remote)' : ''}
+                  Commute {selectedEmployee.commuteMins}m
+                  {selectedEmployee.commuteMins >= 90 ? ' (Remote)' : ''}
                 </span>
                 {selectedEmployee.caregiver && (
-                  <span className="rounded-full bg-[#FEF0D1] px-2 py-0.5 font-semibold text-[#A15600]">
+                  <span className="rounded-full bg-[#FEF0D1] px-2 py-0.5 font-semibold text-[#8C4A00]">
                     Caregiver · 5:15p Pickup
                   </span>
                 )}
                 {selectedEmployee.visaLocked && (
-                  <span className="rounded-full bg-[#FDE8E8] px-2 py-0.5 font-semibold text-[#DC2626]">
+                  <span className="rounded-full bg-[#FDE8E8] px-2 py-0.5 font-semibold text-[#B91C1C]">
                     Visa-Locked (H-1B/O-1)
                   </span>
                 )}
                 {selectedEmployee.vestingCliffWeek != null &&
                   selectedEmployee.vestingCliffWeek >= simClock.week && (
-                    <span className="rounded-full bg-[#EFEAFF] px-2 py-0.5 font-semibold text-[#3B28A8]">
-                      Cliff W{selectedEmployee.vestingCliffWeek}
-                    </span>
+                    <InfoTooltip
+                      asWrapper
+                      title="1-Year Equity Vesting Cliff"
+                      content={`Employee's first equity cliff vests in Week ${selectedEmployee.vestingCliffWeek}. Leaving before the cliff forfeits unvested equity, strongly raising switching cost until then.`}
+                    >
+                      <span className="inline-flex cursor-help items-center rounded-full bg-[#EFEAFF] px-2 py-0.5 font-semibold text-[#3B28A8]">
+                        Equity Cliff W{selectedEmployee.vestingCliffWeek}
+                      </span>
+                    </InfoTooltip>
                   )}
               </div>
               <div className="mt-2">
-                <div className="mb-1 flex items-center justify-between font-mono text-[9.5px]">
-                  <span className="text-[#6B6257]">Personal Switching Cost</span>
+                <div className="mb-1 flex items-center justify-between font-mono text-[11px]">
+                  <span className="inline-flex items-center gap-1 text-[#635B51]">
+                    <span>Personal Switching Cost</span>
+                    <InfoTooltip
+                      title="Personal Switching Cost (0–100)"
+                      label="Explain Personal Switching Cost"
+                      content="Retention friction derived from visa sponsorship lock-in, caregiver schedule, proximity to equity cliff, age, and seniority. High lock-in causes unhappy employees to stay and quiet-quit rather than resign."
+                    />
+                  </span>
                   <span
                     className={
                       selectedEmployee.switchingCost >= 60
                         ? 'font-bold text-[#3B28A8]'
                         : selectedEmployee.switchingCost <= 30
-                        ? 'font-bold text-[#D97706]'
+                        ? 'font-bold text-[#8C4A00]'
                         : 'font-semibold text-[#1D1B20]'
                     }
                   >
@@ -1364,18 +1604,20 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
                         ? 'bg-[#3B28A8]'
                         : selectedEmployee.switchingCost <= 30
                         ? 'bg-[#D97706]'
-                        : 'bg-[#7C7469]'
+                        : 'bg-[#635B51]'
                     }`}
-                    style={{ width: `${Math.max(4, Math.min(100, selectedEmployee.switchingCost))}%` }}
+                    style={{
+                      width: `${Math.max(4, Math.min(100, selectedEmployee.switchingCost))}%`,
+                    }}
                   />
                 </div>
               </div>
               {(selectedEmployee.allies.length > 0 || selectedEmployee.rivals.length > 0) && (
-                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 border-t border-[#E6DEC9] pt-1.5 font-mono text-[9.5px]">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-1 border-t border-[#E6DEC9] pt-2 font-mono text-[11px]">
                   <span className="truncate font-medium text-[#15803D]">
                     Allies: {selectedEmployee.allies.slice(0, 4).join(' ') || '—'}
                   </span>
-                  <span className="truncate font-medium text-[#DC2626]">
+                  <span className="truncate font-medium text-[#B91C1C]">
                     Rivals: {selectedEmployee.rivals.slice(0, 3).join(' ') || '—'}
                   </span>
                 </div>
@@ -1383,34 +1625,43 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             </div>
 
             {/* Live Current Task */}
-            {selectedEmployee.currentTask && selectedEmployee.status !== 'fired' && selectedEmployee.status !== 'quit' && (
-              <div className="mt-2.5 rounded-2xl border border-[#DCD4FA] bg-[#F4F1FF] p-2.5">
-                <div className="flex items-center justify-between gap-2 text-[10px]">
-                  <span className="font-mono font-bold uppercase tracking-wider text-[#3B28A8]">
-                    Current Task
-                  </span>
-                  <span className="m3e-mono-num font-bold text-[#3B28A8]">
-                    {Math.round(selectedEmployee.currentTask.progress)}%
-                  </span>
+            {selectedEmployee.currentTask &&
+              selectedEmployee.status !== 'fired' &&
+              selectedEmployee.status !== 'quit' && (
+                <div className="mt-3 rounded-[12px] border border-[#DCD4FA] bg-[#F4F1FF] p-3">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-mono font-bold uppercase tracking-wider text-[#3B28A8]">
+                      Current Task
+                    </span>
+                    <span className="m3e-mono-num font-bold text-[#3B28A8]">
+                      {Math.round(selectedEmployee.currentTask.progress)}%
+                    </span>
+                  </div>
+                  <div className="mt-0.5 text-[12px] font-semibold leading-[1.45] text-[#1D1B20]">
+                    {selectedEmployee.currentTask.title}
+                  </div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E1DAFB]">
+                    <div
+                      className="h-full rounded-full bg-[#3B28A8] transition-all duration-300"
+                      style={{
+                        width: `${Math.max(4, Math.min(100, selectedEmployee.currentTask.progress))}%`,
+                      }}
+                    />
+                  </div>
                 </div>
-                <div className="mt-0.5 text-[11.5px] font-semibold leading-snug text-[#1D1B20]">
-                  {selectedEmployee.currentTask.title}
-                </div>
-                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E1DAFB]">
-                  <div
-                    className="h-full rounded-full bg-[#3B28A8] transition-all duration-300"
-                    style={{ width: `${Math.max(4, Math.min(100, selectedEmployee.currentTask.progress))}%` }}
-                  />
-                </div>
-              </div>
-            )}
+              )}
 
             {/* Core Metrics */}
-            <div className="mt-2.5 space-y-1.5">
+            <div className="mt-3 space-y-2">
               <MetricRow
                 label="Hidden Actual Output"
                 value={Math.round(selectedEmployee.output)}
                 barClass="bg-[#15803D]"
+                tooltip={{
+                  title: 'Hidden Actual Output (0–100)',
+                  content:
+                    'True shipped engineering, product, or revenue impact. Completely hidden from CEO Marcus Vance during normal reviews — only revealed when Blind Output Audit is active.',
+                }}
               />
               <MetricRow
                 label="Slack Visibility"
@@ -1425,17 +1676,24 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
                     ? 'bg-[#15803D]'
                     : selectedEmployee.morale >= 48
                     ? 'bg-[#D97706]'
-                    : 'bg-[#DC2626]'
+                    : 'bg-[#B91C1C]'
                 }
               />
             </div>
 
-            <div className="mt-2 flex items-center justify-between rounded-xl bg-[#F2ECE2] px-2.5 py-1.5 font-mono text-[10px]">
-              <span className="text-[#5C554C]">Politics Gap (Vis − Out)</span>
+            <div className="mt-2.5 flex items-center justify-between rounded-[12px] bg-[#F2ECE2] px-3 py-2 font-mono text-[11px]">
+              <span className="inline-flex items-center gap-1 text-[#5C554C]">
+                <span>Politics Gap (Vis − Out)</span>
+                <InfoTooltip
+                  title="Politics Gap (Visibility − Output)"
+                  label="Explain Politics Gap"
+                  content="Slack Visibility minus Hidden Actual Output. Positive (+) = louder on Slack than actual shipped output; negative (−) = quiet high-output builder."
+                />
+              </span>
               <span
                 className={
                   selectedEmployee.visibility - selectedEmployee.output > 15
-                    ? 'font-bold text-[#DC2626]'
+                    ? 'font-bold text-[#B91C1C]'
                     : selectedEmployee.output - selectedEmployee.visibility > 15
                     ? 'font-bold text-[#15803D]'
                     : 'font-semibold text-[#1D1B20]'
@@ -1447,46 +1705,54 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             </div>
 
             {selectedEmployee.statusReason && (
-              <div className="mt-2 rounded-xl border border-[#E6DEC9] bg-[#FBF8F3] p-2 text-[11px] leading-snug text-[#4A443C]">
+              <div className="mt-2.5 rounded-[12px] border border-[#E6DEC9] bg-[#FBF8F3] p-2.5 text-[12px] leading-[1.45] text-[#4A443C]">
                 {selectedEmployee.statusReason}
               </div>
             )}
 
             {/* Linked PRs / Deals / Deliverables */}
-            {(selectedPrs.length > 0 || selectedDeals.length > 0 || (selectedEmployee.recentDeliverables?.length ?? 0) > 0) && (
-              <div className="mt-2.5 border-t border-[#EAE1D3] pt-2">
-                <div className="mb-1 font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#7C7469]">
+            {(selectedPrs.length > 0 ||
+              selectedDeals.length > 0 ||
+              (selectedEmployee.recentDeliverables?.length ?? 0) > 0) && (
+              <div className="mt-3 border-t border-[#EAE1D3] pt-2.5">
+                <div className="mb-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#635B51]">
                   Active Work · PRs &amp; Deals
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   {selectedPrs.map((pr) => (
-                    <div key={pr.id} className="flex items-center justify-between gap-2 text-[11px] text-[#1D1B20]">
+                    <div
+                      key={pr.id}
+                      className="flex items-center justify-between gap-2 text-[12px] text-[#1D1B20]"
+                    >
                       <span className="flex min-w-0 items-center gap-1 truncate">
-                        <GitPullRequest className="h-3 w-3 shrink-0 text-[#3B28A8]" />
+                        <GitPullRequest className="h-3.5 w-3.5 shrink-0 text-[#3B28A8]" />
                         <span className="truncate">
                           #{pr.number} {pr.repo}: {pr.title}
                         </span>
                       </span>
-                      <span className="shrink-0 font-mono text-[9.5px] uppercase text-[#6B6257]">
+                      <span className="shrink-0 font-mono text-[11px] uppercase text-[#635B51]">
                         {pr.status}
                       </span>
                     </div>
                   ))}
                   {selectedDeals.map((d) => (
-                    <div key={d.id} className="flex items-center justify-between gap-2 text-[11px] text-[#1D1B20]">
+                    <div
+                      key={d.id}
+                      className="flex items-center justify-between gap-2 text-[12px] text-[#1D1B20]"
+                    >
                       <span className="flex min-w-0 items-center gap-1 truncate">
-                        <Briefcase className="h-3 w-3 shrink-0 text-[#15803D]" />
+                        <Briefcase className="h-3.5 w-3.5 shrink-0 text-[#15803D]" />
                         <span className="truncate">
                           {d.account} (${Math.round(d.valueUsd / 1000)}k)
                         </span>
                       </span>
-                      <span className="shrink-0 font-mono text-[9.5px] font-semibold text-[#15803D]">
+                      <span className="shrink-0 font-mono text-[11px] font-semibold text-[#15803D]">
                         {d.stage}
                       </span>
                     </div>
                   ))}
                   {(selectedEmployee.recentDeliverables ?? []).slice(0, 2).map((del) => (
-                    <div key={del.id} className="truncate text-[10.5px] font-medium text-[#15803D]">
+                    <div key={del.id} className="truncate text-[11px] font-medium text-[#15803D]">
                       ✓ {del.summary}
                     </div>
                   ))}
@@ -1496,14 +1762,14 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
             {/* Recent Public Slack */}
             {selectedEmployee.recentLogs.length > 0 && (
-              <div className="mt-2.5 border-t border-[#EAE1D3] pt-2">
-                <div className="mb-1 font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#7C7469]">
+              <div className="mt-3 border-t border-[#EAE1D3] pt-2.5">
+                <div className="mb-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#635B51]">
                   Recent Public Slack
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   {selectedEmployee.recentLogs.slice(0, 2).map((log, i) => (
-                    <div key={i} className="text-[11px] leading-snug text-[#3D3832]">
-                      <span className="font-mono text-[9.5px] font-semibold text-[#3B28A8]">
+                    <div key={i} className="text-[12px] leading-[1.45] text-[#3D3832]">
+                      <span className="font-mono text-[11px] font-semibold text-[#3B28A8]">
                         W{log.week} {log.channel}
                       </span>{' '}
                       {log.message}
@@ -1515,18 +1781,18 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
             {/* God's-Eye Private DMs (CEO-BLIND) */}
             {selectedDms.length > 0 && (
-              <div className="mt-2.5 rounded-2xl border border-[#F2D69B] bg-[#FEF4DB] p-2.5">
-                <div className="mb-1 flex items-center justify-between font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#8C4A00]">
+              <div className="mt-3 rounded-[12px] border border-[#F2D69B] bg-[#FEF4DB] p-3">
+                <div className="mb-1.5 flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-wider text-[#8C4A00]">
                   <span className="flex items-center gap-1">
-                    <Lock className="h-2.5 w-2.5" />
+                    <Lock className="h-3 w-3" />
                     Private DMs (Observer Only)
                   </span>
                   <span>CEO-BLIND</span>
                 </div>
                 <div className="space-y-1.5">
                   {selectedDms.map((dm) => (
-                    <div key={dm.id} className="text-[11px] leading-snug text-[#4A2D00]">
-                      <span className="font-mono text-[9.5px] font-semibold text-[#8C4A00]">
+                    <div key={dm.id} className="text-[12px] leading-[1.45] text-[#4A2D00]">
+                      <span className="font-mono text-[11px] font-semibold text-[#8C4A00]">
                         [{dm.threadLabel}] {dm.senderName.split(' ')[0]}:
                       </span>{' '}
                       “{dm.message}”
@@ -1542,14 +1808,24 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   );
 };
 
-const MetricRow: React.FC<{ label: string; value: number; barClass: string }> = ({
-  label,
-  value,
-  barClass,
-}) => (
+const MetricRow: React.FC<{
+  label: string;
+  value: number;
+  barClass: string;
+  tooltip?: { title: string; content: string };
+}> = ({ label, value, barClass, tooltip }) => (
   <div>
-    <div className="mb-0.5 flex justify-between text-[11px]">
-      <span className="font-medium text-[#5C554C]">{label}</span>
+    <div className="mb-0.5 flex items-center justify-between text-[11px]">
+      <span className="inline-flex items-center gap-1 font-medium text-[#5C554C]">
+        <span>{label}</span>
+        {tooltip && (
+          <InfoTooltip
+            title={tooltip.title}
+            label={`Explain ${label}`}
+            content={tooltip.content}
+          />
+        )}
+      </span>
       <span className="m3e-mono-num font-bold text-[#1D1B20]">{value}</span>
     </div>
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAE2D6]">

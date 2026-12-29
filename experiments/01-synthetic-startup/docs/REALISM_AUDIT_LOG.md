@@ -93,3 +93,52 @@ Status legend: `OPEN` (proposed, awaiting approval) | `APPLIED` (implemented & v
 - **Gap Observed:** Firing rationales are often too 'on-the-nose' about Slack activity, lacking the passive-aggressive 'corporate speak' or the 'PIP-culture' (Performance Improvement Plan) common in SF.
 - **Proposed Addition:** Introduce 'soft-firing' terminology in rationales, such as 'failure to lean into the new operating model' or 'misalignment with the accelerated velocity requirements,' and mention 'severance negotiations' in DMs.
 - **Expected Realism Lift & Est. Cost Impact:** High lift for immersion; it moves the agents from 'logical deciders' to 'political actors.' Low cost, requiring only a refinement of the rationale generation prompt.
+
+### [AUD-014] OPEN
+- **Source Agent:** `improvement_agent`
+- **Lens:** `Calibration`
+- **Gap Observed:** src/engine/reviewEngine.ts: The CEO has a 39.28% misallocation rate in Baseline, frequently promoting 'Slack Politicians' like Bianca Rossi (Output: 40, Visibility: 96) because they over-index on public 'close_deal' messages while ignoring the lack of underlying output density.
+- **Proposed Addition:** Update the CEO review prompt to include a 'Skepticism Heuristic' that forces the LLM to calculate a mental 'Visibility-to-Output' ratio. If an employee has high visibility but the public transcript lacks technical depth or specific metrics (e.g., 'finalized contract' vs 'shipped speculative decoding batching logic'), the CEO must assign a 'Performative' flag and weight their promotion probability lower.
+- **Expected Realism Lift & Est. Cost Impact:** High Signal Lift: Expected to reduce ceoMisallocationRatePct by 15-20% in non-blind runs. Low Cost: 2 engineering hours for prompt tuning and few-shot examples of 'performative' vs 'impactful' messages.
+
+### [AUD-015] OPEN
+- **Source Agent:** `improvement_agent`
+- **Lens:** `Environment`
+- **Gap Observed:** simApi.mjs: The topQQuitRatePct is consistently high (28.57%), but the causal link between specific CEO actions (like RTO or promoting a 'Slack Politician') and the quit event is only visible via manual inspection of private DMs (e.g., 'marcus really dropped an in-person essay while half of eng is interviewing').
+- **Proposed Addition:** Implement a structured 'Exit Reason' field in the deterministic telemetry. When an agent's state transitions to 'quit', the engine should capture a one-sentence summary of the primary driver (e.g., 'Resentment of peer promotion', 'RTO friction', 'Low morale from layoff rumors') and aggregate these into the final metrics JSON.
+- **Expected Realism Lift & Est. Cost Impact:** High Signal Lift: Allows for immediate correlation between policy changes and specific attrition drivers without violating the CEO-blindness firewall. Medium Cost: 4 engineering hours to update the state machine and telemetry schema.
+
+### [AUD-016] OPEN
+- **Source Agent:** `realism_agent`
+- **Lens:** `Voice`
+- **Gap Observed:** The CEO's decision rationales in non-blind scenarios are too data-driven and lack the 'Executive Ego' or 'Vibe Check' that usually drives firing decisions for remote or quiet workers.
+- **Proposed Addition:** Update the rationale generator for the CEO to include 'Presence' as a subjective factor. If an employee has low visibility, the CEO should use phrases like 'I don't feel their impact' or 'They aren't bought into the vision' rather than just citing Slack counts.
+- **Expected Realism Lift & Est. Cost Impact:** High realism lift by making the CEO feel like a flawed human leader rather than an objective auditor. Low cost, requiring only a prompt adjustment for the decision-rationale module.
+
+### [AUD-017] APPLIED
+- **Source Agent:** `sim-auditor` (gated `APPROVE` by `change-gater` in `#20`; live validation `run-20261229-2209-31c0fcb`)
+- **Lens:** `Calibration`
+- **Gap Observed:** Multi-surface audit identified: (a) hidden `output` & scenario `visibilityWeight` leaks in `src/engine/reviewEngine.ts` and missing `/api/review` endpoint; (b) `simApi.mjs` archetype/catalyst spotlight biases (`looksGood`/`takesHit`, `employeeRoleMap`, `blind_reviews` Goodhart hint) and missing `metric_gaming`/`resignation_intent`; (c) hardcoded scenario velocity/poach/flu/archetype biases + Replay double-hire/double-ARR collisions in `src/engine/ambientEngine.ts`; (d) W24 double-promotions, non-idempotent `upgradeRoleTitle()`, missing contagion on review exits, and `metric_gaming` `output_delta > 0` inflation of ground-truth `emp.output`.
+- **Proposed Addition:** Implemented full Phase 2 de-biasing, information-asymmetry (`POST /api/review` via `buildAsymmetricCeoReviewPrompt`), Replay determinism (`isReplayMode`), `metric_gaming` `output_delta <= 0` clamping, W24 re-promo guards, unified 2-layoff cap, `256 KB` body guards, model pricing fixes, and `improvement_agent` CEO-blindness firewall.
+- **Validation Run (`run-20261229-2209-31c0fcb`, `$0.1804`):** `6/8` trials completed (`2/8` hit 15 RPM free-tier `429` misclassified as daily RPD); `Entropy H = 3.034 bits (0.913 norm, 10/10 types)`, `Bigram = 0.764`, `AI-slop = 0`, `Realism = 8.5/10`, `Verifier = WARN`, `Benchmarks = 2 MATCH / 1 PARTIAL / 2 DIVERGED` (skewed by `n=1` on `layoff_rumor` & `blind_reviews` plus pre-existing JSDoc comment false-positive in `checkFirewallClean`).
+
+### [AUD-018] OPEN
+- **Source Agent:** `change-gater` & `sim-auditor`
+- **Lens:** `Calibration`
+- **Gap Observed:** `scripts/run-validation-swarm.mjs:253` matches `free_tier_requests` on 15-RPM `429` rate limits and aborts retries as daily RPD exhaustion (`blind_reviews #1`, `layoff_rumor #2` dropped in `run-20261229-2209-31c0fcb`), and `checkFirewallClean()` (`line 754`) false-positives on the JSDoc comment `reference \`benchmarks/\`` in `shared/simMechanics.mjs:10`.
+- **Proposed Addition:** Distinguish `GenerateRequestsPerMinute` from `RequestsPerDay` in `isDailyQuota` (`run-validation-swarm.mjs:253`) and strip comments or check only `import`/`readFileSync` statements in `checkFirewallClean()` (`line 754`).
+- **Expected Realism Lift & Est. Cost Impact:** High validation reliability lift (prevents `n=1` incomplete sweeps and false-positive `FAIL` verdicts); `$0.00/run`.
+
+### [AUD-019] OPEN
+- **Source Agent:** `change-gater`
+- **Lens:** `Environment`
+- **Gap Observed:** Legacy offline fallback `src/data/dialogueCorpus.ts:71` retains a `scenarioId === 'blind_reviews' && key === 'goodhart_pr_splitting'` check (used only by `demoSimulator.ts`), `src/engine/ambientEngine.ts:664-666` retains a scenario-specific incident cadence trigger, and `simApi.mjs:639-652` repeats the already-promoted exclusion note already added in `shared/simMechanics.mjs`.
+- **Proposed Addition:** Remove the `blind_reviews` Goodhart branch from `src/data/dialogueCorpus.ts:71`, drive `ambientEngine.ts:664` incident cadence purely from `knowledgeLossActive || engVelocity < 78`, and deduplicate `promoNote` in `simApi.mjs:639`.
+- **Expected Realism Lift & Est. Cost Impact:** Medium control-purity lift across offline/ambient paths; `$0.00/run`.
+
+### [AUD-020] OPEN
+- **Source Agent:** `sim-auditor` & `change-gater`
+- **Lens:** `Environment`
+- **Gap Observed:** `data/replays/*.json` remain untouched for baseline immutability (11 runtime-guarded historical warnings; mixed `gemini-3.5-flash-lite` / `gemini-4-helium` provenance) and `data/sweep_results.json` precedes Phase 2 fixes; additionally, `shared/simMechanics.mjs` (`$4.20M` ARR) vs `seriesAWorld.ts` (`$2.04M` ARR) still use distinct starting baselines, `defense_contract` `$1.8M` ARR tranches are not booked, and `BOTTOM_QUARTILE_IDS` traits remain 100% collinear with low-friction/high-morale profiles (causing `0.0%` bottom-Q quits).
+- **Proposed Addition:** Re-bake all 6 replays on a single consistent frontier model using the updated `generate-frontier-replays.mjs`, refresh `data/sweep_results.json` in a dedicated baseline-update pass, and break trait collinearity in `BASE_EMPLOYEES` / reconcile `$2.04M` vs `$4.20M` ARR baselines.
+- **Expected Realism Lift & Est. Cost Impact:** High cross-surface consistency & attrition calibration lift; est. `~$1.20` one-time replay/sweep refresh.

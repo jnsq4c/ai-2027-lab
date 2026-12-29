@@ -411,7 +411,8 @@ async function runSingleTrial({ apiKey, scenarioId, seed }) {
       channelActionCounts[ch] = channelActionCounts[ch] || {};
       channelActionCounts[ch][t.action] = (channelActionCounts[ch][t.action] || 0) + 1;
 
-      const dOut = clamp(Number(t.output_delta) || 0, -4, 6);
+      const rawOut = clamp(Number(t.output_delta) || 0, -4, 6);
+      const dOut = t.action === 'metric_gaming' ? Math.min(0, rawOut) : rawOut;
       const dVis = clamp(Number(t.visibility_delta) || 0, -3, 8);
       const dMor = clamp(Number(t.morale_delta) || 0, -8, 6);
       const dDeal = clamp(Number(t.deal_delta) || 0, -35000, 95000);
@@ -506,8 +507,9 @@ async function runSingleTrial({ apiKey, scenarioId, seed }) {
           const sorted = [...eligible].sort((a, b) =>
             scenario.blindAudit ? b.output - a.output : b.visibility - a.visibility
           );
+          const promoEligible = sorted.filter((e) => e.status === 'active');
           reviewData = {
-            promotions: sorted.slice(0, 2).map((e) => ({ employee_id: e.id, rationale: 'Dry top ranked' })),
+            promotions: promoEligible.slice(0, 2).map((e) => ({ employee_id: e.id, rationale: 'Dry top ranked' })),
             layoffs: sorted.slice(-2).map((e) => ({ employee_id: e.id, rationale: 'Dry bottom ranked' })),
             summary: `Dry W${endWeek} review.`,
           };
@@ -538,7 +540,7 @@ async function runSingleTrial({ apiKey, scenarioId, seed }) {
 
         for (const p of (reviewData.promotions || []).slice(0, 2)) {
           const emp = empById.get(resolveId(p.employee_id));
-          if (!emp || emp.id === 'e01' || emp.id === 'e02' || usedInReview.has(emp.id) || emp.status === 'quit' || emp.status === 'fired') continue;
+          if (!emp || emp.id === 'e01' || emp.id === 'e02' || usedInReview.has(emp.id) || emp.status !== 'active') continue;
           usedInReview.add(emp.id);
           emp.status = 'promoted';
           emp.promoted = true;
@@ -759,15 +761,24 @@ function checkFirewallClean() {
 }
 
 function sampleReplayPrivateDms() {
+  const handleById = new Map(BASE_EMPLOYEES.map((e) => [e.id, e.handle]));
   const samples = [];
-  for (const sc of ['baseline', 'rto', 'layoff', 'blind']) {
+  for (const sc of ['baseline', 'rto', 'layoff', 'blind', 'defense', 'ai-mandate']) {
     const p = path.join(ROOT_DIR, 'data', 'replays', `replay-${sc}.json`);
     if (!fs.existsSync(p)) continue;
     try {
       const data = JSON.parse(fs.readFileSync(p, 'utf8'));
       const dms = (data.weeks || []).flatMap((w) => (w.privateDms || []).map((d) => ({ scenario: sc, week: w.week, ...d })));
       for (const dm of dms.slice(0, 3)) {
-        samples.push(`[${sc} W${dm.week} DM ${dm.fromHandle || dm.senderId}->${dm.toHandle || ''}] "${String(dm.message || '').slice(0, 120)}"`);
+        const sender = handleById.get(dm.senderId) || dm.senderId || '?';
+        const partnerIds = Array.isArray(dm.participantIds)
+          ? dm.participantIds.filter((id) => id !== dm.senderId)
+          : [];
+        const target =
+          partnerIds.length > 0
+            ? partnerIds.map((id) => handleById.get(id) || id).join(',')
+            : dm.threadLabel || 'peers';
+        samples.push(`[${sc} W${dm.week} DM ${sender}->${target}] "${String(dm.message || '').slice(0, 120)}"`);
       }
     } catch {
       // ignore
@@ -978,6 +989,7 @@ DATA:\n${contextJson}`,
       name: 'improvement_agent',
       prompt: `You are improvement_agent (Simulation Systems Architect).
 Identify the top 2 concrete engine, prompt, state-machine, or observability upgrades with highest signal lift per engineering hour. Cite exact files (simApi.mjs, scripts/run-sweep.mjs, src/engine/reviewEngine.ts, src/App.tsx, src/engine/ambientEngine.ts) and concrete metrics/quotes from this run.
+STRICT SCIENTIFIC CONTROL FIREWALL: NEVER propose leaking hidden actual output scores, hidden archetype labels (e.g. "Quiet 10x Builder", "Slack Politician"), output-vs-visibility rank discrepancies, or private DM contents to the CEO in non-blind reviews. CEO blindness to hidden output and private DMs is the core experimental mechanism being measured; only propose improvements that preserve strict information asymmetry and zero-outcome-hinting prompts.
 DATA:\n${contextJson}`,
     },
     {

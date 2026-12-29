@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CompanyMetrics, ExecReviewReport, ScenarioId } from '../types';
 import { SWEEP_RESULTS } from '../data/sweepResults';
-import { AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, TrendingUp } from 'lucide-react';
+import { InfoTooltip } from './InfoTooltip';
 
 /**
  * Clean geometric multi-tone brand mark matching startup-ui-m3e.png
@@ -73,13 +74,13 @@ export const ScallopedArrBurst: React.FC<{ pulseKey: number }> = ({ pulseKey }) 
 
   return (
     <div
-      className={`relative flex h-14 w-14 shrink-0 items-center justify-center ${
+      className={`relative flex h-12 w-12 shrink-0 items-center justify-center xl:h-14 xl:w-14 ${
         animating ? 'm3e-burst-pulse' : ''
       }`}
     >
       <svg
         viewBox="0 0 56 56"
-        className="h-14 w-14 drop-shadow-[0_3px_6px_rgba(217,119,6,0.22)]"
+        className="h-12 w-12 drop-shadow-[0_3px_6px_rgba(217,119,6,0.22)] xl:h-14 xl:w-14"
         aria-hidden="true"
       >
         <path
@@ -114,7 +115,7 @@ export const WavyMoraleIndicator: React.FC<{
 }> = ({ value, isPlaying = true }) => {
   const clamped = Math.max(4, Math.min(100, value));
   const strokeColor =
-    value >= 68 ? '#15803D' : value >= 48 ? '#D97706' : '#DC2626';
+    value >= 68 ? '#15803D' : value >= 48 ? '#D97706' : '#B91C1C';
   const trackColor =
     value >= 68 ? '#D8D0F7' : value >= 48 ? '#DCD3F8' : '#F3C7C7';
 
@@ -137,7 +138,7 @@ export const WavyMoraleIndicator: React.FC<{
   return (
     <svg
       viewBox="0 0 132 22"
-      className="h-[24px] w-[132px] shrink-0 overflow-visible sm:w-[146px]"
+      className="h-6 w-[124px] shrink-0 overflow-visible sm:w-[136px] xl:w-[144px]"
       role="progressbar"
       aria-valuenow={Math.round(value)}
       aria-valuemin={0}
@@ -207,6 +208,15 @@ const SCENARIO_MISALLOC_CONTEXT: Record<ScenarioId, string> = {
   ai_mandate: 'AI code-volume gaming distorts signal',
 };
 
+const ARR_TOOLTIP_CONTENT =
+  'Annual Recurring Revenue (starts at $2.04M; Series B target $5.0M). Updates live as agents close deals. NRR = Net Revenue Retention (expansion vs. churn).';
+
+const MORALE_TOOLTIP_CONTENT =
+  'Mean morale (0–100) across active staff. Healthy ≥68, Strained 48–67, Critical <48. Low morale triggers resignations (Hot Market) or quiet-quitting (Hiring Freeze).';
+
+const MISALLOC_TOOLTIP_CONTENT =
+  '% of CEO promotion/layoff verdicts where visible Slack optics beat quiet high-output builders (or low-output loud actors were promoted). Shows the Monte Carlo baseline until Week 12 review.';
+
 export const ExpressiveKpiStrip: React.FC<ExpressiveKpiStripProps> = ({
   metrics,
   avgMorale,
@@ -227,6 +237,7 @@ export const ExpressiveKpiStrip: React.FC<ExpressiveKpiStripProps> = ({
   }, [metrics.arrUsd]);
 
   const sweepScenario = SWEEP_RESULTS.scenarios[scenarioId] ?? SWEEP_RESULTS.scenarios.baseline;
+  const hasLiveReview = Boolean(lastReview && lastReview.scenario === scenarioId);
 
   // Compute live review misallocation if a W12/W24 review has already occurred, else show empirical sweep rate
   const liveMisallocPct = React.useMemo(() => {
@@ -249,6 +260,14 @@ export const ExpressiveKpiStrip: React.FC<ExpressiveKpiStripProps> = ({
     ((metrics.arrUsd - 2_040_000) / 2_040_000) * 100
   );
 
+  const misallocSourceLabel = hasLiveReview
+    ? `W${lastReview!.week} Live`
+    : `Est. · N=${sweepScenario.n} Sweep`;
+
+  const misallocSourceCompact = hasLiveReview
+    ? `W${lastReview!.week} Live`
+    : `Est. N=${sweepScenario.n}`;
+
   const moraleState =
     avgMorale >= 68
       ? {
@@ -267,7 +286,7 @@ export const ExpressiveKpiStrip: React.FC<ExpressiveKpiStripProps> = ({
       : {
           label: 'Critical',
           pillClass:
-            'bg-[#FDE8E8] text-[#DC2626] border-[#F6C5C5]',
+            'bg-[#FDE8E8] text-[#B91C1C] border-[#F6C5C5]',
           icon: <AlertTriangle className="h-3.5 w-3.5 shrink-0" />,
         };
 
@@ -275,162 +294,235 @@ export const ExpressiveKpiStrip: React.FC<ExpressiveKpiStripProps> = ({
   if (compactMode === 'landscape') {
     return (
       <div
-        className="grid shrink-0 grid-cols-3 gap-1.5"
+        className="grid shrink-0 grid-cols-3 gap-2"
         aria-label="Live Startup Key Performance Indicators"
       >
-        <div className="flex items-center justify-between gap-1 rounded-2xl border border-[#F3DA9E] bg-[#FEF4DB] px-2.5 py-1">
-          <div className="flex items-baseline gap-1 min-w-0">
-            <span className="m3e-display-kpi text-[14px] font-extrabold text-[#2B1C8A]">
-              ${(metrics.arrUsd / 1_000_000).toFixed(2)}M
-            </span>
-            <span className="text-[10px] font-bold text-[#6B5A3E]">ARR</span>
-          </div>
-          <span className="m3e-mono-num shrink-0 text-[9.5px] font-bold text-[#15803D]">
-            {arrGrowthPct > 0.1 ? `+${arrGrowthPct.toFixed(0)}%` : `${metrics.nrrPct.toFixed(0)}%`}
-          </span>
-        </div>
-
-        <div className="flex items-center justify-between gap-1 rounded-2xl border border-[#DDD5FA] bg-[#F2EFFF] px-2.5 py-1">
-          <div className="flex items-baseline gap-1 min-w-0">
-            <span className="m3e-display-kpi text-[14px] font-extrabold text-[#3B28A8]">
-              {avgMorale.toFixed(1)}
-            </span>
-            <span className="text-[10px] font-semibold text-[#5D5478]">Morale</span>
-          </div>
-          <span
-            className={`rounded-full border px-1.5 py-0.2 text-[9px] font-bold ${moraleState.pillClass}`}
-          >
-            {moraleState.label}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={onOpenScorecard}
-          className={`flex items-center justify-between gap-1 rounded-2xl border px-2.5 py-1 text-left ${
-            isBlindAudit
-              ? 'border-[#B2EAC4] bg-[#ECFDF2]'
-              : 'border-[#F6C5C5] bg-[#FDECEC]'
-          }`}
+        <InfoTooltip
+          asWrapper
+          title="Annual Recurring Revenue (ARR)"
+          content={ARR_TOOLTIP_CONTENT}
+          preferredSide="bottom"
+          className="min-w-0 w-full"
         >
-          <span
-            className={`m3e-mono-num truncate rounded-full px-1.5 py-0.2 text-[10px] font-bold text-white ${
-              isBlindAudit ? 'bg-[#15803D]' : 'bg-[#DC2626]'
-            }`}
-          >
-            {liveMisallocPct.toFixed(1)}% Misalloc
-          </span>
-          <span className="hidden text-[9.5px] font-semibold text-[#6B6257] sm:inline">
-            CEO
-          </span>
-        </button>
-      </div>
-    );
-  }
-
-  // Compact 3-column tonal KPI strip for Mobile Portrait (width < 768px)
-  if (compactMode === 'portrait') {
-    return (
-      <div
-        className="shrink-0 rounded-[20px] border border-[#E6DEC9] bg-[#FBF8F3] p-2 shadow-[var(--md-sys-elevation-1)]"
-        aria-label="Live Startup Key Performance Indicators"
-      >
-        <div className="grid grid-cols-3 gap-1.5">
-          {/* 1. ARR */}
-          <div className="flex flex-col justify-between rounded-[14px] border border-[#F3DA9E] bg-[#FEF4DB] px-2.5 py-2">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[9.5px] font-bold tracking-wider text-[#8C5A08] uppercase">
-                ARR
+          <div className="flex min-h-[32px] w-full items-center justify-between gap-1 rounded-[12px] border border-[#F3DA9E] bg-[#FEF4DB] px-2 py-1">
+            <div className="flex min-w-0 items-baseline gap-1">
+              <span className="m3e-display-kpi text-[14px] font-extrabold text-[#2B1C8A]">
+                ${(metrics.arrUsd / 1_000_000).toFixed(2)}M
               </span>
-              <span className="m3e-mono-num text-[9px] font-bold text-[#15803D]">
-                {arrGrowthPct > 0.1
-                  ? `+${arrGrowthPct.toFixed(0)}%`
-                  : `${metrics.nrrPct.toFixed(0)}% NRR`}
-              </span>
+              <span className="text-[11px] font-bold text-[#6B5A3E]">ARR</span>
             </div>
-            <div className="m3e-display-kpi mt-0.5 text-[18px] font-extrabold text-[#2B1C8A]">
-              ${(metrics.arrUsd / 1_000_000).toFixed(2)}M
-            </div>
+            <span className="m3e-mono-num shrink-0 text-[11px] font-bold text-[#15803D]">
+              {arrGrowthPct > 0.1 ? `+${arrGrowthPct.toFixed(0)}%` : `${metrics.nrrPct.toFixed(0)}%`}
+            </span>
           </div>
+        </InfoTooltip>
 
-          {/* 2. Morale */}
-          <div className="flex flex-col justify-between rounded-[14px] border border-[#DDD5FA] bg-[#F2EFFF] px-2.5 py-2">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[9.5px] font-bold tracking-wider text-[#5D5478] uppercase">
-                Morale
-              </span>
-              <span
-                className={`rounded-full border px-1.5 py-0 text-[8.5px] font-bold leading-tight ${moraleState.pillClass}`}
-              >
-                {moraleState.label}
-              </span>
-            </div>
-            <div className="mt-0.5 flex items-baseline gap-0.5">
-              <span className="m3e-display-kpi text-[18px] font-extrabold text-[#3B28A8]">
+        <InfoTooltip
+          asWrapper
+          title="Average Agent Morale"
+          content={MORALE_TOOLTIP_CONTENT}
+          preferredSide="bottom"
+          className="min-w-0 w-full"
+        >
+          <div className="flex min-h-[32px] w-full items-center justify-between gap-1 rounded-[12px] border border-[#DDD5FA] bg-[#F2EFFF] px-2 py-1">
+            <div className="flex min-w-0 items-baseline gap-1">
+              <span className="m3e-display-kpi text-[14px] font-extrabold text-[#3B28A8]">
                 {avgMorale.toFixed(1)}
               </span>
-              <span className="m3e-mono-num text-[10px] font-semibold text-[#6F668A]">
-                /100
-              </span>
+              <span className="text-[11px] font-semibold text-[#5D5478]">Morale</span>
             </div>
+            <span
+              className={`rounded-full border px-1.5 py-0.5 text-[10px] font-bold leading-none ${moraleState.pillClass}`}
+            >
+              {moraleState.label}
+            </span>
           </div>
+        </InfoTooltip>
 
-          {/* 3. CEO Misallocation */}
+        <InfoTooltip
+          asWrapper
+          title="CEO Misallocation of Talent"
+          content={MISALLOC_TOOLTIP_CONTENT}
+          preferredSide="bottom"
+          className="min-w-0 w-full"
+        >
           <button
             type="button"
             onClick={onOpenScorecard}
-            className={`flex flex-col justify-between rounded-[14px] border px-2.5 py-2 text-left ${
+            className={`flex min-h-[32px] w-full items-center justify-between gap-1 rounded-[12px] border px-2 py-1 text-left ${
               isBlindAudit
                 ? 'border-[#B2EAC4] bg-[#ECFDF2]'
                 : 'border-[#F6C5C5] bg-[#FDECEC]'
             }`}
           >
             <span
-              className={`text-[9.5px] font-bold tracking-wider uppercase ${
+              className={`m3e-mono-num truncate rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none text-white ${
+                isBlindAudit ? 'bg-[#15803D]' : 'bg-[#DC2626]'
+              }`}
+            >
+              {liveMisallocPct.toFixed(1)}%
+            </span>
+            <span
+              className={`m3e-mono-num truncate text-[10px] font-bold ${
                 isBlindAudit ? 'text-[#15803D]' : 'text-[#991B1B]'
               }`}
             >
-              Misalloc
+              {misallocSourceCompact}
             </span>
-            <div className="mt-0.5 flex items-center gap-1">
+          </button>
+        </InfoTooltip>
+      </div>
+    );
+  }
+
+  // Compact 3-column tonal KPI strip for Mobile Portrait (width < 768px)
+  // Concentric geometry: outer rounded-[20px] + p-2 (8px) -> inner rounded-[12px]
+  if (compactMode === 'portrait') {
+    return (
+      <div
+        className="shrink-0 rounded-[20px] border border-[#E6DEC9] bg-[#FBF8F3] p-2 shadow-[var(--md-sys-elevation-1)]"
+        aria-label="Live Startup Key Performance Indicators"
+      >
+        <div className="grid grid-cols-3 gap-2">
+          {/* 1. ARR */}
+          <div className="flex flex-col justify-between rounded-[12px] border border-[#F3DA9E] bg-[#FEF4DB] p-2">
+            <div className="flex items-center justify-between gap-1">
+              <div className="flex items-center gap-1">
+                <span className="text-[11px] font-bold tracking-wider text-[#8C5A08] uppercase">
+                  ARR
+                </span>
+                <InfoTooltip
+                  title="Annual Recurring Revenue (ARR)"
+                  content={ARR_TOOLTIP_CONTENT}
+                  label="Explain ARR metric"
+                  preferredSide="bottom"
+                />
+              </div>
+            </div>
+            <div className="m3e-display-kpi mt-1 text-[18px] font-extrabold text-[#2B1C8A]">
+              ${(metrics.arrUsd / 1_000_000).toFixed(2)}M
+            </div>
+            <div className="m3e-mono-num mt-0.5 truncate text-[11px] font-bold text-[#15803D]">
+              {arrGrowthPct > 0.1
+                ? `+${arrGrowthPct.toFixed(0)}% run`
+                : `${metrics.nrrPct.toFixed(0)}% NRR`}
+            </div>
+          </div>
+
+          {/* 2. Morale */}
+          <div className="flex flex-col justify-between rounded-[12px] border border-[#DDD5FA] bg-[#F2EFFF] p-2">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] font-bold tracking-wider text-[#5D5478] uppercase">
+                Morale
+              </span>
+              <InfoTooltip
+                title="Average Agent Morale"
+                content={MORALE_TOOLTIP_CONTENT}
+                label="Explain Morale metric"
+                preferredSide="bottom"
+              />
+            </div>
+            <div className="mt-1 flex items-baseline gap-0.5">
+              <span className="m3e-display-kpi text-[18px] font-extrabold text-[#3B28A8]">
+                {avgMorale.toFixed(1)}
+              </span>
+              <span className="m3e-mono-num text-[11px] font-semibold text-[#5D5478]">
+                /100
+              </span>
+            </div>
+            <span
+              className={`mt-0.5 inline-flex w-fit rounded-full border px-1.5 py-0.5 text-[10px] font-bold leading-none ${moraleState.pillClass}`}
+            >
+              {moraleState.label}
+            </span>
+          </div>
+
+          {/* 3. CEO Misallocation */}
+          <div
+            onClick={onOpenScorecard}
+            className={`flex cursor-pointer flex-col justify-between rounded-[12px] border p-2 text-left transition ${
+              isBlindAudit
+                ? 'border-[#B2EAC4] bg-[#ECFDF2]'
+                : 'border-[#F6C5C5] bg-[#FDECEC]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-1">
               <span
-                className={`m3e-mono-num inline-flex items-center rounded-full px-1.5 py-0.5 text-[11px] font-extrabold text-white ${
+                className={`text-[11px] font-bold tracking-wider uppercase ${
+                  isBlindAudit ? 'text-[#15803D]' : 'text-[#991B1B]'
+                }`}
+              >
+                Misalloc
+              </span>
+              <InfoTooltip
+                title="CEO Misallocation of Talent"
+                content={MISALLOC_TOOLTIP_CONTENT}
+                label="Explain CEO Misallocation metric"
+                preferredSide="bottom"
+              />
+            </div>
+            <div className="mt-1 flex items-center">
+              <span
+                className={`m3e-mono-num inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-extrabold text-white ${
                   isBlindAudit ? 'bg-[#15803D]' : 'bg-[#DC2626]'
                 }`}
               >
                 {liveMisallocPct.toFixed(1)}%
               </span>
             </div>
-          </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenScorecard();
+              }}
+              className={`m3e-mono-num mt-0.5 inline-flex items-center gap-0.5 truncate text-[10px] font-bold ${
+                isBlindAudit ? 'text-[#15803D]' : 'text-[#B91C1C]'
+              }`}
+            >
+              <span className="truncate">{misallocSourceCompact}</span>
+              <ArrowRight className="h-2.5 w-2.5 shrink-0" />
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
+  // Desktop 3-column KPI strip
+  // Concentric geometry: outer rounded-[28px] + p-4 (16px) -> inner rounded-[12px] (28 - 16 = 12)
   return (
     <div
-      className="shrink-0 rounded-[28px] border border-[#E6DEC9] bg-[#FBF8F3] p-3 shadow-[var(--md-sys-elevation-1)] xl:p-4"
+      className="shrink-0 rounded-[28px] border border-[#E6DEC9] bg-[#FBF8F3] p-4 shadow-[var(--md-sys-elevation-1)]"
       aria-label="Live Startup Key Performance Indicators"
     >
-      <div className="grid grid-cols-3 gap-2.5 xl:gap-3.5">
+      <div className="grid grid-cols-3 gap-3 xl:gap-4">
         {/* 1. ARR Hero Card — Warm Gold Tint + 12-Point Scalloped Burst */}
-        <div className="flex min-h-[96px] items-center gap-2.5 rounded-[22px] border border-[#F3DA9E] bg-[#FEF4DB] px-3 py-3 transition-colors xl:min-h-[118px] xl:gap-3.5 xl:rounded-[24px] xl:px-4 xl:py-4">
+        <div className="flex min-h-[112px] items-center gap-3 rounded-[12px] border border-[#F3DA9E] bg-[#FEF4DB] p-3 transition-colors xl:gap-4 xl:p-4">
           <ScallopedArrBurst pulseKey={arrPulseKey} />
-          <div className="min-w-0">
-            <div className="flex items-baseline gap-1.5">
-              <span className="m3e-display-kpi text-[24px] font-extrabold text-[#2B1C8A] lg:text-[28px] xl:text-[36px]">
-                ${(metrics.arrUsd / 1_000_000).toFixed(2)}M
-              </span>
-              <span className="m3e-title text-[13px] font-bold text-[#3B28A8] xl:text-[16px]">
-                ARR
-              </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline gap-1.5 min-w-0">
+                <span className="m3e-display-kpi text-[24px] font-extrabold text-[#2B1C8A] lg:text-[28px] xl:text-[36px]">
+                  ${(metrics.arrUsd / 1_000_000).toFixed(2)}M
+                </span>
+                <span className="m3e-title text-[14px] font-bold text-[#3B28A8] xl:text-[16px]">
+                  ARR
+                </span>
+              </div>
+              <InfoTooltip
+                title="Annual Recurring Revenue (ARR)"
+                content={ARR_TOOLTIP_CONTENT}
+                label="Explain ARR and NRR metrics"
+                preferredSide="bottom"
+              />
             </div>
-            <div className="mt-1 flex items-center gap-1 truncate text-[11px] font-medium text-[#6B5A3E] xl:text-[12px]">
+            <div className="mt-1.5 flex items-center gap-1.5 truncate text-[12px] font-medium text-[#6B5A3E]">
               <span className="hidden lg:inline">Current ARR</span>
               <span className="hidden lg:inline">·</span>
               <span className="m3e-mono-num font-bold text-[#15803D]">
                 {arrGrowthPct > 0.1
-                  ? `+${arrGrowthPct.toFixed(1)}% run ↗`
+                  ? `+${arrGrowthPct.toFixed(1)}% this run ↗`
                   : `${metrics.nrrPct.toFixed(0)}% NRR ↗`}
               </span>
             </div>
@@ -438,25 +530,33 @@ export const ExpressiveKpiStrip: React.FC<ExpressiveKpiStripProps> = ({
         </div>
 
         {/* 2. Avg Agent Morale Card — Soft Lavender Tint + Wavy SVG Progress Indicator */}
-        <div className="flex min-h-[96px] flex-col justify-between rounded-[22px] border border-[#DDD5FA] bg-[#F2EFFF] px-3 py-3 xl:min-h-[118px] xl:rounded-[24px] xl:px-4 xl:py-4">
-          <div className="flex items-center justify-between gap-1.5">
+        <div className="flex min-h-[112px] flex-col justify-between rounded-[12px] border border-[#DDD5FA] bg-[#F2EFFF] p-3 xl:p-4">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-baseline gap-1">
               <span className="m3e-display-kpi text-[24px] font-extrabold text-[#3B28A8] lg:text-[28px] xl:text-[36px]">
                 {avgMorale.toFixed(1)}
               </span>
-              <span className="m3e-mono-num text-[12px] font-semibold text-[#6F668A] xl:text-[14px]">
+              <span className="m3e-mono-num text-[12px] font-semibold text-[#5D5478] xl:text-[14px]">
                 / 100
               </span>
             </div>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-bold xl:px-2.5 xl:text-[11.5px] ${moraleState.pillClass}`}
-            >
-              {moraleState.icon}
-              {moraleState.label}
-            </span>
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold xl:text-[12px] ${moraleState.pillClass}`}
+              >
+                {moraleState.icon}
+                {moraleState.label}
+              </span>
+              <InfoTooltip
+                title="Average Agent Morale"
+                content={MORALE_TOOLTIP_CONTENT}
+                label="Explain Morale thresholds and effects"
+                preferredSide="bottom"
+              />
+            </div>
           </div>
-          <div className="mt-1.5 flex items-center justify-between gap-2 xl:mt-2">
-            <span className="truncate text-[12px] font-bold text-[#2E2744] xl:text-[13.5px]">
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <span className="truncate text-[13px] font-bold text-[#2E2744] xl:text-[14px]">
               Avg Agent Morale
             </span>
             <WavyMoraleIndicator value={avgMorale} isPlaying={isPlaying} />
@@ -464,52 +564,74 @@ export const ExpressiveKpiStrip: React.FC<ExpressiveKpiStripProps> = ({
         </div>
 
         {/* 3. CEO Misallocation Alert Card — Coral Tint (Elevated) / Emerald Tint (Blind Audit) */}
-        <button
-          type="button"
+        <div
           onClick={onOpenScorecard}
-          title="Click to inspect full empirical CEO misallocation scorecard"
-          className={`group flex min-h-[96px] flex-col justify-between rounded-[22px] border px-3 py-3 text-left transition xl:min-h-[118px] xl:rounded-[24px] xl:px-4 xl:py-4 ${
+          className={`group flex min-h-[112px] cursor-pointer flex-col justify-between rounded-[12px] border p-3 text-left transition xl:p-4 ${
             isBlindAudit
               ? 'border-[#B2EAC4] bg-[#ECFDF2] hover:border-[#86DFAC]'
               : 'border-[#F6C5C5] bg-[#FDECEC] hover:border-[#EEA9A9]'
           }`}
         >
-          <div className="flex items-center justify-between gap-1.5">
-            <span
-              className={`m3e-mono-num inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs xl:gap-1.5 xl:px-3 xl:py-1 xl:text-[12px] ${
-                isBlindAudit ? 'bg-[#15803D]' : 'bg-[#DC2626]'
-              }`}
-            >
-              {isBlindAudit ? (
-                <CheckCircle2 className="h-3 w-3 shrink-0 xl:h-3.5 xl:w-3.5" />
-              ) : (
-                <AlertTriangle className="h-3 w-3 shrink-0 xl:h-3.5 xl:w-3.5" />
-              )}
-              <span>{liveMisallocPct.toFixed(1)}% Misalloc</span>
-            </span>
-            <span
-              className={`m3e-mono-num hidden text-[10.5px] font-semibold opacity-75 group-hover:opacity-100 xl:inline ${
-                isBlindAudit ? 'text-[#15803D]' : 'text-[#991B1B]'
-              }`}
-            >
-              {lastReview && lastReview.scenario === scenarioId
-                ? `W${lastReview.week} live`
-                : `N=${sweepScenario.n} sweep`}
-            </span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <span
+                className={`m3e-mono-num inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-white shadow-xs xl:text-[12px] ${
+                  isBlindAudit ? 'bg-[#15803D]' : 'bg-[#DC2626]'
+                }`}
+              >
+                {isBlindAudit ? (
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                ) : (
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                )}
+                <span>{liveMisallocPct.toFixed(1)}% Misalloc</span>
+              </span>
+              <span
+                className={`m3e-mono-num truncate text-[11px] font-semibold ${
+                  isBlindAudit ? 'text-[#15803D]' : 'text-[#991B1B]'
+                }`}
+              >
+                {misallocSourceLabel}
+              </span>
+            </div>
+            <InfoTooltip
+              title="CEO Misallocation of Talent"
+              content={MISALLOC_TOOLTIP_CONTENT}
+              label="Explain CEO Misallocation metric"
+              preferredSide="bottom"
+            />
           </div>
-          <div className="mt-1.5 xl:mt-2">
-            <div className="truncate text-[13px] font-bold text-[#1D1B20] xl:text-[14.5px]">
-              CEO Misallocation of Talent
+
+          <div className="mt-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate text-[13px] font-bold text-[#1D1B20] xl:text-[14px]">
+                CEO Misallocation of Talent
+              </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenScorecard();
+                }}
+                className={`inline-flex shrink-0 items-center gap-0.5 text-[11px] font-bold transition-colors ${
+                  isBlindAudit
+                    ? 'text-[#15803D] hover:text-[#14532D]'
+                    : 'text-[#B91C1C] hover:text-[#7F1D1D]'
+                }`}
+              >
+                <span>View scorecard</span>
+                <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+              </button>
             </div>
             <div
-              className={`mt-0.5 truncate text-[11px] font-medium xl:text-[12px] ${
-                isBlindAudit ? 'text-[#166534]' : 'text-[#8B3A3A]'
+              className={`mt-0.5 truncate text-[12px] font-medium ${
+                isBlindAudit ? 'text-[#166534]' : 'text-[#7F1D1D]'
               }`}
             >
               {SCENARIO_MISALLOC_CONTEXT[scenarioId]}
             </div>
           </div>
-        </button>
+        </div>
       </div>
     </div>
   );

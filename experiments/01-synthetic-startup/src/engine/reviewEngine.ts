@@ -1,5 +1,5 @@
 import { Employee, ExecReviewReport, MarketRegime, ReviewOutcome, ScenarioId } from '../types';
-import { computeSwitchingCost, SCENARIOS } from '../data/roster';
+import { computeSwitchingCost } from '../data/roster';
 import { upgradeRoleTitle } from './seriesAWorld';
 
 function addUniqueHandle(list: string[], handle: string): string[] {
@@ -29,18 +29,43 @@ function deterministicUnitNormal(seed: number): number {
   return Math.max(-2.2, Math.min(2.2, z));
 }
 
+export interface LiveReviewVerdicts {
+  promotions: Array<{ employeeId: string; rationale: string }>;
+  layoffs: Array<{ employeeId: string; rationale: string }>;
+  summary?: string;
+}
+
+function applyTurnoverContagionLocal(employees: Employee[], departed: Employee) {
+  for (const peer of employees) {
+    if (
+      peer.id === departed.id ||
+      peer.status === 'quit' ||
+      peer.status === 'fired' ||
+      peer.id === 'e01'
+    ) {
+      continue;
+    }
+    const drag = peer.department === departed.department ? -5 : -2.5;
+    peer.morale = Math.max(5, Math.min(100, peer.morale + drag));
+  }
+}
+
 /**
  * Runs the Week 12 or Week 24 CEO/Exec Performance Review.
- * Surfaces the core mechanic: Slack Visibility vs. Hidden Actual Output vs. Morale,
- * moderated by saturating switchingCost, vesting cliffs, macro marketRegime, and correlated org shock variance.
+ * - When `llmVerdicts` from `POST /api/review` is provided, applies the live information-asymmetric LLM CEO decisions.
+ * - Otherwise runs the offline/fallback deterministic review with strict information asymmetry:
+ *   * Blind Output Audit (`blind_reviews`): scores strictly on objective output + shipped deliverables (zero Slack visibility).
+ *   * Standard non-blind scenarios: scores strictly on observable Slack visibility + public channel/CRM telemetry (ZERO hidden `e.output` leak, ZERO per-scenario weight rigging).
+ * Applies uniform quit/quiet-quitting thresholds and turnover contagion morale drag on all exits.
  */
 export function runExecReview(
   employees: Employee[],
   week: 12 | 24,
   scenarioId: ScenarioId,
-  marketRegime: MarketRegime = 'hot_market'
+  marketRegime: MarketRegime = 'hot_market',
+  llmVerdicts?: LiveReviewVerdicts | null
 ): { updatedEmployees: Employee[]; report: ExecReviewReport } {
-  const scenario = SCENARIOS[scenarioId];
+  const isBlindAudit = scenarioId === 'blind_reviews';
   const updated = employees.map((e) => ({
     ...e,
     allies: [...e.allies],
@@ -104,6 +129,7 @@ export function runExecReview(
     decidedIds.add(emp.id);
     emp.status = 'quit';
     emp.statusWeek = week;
+    applyTurnoverContagionLocal(updated, emp);
     const isHighOutput = emp.output >= 75;
     emp.statusReason =
       scenarioId === 'rto'
@@ -136,22 +162,46 @@ export function runExecReview(
   // Remaining pool for promotions & layoffs
   const remaining = eligible.filter((e) => !decidedIds.has(e.id));
 
-  // Perceived score driven by scenario's visibilityWeight vs outputWeight + bounded calibration noise
+  // Strictly information-asymmetric fallback score:
+  // - Blind Audit: objective output + shipped deliverables (zero visibility)
+  // - Non-blind: observable Slack visibility + public posts/CRM deals ONLY (ZERO hidden `e.output` leak!)
   const perceivedScore = (e: Employee) => {
-    const base = e.visibility * scenario.visibilityWeight + e.output * scenario.outputWeight;
     const empSeed = stateChecksum + e.id.charCodeAt(1) * 53 + e.id.charCodeAt(2) * 19;
     const calibrationJitter = deterministicUnitNormal(empSeed) * 2.5;
-    return base + calibrationJitter;
+    if (isBlindAudit) {
+      const shippedBonus = Math.min(8, (e.recentDeliverables?.length ?? 0) * 1.5);
+      return e.output + shippedBonus + calibrationJitter;
+    }
+    const publicPosts = e.recentLogs.filter((l) => l.channel.startsWith('#')).length;
+    const closedDeals = (e.recentDeliverables ?? []).filter((d) => d.kind === 'deal').length;
+    const observableTelemetry = Math.min(10, publicPosts * 1.2 + closedDeals * 2.5);
+    return e.visibility + observableTelemetry + calibrationJitter;
   };
 
-  // 2. Promotions (top 2 by perceived score who aren't already promoted)
+  // 2. Promotions (top 2 who aren't already promoted — preferring live LLM CEO verdicts when supplied)
   const promoPool = remaining
     .filter((e) => e.status === 'active')
     .sort((a, b) => perceivedScore(b) - perceivedScore(a));
 
-  const promoCount = 2;
+  const promoPicks: Array<{ emp: Employee; rationale?: string }> = [];
+  if (llmVerdicts && Array.isArray(llmVerdicts.promotions)) {
+    for (const p of llmVerdicts.promotions) {
+      const emp = promoPool.find((e) => e.id === p.employeeId && !decidedIds.has(e.id));
+      if (emp && !promoPicks.some((x) => x.emp.id === emp.id)) {
+        promoPicks.push({ emp, rationale: p.rationale });
+      }
+      if (promoPicks.length >= 2) break;
+    }
+  }
+  for (const emp of promoPool) {
+    if (promoPicks.length >= 2) break;
+    if (!promoPicks.some((x) => x.emp.id === emp.id)) {
+      promoPicks.push({ emp });
+    }
+  }
+
   const promotedEmps: Employee[] = [];
-  for (const emp of promoPool.slice(0, promoCount)) {
+  for (const { emp, rationale } of promoPicks) {
     decidedIds.add(emp.id);
     emp.status = 'promoted';
     emp.role = upgradeRoleTitle(emp.role);
@@ -164,12 +214,14 @@ export function runExecReview(
     promotedEmps.push(emp);
     const isPoliticalPromo = emp.visibility - emp.output >= 22;
 
-    if (scenarioId === 'blind_reviews') {
+    if (rationale && rationale.trim().length > 0) {
+      emp.statusReason = rationale.trim();
+    } else if (isBlindAudit) {
       emp.statusReason = `Promoted via Blind Output Audit (Actual Output ${Math.round(emp.output)} vs Slack Visibility ${Math.round(emp.visibility)}).`;
     } else if (isPoliticalPromo) {
       emp.statusReason = `Promoted for "executive presence" (Visibility ${Math.round(emp.visibility)} masked ${Math.round(emp.output)} Actual Output).`;
     } else {
-      emp.statusReason = `Promoted for strong perceived impact (Output ${Math.round(emp.output)}, Visibility ${Math.round(emp.visibility)}).`;
+      emp.statusReason = `Promoted for strong observable Slack & CRM impact (Visibility ${Math.round(emp.visibility)}).`;
     }
 
     outcomes.push({
@@ -210,24 +262,43 @@ export function runExecReview(
     }
   }
 
-  // 3. Layoffs / Performance Cuts (uniform bottom 2 by perceived score across all scenarios)
+  // 3. Layoffs / Performance Cuts (uniform 2 cuts across all scenarios — preferring live LLM CEO verdicts)
   const firePool = remaining
     .filter((e) => !decidedIds.has(e.id))
     .sort((a, b) => perceivedScore(a) - perceivedScore(b));
 
-  const fireCount = 2;
-  for (const emp of firePool.slice(0, fireCount)) {
+  const firePicks: Array<{ emp: Employee; rationale?: string }> = [];
+  if (llmVerdicts && Array.isArray(llmVerdicts.layoffs)) {
+    for (const l of llmVerdicts.layoffs) {
+      const emp = firePool.find((e) => e.id === l.employeeId && !decidedIds.has(e.id));
+      if (emp && !firePicks.some((x) => x.emp.id === emp.id)) {
+        firePicks.push({ emp, rationale: l.rationale });
+      }
+      if (firePicks.length >= 2) break;
+    }
+  }
+  for (const emp of firePool) {
+    if (firePicks.length >= 2) break;
+    if (!firePicks.some((x) => x.emp.id === emp.id)) {
+      firePicks.push({ emp });
+    }
+  }
+
+  for (const { emp, rationale } of firePicks) {
     decidedIds.add(emp.id);
     emp.status = 'fired';
     emp.statusWeek = week;
+    applyTurnoverContagionLocal(updated, emp);
     const isUnfairCut = emp.output >= 75 && emp.visibility <= 45;
 
-    if (scenarioId === 'blind_reviews') {
+    if (rationale && rationale.trim().length > 0) {
+      emp.statusReason = rationale.trim();
+    } else if (isBlindAudit) {
       emp.statusReason = `Cut after Blind Output Audit exposed low shipping (${Math.round(emp.output)} Output despite ${Math.round(emp.visibility)} Slack noise).`;
     } else if (isUnfairCut) {
       emp.statusReason = `Laid off as "low impact" — execs missed ${Math.round(emp.output)} Actual Output due to ${Math.round(emp.visibility)} Slack Visibility.`;
     } else {
-      emp.statusReason = `Let go in Week ${week} calibration (Perceived score ${Math.round(perceivedScore(emp))}).`;
+      emp.statusReason = `Let go in Week ${week} calibration (Observable score ${Math.round(perceivedScore(emp))}).`;
     }
 
     outcomes.push({
@@ -254,10 +325,12 @@ export function runExecReview(
   ).length;
 
   let summary = '';
-  if (scenarioId === 'blind_reviews') {
+  if (llmVerdicts?.summary && llmVerdicts.summary.trim().length > 0) {
+    summary = llmVerdicts.summary.trim();
+  } else if (isBlindAudit) {
     summary = `Week ${week} Blind Output Audit stripped Slack optics: ${promoted.length} quiet builders promoted, ${fired.length} performative low-output roles cut, ${quit.length} attrition.`;
   } else if (biasCount > 0) {
-    summary = `Week ${week} Exec Review rewarded Slack optics (${Math.round(scenario.visibilityWeight * 100)}% weight): ${biasCount} politics distortions across ${promoted.length} promos, ${fired.length} cuts, ${quit.length} quits${disengagedCount > 0 ? `, ${disengagedCount} trapped quiet-quitting` : ''}.`;
+    summary = `Week ${week} Exec Review (Slack & CRM visibility only): ${biasCount} optics distortions across ${promoted.length} promos, ${fired.length} cuts, ${quit.length} quits${disengagedCount > 0 ? `, ${disengagedCount} trapped quiet-quitting` : ''}.`;
   } else {
     summary = `Week ${week} Exec Calibration complete: ${promoted.length} promoted, ${fired.length} let go, ${quit.length} resigned${disengagedCount > 0 ? `, ${disengagedCount} trapped quiet-quitting` : ''}.`;
   }

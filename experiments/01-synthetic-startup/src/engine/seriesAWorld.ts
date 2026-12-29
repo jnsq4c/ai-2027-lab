@@ -705,8 +705,12 @@ export const PROMOTION_TITLE_UPGRADES: Record<string, string> = {
   'Chief of Staff': 'VP of Operations',
 };
 
+const UPGRADED_ROLE_TITLES = new Set(Object.values(PROMOTION_TITLE_UPGRADES));
+
 export function upgradeRoleTitle(role: string): string {
+  if (UPGRADED_ROLE_TITLES.has(role)) return role;
   if (PROMOTION_TITLE_UPGRADES[role]) return PROMOTION_TITLE_UPGRADES[role];
+  if (/^(Lead|Principal|Director|VP|SVP|Head|Group)\b/i.test(role)) return role;
   if (role.startsWith('Senior ')) return role.replace('Senior ', 'Staff ');
   if (role.startsWith('Staff ')) return role.replace('Staff ', 'Principal ');
   return `Lead ${role}`;

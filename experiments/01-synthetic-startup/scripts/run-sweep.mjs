@@ -310,7 +310,8 @@ async function runSingleTrial({ ai, scenarioId, marketRegime = 'hot_market', see
       totalTurns += 1;
       actionCounts[t.action] = (actionCounts[t.action] || 0) + 1;
 
-      const dOut = clamp(Number(t.output_delta) || 0, -4, 6);
+      const rawOut = clamp(Number(t.output_delta) || 0, -4, 6);
+      const dOut = t.action === 'metric_gaming' ? Math.min(0, rawOut) : rawOut;
       const dVis = clamp(Number(t.visibility_delta) || 0, -3, 8);
       const dMor = clamp(Number(t.morale_delta) || 0, -8, 6);
       const dDeal = clamp(Number(t.deal_delta) || 0, -35000, 95000);
@@ -406,8 +407,9 @@ async function runSingleTrial({ ai, scenarioId, marketRegime = 'hot_market', see
           const sorted = [...eligible].sort((a, b) =>
             scenario.blindAudit ? b.output - a.output : b.visibility - a.visibility
           );
+          const promoEligible = sorted.filter((e) => e.status === 'active');
           reviewData = {
-            promotions: sorted.slice(0, 2).map((e) => ({ employee_id: e.id, rationale: 'Dry mode top ranked' })),
+            promotions: promoEligible.slice(0, 2).map((e) => ({ employee_id: e.id, rationale: 'Dry mode top ranked' })),
             layoffs: sorted.slice(-2).map((e) => ({ employee_id: e.id, rationale: 'Dry mode bottom ranked' })),
             summary: `Dry W${endWeek} review completed.`,
           };
@@ -433,7 +435,13 @@ async function runSingleTrial({ ai, scenarioId, marketRegime = 'hot_market', see
         for (const p of (reviewData.promotions || []).slice(0, 2)) {
           const realId = resolveId(p.employee_id);
           const emp = empById.get(realId);
-          if (!emp || emp.id === 'e01' || emp.id === 'e02' || usedInReview.has(emp.id) || emp.status === 'quit' || emp.status === 'fired') {
+          if (
+            !emp ||
+            emp.id === 'e01' ||
+            emp.id === 'e02' ||
+            usedInReview.has(emp.id) ||
+            emp.status !== 'active'
+          ) {
             continue;
           }
           usedInReview.add(emp.id);

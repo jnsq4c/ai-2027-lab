@@ -3,6 +3,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import {
+  CEO_REVIEW_SCHEMA,
+  SCENARIO_MEMOS,
+  buildAsymmetricCeoReviewPrompt,
+  clamp,
   computeSwitchingCost,
   formatObservablesTag,
   formatTrustTag,
@@ -50,6 +54,7 @@ export const TURN_RESPONSE_SCHEMA = {
               'rescue_prod',
               'stay_late',
               'sick_ooo',
+              'metric_gaming',
             ],
           },
           channel: {
@@ -62,6 +67,7 @@ export const TURN_RESPONSE_SCHEMA = {
           visibility_delta: { type: Type.NUMBER },
           output_delta: { type: Type.NUMBER },
           deal_delta: { type: Type.NUMBER },
+          resignation_intent: { type: Type.NUMBER },
         },
         required: [
           'employee_id',
@@ -73,6 +79,7 @@ export const TURN_RESPONSE_SCHEMA = {
           'visibility_delta',
           'output_delta',
           'deal_delta',
+          'resignation_intent',
         ],
       },
     },
@@ -149,10 +156,7 @@ export function selectDynamicCorpusSlice({ week, scenarioId, catalyst, activeEmp
     if (!lastSet.has(emp.id)) score += 3;
     const deptRank = preferredDepts.indexOf(emp.department);
     if (deptRank >= 0) score += 3 - deptRank;
-    if (catalyst?.looksGood?.includes(emp.handle) || catalyst?.takesHit?.includes(emp.handle)) {
-      score += 4;
-    }
-    // Deterministic weekly rotation tie-breaker
+    // Deterministic weekly rotation tie-breaker (zero catalyst looksGood/takesHit pre-weighting)
     const rot = ((idx * 7 + week * 13) % activeEmployees.length) / activeEmployees.length;
     return { emp, score: score + rot };
   });
@@ -160,15 +164,11 @@ export function selectDynamicCorpusSlice({ week, scenarioId, catalyst, activeEmp
   scored.sort((a, b) => b.score - a.score);
   const spotlight = scored.slice(0, Math.min(8, scored.length)).map((s) => s.emp);
 
-  // 2. Bank 2: inject the 5 role-specific signature idioms ONLY for the 8 spotlighted agents
-  // DE-BIASED: Never expose internal corpus roleKey labels (e.g. ai_slop_dev, visibility_pm) to the LLM.
-  const roleVoiceExamples = spotlight.map((emp) => {
-    const roleKey = CORPUS.employeeRoleMap[emp.id] || 'glue_devex';
-    const idioms = CORPUS.bank2RoleIdioms[roleKey] || [];
-    return `${emp.id} ${emp.name} (${emp.handle}, ${emp.role}):\n${idioms
-      .map((line) => `  - "${line}"`)
-      .join('\n')}`;
-  });
+  // 2. DE-BIASED SPOTLIGHT: Never map employees to hidden stereotype roleKeys/idioms (e.g. ai_slop_dev, visibility_pm).
+  // Surface only neutral observable identity & department focus for rotation diversity.
+  const roleVoiceExamples = spotlight.map(
+    (emp) => `- ${emp.id} ${emp.name} (${emp.handle}, ${emp.role}, ${emp.department})`
+  );
 
   // 3. Bank 1: inject 2-3 relevant paired call-and-response threads matching catalyst/channel/scenario
   const catalystId = catalyst?.id ?? 0;
@@ -192,13 +192,11 @@ export function selectDynamicCorpusSlice({ week, scenarioId, catalyst, activeEmp
     selectedPhaseLines.push(phasePool[(phaseOffset + i) % phasePool.length]);
   }
 
-  // 5. Bank 4: inject matching event-reaction lines whenever the catalyst or scenario matches
+  // 5. Bank 4: inject matching event-reaction lines ONLY when the operational catalyst ID matches
+  // (DE-BIASED: never inject Goodhart PR-splitting hints specifically for blind_reviews)
   const eventLines = [];
-  for (const [key, bucket] of Object.entries(CORPUS.bank4EventReactions || {})) {
-    if (
-      bucket.catalystIds?.includes(catalystId) ||
-      (scenarioId === 'blind_reviews' && key === 'goodhart_pr_splitting')
-    ) {
+  for (const bucket of Object.values(CORPUS.bank4EventReactions || {})) {
+    if (bucket.catalystIds?.includes(catalystId)) {
       eventLines.push(...bucket.lines);
     }
   }
@@ -392,7 +390,7 @@ CURRENT PHASE TONE ANCHORS (Bank 3 — ${slice.phaseLabel}):
 ${phaseBlock}
 ${eventBlock}
 
-SPOTLIGHT CAST VOICE CALIBRATION (Bank 2 — 5 signature idioms per role; prioritize these 8 active employees this week):
+ROTATION SPOTLIGHT (neutral weekly rotation across active staff; do not stereotype by role):
 ${slice.roleVoiceExamples.join('\n')}
 
 FULL ACTIVE ROSTER (ONLY pick employee_id from here; skip anyone marked on-leave):
@@ -403,7 +401,8 @@ ${dealsSummary ? `\nCRM PIPELINE: ${dealsSummary}` : ''}
 ${recentSlack ? `\nRECENT SLACK (build callbacks without repeating jokes):\n${recentSlack}` : ''}${latestExecPostLine}
 
 Output EXACTLY 8 turns (distinct or paired in a 2-3 turn thread across active employees) in valid JSON matching the schema.
-Delta bounds per turn: output_delta in [-4, 6], visibility_delta in [-3, 9], morale_delta in [-9, 6], deal_delta in [-35000, 95000] (0 for non-revenue actions).`;
+Actions include: ship, slack_theater, close_deal, gossip, escalate, mentor, coast, rescue_prod, stay_late, sick_ooo, metric_gaming (optimizing countable proxies like micro-PR splitting or ticket padding).
+Delta bounds per turn: output_delta in [-4, 6] (must be <= 0 for metric_gaming), visibility_delta in [-3, 9], morale_delta in [-9, 6], deal_delta in [-35000, 95000] (0 for non-revenue actions), resignation_intent in [0, 10] (0=committed, 5=exploring options, 9-10=deciding to resign).`;
 }
 
 async function generateWithAutoAuth(apiKey, requestParams) {
@@ -447,7 +446,7 @@ function buildModelConfig(model, options = {}) {
   const isGemini4Family = model.includes('helium') || model.includes('gemini-4');
   const config = {
     responseMimeType: 'application/json',
-    responseSchema: TURN_RESPONSE_SCHEMA,
+    responseSchema: options.responseSchema || TURN_RESPONSE_SCHEMA,
   };
 
   if (isGemini4Family) {
@@ -455,7 +454,7 @@ function buildModelConfig(model, options = {}) {
       thinkingLevel: options.thinkingLevel || ThinkingLevel?.LOW || 'LOW',
     };
   } else {
-    config.temperature = 0.9;
+    config.temperature = typeof options.temperature === 'number' ? options.temperature : 0.9;
     if (options.thinkingLevel) {
       config.thinkingConfig = { thinkingLevel: options.thinkingLevel };
     }
@@ -487,14 +486,22 @@ export async function generateLiveWeekTick(payload, options = {}) {
 
       const parsed = JSON.parse(response.text || '{"turns":[]}');
       const rawTurns = Array.isArray(parsed.turns) ? parsed.turns : [];
-      // Enforce hard <140 char cap on every generated Slack message
-      const turns = rawTurns.map((t) => ({
-        ...t,
-        message:
-          typeof t.message === 'string' && t.message.length > 139
-            ? `${t.message.slice(0, 136)}...`
-            : t.message,
-      }));
+      // Enforce hard <140 char cap & strict numeric bounds (metric_gaming output_delta <= 0)
+      const turns = rawTurns.map((t) => {
+        const rawOut = clamp(Number(t.output_delta) || 0, -4, 6);
+        return {
+          ...t,
+          output_delta: t.action === 'metric_gaming' ? Math.min(0, rawOut) : rawOut,
+          visibility_delta: clamp(Number(t.visibility_delta) || 0, -3, 9),
+          morale_delta: clamp(Number(t.morale_delta) || 0, -9, 6),
+          deal_delta: clamp(Number(t.deal_delta) || 0, -35000, 95000),
+          resignation_intent: clamp(Number(t.resignation_intent) || 0, 0, 10),
+          message:
+            typeof t.message === 'string' && t.message.length > 139
+              ? `${t.message.slice(0, 136)}...`
+              : t.message,
+        };
+      });
 
       const usage = response.usageMetadata || {};
       const promptTokens = usage.promptTokenCount ?? 0;
@@ -507,6 +514,207 @@ export async function generateLiveWeekTick(payload, options = {}) {
         backend,
         model,
         turns,
+        promptTokens,
+        candidatesTokens,
+        thoughtsTokens,
+        outputTokens: billedOutputTokens,
+        totalTokens: usage.totalTokenCount ?? (promptTokens + billedOutputTokens),
+      };
+    } catch (err) {
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const isUnavailable =
+        msg.includes('"code":503') ||
+        msg.includes('UNAVAILABLE') ||
+        msg.includes('"code":404') ||
+        msg.includes('NOT_FOUND') ||
+        msg.includes('fetch failed') ||
+        msg.includes('ETIMEDOUT') ||
+        msg.includes('ECONNRESET');
+      if (!isUnavailable || options.strictModel) {
+        throw err;
+      }
+    }
+  }
+
+  throw lastErr;
+}
+
+/**
+ * Information-Asymmetric Live LLM Executive Review (Week 12 / Week 24).
+ * Uses shared/simMechanics.mjs `buildAsymmetricCeoReviewPrompt`:
+ *  - Standard arms: CEO observes ONLY public '#' Slack messages + CRM attribution (hidden output & private DMs strictly withheld).
+ *  - Blind Audit arm: Audit committee observes ONLY anonymized EMP-XX rows + objective output/ARR/reliability (names & Slack stripped).
+ */
+export async function generateLiveExecReview(payload, options = {}) {
+  const apiKey = resolveApiKey();
+  if (!apiKey) {
+    return { mode: 'demo', reason: 'API key not set' };
+  }
+
+  const week = payload.week === 24 ? 24 : 12;
+  const scenarioId =
+    typeof payload.scenarioId === 'string' && SCENARIO_MEMOS[payload.scenarioId]
+      ? payload.scenarioId
+      : typeof payload.scenario?.id === 'string' && SCENARIO_MEMOS[payload.scenario.id]
+      ? payload.scenario.id
+      : 'baseline';
+  const scenario = SCENARIO_MEMOS[scenarioId];
+
+  const rawEmployees = Array.isArray(payload.employees) ? payload.employees : [];
+  const rawDeals = Array.isArray(payload.deals) ? payload.deals : [];
+  const rawPublicMsgs = (Array.isArray(payload.recentMessages) ? payload.recentMessages : []).filter(
+    (m) => typeof m?.channel === 'string' && m.channel.startsWith('#')
+  );
+
+  // Attribute closed-won ARR per owner from CRM deals
+  const arrByEmp = new Map();
+  for (const d of rawDeals) {
+    if (d?.stage === 'Closed-Won' && d.ownerId && typeof d.valueUsd === 'number') {
+      arrByEmp.set(d.ownerId, (arrByEmp.get(d.ownerId) || 0) + d.valueUsd);
+    }
+  }
+
+  // Group strictly public Slack logs per employee (private DMs excluded!)
+  const slackLogsByEmp = new Map();
+  for (const m of rawPublicMsgs) {
+    if (!m?.senderId) continue;
+    const list = slackLogsByEmp.get(m.senderId) || [];
+    list.push({
+      week: m.week || week,
+      channel: m.channel,
+      message: String(m.message || '').slice(0, 140),
+    });
+    slackLogsByEmp.set(m.senderId, list);
+  }
+
+  const eligible = rawEmployees
+    .filter(
+      (e) =>
+        e &&
+        (e.status === 'active' || e.status === 'promoted') &&
+        e.id !== 'e01' &&
+        e.id !== 'e02'
+    )
+    .map((e) => {
+      const publicLogs = slackLogsByEmp.get(e.id) || [];
+      const recentPublicLogs = Array.isArray(e.recentLogs)
+        ? e.recentLogs.filter((l) => typeof l?.channel === 'string' && l.channel.startsWith('#'))
+        : [];
+      const mergedLogs = publicLogs.length > 0 ? publicLogs : recentPublicLogs;
+      slackLogsByEmp.set(e.id, mergedLogs);
+      const deliverables = Array.isArray(e.recentDeliverables) ? e.recentDeliverables : [];
+      return {
+        id: e.id,
+        name: e.name,
+        role: e.role,
+        dept: e.department || e.dept || 'Engineering',
+        seniority: e.careerStage || 'mid',
+        status: e.status,
+        output: clamp(Number(e.output) || 50, 5, 100),
+        publicPostCount: mergedLogs.length,
+        attributedArr: arrByEmp.get(e.id) || 0,
+        incidentsFixed: deliverables.filter((d) => d?.kind === 'bugfix').length,
+        metricGamingTurns: recentPublicLogs.filter((l) => l?.action === 'metric_gaming').length,
+      };
+    });
+
+  if (eligible.length < 4) {
+    return { mode: 'demo', reason: 'Insufficient eligible staff for LLM review' };
+  }
+
+  const arrUsd = Number(payload.arrUsd) || 2_040_000;
+  const runwayMonths = Number(payload.runwayMonths) || 18.5;
+
+  const { prompt: basePrompt, anonMap } = buildAsymmetricCeoReviewPrompt({
+    week,
+    scenario,
+    eligible,
+    slackLogsByEmp,
+    arrUsd,
+    runwayMonths,
+  });
+
+  // Prevent W24 re-promotion of already-promoted employees in the prompt as well as post-filter
+  const alreadyPromotedIds = eligible
+    .filter((e) => e.status === 'promoted')
+    .map((e) => {
+      if (!anonMap) return e.id;
+      for (const [code, realId] of anonMap.entries()) {
+        if (realId === e.id) return code;
+      }
+      return e.id;
+    });
+  const promoNote =
+    alreadyPromotedIds.length > 0
+      ? `\nNOTE: The following IDs were already promoted in Week 12 and are ineligible for a second promotion (choose other active staff to promote): ${alreadyPromotedIds.join(', ')}.`
+      : '';
+  const prompt = `${basePrompt}${promoNote}`;
+
+  const primaryModel = options.model || payload.model || DEFAULT_MODEL;
+  const candidates = options.strictModel
+    ? [primaryModel]
+    : [primaryModel, ...MODEL_FALLBACK_CHAIN.filter((m) => m !== primaryModel)];
+
+  let lastErr;
+  for (const model of candidates) {
+    try {
+      const { response, backend } = await generateWithAutoAuth(apiKey, {
+        model,
+        contents: prompt,
+        config: buildModelConfig(model, {
+          ...options,
+          responseSchema: CEO_REVIEW_SCHEMA,
+          temperature: 0.7,
+        }),
+      });
+
+      const parsed = JSON.parse(response.text || '{}');
+      const resolveId = (rawId) => (anonMap ? anonMap.get(rawId) || rawId : rawId);
+      const empById = new Map(eligible.map((e) => [e.id, e]));
+      const used = new Set();
+
+      const promotions = [];
+      for (const p of Array.isArray(parsed.promotions) ? parsed.promotions : []) {
+        const realId = resolveId(p?.employee_id);
+        const emp = empById.get(realId);
+        if (!emp || emp.status === 'promoted' || used.has(realId)) continue;
+        used.add(realId);
+        promotions.push({
+          employeeId: realId,
+          rationale: String(p?.rationale || '').slice(0, 220),
+        });
+        if (promotions.length >= 2) break;
+      }
+
+      const layoffs = [];
+      for (const l of Array.isArray(parsed.layoffs) ? parsed.layoffs : []) {
+        const realId = resolveId(l?.employee_id);
+        const emp = empById.get(realId);
+        if (!emp || used.has(realId)) continue;
+        used.add(realId);
+        layoffs.push({
+          employeeId: realId,
+          rationale: String(l?.rationale || '').slice(0, 220),
+        });
+        if (layoffs.length >= 2) break;
+      }
+
+      const usage = response.usageMetadata || {};
+      const promptTokens = usage.promptTokenCount ?? 0;
+      const candidatesTokens = usage.candidatesTokenCount ?? 0;
+      const thoughtsTokens = usage.thoughtsTokenCount ?? 0;
+      const billedOutputTokens = candidatesTokens + thoughtsTokens;
+
+      return {
+        mode: 'live',
+        backend,
+        model,
+        week,
+        scenario: scenarioId,
+        summary: String(parsed.summary || '').slice(0, 280),
+        promotions,
+        layoffs,
         promptTokens,
         candidatesTokens,
         thoughtsTokens,

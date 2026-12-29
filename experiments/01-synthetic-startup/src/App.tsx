@@ -25,13 +25,18 @@ import {
   SlackMessage,
   WorkCounters,
 } from './types';
-import { computeSwitchingCost, createInitialEmployees, SCENARIOS } from './data/roster';
+import {
+  computeSwitchingCost,
+  createInitialEmployees,
+  SCENARIO_LIST,
+  SCENARIOS,
+} from './data/roster';
 import { getCatalystForWeek } from './data/catalysts';
 import {
   assignRealisticSchedule,
   generateDemoWeekTurns,
 } from './engine/demoSimulator';
-import { runExecReview } from './engine/reviewEngine';
+import { LiveReviewVerdicts, runExecReview } from './engine/reviewEngine';
 import { estimateTurnCostUsd, MODEL_ID } from './engine/cost';
 import {
   buildTaskForEmployee,
@@ -56,28 +61,28 @@ import { RightPanel } from './components/RightPanel';
 import { ReviewOverlay } from './components/ReviewOverlay';
 import { BenchmarkScorecardModal } from './components/BenchmarkScorecardModal';
 import { RotateOverlay } from './components/RotateOverlay';
+import { InfoTooltip } from './components/InfoTooltip';
 import {
   BrandGeometricMark,
   ExpressiveKpiStrip,
 } from './components/M3ExpressiveWidgets';
 import { formatSimTimestamp } from './components/PixelCalendarClock';
-import { Bot, ChevronDown, FileCheck2, Maximize2, Zap } from 'lucide-react';
+import {
+  Bot,
+  ChevronDown,
+  FileCheck2,
+  Maximize2,
+  Plus,
+  Smartphone,
+  Zap,
+} from 'lucide-react';
 
 const TOTAL_WEEKS = 24;
 const INITIAL_CLOCK: SimClock = { week: 1, dayIndex: 0, hour: 9.2 };
 const SPEED_OPTIONS: PlaybackSpeed[] = [1, 2, 5, 20, 60];
 
-const PRIMARY_SCENARIOS: Array<{
-  id: ScenarioId;
-  label: string;
-  shortLabel: string;
-  tinyLabel: string;
-}> = [
-  { id: 'baseline', label: 'Baseline Series A', shortLabel: 'Baseline', tinyLabel: 'Baseline' },
-  { id: 'rto', label: 'Sudden RTO', shortLabel: 'Sudden RTO', tinyLabel: 'RTO' },
-  { id: 'layoff_rumor', label: '10% Layoff Rumor', shortLabel: 'Layoff Rumor', tinyLabel: 'Layoff' },
-  { id: 'blind_reviews', label: 'Blind Output-Only', shortLabel: 'Blind Audit', tinyLabel: 'Blind' },
-];
+const PRIMARY_SCENARIOS = SCENARIO_LIST.filter((s) => s.primary);
+const EXTENDED_SCENARIOS = SCENARIO_LIST.filter((s) => !s.primary);
 
 function clamp(n: number, min: number, max: number) {
   return Math.max(min, Math.min(max, n));
@@ -211,13 +216,19 @@ export function App() {
   const [lastReview, setLastReview] = useState<ExecReviewReport | null>(null);
   const [showScorecard, setShowScorecard] = useState(false);
   const [scorecardTab, setScorecardTab] = useState<'benchmarks' | 'matrix' | 'verdicts'>('matrix');
+  const [showScorecardMenu, setShowScorecardMenu] = useState(false);
+  const [showMoreScenarios, setShowMoreScenarios] = useState(false);
   const [hasLiveKey, setHasLiveKey] = useState(false);
+  const [isFallbackDemo, setIsFallbackDemo] = useState(false);
   const [liveServerModel, setLiveServerModel] = useState(MODEL_ID);
-  const [portraitDismissed, setPortraitDismissed] = useState(false);
+  const [showRotateModal, setShowRotateModal] = useState(false);
   const [viewport, setViewport] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1440,
     h: typeof window !== 'undefined' ? window.innerHeight : 810,
   }));
+
+  const scorecardMenuRef = useRef<HTMLDivElement>(null);
+  const moreScenariosRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onResize = () => {
@@ -230,6 +241,41 @@ export function App() {
       window.removeEventListener('orientationchange', onResize);
     };
   }, []);
+
+  useEffect(() => {
+    if (!showScorecardMenu && !showMoreScenarios) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (
+        showScorecardMenu &&
+        scorecardMenuRef.current &&
+        target &&
+        !scorecardMenuRef.current.contains(target)
+      ) {
+        setShowScorecardMenu(false);
+      }
+      if (
+        showMoreScenarios &&
+        moreScenariosRef.current &&
+        target &&
+        !moreScenariosRef.current.contains(target)
+      ) {
+        setShowMoreScenarios(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowScorecardMenu(false);
+        setShowMoreScenarios(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [showScorecardMenu, showMoreScenarios]);
 
   const [cost, setCost] = useState<SimulationCost>({
     promptTokens: 0,
@@ -254,6 +300,7 @@ export function App() {
   const isPlayingRef = useRef(isPlaying);
   const speedRef = useRef(speed);
   const hasLiveKeyRef = useRef(hasLiveKey);
+  const isFallbackDemoRef = useRef(isFallbackDemo);
   const liveServerModelRef = useRef(liveServerModel);
   const lastWeekActorsRef = useRef<string[]>([]);
   const lastReviewRef = useRef<ExecReviewReport | null>(lastReview);
@@ -293,6 +340,7 @@ export function App() {
   isPlayingRef.current = isPlaying;
   speedRef.current = speed;
   hasLiveKeyRef.current = hasLiveKey;
+  isFallbackDemoRef.current = isFallbackDemo;
   liveServerModelRef.current = liveServerModel;
   lastReviewRef.current = lastReview;
 
@@ -345,6 +393,14 @@ export function App() {
         emps.find((e) => e.id === 'e01' && e.id !== sender.id) ??
         emps[0];
 
+      // Clamp all incoming turn deltas (prevents wild LLM delta spikes in Live API mode)
+      const rawOutDelta = clamp(Number(turn.output_delta) || 0, -4, 6);
+      const outputDelta =
+        String(turn.action) === 'metric_gaming' ? Math.min(0, rawOutDelta) : rawOutDelta;
+      const visibilityDelta = clamp(Number(turn.visibility_delta) || 0, -3, 9);
+      const moraleDelta = clamp(Number(turn.morale_delta) || 0, -9, 6);
+      const dealDelta = clamp(Number(turn.deal_delta) || 0, -35_000, 95_000);
+
       const fullTs = `W${clockSnap.week} · ${formatSimTimestamp(clockSnap)}`;
 
       const newArc: MessageArc = {
@@ -376,10 +432,10 @@ export function App() {
         targetId: target.id,
         action: turn.action,
         message: turn.message,
-        outputDelta: turn.output_delta,
-        visibilityDelta: turn.visibility_delta,
-        moraleDelta: turn.morale_delta,
-        dealDelta: turn.deal_delta,
+        outputDelta,
+        visibilityDelta,
+        moraleDelta,
+        dealDelta,
         timestamp: fullTs,
         reactions:
           turn.reactions ??
@@ -439,9 +495,9 @@ export function App() {
           if (e.id === sender.id) {
             return {
               ...e,
-              output: clamp(e.output + turn.output_delta, 5, 100),
-              visibility: clamp(e.visibility + turn.visibility_delta, 5, 100),
-              morale: clamp(e.morale + turn.morale_delta, 5, 100),
+              output: clamp(e.output + outputDelta, 5, 100),
+              visibility: clamp(e.visibility + visibilityDelta, 5, 100),
+              morale: clamp(e.morale + moraleDelta, 5, 100),
               recentLogs: [
                 {
                   week: clockSnap.week,
@@ -486,7 +542,9 @@ export function App() {
         return next;
       });
 
-      if (turn.deal_delta !== 0) {
+      // In Replay mode, Frontier Replay CRM highlights own Closed-Won/Lost ARR accounting;
+      // only mutate pipeline/ARR from turn deal_delta in Live API mode to avoid double/triple counting.
+      if (dealDelta !== 0 && simModeRef.current === 'live') {
         setDeals((prev) => {
           const openDeals = prev.filter(
             (d) => d.stage !== 'Closed-Won' && d.stage !== 'Closed-Lost' && !d.blockedBy
@@ -499,13 +557,13 @@ export function App() {
           const next = prev.map((d) => {
             if (d.id !== owned.id) return d;
             const progressStep =
-              turn.deal_delta > 0
-                ? Math.min(20, Math.max(6, Math.round(turn.deal_delta / 3500)))
+              dealDelta > 0
+                ? Math.min(18, Math.max(5, Math.round(dealDelta / 4000)))
                 : -12;
-            const nextProg = clamp(d.progress + progressStep, 0, 100);
+            // Cap at 96 here so ambientEngine cleanly executes Closed-Won + valueUsd + deliverables
+            const nextProg = clamp(d.progress + progressStep, 0, 96);
             let nextStage = d.stage;
-            if (nextProg >= 100) nextStage = 'Closed-Won';
-            else if (nextProg <= 5) nextStage = 'Closed-Lost';
+            if (nextProg <= 5) nextStage = 'Closed-Lost';
             else if (nextProg >= 84) nextStage = 'Negotiation';
             else if (nextProg >= 70) nextStage = 'Security & Legal';
             else if (nextProg >= 54) nextStage = 'Pilot/POC';
@@ -516,7 +574,7 @@ export function App() {
               ...d,
               progress: nextProg,
               stage: nextStage,
-              lastDelta: turn.deal_delta,
+              lastDelta: dealDelta,
             };
           });
           dealsRef.current = next;
@@ -524,7 +582,7 @@ export function App() {
         });
 
         setMetrics((prev) => {
-          const nextArr = Math.max(1_500_000, prev.arrUsd + turn.deal_delta * 0.4);
+          const nextArr = Math.max(1_500_000, prev.arrUsd + dealDelta * 0.4);
           const next = { ...prev, arrUsd: nextArr };
           metricsRef.current = next;
           return next;
@@ -1219,6 +1277,7 @@ export function App() {
         pendingReplayCrmRef.current = [...pkt.crmHighlights];
         pendingReplayLifecycleRef.current = [...pkt.lifecycleEvents];
         lastWeekActorsRef.current = Array.from(new Set(pkt.turns.map((t) => t.employee_id)));
+        setIsFallbackDemo(false);
         setCost((prev) => ({
           ...prev,
           estimatedUsd: 0,
@@ -1262,13 +1321,15 @@ export function App() {
             runwayMonths: metricsRef.current.runwayMonths,
           }),
         });
-        const data = await resp.json();
-        if (data.mode === 'live' && Array.isArray(data.turns) && data.turns.length > 0) {
-          turns = assignRealisticSchedule(data.turns, targetWeek);
-          promptTokens = data.promptTokens ?? 1300;
-          outputTokens = data.outputTokens ?? 750;
-          usedMode = 'live';
-          if (typeof data.model === 'string') usedModel = data.model;
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.mode === 'live' && Array.isArray(data.turns) && data.turns.length > 0) {
+            turns = assignRealisticSchedule(data.turns, targetWeek);
+            promptTokens = data.promptTokens ?? 1300;
+            outputTokens = data.outputTokens ?? 750;
+            usedMode = 'live';
+            if (typeof data.model === 'string') usedModel = data.model;
+          }
         }
       } catch {
         // Fallback cleanly to deterministic demo generator
@@ -1292,20 +1353,23 @@ export function App() {
     pendingTurnsRef.current = turns;
 
     if (usedMode === 'live') {
+      setIsFallbackDemo(false);
       setCost((prev) => {
-        const p = prev.promptTokens + promptTokens;
-        const o = prev.outputTokens + outputTokens;
         const modelName = usedModel || prev.modelName;
+        const turnCost = estimateTurnCostUsd(promptTokens, outputTokens, modelName);
         return {
           ...prev,
-          promptTokens: p,
-          outputTokens: o,
-          estimatedUsd: estimateTurnCostUsd(p, o, modelName),
+          promptTokens: prev.promptTokens + promptTokens,
+          outputTokens: prev.outputTokens + outputTokens,
+          estimatedUsd: prev.estimatedUsd + turnCost,
           apiCalls: prev.apiCalls + 1,
           mode: 'live',
           modelName,
         };
       });
+    } else if (simModeRef.current === 'live') {
+      setIsFallbackDemo(true);
+      setCost((prev) => ({ ...prev, mode: 'demo' }));
     }
   }, []);
 
@@ -1347,6 +1411,9 @@ export function App() {
       marketRegimeRef.current = resolvedRegime;
       setSimMode(resolvedMode);
       simModeRef.current = resolvedMode;
+      setIsFallbackDemo(resolvedMode === 'live' && !hasLiveKeyRef.current);
+      setShowMoreScenarios(false);
+      setShowScorecardMenu(false);
 
       clockRef.current = { ...INITIAL_CLOCK };
       setSimClock({ ...INITIAL_CLOCK });
@@ -1378,7 +1445,7 @@ export function App() {
         outputTokens: 0,
         estimatedUsd: 0,
         apiCalls: 0,
-        mode: resolvedMode,
+        mode: resolvedMode === 'live' && hasLiveKeyRef.current ? 'live' : 'demo',
         modelName:
           resolvedMode === 'live' ? liveServerModelRef.current : fresh.seedModel,
       });
@@ -1394,8 +1461,243 @@ export function App() {
     loadWeekTurns(1);
   }, [loadWeekTurns]);
 
+  const applyExecReviewOutcome = useCallback(
+    (
+      reviewWeek: 12 | 24,
+      updatedEmployees: Employee[],
+      report: ExecReviewReport,
+      nowMs: number
+    ) => {
+      setEmployees(updatedEmployees);
+      employeesRef.current = updatedEmployees;
+
+      let exitCount = 0;
+      let highOutputExitCount = 0;
+      let lastHighOutputExitName: string | undefined;
+
+      // Enqueue 3-4w backfills, deduct $14k/mo burn per exit, & track 5w knowledge-loss penalty
+      for (const outItem of report.outcomes) {
+        if (outItem.verdict === 'quit' || outItem.verdict === 'fired') {
+          exitCount += 1;
+          const departedEmp = updatedEmployees.find((e) => e.id === outItem.employeeId);
+          if (departedEmp) {
+            pendingBackfillsRef.current.push({
+              id: `bf-rev-${departedEmp.id}-w${reviewWeek}`,
+              departedEmployeeId: departedEmp.id,
+              departedName: departedEmp.name,
+              department: departedEmp.department,
+              openSpotId: departedEmp.homeSpotId || departedEmp.id,
+              departWeek: reviewWeek,
+              readyWeek:
+                reviewWeek +
+                (marketRegimeRef.current === 'hiring_freeze' ? 6 : 3 + (reviewWeek % 2)),
+            });
+            if (outItem.output >= 85) {
+              highOutputExitCount += 1;
+              lastHighOutputExitName = departedEmp.name;
+            }
+          }
+        }
+      }
+
+      if (exitCount > 0) {
+        setMetrics((prev) => {
+          const next: CompanyMetrics = {
+            ...prev,
+            monthlyBurnUsd: clamp(prev.monthlyBurnUsd - exitCount * 14_000, 240_000, 440_000),
+            knowledgeLossWeeks:
+              highOutputExitCount > 0
+                ? Math.min(8, (prev.knowledgeLossWeeks ?? 0) + highOutputExitCount * 5)
+                : prev.knowledgeLossWeeks,
+            knowledgeLossSource: lastHighOutputExitName ?? prev.knowledgeLossSource,
+          };
+          metricsRef.current = next;
+          return next;
+        });
+      }
+
+      const promoOutcomes = report.outcomes.filter((o) => o.verdict === 'promoted');
+      const promoToasts: LifecycleToast[] = promoOutcomes.map((p) => ({
+        id: `toast-promo-${reviewWeek}-${p.employeeId}`,
+        kind: 'promotion',
+        title: `Promoted: ${p.employeeName}`,
+        subtitle: `New title: ${
+          updatedEmployees.find((e) => e.id === p.employeeId)?.role ?? p.role
+        }`,
+        employeeId: p.employeeId,
+        createdAt: nowMs,
+      }));
+      if (promoToasts.length > 0) {
+        setToasts((prev) => [...promoToasts, ...prev].slice(0, 4));
+        const promoNames = promoOutcomes
+          .map(
+            (p) =>
+              `${p.employeeName} → ${
+                updatedEmployees.find((e) => e.id === p.employeeId)?.role ?? p.role
+              }`
+          )
+          .join(' & ');
+        const promoMsg: SlackMessage = {
+          id: `promo-ann-${reviewWeek}-${nowMs}`,
+          week: reviewWeek,
+          channel: '#general',
+          senderId: 'e01',
+          senderName: 'Marcus Vance',
+          senderHandle: '@marcus',
+          senderRole: 'CEO & Co-Founder',
+          senderDept: 'Leadership',
+          targetId: promoOutcomes[0].employeeId,
+          action: 'mentor',
+          message: `🎉 Huge congrats on Week ${reviewWeek} promotions: ${promoNames}!`,
+          outputDelta: 0,
+          visibilityDelta: 0,
+          moraleDelta: 0,
+          dealDelta: 0,
+          timestamp: `W${reviewWeek} · FRI 5:00 PM`,
+          reactions: [
+            { emoji: '🎉', count: 12 },
+            { emoji: '👏', count: 9 },
+          ],
+          source: 'system',
+        };
+        setMessages((prev) => [promoMsg, ...prev].slice(0, 220));
+        const peerDm = generateReactiveDmForPublicMessage(
+          promoMsg,
+          updatedEmployees,
+          scenarioRef.current,
+          { week: reviewWeek, dayIndex: 4, hour: 17.07 },
+          `W${reviewWeek} · FRI 5:04 PM`,
+          ambientTickSeqRef.current++
+        );
+        if (peerDm) {
+          setDirectMessages((prev) => [peerDm, ...prev].slice(0, 140));
+          setUnreadDmCount((u) => u + 1);
+        }
+      }
+
+      setLastReview(report);
+      setActiveReview(report);
+      setIsPlaying(false);
+      isPlayingRef.current = false;
+
+      if (reviewWeek === 12) {
+        clockRef.current = { week: 13, dayIndex: 0, hour: 8.5 };
+        lastAmbientAbsMinRef.current = getAbsMinutes(clockRef.current);
+        setSimClock({ ...clockRef.current });
+        loadWeekTurns(13);
+      } else {
+        clockRef.current = { week: 24, dayIndex: 6, hour: 23.5 };
+        setSimClock({ ...clockRef.current });
+      }
+    },
+    [loadWeekTurns]
+  );
+
+  const triggerExecReview = useCallback(
+    async (reviewWeek: 12 | 24, nowMs: number) => {
+      const gen = runGenerationRef.current;
+
+      if (simModeRef.current === 'demo') {
+        const replayResult = applyReplayExecReview(
+          scenarioRef.current,
+          reviewWeek,
+          employeesRef.current,
+          marketRegimeRef.current
+        );
+        const { updatedEmployees, report } =
+          replayResult ??
+          runExecReview(
+            employeesRef.current,
+            reviewWeek,
+            scenarioRef.current,
+            marketRegimeRef.current
+          );
+        applyExecReviewOutcome(reviewWeek, updatedEmployees, report, nowMs);
+        return;
+      }
+
+      // Pause clock cleanly while awaiting Live API /api/review
+      setIsPlaying(false);
+      isPlayingRef.current = false;
+
+      let llmVerdicts: LiveReviewVerdicts | null = null;
+      if (hasLiveKeyRef.current) {
+        try {
+          const publicOnlyMessages = messagesRef.current
+            .filter((m) => m.channel.startsWith('#'))
+            .slice(0, 40);
+          const resp = await fetch('/api/review', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              week: reviewWeek,
+              scenarioId: scenarioRef.current,
+              marketRegime: marketRegimeRef.current,
+              employees: employeesRef.current,
+              recentMessages: publicOnlyMessages,
+              deals: dealsRef.current,
+              arrUsd: metricsRef.current.arrUsd,
+              runwayMonths: metricsRef.current.runwayMonths,
+            }),
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (
+              data.mode === 'live' &&
+              (Array.isArray(data.promotions) || Array.isArray(data.layoffs))
+            ) {
+              llmVerdicts = {
+                promotions: Array.isArray(data.promotions) ? data.promotions : [],
+                layoffs: Array.isArray(data.layoffs) ? data.layoffs : [],
+                summary: typeof data.summary === 'string' ? data.summary : undefined,
+              };
+              if (runGenerationRef.current !== gen) return;
+              const pTok = Number(data.promptTokens) || 0;
+              const oTok = Number(data.outputTokens) || 0;
+              const revModel =
+                typeof data.model === 'string' ? data.model : liveServerModelRef.current;
+              setIsFallbackDemo(false);
+              setCost((prev) => {
+                const modelName = revModel || prev.modelName;
+                const revCost = estimateTurnCostUsd(pTok, oTok, modelName);
+                return {
+                  ...prev,
+                  promptTokens: prev.promptTokens + pTok,
+                  outputTokens: prev.outputTokens + oTok,
+                  estimatedUsd: prev.estimatedUsd + revCost,
+                  apiCalls: prev.apiCalls + 1,
+                  mode: 'live',
+                  modelName,
+                };
+              });
+            }
+          }
+        } catch {
+          // Fall back cleanly to deterministic reviewEngine
+        }
+      }
+
+      if (runGenerationRef.current !== gen) return;
+
+      if (!llmVerdicts && simModeRef.current === 'live') {
+        setIsFallbackDemo(true);
+      }
+
+      const { updatedEmployees, report } = runExecReview(
+        employeesRef.current,
+        reviewWeek,
+        scenarioRef.current,
+        marketRegimeRef.current,
+        llmVerdicts
+      );
+      applyExecReviewOutcome(reviewWeek, updatedEmployees, report, nowMs);
+    },
+    [applyExecReviewOutcome]
+  );
+
   // Unified Continuous 24/7 Real-Time Simulation Clock:
-  // At 1x speed: 9:00 AM -> 6:00 PM (9 sim hours) = 12.0 real-time minutes (0.0125 sim hrs/sec = 1.33 min/sim hr)
+  // At 1x speed: 9:00 AM -> 6:00 PM (9 sim hours) = 12.0 real-time minutes (0.0125 sim hrs/sec)
+  // Higher speed pills accelerate non-linearly so 60x reaches Week 12 in ~11-14s for live demos.
   useEffect(() => {
     if (!isPlaying || activeReview) return;
 
@@ -1404,10 +1706,22 @@ export function App() {
     let lastReactSyncMs = 0;
 
     const stepClock = (nowMs: number) => {
-      const dtSec = Math.min(0.1, Math.max(0.001, (nowMs - lastMs) / 1000));
+      const dtSec = Math.min(0.05, Math.max(0.001, (nowMs - lastMs) / 1000));
       lastMs = nowMs;
 
       const cur = clockRef.current;
+
+      // In Live API mode, wait cleanly at the start of a week if /api/tick is still in flight
+      if (
+        simModeRef.current === 'live' &&
+        hasLiveKeyRef.current &&
+        loadedWeekRef.current < cur.week &&
+        fetchingWeekRef.current === cur.week
+      ) {
+        rafId = requestAnimationFrame(stepClock);
+        return;
+      }
+
       const isNightQuiet = cur.hour >= 23.0 || cur.hour < 7.5;
       const isCommuteWindow = cur.hour >= 7.5 && cur.hour < 9.0;
       const isEveningCrunch = cur.hour >= 18.0 && cur.hour < 23.0;
@@ -1423,7 +1737,16 @@ export function App() {
         ? 0.035
         : 0.0125;
 
-      let nextHour = cur.hour + dtSec * baseHoursPerSec * speedRef.current;
+      const effectiveSpeed =
+        speedRef.current === 60
+          ? 4200
+          : speedRef.current === 20
+          ? 300
+          : speedRef.current === 5
+          ? 12
+          : speedRef.current;
+
+      let nextHour = cur.hour + dtSec * baseHoursPerSec * effectiveSpeed;
       let nextDay = cur.dayIndex;
       let nextWeek = cur.week;
 
@@ -1460,128 +1783,7 @@ export function App() {
           !reviewedWeeksRef.current.has(cur.week)
         ) {
           reviewedWeeksRef.current.add(cur.week);
-          const replayResult =
-            simModeRef.current === 'demo'
-              ? applyReplayExecReview(
-                  scenarioRef.current,
-                  cur.week as 12 | 24,
-                  employeesRef.current,
-                  marketRegimeRef.current
-                )
-              : null;
-          const { updatedEmployees, report } =
-            replayResult ??
-            runExecReview(
-              employeesRef.current,
-              cur.week as 12 | 24,
-              scenarioRef.current,
-              marketRegimeRef.current
-            );
-
-          setEmployees(updatedEmployees);
-          employeesRef.current = updatedEmployees;
-
-          // Enqueue 3-4w backfills & 5w knowledge-loss penalty for any high-output review exits!
-          for (const outItem of report.outcomes) {
-            if (outItem.verdict === 'quit' || outItem.verdict === 'fired') {
-              const departedEmp = updatedEmployees.find((e) => e.id === outItem.employeeId);
-              if (departedEmp) {
-                pendingBackfillsRef.current.push({
-                  id: `bf-rev-${departedEmp.id}-w${cur.week}`,
-                  departedEmployeeId: departedEmp.id,
-                  departedName: departedEmp.name,
-                  department: departedEmp.department,
-                  openSpotId: departedEmp.homeSpotId || departedEmp.id,
-                  departWeek: cur.week,
-                  readyWeek:
-                    cur.week + (marketRegimeRef.current === 'hiring_freeze' ? 6 : 3 + (cur.week % 2)),
-                });
-                if (outItem.output >= 85) {
-                  setMetrics((prev) => {
-                    const next: CompanyMetrics = {
-                      ...prev,
-                      knowledgeLossWeeks: Math.min(8, (prev.knowledgeLossWeeks ?? 0) + 5),
-                      knowledgeLossSource: departedEmp.name,
-                    };
-                    metricsRef.current = next;
-                    return next;
-                  });
-                }
-              }
-            }
-          }
-
-          const promoOutcomes = report.outcomes.filter((o) => o.verdict === 'promoted');
-          const promoToasts: LifecycleToast[] = promoOutcomes.map((p) => ({
-            id: `toast-promo-${cur.week}-${p.employeeId}`,
-            kind: 'promotion',
-            title: `Promoted: ${p.employeeName}`,
-            subtitle: `New title: ${updatedEmployees.find((e) => e.id === p.employeeId)?.role ?? p.role}`,
-            employeeId: p.employeeId,
-            createdAt: nowMs,
-          }));
-          if (promoToasts.length > 0) {
-            setToasts((prev) => [...promoToasts, ...prev].slice(0, 4));
-            const promoNames = promoOutcomes
-              .map(
-                (p) =>
-                  `${p.employeeName} → ${
-                    updatedEmployees.find((e) => e.id === p.employeeId)?.role ?? p.role
-                  }`
-              )
-              .join(' & ');
-            const promoMsg: SlackMessage = {
-              id: `promo-ann-${cur.week}-${nowMs}`,
-              week: cur.week,
-              channel: '#general',
-              senderId: 'e01',
-              senderName: 'Marcus Vance',
-              senderHandle: '@marcus',
-              senderRole: 'CEO & Co-Founder',
-              senderDept: 'Leadership',
-              targetId: promoOutcomes[0].employeeId,
-              action: 'mentor',
-              message: `🎉 Huge congrats on Week ${cur.week} promotions: ${promoNames}!`,
-              outputDelta: 0,
-              visibilityDelta: 0,
-              moraleDelta: 0,
-              dealDelta: 0,
-              timestamp: `W${cur.week} · FRI 5:00 PM`,
-              reactions: [
-                { emoji: '🎉', count: 12 },
-                { emoji: '👏', count: 9 },
-              ],
-              source: 'system',
-            };
-            setMessages((prev) => [promoMsg, ...prev].slice(0, 220));
-            const peerDm = generateReactiveDmForPublicMessage(
-              promoMsg,
-              updatedEmployees,
-              scenarioRef.current,
-              cur,
-              `W${cur.week} · FRI 5:04 PM`,
-              ambientTickSeqRef.current++
-            );
-            if (peerDm) {
-              setDirectMessages((prev) => [peerDm, ...prev].slice(0, 140));
-              setUnreadDmCount((u) => u + 1);
-            }
-          }
-
-          setLastReview(report);
-          setActiveReview(report);
-          setIsPlaying(false);
-          isPlayingRef.current = false;
-
-          if (cur.week === 12) {
-            clockRef.current = { week: 13, dayIndex: 0, hour: 8.5 };
-            lastAmbientAbsMinRef.current = getAbsMinutes(clockRef.current);
-            setSimClock({ ...clockRef.current });
-            loadWeekTurns(13);
-          } else {
-            clockRef.current = { week: 24, dayIndex: 6, hour: 23.5 };
-            setSimClock({ ...clockRef.current });
-          }
+          void triggerExecReview(cur.week as 12 | 24, nowMs);
           return;
         }
 
@@ -1689,7 +1891,7 @@ export function App() {
       const absMinNow = getAbsMinutes(updatedClock);
       const simMinDelta = absMinNow - lastAmbientAbsMinRef.current;
       const minSimStep = speedRef.current >= 20 ? 12 : 3.8;
-      const minRealMs = speedRef.current >= 20 ? 260 : 320;
+      const minRealMs = speedRef.current >= 60 ? 120 : speedRef.current >= 20 ? 220 : 320;
 
       if (simMinDelta >= minSimStep && nowMs - lastAmbientRealMsRef.current >= minRealMs) {
         lastAmbientAbsMinRef.current = absMinNow;
@@ -1716,6 +1918,7 @@ export function App() {
           pendingBackfills: pendingBackfillsRef.current,
           leaveTriggered: leaveTriggeredRef.current,
           outbreakTriggeredWeek: outbreakTriggeredWeekRef.current,
+          isReplayMode: simModeRef.current === 'demo',
         });
 
         hiredCountRef.current += out.hiredDelta;
@@ -1781,6 +1984,7 @@ export function App() {
     applyReplayLifecycleEvent,
     bumpWorkCounters,
     loadWeekTurns,
+    triggerExecReview,
   ]);
 
   const activeEmployees = employees.filter(
@@ -1832,11 +2036,8 @@ export function App() {
 
   const handleStepSlower = () => {
     const idx = SPEED_OPTIONS.indexOf(speed);
-    if (idx <= 0) {
-      resetSimulation(scenarioId);
-    } else {
-      setSpeed(SPEED_OPTIONS[idx - 1]);
-    }
+    if (idx <= 0) return;
+    setSpeed(SPEED_OPTIONS[idx - 1]);
   };
 
   const handleStepFaster = () => {
@@ -1854,266 +2055,89 @@ export function App() {
   const openScorecard = (tab: 'benchmarks' | 'matrix' | 'verdicts' = 'matrix') => {
     setScorecardTab(tab);
     setShowScorecard(true);
+    setShowScorecardMenu(false);
   };
+
+  const isNoKeyLive = simMode === 'live' && !hasLiveKey;
+  const isFallbackLive = simMode === 'live' && hasLiveKey && isFallbackDemo;
+  const isTrueLive = simMode === 'live' && hasLiveKey && !isFallbackDemo;
+  const activeExtendedScenario =
+    activePrimaryIdx === -1 ? SCENARIO_LIST.find((s) => s.id === scenarioId) ?? null : null;
+
+  const mobileModeLabel =
+    simMode === 'demo'
+      ? 'REPLAY $0'
+      : isNoKeyLive
+      ? 'NO KEY'
+      : isFallbackLive
+      ? 'FALLBACK'
+      : 'LIVE API';
+
+  const desktopLiveLabel = isNoKeyLive
+    ? 'LIVE API (No Key)'
+    : isFallbackLive
+    ? 'DEMO FALLBACK'
+    : 'LIVE API';
+
+  const modeDotClass =
+    simMode === 'demo'
+      ? 'bg-[#FBBF24]'
+      : isTrueLive
+      ? 'animate-pulse bg-[#34D399]'
+      : 'bg-[#F59E0B]';
+
+  const modeTooltipText = (
+    <div className="space-y-1">
+      <div>
+        <span className="font-semibold text-[#1D1B20]">REPLAY $0</span> replays a recorded frontier
+        LLM run + procedural office bustle ($0.00 cost).
+      </div>
+      <div>
+        <span className="font-semibold text-[#1D1B20]">LIVE API</span> calls Gemini each week
+        (~$0.02–$0.05/run). Requires <code className="font-mono">GEMINI_API_KEY</code> on the
+        server — otherwise falls back locally without faking live calls.
+      </div>
+      <div className="text-[#635B51]">Switching modes restarts at Week 1.</div>
+    </div>
+  );
 
   return (
     <div className="flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#F7F3EC] text-[#1D1B20]">
-      {isPortraitMobile && !portraitDismissed && (
-        <RotateOverlay onDismiss={() => setPortraitDismissed(true)} />
+      {isPortraitMobile && showRotateModal && (
+        <RotateOverlay
+          activeAgentCount={activeEmployees.length}
+          onDismiss={() => setShowRotateModal(false)}
+        />
       )}
 
       {/* ====================================================================
-          TOP EXPRESSIVE TOOLBAR
-          - Mobile Landscape: 1 ultra-compact 42px row (maximizes office height)
-          - Mobile Portrait: 2 compact touch-friendly rows (zero overflow)
-          - Desktop: Full 2-row M3 Expressive toolbar
+          TOP EXPRESSIVE TOOLBAR (unified outer safe-x edges matching <main>)
+          - Mobile Landscape: 1 compact 44px row
+          - Mobile Portrait: 2 touch-friendly 44px rows (88px total)
+          - Desktop: 104px total (56px Row 1 + 48px Row 2)
          ==================================================================== */}
       {isLandscapeMobile ? (
-        <header className="flex h-[42px] shrink-0 items-center justify-between gap-2 border-b border-[#E6DEC9] bg-[#F7F3EC] px-2.5 safe-x">
+        <header className="relative z-30 flex h-[44px] shrink-0 items-center justify-between gap-2 border-b border-[#E6DEC9] bg-[#F7F3EC] safe-x-mobile">
           {/* Left: Compact Brand + Week Pill */}
           <div className="flex shrink-0 items-center gap-1.5">
             <BrandGeometricMark className="h-5 w-5 shrink-0" />
-            <span className="m3e-mono-num rounded-full border border-[#E4DCCE] bg-[#EFE8DC] px-2 py-0.5 text-[10px] font-bold text-[#5C554C]">
-              W{simClock.week}/{TOTAL_WEEKS}
-            </span>
-          </div>
-
-          {/* Center: Scrollable Compact Connected Scenario Pills */}
-          <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-0.5 no-scrollbar">
-            <div
-              className="m3e-connected-group"
-              role="radiogroup"
-              aria-label="Policy Scenarios"
+            <InfoTooltip
+              asWrapper
+              title={`Week ${simClock.week} of ${TOTAL_WEEKS}`}
+              content="24-week (6-month) Series A simulation of Veloce AI. Executive reviews trigger at Week 12 and Week 24."
             >
-              {PRIMARY_SCENARIOS.map((sc, idx) => {
-                const isActive = scenarioId === sc.id;
-                const isNeighbor =
-                  activePrimaryIdx >= 0 && Math.abs(idx - activePrimaryIdx) === 1;
-                return (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={isActive}
-                    data-active={isActive ? 'true' : 'false'}
-                    data-neighbor={isNeighbor ? 'true' : 'false'}
-                    onClick={() => resetSimulation(sc.id)}
-                    className="m3e-connected-btn shrink-0 whitespace-nowrap px-2.5 py-1 text-[10.5px] font-bold"
-                  >
-                    {sc.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Right: Compact Mode Pill + Scorecard + Fullscreen */}
-          <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() =>
-                resetSimulation(scenarioId, simMode === 'demo' ? 'live' : 'demo')
-              }
-              className="m3e-mono-num inline-flex items-center gap-1 rounded-full bg-[#3B28A8] px-2.5 py-1 text-[10px] font-bold text-white"
-              title="Toggle between $0 Replay and Live Gemini API"
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  simMode === 'demo' ? 'bg-[#FBBF24]' : 'bg-[#34D399]'
-                }`}
-              />
-              <span>{simMode === 'demo' ? 'REPLAY $0' : 'LIVE API'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => openScorecard('matrix')}
-              className="inline-flex items-center gap-1 rounded-full border border-[#DC8F0D] bg-[#EAA01C] px-2.5 py-1 text-[10.5px] font-extrabold text-[#2E1A00]"
-              title="Open Scorecard Matrix"
-            >
-              <span>Matrix</span>
-              <Zap className="h-3 w-3 fill-current" />
-            </button>
-
-            <button
-              type="button"
-              onClick={handleToggleFullscreenLandscape}
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E4DCCE] bg-[#FBF8F3] text-[#3B28A8]"
-              title="Toggle Fullscreen"
-              aria-label="Toggle Fullscreen"
-            >
-              <Maximize2 className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </header>
-      ) : isPortraitMobile ? (
-        <header className="shrink-0 bg-[#F7F3EC] safe-x">
-          {/* Portrait Row 1: Compact Brand + Week + Mode Toggle + Fullscreen */}
-          <div className="flex h-[44px] items-center justify-between gap-2 border-b border-[#E6DEC9] px-3">
-            <div className="flex min-w-0 items-center gap-2">
-              <BrandGeometricMark className="h-6 w-6 shrink-0" />
-              <span className="m3e-headline truncate text-[13.5px] font-extrabold tracking-[-0.02em] text-[#1D1B20]">
-                STARTUP SIM
-              </span>
-              <span className="m3e-mono-num shrink-0 rounded-full border border-[#E4DCCE] bg-[#EFE8DC] px-2 py-0.5 text-[10px] font-bold text-[#5C554C]">
+              <button
+                type="button"
+                className="m3e-mono-num inline-flex min-h-[36px] items-center rounded-full border border-[#CFC5B6] bg-[#EFE8DC] px-2.5 text-[11px] font-bold text-[#4C463E]"
+              >
                 W{simClock.week}/{TOTAL_WEEKS}
-              </span>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() =>
-                  resetSimulation(scenarioId, simMode === 'demo' ? 'live' : 'demo')
-                }
-                className="m3e-mono-num inline-flex items-center gap-1 rounded-full bg-[#3B28A8] px-2.5 py-1 text-[10px] font-bold text-white"
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    simMode === 'demo' ? 'bg-[#FBBF24]' : 'bg-[#34D399]'
-                  }`}
-                />
-                <span>{simMode === 'demo' ? 'REPLAY $0' : 'LIVE API'}</span>
               </button>
-
-              <button
-                type="button"
-                onClick={handleToggleFullscreenLandscape}
-                className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E4DCCE] bg-[#FBF8F3] text-[#3B28A8]"
-                title="Enter Landscape Fullscreen"
-                aria-label="Enter Landscape Fullscreen"
-              >
-                <Maximize2 className="h-3.5 w-3.5" />
-              </button>
-            </div>
+            </InfoTooltip>
           </div>
 
-          {/* Portrait Row 2: All 4 Scenario Pills + Compact Matrix Button */}
-          <div className="flex h-[40px] items-center justify-between gap-1.5 px-3">
-            <div className="flex min-w-0 flex-1 items-center overflow-x-auto py-0.5 no-scrollbar">
-              <div
-                className="m3e-connected-group !gap-1"
-                role="radiogroup"
-                aria-label="Policy Scenarios"
-              >
-                {PRIMARY_SCENARIOS.map((sc, idx) => {
-                  const isActive = scenarioId === sc.id;
-                  const isNeighbor =
-                    activePrimaryIdx >= 0 && Math.abs(idx - activePrimaryIdx) === 1;
-                  return (
-                    <button
-                      key={sc.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={isActive}
-                      data-active={isActive ? 'true' : 'false'}
-                      data-neighbor={isNeighbor ? 'true' : 'false'}
-                      onClick={() => resetSimulation(sc.id)}
-                      className="m3e-connected-btn shrink-0 whitespace-nowrap px-2.5 py-1 text-[10.5px] font-bold"
-                    >
-                      {sc.tinyLabel}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => openScorecard('matrix')}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#DC8F0D] bg-[#EAA01C] px-2.5 py-1 text-[10.5px] font-extrabold text-[#2E1A00] shadow-xs"
-            >
-              <span>Matrix</span>
-              <Zap className="h-3 w-3 fill-current" />
-            </button>
-          </div>
-        </header>
-      ) : (
-        <header className="shrink-0 bg-[#F7F3EC] safe-x">
-          {/* ROW 1: Brand & Runtime HUD */}
-          <div className="flex h-[60px] items-center justify-between gap-3 border-b border-[#E6DEC9] px-6">
-            {/* Left: Geometric Mark + Brand + Week Pill */}
-            <div className="flex min-w-0 items-center gap-3">
-              <BrandGeometricMark className="h-8 w-8 shrink-0" />
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="m3e-headline truncate text-[17px] font-extrabold tracking-[-0.02em] text-[#1D1B20] xl:text-[18.5px]">
-                  SYNTHETIC STARTUP
-                </span>
-                <span className="text-[#C9BFB0]">·</span>
-                <span className="m3e-title hidden truncate text-[15.5px] font-semibold text-[#5C554C] sm:inline xl:text-[17px]">
-                  SERIES A SIM
-                </span>
-                <span className="m3e-mono-num shrink-0 rounded-full border border-[#E4DCCE] bg-[#EFE8DC] px-3 py-1 text-[11px] font-bold text-[#5C554C]">
-                  WEEK {simClock.week} / {TOTAL_WEEKS}
-                </span>
-              </div>
-            </div>
-
-            {/* Right: Tactile Segmented REPLAY $0 | LIVE API Toggle + Runtime Chip */}
-            <div className="flex shrink-0 items-center gap-2.5">
-              <div
-                className="inline-flex items-center rounded-full border border-[#E2D9C9] bg-[#ECE5D9] p-1"
-                role="group"
-                aria-label="Simulation execution mode"
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (simMode !== 'demo') resetSimulation(scenarioId, 'demo');
-                  }}
-                  title="Run pre-baked $0.00 Frontier Replay (zero API cost)"
-                  className={`m3e-mono-num inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11.5px] font-bold transition-all ${
-                    simMode === 'demo'
-                      ? 'bg-[#3B28A8] text-white shadow-xs'
-                      : 'text-[#5C554C] hover:text-[#1D1B20]'
-                  }`}
-                >
-                  {simMode === 'demo' && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#FBBF24]" />
-                  )}
-                  <span>REPLAY $0</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (simMode !== 'live') resetSimulation(scenarioId, 'live');
-                  }}
-                  title={
-                    hasLiveKey
-                      ? `Switch to Live Gemini API (${liveServerModel})`
-                      : 'Live API mode (requires GEMINI_API_KEY on server; falls back gracefully)'
-                  }
-                  className={`m3e-mono-num inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11.5px] font-bold transition-all ${
-                    simMode === 'live'
-                      ? 'bg-[#3B28A8] text-white shadow-xs'
-                      : 'text-[#5C554C] hover:text-[#1D1B20]'
-                  }`}
-                >
-                  {simMode === 'live' && (
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#34D399]" />
-                  )}
-                  <span>LIVE API</span>
-                </button>
-              </div>
-
-              <div
-                className="m3e-mono-num inline-flex items-center gap-1.5 rounded-full border border-[#E4DCCE] bg-[#FBF8F3] px-3.5 py-1.5 text-[11.5px] font-semibold text-[#3D3832] shadow-[var(--md-sys-elevation-1)]"
-                title={`Active agents: ${activeEmployees.length} · Model: ${cost.modelName} · Mode: ${simMode === 'demo' ? 'Pre-baked Replay ($0.00)' : 'Live Gemini API'}`}
-              >
-                <Bot className="h-3.5 w-3.5 shrink-0 text-[#5C554C]" />
-                <span>{activeEmployees.length} Agents</span>
-                <span className="text-[#C5BAA9]">·</span>
-                <span className="hidden text-[#5C554C] md:inline">{cost.modelName}</span>
-                <span className="hidden text-[#C5BAA9] md:inline">·</span>
-                <span className="font-bold text-[#1D1B20]">${cost.estimatedUsd.toFixed(2)}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* ROW 2: M3 Expressive Connected Scenario Button Group & Warm Amber Split Button */}
-          <div className="flex h-[58px] items-center justify-between gap-3 px-6">
-            {/* Left: Material 3 Expressive Connected Button Group */}
-            <div className="flex min-w-0 items-center gap-2 overflow-x-auto py-1 no-scrollbar">
+          {/* Center: Scrollable Compact Connected Scenario Pills + Extended Popover */}
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            <div className="flex min-w-0 flex-1 items-center overflow-x-auto no-scrollbar">
               <div
                 className="m3e-connected-group"
                 role="radiogroup"
@@ -2132,75 +2156,548 @@ export function App() {
                       data-active={isActive ? 'true' : 'false'}
                       data-neighbor={isNeighbor ? 'true' : 'false'}
                       onClick={() => resetSimulation(sc.id)}
-                      title={SCENARIOS[sc.id].description}
-                      className={`m3e-connected-btn shrink-0 whitespace-nowrap text-[13px] font-bold ${
-                        isActive ? 'px-5 py-2' : 'px-4 py-2'
-                      }`}
+                      className="m3e-connected-btn min-h-[36px] shrink-0 whitespace-nowrap px-2.5 text-[11px] font-bold"
                     >
-                      {sc.label}
+                      {sc.shortLabel}
                     </button>
                   );
                 })}
               </div>
+            </div>
 
-              {/* If an extended scenario (Defense Deal / AI Mandate) was launched from the Scorecard Matrix */}
-              {activePrimaryIdx === -1 && (
-                <span className="m3e-mono-num shrink-0 rounded-2xl bg-[#3B28A8] px-3.5 py-2 text-[12px] font-bold text-white shadow-xs">
-                  {SCENARIOS[scenarioId].label}
-                </span>
+            {/* +2 More Extended Scenarios Trigger (also surfaces active extended scenario!) */}
+            <div ref={moreScenariosRef} className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowMoreScenarios((v) => !v)}
+                aria-expanded={showMoreScenarios}
+                aria-haspopup="menu"
+                className={`inline-flex min-h-[36px] items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold transition ${
+                  activeExtendedScenario
+                    ? 'border-[#3B28A8] bg-[#3B28A8] text-white'
+                    : 'border-[#CFC5B6] bg-[#FBF8F3] text-[#4C463E] hover:bg-[#EFE8DC]'
+                }`}
+              >
+                <span>{activeExtendedScenario ? activeExtendedScenario.shortLabel : '+2 More'}</span>
+                <ChevronDown className="h-3 w-3" />
+              </button>
+              {showMoreScenarios && (
+                <div
+                  role="menu"
+                  className="absolute top-full right-0 z-50 mt-1.5 w-64 rounded-2xl border border-[#CFC5B6] bg-[#FFFDF8] p-1.5 shadow-xl"
+                >
+                  <div className="px-2.5 py-1 text-[11px] font-semibold text-[#635B51]">
+                    Extended Policy Shocks (restarts W1)
+                  </div>
+                  {EXTENDED_SCENARIOS.map((sc) => {
+                    const isActive = scenarioId === sc.id;
+                    return (
+                      <button
+                        key={sc.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={isActive}
+                        onClick={() => resetSimulation(sc.id)}
+                        className={`flex w-full flex-col items-start rounded-xl px-2.5 py-2 text-left transition ${
+                          isActive ? 'bg-[#EFEAFF] text-[#3B28A8]' : 'hover:bg-[#F2ECE2]'
+                        }`}
+                      >
+                        <span className="text-[12px] font-bold">{sc.label}</span>
+                        <span className="mt-0.5 line-clamp-2 text-[11px] leading-[1.35] text-[#635B51]">
+                          {SCENARIOS[sc.id].description}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               )}
+            </div>
+          </div>
 
-              {lastReview && (
+          {/* Right: Compact Mode Pill + Scorecard + Fullscreen */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <InfoTooltip asWrapper title="Execution Mode" content={modeTooltipText}>
+              <button
+                type="button"
+                onClick={() =>
+                  resetSimulation(scenarioId, simMode === 'demo' ? 'live' : 'demo')
+                }
+                className="m3e-mono-num inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#3B28A8] px-2.5 text-[11px] font-bold text-white"
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${modeDotClass}`} />
+                <span>{mobileModeLabel}</span>
+              </button>
+            </InfoTooltip>
+
+            <button
+              type="button"
+              onClick={() => openScorecard('matrix')}
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#DC8F0D] bg-[#EAA01C] px-2.5 text-[11px] font-extrabold text-[#2E1A00]"
+              aria-label="Open Scorecard"
+            >
+              <span>Scorecard</span>
+              <Zap className="h-3 w-3 fill-current" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleFullscreenLandscape}
+              className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-[#CFC5B6] bg-[#FBF8F3] text-[#3B28A8]"
+              aria-label="Toggle Fullscreen"
+            >
+              <Maximize2 className="h-4 w-4" />
+            </button>
+          </div>
+        </header>
+      ) : isPortraitMobile ? (
+        <header className="relative z-30 shrink-0 bg-[#F7F3EC] safe-x-mobile">
+          {/* Portrait Row 1 (44px): Compact Brand + Week + Mode Toggle + Rotate Hint + Fullscreen */}
+          <div className="flex h-[44px] items-center justify-between gap-1.5 border-b border-[#E6DEC9]">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <BrandGeometricMark className="h-6 w-6 shrink-0" />
+              <span className="m3e-headline shrink-0 text-[13px] font-extrabold tracking-[-0.02em] text-[#1D1B20]">
+                STARTUP SIM
+              </span>
+              <InfoTooltip
+                asWrapper
+                title={`Week ${simClock.week} of ${TOTAL_WEEKS}`}
+                content="24-week (6-month) Series A simulation of Veloce AI. Executive reviews trigger at Week 12 and Week 24."
+              >
                 <button
                   type="button"
-                  onClick={() => setActiveReview(lastReview)}
-                  className="m3e-mono-num inline-flex shrink-0 items-center gap-1 rounded-full border border-[#DCD4FA] bg-[#EFEAFF] px-3 py-1.5 text-[11px] font-bold text-[#3B28A8] transition hover:bg-[#E4DCFF]"
-                  title={`Re-open Week ${lastReview.week} Exec Review Verdict`}
+                  className="m3e-mono-num inline-flex min-h-[32px] shrink-0 items-center rounded-full border border-[#CFC5B6] bg-[#EFE8DC] px-2 text-[11px] font-bold text-[#4C463E]"
                 >
-                  <FileCheck2 className="h-3.5 w-3.5" />
-                  <span>W{lastReview.week} Review</span>
+                  W{simClock.week}/{TOTAL_WEEKS}
                 </button>
+              </InfoTooltip>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1">
+              <InfoTooltip asWrapper title="Execution Mode" content={modeTooltipText}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    resetSimulation(scenarioId, simMode === 'demo' ? 'live' : 'demo')
+                  }
+                  className="m3e-mono-num inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[#3B28A8] px-2 text-[11px] font-bold text-white"
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${modeDotClass}`} />
+                  <span>{mobileModeLabel}</span>
+                </button>
+              </InfoTooltip>
+
+              <button
+                type="button"
+                onClick={() => setShowRotateModal(true)}
+                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#CFC5B6] bg-[#FBF8F3] text-[#3B28A8]"
+                title="Rotate to Landscape view"
+                aria-label="Rotate to Landscape view"
+              >
+                <Smartphone className="h-4 w-4 -rotate-90" />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleToggleFullscreenLandscape}
+                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#CFC5B6] bg-[#FBF8F3] text-[#3B28A8]"
+                title="Enter Fullscreen"
+                aria-label="Enter Fullscreen"
+              >
+                <Maximize2 className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Portrait Row 2 (44px): Scenario Pills + +2 More + Scorecard Button */}
+          <div className="flex h-[44px] items-center justify-between gap-1.5">
+            <div className="flex min-w-0 flex-1 items-center gap-1">
+              <div className="flex min-w-0 flex-1 items-center overflow-x-auto no-scrollbar">
+                <div
+                  className="m3e-connected-group !gap-1"
+                  role="radiogroup"
+                  aria-label="Policy Scenarios"
+                >
+                  {PRIMARY_SCENARIOS.map((sc, idx) => {
+                    const isActive = scenarioId === sc.id;
+                    const isNeighbor =
+                      activePrimaryIdx >= 0 && Math.abs(idx - activePrimaryIdx) === 1;
+                    return (
+                      <button
+                        key={sc.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={isActive}
+                        data-active={isActive ? 'true' : 'false'}
+                        data-neighbor={isNeighbor ? 'true' : 'false'}
+                        onClick={() => resetSimulation(sc.id)}
+                        className="m3e-connected-btn min-h-[40px] shrink-0 whitespace-nowrap px-2 text-[11px] font-bold"
+                      >
+                        {sc.tinyLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div ref={moreScenariosRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowMoreScenarios((v) => !v)}
+                  aria-expanded={showMoreScenarios}
+                  aria-haspopup="menu"
+                  className={`inline-flex min-h-[40px] items-center gap-0.5 rounded-full border px-2 text-[11px] font-bold transition ${
+                    activeExtendedScenario
+                      ? 'border-[#3B28A8] bg-[#3B28A8] text-white'
+                      : 'border-[#CFC5B6] bg-[#FBF8F3] text-[#4C463E]'
+                  }`}
+                >
+                  <span>{activeExtendedScenario ? activeExtendedScenario.tinyLabel : '+2'}</span>
+                  <ChevronDown className="h-3 w-3" />
+                </button>
+                {showMoreScenarios && (
+                  <div
+                    role="menu"
+                    className="absolute top-full right-0 z-50 mt-1.5 w-64 rounded-2xl border border-[#CFC5B6] bg-[#FFFDF8] p-1.5 shadow-xl"
+                  >
+                    <div className="px-2.5 py-1 text-[11px] font-semibold text-[#635B51]">
+                      Extended Policy Shocks (restarts W1)
+                    </div>
+                    {EXTENDED_SCENARIOS.map((sc) => {
+                      const isActive = scenarioId === sc.id;
+                      return (
+                        <button
+                          key={sc.id}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={isActive}
+                          onClick={() => resetSimulation(sc.id)}
+                          className={`flex w-full flex-col items-start rounded-xl px-2.5 py-2 text-left transition ${
+                            isActive ? 'bg-[#EFEAFF] text-[#3B28A8]' : 'hover:bg-[#F2ECE2]'
+                          }`}
+                        >
+                          <span className="text-[12px] font-bold">{sc.label}</span>
+                          <span className="mt-0.5 line-clamp-2 text-[11px] leading-[1.35] text-[#635B51]">
+                            {SCENARIOS[sc.id].description}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => openScorecard('matrix')}
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full border border-[#DC8F0D] bg-[#EAA01C] px-3 text-[11px] font-extrabold text-[#2E1A00] shadow-xs"
+            >
+              <span>Scorecard</span>
+              <Zap className="h-3 w-3 fill-current" />
+            </button>
+          </div>
+        </header>
+      ) : (
+        <header className="relative z-30 shrink-0 bg-[#F7F3EC] safe-x-desktop">
+          {/* DESKTOP ROW 1 (56px): Brand & Runtime HUD */}
+          <div className="flex h-[56px] items-center justify-between gap-4 border-b border-[#E6DEC9]">
+            {/* Left: Geometric Mark + Brand + Week Pill */}
+            <div className="flex min-w-0 items-center gap-3">
+              <BrandGeometricMark className="h-8 w-8 shrink-0" />
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="m3e-headline truncate text-[18px] font-extrabold tracking-[-0.02em] text-[#1D1B20]">
+                  SYNTHETIC STARTUP
+                </span>
+                <span className="text-[#C9BFB0]">·</span>
+                <span className="m3e-title hidden truncate text-[16px] font-semibold text-[#5C554C] sm:inline">
+                  SERIES A SIM
+                </span>
+                <InfoTooltip
+                  asWrapper
+                  title={`Week ${simClock.week} of ${TOTAL_WEEKS}`}
+                  content="24-week (6-month) Series A simulation of Veloce AI. Executive performance reviews trigger at Week 12 and Week 24."
+                >
+                  <button
+                    type="button"
+                    className="m3e-mono-num inline-flex h-8 shrink-0 items-center rounded-full border border-[#CFC5B6] bg-[#EFE8DC] px-3 text-[11px] font-bold text-[#4C463E] transition hover:bg-[#E6DEC9]"
+                  >
+                    WEEK {simClock.week} / {TOTAL_WEEKS}
+                  </button>
+                </InfoTooltip>
+              </div>
+            </div>
+
+            {/* Right: Tactile Segmented Mode Toggle + Runtime HUD Chip */}
+            <div className="flex shrink-0 items-center gap-3">
+              <InfoTooltip asWrapper title="Simulation Execution Mode" content={modeTooltipText}>
+                <div
+                  className="inline-flex h-8 items-center rounded-full border border-[#CFC5B6] bg-[#ECE5D9] p-0.5"
+                  role="group"
+                  aria-label="Simulation execution mode"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (simMode !== 'demo') resetSimulation(scenarioId, 'demo');
+                    }}
+                    className={`m3e-mono-num inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[11px] font-bold transition-all ${
+                      simMode === 'demo'
+                        ? 'bg-[#3B28A8] text-white shadow-xs'
+                        : 'text-[#5C554C] hover:text-[#1D1B20]'
+                    }`}
+                  >
+                    {simMode === 'demo' && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#FBBF24]" />
+                    )}
+                    <span>REPLAY $0</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (simMode !== 'live') resetSimulation(scenarioId, 'live');
+                    }}
+                    className={`m3e-mono-num inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[11px] font-bold transition-all ${
+                      simMode === 'live'
+                        ? isTrueLive
+                          ? 'bg-[#3B28A8] text-white shadow-xs'
+                          : 'bg-[#8C4A00] text-white shadow-xs'
+                        : 'text-[#5C554C] hover:text-[#1D1B20]'
+                    }`}
+                  >
+                    {simMode === 'live' && (
+                      <span className={`h-1.5 w-1.5 rounded-full ${modeDotClass}`} />
+                    )}
+                    <span>{desktopLiveLabel}</span>
+                  </button>
+                </div>
+              </InfoTooltip>
+
+              <InfoTooltip
+                asWrapper
+                title="Live Runtime Telemetry"
+                content={`Active headcount: ${activeEmployees.length} (starts at 25; updates on hires and exits). Model: ${cost.modelName}. Session API spend: $${cost.estimatedUsd.toFixed(2)} (${cost.apiCalls} live calls; $0.00 in Replay mode).`}
+              >
+                <button
+                  type="button"
+                  className="m3e-mono-num inline-flex h-8 items-center gap-1.5 rounded-full border border-[#CFC5B6] bg-[#FBF8F3] px-3.5 text-[11px] font-semibold text-[#3D3832] shadow-[var(--md-sys-elevation-1)] transition hover:bg-[#F2ECE2]"
+                >
+                  <Bot className="h-3.5 w-3.5 shrink-0 text-[#5C554C]" />
+                  <span>{activeEmployees.length} Agents</span>
+                  <span className="text-[#C5BAA9]">·</span>
+                  <span className="hidden text-[#5C554C] md:inline">{cost.modelName}</span>
+                  <span className="hidden text-[#C5BAA9] md:inline">·</span>
+                  <span className="font-bold text-[#1D1B20]">${cost.estimatedUsd.toFixed(2)}</span>
+                </button>
+              </InfoTooltip>
+            </div>
+          </div>
+
+          {/* DESKTOP ROW 2 (48px): M3 Expressive Scenario Selector + Popover + Split Scorecard Button */}
+          <div className="flex h-[48px] items-center justify-between gap-3">
+            {/* Left: Primary Scenario Radio Group + +2 More Dropdown + W12/W24 Review Pill */}
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="flex min-w-0 items-center overflow-x-auto no-scrollbar">
+                <div
+                  className="m3e-connected-group"
+                  role="radiogroup"
+                  aria-label="Policy Scenarios"
+                >
+                  {PRIMARY_SCENARIOS.map((sc, idx) => {
+                    const isActive = scenarioId === sc.id;
+                    const isNeighbor =
+                      activePrimaryIdx >= 0 && Math.abs(idx - activePrimaryIdx) === 1;
+                    return (
+                      <InfoTooltip
+                        key={sc.id}
+                        asWrapper
+                        title={sc.label}
+                        content={
+                          <div className="space-y-1">
+                            <div>{SCENARIOS[sc.id].description}</div>
+                            <div className="font-semibold text-[#8C4A00]">
+                              Switching scenarios restarts the run at Week 1.
+                            </div>
+                          </div>
+                        }
+                      >
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={isActive}
+                          data-active={isActive ? 'true' : 'false'}
+                          data-neighbor={isNeighbor ? 'true' : 'false'}
+                          onClick={() => resetSimulation(sc.id)}
+                          className={`m3e-connected-btn inline-flex h-10 shrink-0 items-center whitespace-nowrap text-[13px] font-bold ${
+                            isActive ? 'px-5' : 'px-4'
+                          }`}
+                        >
+                          {sc.label}
+                        </button>
+                      </InfoTooltip>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* +2 More Extended Scenarios Popover (Defense Deal / AI Mandate) */}
+              <div ref={moreScenariosRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowMoreScenarios((v) => !v)}
+                  aria-expanded={showMoreScenarios}
+                  aria-haspopup="menu"
+                  className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[12px] border px-3.5 text-[13px] font-bold transition ${
+                    activeExtendedScenario
+                      ? 'border-[#3B28A8] bg-[#3B28A8] text-white shadow-xs'
+                      : 'border-[#CFC5B6] bg-[#FBF8F3] text-[#4C463E] hover:bg-[#EFE8DC]'
+                  }`}
+                >
+                  {!activeExtendedScenario && <Plus className="h-3.5 w-3.5" />}
+                  <span>
+                    {activeExtendedScenario ? activeExtendedScenario.label : '2 More'}
+                  </span>
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </button>
+
+                {showMoreScenarios && (
+                  <div
+                    role="menu"
+                    className="absolute top-full left-0 z-50 mt-2 w-80 rounded-2xl border border-[#CFC5B6] bg-[#FFFDF8] p-2 shadow-xl"
+                  >
+                    <div className="px-2.5 py-1 text-[11px] font-semibold text-[#635B51]">
+                      Extended Scenarios (restarts run at Week 1)
+                    </div>
+                    {EXTENDED_SCENARIOS.map((sc) => {
+                      const isActive = scenarioId === sc.id;
+                      return (
+                        <button
+                          key={sc.id}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={isActive}
+                          onClick={() => resetSimulation(sc.id)}
+                          className={`flex w-full flex-col items-start rounded-xl px-3 py-2 text-left transition ${
+                            isActive ? 'bg-[#EFEAFF] text-[#3B28A8]' : 'hover:bg-[#F2ECE2]'
+                          }`}
+                        >
+                          <div className="flex w-full items-center justify-between gap-2">
+                            <span className="text-[13px] font-bold">{sc.label}</span>
+                            {isActive && (
+                              <span className="rounded-full bg-[#3B28A8] px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+                                ACTIVE
+                              </span>
+                            )}
+                          </div>
+                          <span className="mt-0.5 text-[12px] leading-[1.4] text-[#635B51]">
+                            {SCENARIOS[sc.id].description}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {lastReview && (
+                <InfoTooltip
+                  asWrapper
+                  title={`Week ${lastReview.week} Executive Review`}
+                  content={`Re-open the Week ${lastReview.week} Executive Review verdicts, promotions, layoffs, and optics-bias breakdown.`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setActiveReview(lastReview)}
+                    className="m3e-mono-num inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-[#DCD4FA] bg-[#EFEAFF] px-3 text-[11px] font-bold text-[#3B28A8] transition hover:bg-[#E4DCFF]"
+                  >
+                    <FileCheck2 className="h-3.5 w-3.5" />
+                    <span>W{lastReview.week} Review</span>
+                  </button>
+                </InfoTooltip>
               )}
             </div>
 
-            {/* Right: Bold Warm Amber Expressive Split Button (Scorecard Matrix ⚡) */}
-            <div className="inline-flex shrink-0 items-center gap-[2px]">
+            {/* Right: Bold Warm Amber Expressive Split Button with Real 3-Item Popover Menu */}
+            <div ref={scorecardMenuRef} className="relative inline-flex shrink-0 items-center gap-[2px]">
               <button
                 type="button"
                 onClick={() => openScorecard('matrix')}
-                title="Open full empirical Scorecard Matrix & Real-World Benchmarks"
-                className="inline-flex items-center gap-1.5 rounded-l-[16px] rounded-r-[4px] border border-[#DC8F0D] bg-[#EAA01C] px-4 py-2 text-[13px] font-extrabold text-[#2E1A00] shadow-xs transition hover:bg-[#E09210] active:scale-[0.98]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-l-[16px] rounded-r-[4px] border border-[#DC8F0D] bg-[#EAA01C] px-4 text-[13px] font-extrabold text-[#2E1A00] shadow-xs transition hover:bg-[#E09210] active:scale-[0.98]"
               >
                 <span>Scorecard Matrix</span>
                 <Zap className="h-3.5 w-3.5 fill-current text-[#5A3200]" />
               </button>
               <button
                 type="button"
-                onClick={() => openScorecard('verdicts')}
-                title="Open Emergent CEO Verdicts directly"
-                aria-label="Open Emergent CEO Verdicts"
-                className="inline-flex h-[38px] w-8 items-center justify-center rounded-l-[4px] rounded-r-[16px] border border-[#DC8F0D] bg-[#E39412] text-[#2E1A00] shadow-xs transition hover:bg-[#D7880B] active:scale-[0.96]"
+                onClick={() => setShowScorecardMenu((v) => !v)}
+                aria-expanded={showScorecardMenu}
+                aria-haspopup="menu"
+                aria-label="Choose Scorecard view"
+                className="inline-flex h-10 w-9 items-center justify-center rounded-l-[4px] rounded-r-[16px] border border-[#DC8F0D] bg-[#E39412] text-[#2E1A00] shadow-xs transition hover:bg-[#D7880B] active:scale-[0.96]"
               >
                 <ChevronDown className="h-4 w-4 stroke-[2.5]" />
               </button>
+
+              {showScorecardMenu && (
+                <div
+                  role="menu"
+                  aria-label="Scorecard Views"
+                  className="absolute top-full right-0 z-50 mt-2 w-64 rounded-2xl border border-[#CFC5B6] bg-[#FFFDF8] p-1.5 shadow-xl"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => openScorecard('matrix')}
+                    className="flex w-full flex-col items-start rounded-xl px-3 py-2 text-left transition hover:bg-[#F2ECE2]"
+                  >
+                    <span className="text-[13px] font-bold text-[#1D1B20]">Scenario Matrix</span>
+                    <span className="text-[11px] text-[#635B51]">
+                      All 6 Monte Carlo scenario arms (mean ± SD)
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => openScorecard('verdicts')}
+                    className="flex w-full flex-col items-start rounded-xl px-3 py-2 text-left transition hover:bg-[#F2ECE2]"
+                  >
+                    <span className="text-[13px] font-bold text-[#1D1B20]">
+                      Emergent CEO Verdicts
+                    </span>
+                    <span className="text-[11px] text-[#635B51]">
+                      W12 &amp; W24 promotion, layoff &amp; misallocation logs
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => openScorecard('benchmarks')}
+                    className="flex w-full flex-col items-start rounded-xl px-3 py-2 text-left transition hover:bg-[#F2ECE2]"
+                  >
+                    <span className="text-[13px] font-bold text-[#1D1B20]">Real-World Data</span>
+                    <span className="text-[11px] text-[#635B51]">
+                      Empirical workplace benchmarks &amp; elasticity
+                    </span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>
       )}
 
       {/* ====================================================================
-          MAIN WORKSPACE
+          MAIN WORKSPACE (identical outer safe-x margin as <header>)
           - Portrait Mobile: Compact KPI Strip -> 16:9 Office -> Tabbed Panel
           - Landscape Mobile: 60% Compact KPI+Office | 40% Tabbed Panel
-          - Desktop: 62% KPI+Office | 38% Stacked 2-Card Right Column
+          - Desktop: 64% KPI+Office | 36% Stacked 2-Card Right Column
          ==================================================================== */}
       <main
         className={`relative flex min-h-0 flex-1 overflow-hidden ${
           isPortraitMobile
-            ? 'flex-col gap-2 px-3 pt-1 pb-2.5'
+            ? 'flex-col gap-2 pt-2 pb-3 safe-x-mobile'
             : isLandscapeMobile
-            ? 'flex-row gap-2 px-2.5 py-1.5'
-            : 'flex-row gap-4 px-6 pt-2 pb-5'
+            ? 'flex-row gap-2 py-2 safe-x-mobile'
+            : 'flex-row gap-4 pt-4 pb-6 safe-x-desktop'
         }`}
       >
         {/* LEFT-CENTER MAIN COLUMN */}
@@ -2209,8 +2706,8 @@ export function App() {
             isPortraitMobile
               ? 'w-full shrink-0 gap-2'
               : isLandscapeMobile
-              ? 'h-full w-[60%] gap-1.5'
-              : 'h-full w-[62%] gap-3.5'
+              ? 'h-full w-[60%] gap-2'
+              : 'h-full w-[64%] gap-4'
           }`}
         >
           {/* 1. Top Expressive KPI Strip */}
@@ -2243,6 +2740,9 @@ export function App() {
               scenarioLabel={SCENARIOS[scenarioId].label}
               activeCatalyst={getCatalystForWeek(scenarioId, simClock.week)}
               activeCount={activeEmployees.length}
+              simMode={simMode}
+              isFallbackDemo={isNoKeyLive || isFallbackLive}
+              isPausedOverlay={showScorecard || Boolean(activeReview) || showRotateModal}
               onTogglePlay={handleTogglePlay}
               onStepSlower={handleStepSlower}
               onStepFaster={handleStepFaster}
@@ -2260,7 +2760,7 @@ export function App() {
               ? 'w-full flex-1'
               : isLandscapeMobile
               ? 'h-full w-[40%]'
-              : 'h-full w-[38%]'
+              : 'h-full w-[36%]'
           }`}
         >
           <RightPanel

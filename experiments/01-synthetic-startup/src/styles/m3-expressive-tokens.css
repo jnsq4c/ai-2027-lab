@@ -17,8 +17,9 @@
   /* 2. Content & Hairline Outline Tokens */
   --md-sys-color-on-surface: #1D1B20;
   --md-sys-color-on-surface-variant: #5C554C;
-  --md-sys-color-on-surface-muted: #7C7469;
+  --md-sys-color-on-surface-muted: #635B51;
   --md-sys-color-outline: #B8AEA0;
+  --md-sys-color-outline-control: #CFC5B6;
   --md-sys-color-outline-variant: #E4DCCE;
 
   /* 3. Primary Role — Deep Indigo-Plum & Soft Lavender */
@@ -40,8 +41,9 @@
   --md-sys-color-on-secondary-container: #6E3C00;
   --md-sys-color-secondary-border: #F2D69B;
 
-  /* 5. Error / Alert Role — Soft Coral & Vivid Crimson */
+  /* 5. Error / Alert Role — Soft Coral & Vivid Crimson (AA >=5.5:1 on light tints via #B91C1C) */
   --md-sys-color-error: #DC2626;
+  --md-sys-color-error-text: #B91C1C;
   --md-sys-color-on-error: #FFFFFF;
   --md-sys-color-error-container: #FDE8E8;
   --md-sys-color-error-container-soft: #FEF1F1;
@@ -56,11 +58,13 @@
   --md-sys-color-on-positive-container: #14532D;
   --md-sys-color-positive-border: #B2EAC4;
 
-  /* 7. M3 Expressive Shape Scale */
-  --md-sys-shape-corner-small: 10px;
-  --md-sys-shape-corner-medium: 16px;
-  --md-sys-shape-corner-large: 20px;
-  --md-sys-shape-corner-extra-large: 24px;
+  /* 7. Strict M3 Expressive Shape Scale (4 / 8 / 12 / 16 / 20 / 28 / full) */
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-large-increased: 20px;
+  --md-sys-shape-corner-extra-large: 28px;
   --md-sys-shape-corner-2xl: 28px;
   --md-sys-shape-corner-full: 9999px;
 
@@ -100,25 +104,28 @@
   font-variation-settings: 'wght' 800, 'wdth' 106, 'opsz' 48;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
-  line-height: 1.02;
+  line-height: 1.1;
 }
 
 .m3e-headline {
   font-family: var(--md-sys-typescale-brand);
   font-variation-settings: 'wght' 760, 'wdth' 104, 'opsz' 28;
   letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .m3e-title {
   font-family: var(--md-sys-typescale-brand);
   font-variation-settings: 'wght' 700, 'wdth' 100, 'opsz' 18;
   letter-spacing: -0.015em;
+  line-height: 1.25;
 }
 
 .m3e-eyebrow {
   font-family: var(--md-sys-typescale-brand);
   font-variation-settings: 'wght' 700, 'wdth' 102, 'opsz' 12;
   letter-spacing: 0.075em;
+  line-height: 1.35;
   text-transform: uppercase;
 }
 
@@ -135,7 +142,7 @@
 .m3e-connected-group {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .m3e-connected-btn {
@@ -143,7 +150,7 @@
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface-variant);
-  border: 1px solid var(--md-sys-color-outline-variant);
+  border: 1px solid var(--md-sys-color-outline-control);
   transition:
     border-radius var(--md-sys-motion-duration-spatial) var(--md-sys-motion-spring-fast-spatial),
     padding var(--md-sys-motion-duration-spatial) var(--md-sys-motion-spring-fast-spatial),
@@ -162,17 +169,17 @@
 
 .m3e-connected-btn:active {
   transform: scaleX(0.95) scaleY(0.96);
-  border-radius: 12px;
+  border-radius: var(--md-sys-shape-corner-medium);
 }
 
 .m3e-connected-btn[data-active='true'] {
-  border-radius: 14px;
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
   border-color: var(--md-sys-color-primary);
   box-shadow:
     0 0 0 2px var(--md-sys-color-surface),
-    0 0 0 3.5px rgba(59, 40, 168, 0.28),
+    0 0 0 4px rgba(59, 40, 168, 0.28),
     0 4px 12px rgba(59, 40, 168, 0.20);
 }
 
@@ -193,7 +200,7 @@
 }
 
 .m3e-channel-tab[data-active='true'] {
-  border-radius: 13px;
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
   box-shadow: 0 3px 10px rgba(59, 40, 168, 0.22);

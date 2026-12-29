@@ -347,13 +347,3 @@ export function getCatalystForWeek(scenarioId: ScenarioId, week: number): Cataly
   const cardId = order[idx];
   return CATALYST_DECK.find((c) => c.id === cardId) ?? CATALYST_DECK[idx % CATALYST_DECK.length];
 }
-
-export const ANTI_CLICHE_STYLE_BIBLE = `ANTI-CLICHE 2026 SF SERIES A VOICE BIBLE (STRICT):
-- BANNED AI-ISMS & TROPES: NEVER write "I appreciate the transparency", "let's align offline", "synergies", "moving forward", "concerns regarding", "I believe that...", "Furthermore...", "ring lights", "TikTok dances", "espresso breathwork", "ping-pong tournaments", or cartoon tech-bro parodies.
-- REALISM STANDARD: Every agent is locally rational—optimizing for a real metric (uptime, quota, ARR, margin, career safety, sanity) while externalizing costs onto adjacent teams.
-- CHANNEL-SCOPED REGISTERS:
-  * CEO Marcus Vance (e01): Polished, earnest 2026 founder-speak ("high-agency", "in-person velocity", "shipping cadence", "bias for action", "huge momentum going into Series B") for maximum contrast with staff.
-  * #general / #sales / #deals / #product: Casual SF startup-human—short updates, relaxed punctuation, light modern shorthand ("huge W", "fyi", "ngl", "tbh", "shipped", "locked in", "let's go", "cooked").
-  * #eng & PR Reviews: Terse lowercase dev shorthand + dry snark ("nit:", "lgtm", "ptal", "ci is cooked", "who broke staging", "this looks vibe-coded") anchored in PR #s, Datadog p99, lock_timeout, pgvector, 429s, WAL bloat.
-  * #watercooler & Private DMs (CEO-Blind): Unfiltered, mostly lowercase, clipped 2026 SF/Gen-Z blend ("lowkey", "ngl", "tbh", "rn", "cooked", "crash out", "delulu", "it's so over", "locked in", "vibe-coded", "actually insane", "💀", "😭").
-- ANTI-REPETITION: Every week MUST advance the current week's operational catalyst and ongoing consequences. Never reuse a joke, phrasing template, or complaint from earlier weeks.`;

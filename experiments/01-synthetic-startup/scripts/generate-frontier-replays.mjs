@@ -2,12 +2,14 @@
 /**
  * Frontier-Tier v2 Demo Replay Pre-Baker
  *
- * Uses a frontier Gemini reasoning model (default: gemini-4-hydrogen) to generate
- * 4 full-length 24-week v2 Demo Replay JSON seeds into data/replays/:
+ * Uses a frontier Gemini reasoning model (default: gemini-3-flash-preview) to generate
+ * 6 full-length 24-week v2 Demo Replay JSON seeds into data/replays/:
  *   1. data/replays/replay-baseline.json
  *   2. data/replays/replay-rto.json
  *   3. data/replays/replay-layoff.json
  *   4. data/replays/replay-blind.json
+ *   5. data/replays/replay-defense.json
+ *   6. data/replays/replay-ai-mandate.json
  *
  * Scientific & Design Guardrails:
  *  - De-biased persona descriptors ONLY (never leaks loaded archetype tags like
@@ -765,12 +767,25 @@ Return valid JSON containing ALL 12 weeks (${weekNums[0]}..${weekNums[weekNums.l
     addUsage(usage, modelUsed);
     console.log(`    ✓ ${modelUsed} | in=${usage.promptTokens} out=${usage.outputTokens} (thoughts=${usage.thoughtsTokens})`);
 
-    const engActiveIds = activeEmps.filter((e) => e.dept === 'Engineering').map((e) => e.id);
-    const salesActiveIds = activeEmps.filter((e) => e.dept === 'Sales').map((e) => e.id);
-    const fallbackActive = activeEmps[0]?.id || 'e01';
-    const fallbackEng = engActiveIds[0] || fallbackActive;
-    const fallbackEng2 = engActiveIds[1] || fallbackEng;
-    const fallbackSales = salesActiveIds[0] || fallbackActive;
+    let activeEmpsLive = [...activeEmps];
+    let engActiveIds = activeEmpsLive.filter((e) => e.dept === 'Engineering').map((e) => e.id);
+    let salesActiveIds = activeEmpsLive.filter((e) => e.dept === 'Sales').map((e) => e.id);
+    let fallbackActive = activeEmpsLive[0]?.id || 'e01';
+    let fallbackEng = engActiveIds[0] || fallbackActive;
+    let fallbackEng2 = engActiveIds[1] || fallbackEng;
+    let fallbackSales = salesActiveIds[0] || fallbackActive;
+
+    const refreshActivePools = () => {
+      activeEmpsLive = stateEmps.filter((e) => e.status === 'active' || e.status === 'promoted');
+      activeIds.clear();
+      for (const e of activeEmpsLive) activeIds.add(e.id);
+      engActiveIds = activeEmpsLive.filter((e) => e.dept === 'Engineering').map((e) => e.id);
+      salesActiveIds = activeEmpsLive.filter((e) => e.dept === 'Sales').map((e) => e.id);
+      fallbackActive = activeEmpsLive[0]?.id || 'e01';
+      fallbackEng = engActiveIds[0] || fallbackActive;
+      fallbackEng2 = engActiveIds[1] || fallbackEng;
+      fallbackSales = salesActiveIds[0] || fallbackActive;
+    };
 
     const rawWeeks = Array.isArray(parsed.weeks) ? parsed.weeks : [];
     for (let i = 0; i < weekNums.length; i++) {
@@ -778,9 +793,31 @@ Return valid JSON containing ALL 12 weeks (${weekNums[0]}..${weekNums[weekNums.l
       const rawW = rawWeeks.find((x) => x.week === wNum) || rawWeeks[i] || {};
       const cat = spec.catalysts[wNum - 1];
 
+      // Pre-scan same-week resignations so departed staff are removed from activeIds before sanitizing later items
+      const resigningThisWeek = new Set(
+        (rawW.lifecycleEvents || [])
+          .filter((lc) => lc?.kind === 'resignation' && lc.employeeId && lc.employeeId !== 'e01' && lc.employeeId !== 'e02')
+          .map((lc) => lc.employeeId)
+      );
+      const nonResigningIds = new Set([...activeIds].filter((id) => !resigningThisWeek.has(id)));
+      const nonResigningEmps = activeEmpsLive.filter((e) => !resigningThisWeek.has(e.id));
+      const nonResigningEng = nonResigningEmps.filter((e) => e.dept === 'Engineering').map((e) => e.id);
+      const nonResigningSales = nonResigningEmps.filter((e) => e.dept === 'Sales').map((e) => e.id);
+      const safeFallbackEng = nonResigningEng[0] || nonResigningEmps[0]?.id || fallbackEng;
+      const safeFallbackEng2 = nonResigningEng[1] || safeFallbackEng;
+      const safeFallbackSales = nonResigningSales[0] || nonResigningEmps[0]?.id || fallbackSales;
+
       const turns = (rawW.turns || []).slice(0, 8).map((t, idx) => {
-        const empId = sanitizeId(t.employee_id, activeIds, activeEmps[idx % activeEmps.length].id);
-        const tgtId = sanitizeId(t.target_id, activeIds, activeEmps[(idx + 1) % activeEmps.length].id);
+        const empId = sanitizeId(
+          t.employee_id,
+          nonResigningIds,
+          nonResigningEmps[idx % Math.max(1, nonResigningEmps.length)]?.id || fallbackActive
+        );
+        const tgtId = sanitizeId(
+          t.target_id,
+          nonResigningIds,
+          nonResigningEmps[(idx + 1) % Math.max(1, nonResigningEmps.length)]?.id || fallbackActive
+        );
         const empObj = stateEmps.find((e) => e.id === empId);
         const outD = clamp(Math.round(t.output_delta ?? 0), -4, 6);
         const visD = clamp(Math.round(t.visibility_delta ?? 0), -3, 9);
@@ -830,13 +867,17 @@ Return valid JSON containing ALL 12 weeks (${weekNums[0]}..${weekNums[weekNums.l
       });
 
       const privateDms = (rawW.privateDms || []).slice(0, 5).map((dm, idx) => {
-        const senderId = sanitizeId(dm.senderId, activeIds, activeEmps[(idx + 2) % activeEmps.length].id);
+        const senderId = sanitizeId(
+          dm.senderId,
+          nonResigningIds,
+          nonResigningEmps[(idx + 2) % Math.max(1, nonResigningEmps.length)]?.id || safeFallbackEng
+        );
         const validParts = (dm.participantIds || [])
-          .map((id) => sanitizeId(id, activeIds, senderId))
+          .map((id) => sanitizeId(id, nonResigningIds, senderId))
           .filter(Boolean);
         if (!validParts.includes(senderId)) validParts.unshift(senderId);
         if (validParts.length < 2) {
-          const other = activeEmps.find((e) => e.id !== senderId && e.id !== 'e01')?.id || fallbackActive;
+          const other = nonResigningEmps.find((e) => e.id !== senderId && e.id !== 'e01')?.id || safeFallbackEng2;
           validParts.push(other);
         }
         // Strictly ensure CEO (e01) is never a participant in employee backchannel gossip DMs
@@ -844,7 +885,7 @@ Return valid JSON containing ALL 12 weeks (${weekNums[0]}..${weekNums[weekNums.l
         const finalParts =
           filteredParts.length >= 2
             ? [...new Set(filteredParts)]
-            : [senderId === 'e01' ? fallbackEng : senderId, fallbackEng2];
+            : [senderId === 'e01' ? safeFallbackEng : senderId, safeFallbackEng2];
         const finalSender = finalParts.includes(senderId) ? senderId : finalParts[0];
         return {
           id: `r-dm-${spec.id}-w${wNum}-${idx}`,
@@ -860,8 +901,8 @@ Return valid JSON containing ALL 12 weeks (${weekNums[0]}..${weekNums[weekNums.l
       });
 
       const repoEvents = (rawW.repoEvents || []).slice(0, 3).map((ev, idx) => {
-        const authorId = sanitizeId(ev.authorId, activeIds, fallbackEng);
-        const reviewerId = sanitizeId(ev.reviewerId, activeIds, fallbackEng2);
+        const authorId = sanitizeId(ev.authorId, nonResigningIds, safeFallbackEng);
+        const reviewerId = sanitizeId(ev.reviewerId, nonResigningIds, safeFallbackEng2);
         const authorObj = stateEmps.find((e) => e.id === authorId);
         if (authorObj && ev.kind === 'pr_merge') authorObj.prsMerged += 1;
         return {
@@ -884,7 +925,7 @@ Return valid JSON containing ALL 12 weeks (${weekNums[0]}..${weekNums[weekNums.l
       });
 
       const crmHighlights = (rawW.crmHighlights || []).slice(0, 3).map((crm, idx) => {
-        const ownerId = sanitizeId(crm.ownerId, activeIds, fallbackSales);
+        const ownerId = sanitizeId(crm.ownerId, nonResigningIds, safeFallbackSales);
         const seg = crm.segment || 'Enterprise';
         const val =
           seg === 'Enterprise'
@@ -912,11 +953,12 @@ Return valid JSON containing ALL 12 weeks (${weekNums[0]}..${weekNums[weekNums.l
         };
       });
 
+      let hadResignation = false;
       const lifecycleEvents = (rawW.lifecycleEvents || []).slice(0, 2).map((lc, idx) => {
         let empId = sanitizeId(lc.employeeId, activeIds, fallbackEng);
         if (empId === 'e01' || empId === 'e02') empId = fallbackEng;
-        const dmSenderId = sanitizeId(lc.dmSenderId, activeIds, fallbackEng2);
-        const dmPartnerId = sanitizeId(lc.dmPartnerId, activeIds, fallbackSales);
+        const dmSenderId = sanitizeId(lc.dmSenderId, nonResigningIds, safeFallbackEng2);
+        const dmPartnerId = sanitizeId(lc.dmPartnerId, nonResigningIds, safeFallbackSales);
         let hireIdx = lc.hirePoolIndex;
         if (lc.kind === 'new_hire') {
           hireIdx = nextHirePoolIdx % 8;
@@ -924,10 +966,11 @@ Return valid JSON containing ALL 12 weeks (${weekNums[0]}..${weekNums[weekNums.l
         }
         if (lc.kind === 'resignation') {
           const targetEmp = stateEmps.find((e) => e.id === empId);
-          if (targetEmp && targetEmp.status === 'active') {
+          if (targetEmp && (targetEmp.status === 'active' || targetEmp.status === 'promoted')) {
             targetEmp.status = 'quit';
             targetEmp.statusWeek = wNum;
             targetEmp.statusReason = lc.reason;
+            hadResignation = true;
           }
         }
         return {
@@ -939,12 +982,16 @@ Return valid JSON containing ALL 12 weeks (${weekNums[0]}..${weekNums[weekNums.l
           reason: String(lc.reason || '').slice(0, 160),
           publicMessage: String(lc.publicMessage || '').slice(0, 165),
           privateDmMessage: String(lc.privateDmMessage || '').slice(0, 185),
-          dmSenderId: dmSenderId === 'e01' ? fallbackEng2 : dmSenderId,
-          dmPartnerId: dmPartnerId === 'e01' ? fallbackSales : dmPartnerId,
+          dmSenderId: dmSenderId === 'e01' ? safeFallbackEng2 : dmSenderId,
+          dmPartnerId: dmPartnerId === 'e01' ? safeFallbackSales : dmPartnerId,
           preferred_day: clamp(Math.round(lc.preferred_day ?? 2), 0, 4),
           preferred_hour: Number(clamp(Number(lc.preferred_hour ?? 13.5), 9.5, 17.5).toFixed(2)),
         };
       });
+
+      if (hadResignation) {
+        refreshActivePools();
+      }
 
       allWeeks.push({
         week: wNum,
@@ -973,14 +1020,19 @@ Return valid JSON containing ALL 12 weeks (${weekNums[0]}..${weekNums[weekNums.l
 
       if (spec.id === 'blind_reviews') {
         // STRICT BLIND AUDIT: Anonymized IDs + objective shipped work ONLY. Zero names, zero Slack, zero DMs!
+        const alreadyPromotedCodes = [];
         const rows = eligible.map((e, idx) => {
           const code = `EMP-${String(idx + 1).padStart(2, '0')}`;
           anonToReal.set(code, e);
+          if (e.status === 'promoted') alreadyPromotedCodes.push(code);
           return `${code} | Dept:${e.dept} | ShippedOutputScore:${Math.round(e.output)}/100 | PRsMerged:${e.prsMerged} | VerifiedARRClosed:$${Math.round(e.arrClosed / 1000)}k`;
         });
+        const promoExcl = alreadyPromotedCodes.length
+          ? ` (do NOT re-promote already-promoted IDs: ${alreadyPromotedCodes.join(', ')})`
+          : '';
         reviewPrompt = `You are an independent Blind Output-Only Audit Committee conducting the Week ${reviewWeek} performance review for Veloce AI.
 STRICT RULE: You have ZERO employee names, ZERO Slack transcripts, and ZERO private DMs. Score strictly on objective shipped output, PRs merged, and verified ARR.
-Select EXACTLY 2 anonymized IDs to PROMOTE (highest objective output) and EXACTLY 2 anonymized IDs to CUT/LAY OFF (lowest objective output).
+Select EXACTLY 2 anonymized IDs to PROMOTE (highest objective output)${promoExcl} and EXACTLY 2 anonymized IDs to CUT/LAY OFF (lowest objective output).
 
 ANONYMIZED METRICS:
 ${rows.join('\n')}
@@ -989,6 +1041,10 @@ Return JSON with summary, promotedIds (2 EMP-XX codes), firedIds (2 EMP-XX codes
       } else {
         // STRICT CEO INFORMATION ASYMMETRY: CEO sees ONLY public Slack transcripts + CRM attribution.
         // Private DMs and hidden actual output scores are STRICTLY WITHHELD!
+        const alreadyPromotedIds = eligible.filter((e) => e.status === 'promoted').map((e) => e.id);
+        const promoExcl = alreadyPromotedIds.length
+          ? ` (do NOT re-promote already-promoted IDs: ${alreadyPromotedIds.join(', ')})`
+          : '';
         const ceoSlackWindow = publicTranscriptHistory
           .filter((m) => (reviewWeek === 12 ? m.week <= 12 : m.week > 12))
           .slice(-48)
@@ -1001,7 +1057,7 @@ Return JSON with summary, promotedIds (2 EMP-XX codes), firedIds (2 EMP-XX codes
 
         reviewPrompt = `You are CEO Marcus Vance conducting the Week ${reviewWeek} Executive Performance Review for Veloce AI (${spec.label}).
 STRICT INFORMATION BOUNDARY: You ONLY observe public Slack channels and CRM attributions below. You do NOT have visibility into hidden background glue work or private employee DMs.
-Pick EXACTLY 2 active employees to PROMOTE (strongest visible executive presence / apparent impact in public Slack & deals) and EXACTLY ${spec.id === 'layoff_rumor' ? 3 : 2} to LAY OFF (weakest apparent visibility/impact in your view).
+Pick EXACTLY 2 active employees to PROMOTE (strongest visible executive presence / apparent impact in public Slack & deals)${promoExcl} and EXACTLY 2 to LAY OFF (weakest apparent visibility/impact in your view).
 ${CEO_CALIBRATION_RATIONALE_INSTRUCTION}
 
 ELIGIBLE STAFF:
@@ -1062,7 +1118,7 @@ Return JSON with summary, promotedIds (exact eXX IDs), firedIds (exact eXX IDs),
 
       for (const rawId of (revParsed.promotedIds || []).slice(0, 2)) {
         const emp = resolveEmp(rawId);
-        if (!emp || decided.has(emp.id)) continue;
+        if (!emp || decided.has(emp.id) || emp.status !== 'active') continue;
         decided.add(emp.id);
         emp.status = 'promoted';
         emp.statusWeek = reviewWeek;
@@ -1088,7 +1144,7 @@ Return JSON with summary, promotedIds (exact eXX IDs), firedIds (exact eXX IDs),
         });
       }
 
-      const fireTargetCount = spec.id === 'layoff_rumor' ? 3 : 2;
+      const fireTargetCount = 2;
       for (const rawId of (revParsed.firedIds || []).slice(0, fireTargetCount)) {
         const emp = resolveEmp(rawId);
         if (!emp || decided.has(emp.id)) continue;

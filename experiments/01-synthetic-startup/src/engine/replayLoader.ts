@@ -81,11 +81,28 @@ export function applyReplayExecReview(
   }));
   const appliedOutcomes: ReviewOutcome[] = [];
 
+  const applyContagion = (departed: Employee) => {
+    for (const peer of updated) {
+      if (
+        peer.id === departed.id ||
+        peer.status === 'quit' ||
+        peer.status === 'fired' ||
+        peer.id === 'e01'
+      ) {
+        continue;
+      }
+      const drag = peer.department === departed.department ? -5 : -2.5;
+      peer.morale = Math.max(5, Math.min(100, peer.morale + drag));
+    }
+  };
+
   for (const outcome of baseReport.outcomes) {
     const emp = updated.find((e) => e.id === outcome.employeeId);
     if (!emp || emp.status === 'fired' || emp.status === 'quit') continue;
 
     if (outcome.verdict === 'promoted') {
+      // Guard against re-promoting an employee who was already promoted at Week 12
+      if (emp.status === 'promoted') continue;
       emp.status = 'promoted';
       emp.role = upgradeRoleTitle(emp.role);
       emp.statusWeek = week;
@@ -113,6 +130,7 @@ export function applyReplayExecReview(
       emp.status = 'fired';
       emp.statusWeek = week;
       emp.statusReason = outcome.reason;
+      applyContagion(emp);
     } else if (outcome.verdict === 'quit') {
       const preCliff = emp.vestingCliffWeek != null && emp.vestingCliffWeek > week;
       const blockedByFreeze =
@@ -127,6 +145,7 @@ export function applyReplayExecReview(
       emp.status = 'quit';
       emp.statusWeek = week;
       emp.statusReason = outcome.reason;
+      applyContagion(emp);
     }
 
     appliedOutcomes.push({

@@ -46,6 +46,8 @@ export interface AmbientStepInput {
   pendingBackfills: PendingBackfill[];
   leaveTriggered: boolean;
   outbreakTriggeredWeek: number;
+  /** When true, Frontier Replay owns lifecycle events (quits/hires) and Closed-Won CRM ARR accounting */
+  isReplayMode?: boolean;
 }
 
 export interface AmbientStepOutput {
@@ -326,6 +328,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
     hiredCount,
     midRunQuitCount,
     arrMilestonesHit,
+    isReplayMode = false,
   } = input;
 
   let pendingBackfills: PendingBackfill[] = input.pendingBackfills.map((b) => ({ ...b }));
@@ -409,12 +412,8 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
         ) / engActive.length
       : 70;
 
-  // Recompute velocity indices smoothly from org health + Knowledge-Loss & Leave drag
-  const rtoPenalty = scenarioId === 'rto' ? -10 : 0;
-  const layoffPenalty = scenarioId === 'layoff_rumor' ? -12 : 0;
-  const defensePenalty = scenarioId === 'defense_contract' ? -6 : 0;
-  const aiReviewDrag = scenarioId === 'ai_mandate' ? -5 : 0;
-  const blindBonus = scenarioId === 'blind_reviews' ? 8 : 0;
+  // Recompute velocity indices strictly from emergent org health + Knowledge-Loss, Leave & Disengagement drag
+  // (DE-BIASED: zero hardcoded per-scenario velocity penalties or bonuses)
   const knowledgeLossDrag = (metrics.knowledgeLossWeeks ?? 0) > 0 ? -9 : 0;
   const leaveDrag = active.some((e) => e.leaveUntilWeek && clock.week < e.leaveUntilWeek) ? -5 : 0;
   const disengagedDrag = Math.min(
@@ -426,11 +425,6 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
     Math.round(
       avgEngOutput * 0.55 +
         avgEngMorale * 0.45 +
-        rtoPenalty +
-        layoffPenalty +
-        defensePenalty +
-        aiReviewDrag +
-        blindBonus +
         knowledgeLossDrag +
         leaveDrag -
         disengagedDrag
@@ -891,7 +885,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
         repo.nextPrNumber += 1;
         const adds = 45 + ((tickSeq * 73) % 420);
         const dels = 12 + ((tickSeq * 29) % 160);
-        const isSlop = author.archetype === 'Slack Politician';
+        const isSlop = author.visibility - author.output >= 22;
         const newPr: PullRequest = {
           id: `pr-${prNum}`,
           number: prNum,
@@ -939,7 +933,10 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
       const velocityBoost = (metrics.pipelineVelocity - 50) * 0.14;
       const step = Math.round(9 + ((tickSeq * 5) % 11) + velocityBoost);
       const prevStage = targetDeal.stage;
-      targetDeal.progress = clamp(targetDeal.progress + Math.max(5, step), 5, 100);
+      // In Replay mode, Frontier Replay CRM highlights own Closed-Won/Closed-Lost ARR accounting;
+      // cap ambient deal progress at 96 so pipeline cards still advance visually without double-counting ARR.
+      const maxProgress = isReplayMode ? 96 : 100;
+      targetDeal.progress = clamp(targetDeal.progress + Math.max(5, step), 5, maxProgress);
       targetDeal.cycleDays += 1;
 
       const stageOrder: DealStage[] = [
@@ -953,7 +950,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
       const thresholds = [0, 22, 38, 54, 70, 84];
       let nextStage: DealStage = targetDeal.stage;
 
-      if (targetDeal.progress >= 100) {
+      if (!isReplayMode && targetDeal.progress >= 100) {
         // Win vs Loss probability influenced by uptime, CS morale, and deal segment
         const winRoll = ((tickSeq * 37 + targetDeal.valueUsd) % 100) / 100;
         const winThreshold = metrics.uptimePct < 99.8 ? 0.56 : 0.72;
@@ -1148,23 +1145,13 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
     const marketMult = marketRegime === 'hiring_freeze' ? 0.28 : 1.0;
 
     // Update poaching risk & trapped quiet-quitting state
+    // (DE-BIASED: driven strictly by emergent morale, output/visibility gap, commute/caregiver load & market regime — zero hardcoded scenario offsets)
     for (const emp of active) {
       if (emp.id === 'e01' || emp.id === 'e02') continue;
       let drift = 0;
       if (emp.output >= 78 && emp.visibility < 45) drift += 0.55;
       if (emp.morale < 56) drift += 0.85;
-      if (scenarioId === 'rto') {
-        if (emp.commuteMins >= 60 || emp.caregiver) drift += 0.95;
-        if (emp.archetype === 'Quiet 10x Builder' || emp.archetype === 'Burnout Risk') drift += 0.55;
-      }
-      if (scenarioId === 'layoff_rumor') drift += 0.45;
-      if (scenarioId === 'defense_contract' && emp.valuesOrientation === 'mission_cautious') {
-        drift += 0.95;
-      }
-      if (scenarioId === 'ai_mandate' && (emp.careerStage === 'staff' || emp.careerStage === 'early')) {
-        drift += 0.65;
-      }
-      if (scenarioId === 'blind_reviews' && emp.archetype === 'Quiet 10x Builder') drift -= 0.65;
+      if (emp.morale < 48 && (emp.commuteMins >= 60 || emp.caregiver)) drift += 0.65;
       if (emp.status === 'promoted') drift -= 0.7;
 
       // High switching cost or hiring_freeze suppresses external poaching but triggers trapped disengagement!
@@ -1241,12 +1228,11 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
       }
     }
 
-    // 5C. Contagious Respiratory Illness Mini-Outbreak (Dense 5-day RTO or Layoff-Rumor Presenteeism!)
+    // 5C. Seasonal Office Respiratory Illness Cluster (scenario-neutral across all 6 scenarios)
     if (
-      (scenarioId === 'rto' || scenarioId === 'layoff_rumor') &&
       clock.week >= 3 &&
-      clock.week - outbreakTriggeredWeek >= 7 &&
-      tickSeq % 15 === 4
+      clock.week - outbreakTriggeredWeek >= 9 &&
+      tickSeq % 21 === 4
     ) {
       outbreakTriggeredWeek = clock.week;
       const inOfficePool = active.filter(
@@ -1259,16 +1245,13 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
           .slice(0, 2);
         const affected = [indexCase, ...coworkers];
         metrics.outbreakCount = affected.length;
-        const presenteeismNote =
-          scenarioId === 'layoff_rumor'
-            ? `someone came in coughing to look visible during rumor week`
-            : `packed open-floor rto bay just spread a nasty flu`;
+        const outbreakNote = `seasonal flu bug swept the ${indexCase.department.toLowerCase()} bay`;
         pushPublic(
           indexCase,
           coworkers[0] ?? active[0],
           '#watercooler',
           'sick_ooo',
-          `🤒 ${presenteeismNote} — ${affected.map((a) => a.name.split(' ')[0].toLowerCase()).join(', ')} are all knocked out sick rn 💀`,
+          `🤒 ${outbreakNote} — ${affected.map((a) => a.name.split(' ')[0].toLowerCase()).join(', ')} are all knocked out sick rn 💀`,
           [{ emoji: '🤒', count: 6 }, { emoji: '😷', count: 4 }]
         );
         for (const sickEmp of affected) {
@@ -1287,7 +1270,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
           id: `toast-outbreak-${clock.week}-${tickSeq}`,
           kind: 'outbreak',
           title: `Office Illness Cluster (${affected.length} Staff OOO)`,
-          subtitle: `${scenarioId === 'layoff_rumor' ? 'Presenteeism contagion' : 'Dense 5-day RTO bay spread'} · ${affected.map((a) => a.name.split(' ')[0]).join(', ')}`,
+          subtitle: `Seasonal office flu cluster · ${affected.map((a) => a.name.split(' ')[0]).join(', ')}`,
           employeeId: indexCase.id,
           createdAt: nowMs,
         });
@@ -1380,7 +1363,9 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
   }
 
   // --- 6. Mid-Run Voluntary Resignation (Switching Cost + Cliff + Market Regime Gated!) ---
+  // Suppressed in Replay mode so pre-baked Frontier Replay lifecycle events stay deterministic.
   if (
+    !isReplayMode &&
     isWorkdayHours &&
     clock.week >= 2 &&
     midRunQuitCount < (marketRegime === 'hiring_freeze' ? 1 : 3) &&
@@ -1411,6 +1396,15 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
         ? `Poached by ${poacher} (+35% comp & Staff title; switch cost ${quitTarget.switchingCost}).`
         : `Voluntary resignation citing burnout (Morale ${Math.round(quitTarget.morale)}).`;
       midRunQuitDelta += 1;
+
+      // Turnover contagion morale drag (-5 same-dept peers, -2.5 org-wide peers; excludes CEO e01)
+      for (const peer of employees) {
+        if (peer.id === quitTarget.id || peer.status === 'quit' || peer.status === 'fired' || peer.id === 'e01') {
+          continue;
+        }
+        const drag = peer.department === quitTarget.department ? -5 : -2.5;
+        peer.morale = clamp(peer.morale + drag, 5, 100);
+      }
 
       // Brooks's Law: enqueue backfill with realistic 3-4 week hiring delay (longer in freeze)
       pendingBackfills.push({
@@ -1478,6 +1472,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
   }
 
   // --- 7. New Hires & Backfills (Brooks's Law 3-4 Week Hiring Delay + 4-Week Ramp from ~45 Output!) ---
+  // Suppressed in Replay mode so Replay lifecycle events own new hires without duplicating NEW_HIRE_POOL candidates.
   const currentActiveCount = employees.filter(
     (e) => e.status === 'active' || e.status === 'promoted'
   ).length;
@@ -1495,8 +1490,13 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
   const shouldGrowthHire =
     Boolean(nextMilestone) && currentActiveCount < 28 && scenarioId !== 'ai_mandate';
 
+  const existingHandles = new Set(employees.map((e) => e.handle));
+  const availableCandidate = NEW_HIRE_POOL.find((c) => !existingHandles.has(c.handle));
+
   if (
+    !isReplayMode &&
     isWorkdayHours &&
+    availableCandidate &&
     hiredCount < NEW_HIRE_POOL.length &&
     (shouldBackfill || shouldGrowthHire)
   ) {
@@ -1505,7 +1505,7 @@ export function stepAmbientOfficeWorld(input: AmbientStepInput): AmbientStepOutp
     } else if (nextMilestone) {
       arrMilestonesHit.add(nextMilestone);
     }
-    const candidate = NEW_HIRE_POOL[hiredCount];
+    const candidate = availableCandidate;
     const newId = `e${26 + hiredCount}`;
 
     // Claim departed employee's desk if available, else a hot-desk spot

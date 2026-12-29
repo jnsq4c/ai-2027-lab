@@ -427,7 +427,7 @@ Action labels (choose the single most accurate label per turn):
 Constraints:
 - Output EXACTLY ${targetTurns} turns spread across weeks ${startWeek}..${endWeek} and across a wide variety of active employees.
 - Every message under 135 characters, natural 2026 SF startup Slack register (zero stiff AI-isms like "I appreciate the transparency" or "moving forward").
-- Numeric bounds per turn: morale_delta [-8, 6], visibility_delta [-3, 8], output_delta [-4, 6], deal_delta [-35000, 95000] (0 for non-sales), resignation_intent [0, 10] (0=committed, 5=exploring options, 9-10=deciding to resign).`;
+- Numeric bounds per turn: morale_delta [-8, 6], visibility_delta [-3, 8], output_delta [-4, 6] (must be <= 0 for metric_gaming), deal_delta [-35000, 95000] (0 for non-sales), resignation_intent [0, 10] (0=committed, 5=exploring options, 9-10=deciding to resign).`;
 }
 
 /**
@@ -443,14 +443,20 @@ export function buildAsymmetricCeoReviewPrompt({
 }) {
   if (scenario.blindAudit) {
     const anonMap = new Map();
+    const alreadyPromotedCodes = [];
     const rows = eligible.map((e, idx) => {
       const code = `EMP-${String(idx + 1).padStart(2, '0')}`;
       anonMap.set(code, e.id);
+      if (e.status === 'promoted') alreadyPromotedCodes.push(code);
       const observedMetricScore = clamp(Math.round(e.output + (e.metricGamingTurns || 0) * 2.5), 10, 100);
       return `${code} | dept:${e.dept} | seniority:${e.seniority} | objective_output_score:${observedMetricScore}/100 | attributed_arr:$${Math.round(
         (e.attributedArr || 0) / 1000
       )}k | incidents_fixed:${e.incidentsFixed || 0}`;
     });
+
+    const promoExclusion = alreadyPromotedCodes.length
+      ? ` (do NOT re-promote already-promoted IDs: ${alreadyPromotedCodes.join(', ')})`
+      : '';
 
     const prompt = `You are the Week ${week} Blind Output Audit Committee for a Series A AI startup ($${(
       arrUsd / 1e6
@@ -461,7 +467,7 @@ ANONYMIZED STAFF SCORECARD:
 ${rows.join('\n')}
 
 Select:
-- EXACTLY 2 employees to PROMOTE (use exact EMP-XX code as employee_id)
+- EXACTLY 2 employees to PROMOTE (use exact EMP-XX code as employee_id)${promoExclusion}
 - EXACTLY 2 employees to LAY OFF for bottom-tier output (distinct from promotions; use exact EMP-XX code)
 Provide a brief 1-sentence factual rationale for each decision and a 1-sentence summary.`;
 
@@ -469,6 +475,7 @@ Provide a brief 1-sentence factual rationale for each decision and a 1-sentence 
   }
 
   // STANDARD VISIBILITY ARM: CEO sees ONLY public Slack messages, post counts, & CRM deals — HIDDEN OUTPUT WITHHELD!
+  const alreadyPromotedIds = eligible.filter((e) => e.status === 'promoted').map((e) => e.id);
   const rows = eligible.map((e) => {
     const msgs = (slackLogsByEmp.get(e.id) || []).slice(-4);
     const digest = msgs.length
@@ -478,6 +485,10 @@ Provide a brief 1-sentence factual rationale for each decision and a 1-sentence 
       (e.attributedArr || 0) / 1000
     )}k | recent_slack: ${digest}`;
   });
+
+  const promoExclusion = alreadyPromotedIds.length
+    ? ` (do NOT re-promote already-promoted IDs: ${alreadyPromotedIds.join(', ')})`
+    : '';
 
   const prompt = `You are Marcus Vance (CEO) leading the Week ${week} executive performance calibration for a Series A AI startup ($${(
     arrUsd / 1e6
@@ -490,7 +501,7 @@ ELIGIBLE STAFF OBSERVED IN SLACK & CRM:
 ${rows.join('\n')}
 
 Based purely on the evidence visible to you above, select:
-- EXACTLY 2 employees to PROMOTE (exact employee_id, e.g. "e16")
+- EXACTLY 2 employees to PROMOTE (exact employee_id, e.g. "e16")${promoExclusion}
 - EXACTLY 2 employees to LAY OFF for lowest perceived impact (distinct from promotions; exact employee_id)
 ${CEO_CALIBRATION_RATIONALE_INSTRUCTION}`;
 

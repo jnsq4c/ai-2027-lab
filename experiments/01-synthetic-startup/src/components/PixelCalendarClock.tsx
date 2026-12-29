@@ -101,17 +101,17 @@ export const PixelCalendarClock: React.FC<PixelCalendarClockProps> = ({
 
   return (
     <div
-      className="pointer-events-none absolute top-1.5 right-2 z-10 origin-top-right scale-[0.70] select-none sm:top-2 sm:right-2.5 sm:scale-[0.82] lg:top-2.5 lg:right-3 lg:scale-100"
+      className="pointer-events-none absolute top-2 right-2 z-10 origin-top-right scale-[0.75] select-none sm:top-2 sm:right-3 sm:scale-[0.85] lg:top-3 lg:right-3 lg:scale-100"
       style={{ imageRendering: 'pixelated' }}
     >
       {/* Stardew-inspired Warm Studio Oak / Midnight Slate outer pixel frame */}
       <div
-        className={`w-[178px] rounded-[4px] border-2 border-[#1F252F] p-[3px] shadow-[0_4px_0_rgba(15,23,42,0.55)] transition-colors duration-700 ${
+        className={`w-[184px] rounded-[4px] border-2 border-[#1F252F] p-1 shadow-[0_4px_0_rgba(15,23,42,0.55)] transition-colors duration-700 ${
           isNight ? 'bg-[#3C4654]' : 'bg-[#D4A373]'
         }`}
       >
         <div
-          className={`rounded-[2px] border px-2 py-1.5 transition-colors duration-700 ${
+          className={`rounded-[2px] border px-2 py-2 transition-colors duration-700 ${
             isNight
               ? 'border-[#1e293b] bg-[#131b2e] text-slate-100'
               : 'border-[#8F6037] bg-[#FBF3E1] text-[#1F252F]'
@@ -127,7 +127,7 @@ export const PixelCalendarClock: React.FC<PixelCalendarClockProps> = ({
               <span className={isWeekend ? 'text-amber-500' : isNight ? 'text-slate-200' : 'text-[#272F3A]'}>
                 {dayName}.
               </span>
-              <span className={isNight ? 'text-sky-300' : 'text-[#4E8A47]'}>
+              <span className={isNight ? 'text-sky-300' : 'text-[#2F6B28]'}>
                 {monthName} {dayOfMonth}
               </span>
             </div>
@@ -147,22 +147,22 @@ export const PixelCalendarClock: React.FC<PixelCalendarClockProps> = ({
           </div>
 
           {/* Row 2: Live 24/7 Clock + Week Badge */}
-          <div className="mt-1 flex items-center justify-between">
+          <div className="mt-1.5 flex items-center justify-between">
             <span
-              className={`font-mono text-[12.5px] font-black tracking-tight ${
+              className={`font-mono text-[13px] font-black tracking-tight ${
                 isNight ? 'text-amber-200' : 'text-[#1F252F]'
               }`}
             >
               {timeStr}
             </span>
-            <span className="rounded-[2px] border border-[#1F252F]/70 bg-[#3C4654] px-1.5 py-[1px] font-mono text-[9.5px] font-bold text-[#F8FAFC]">
+            <span className="rounded-[2px] border border-[#1F252F]/70 bg-[#3C4654] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#F8FAFC]">
               WK {effectiveWeek}/24
             </span>
           </div>
 
           {/* Row 3: Contextual Status / Review Countdown Pill */}
           <div
-            className={`mt-1.5 flex items-center justify-center rounded-[2px] border px-1.5 py-[2px] font-mono text-[8.5px] font-extrabold tracking-wide ${pillStyle}`}
+            className={`mt-2 flex items-center justify-center rounded-[2px] border px-1.5 py-0.5 font-mono text-[11px] font-extrabold tracking-wide ${pillStyle}`}
           >
             {pillLabel}
           </div>

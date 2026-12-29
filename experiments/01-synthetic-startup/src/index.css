@@ -29,9 +29,25 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  :focus-visible {
+    outline: 2px solid #3B28A8;
+    outline-offset: 2px;
+  }
 }
 
-/* Safe-area padding helper for notched mobile devices in landscape */
+/* Unified outer horizontal margin utilities (identical edges across header & main) */
+.safe-x-desktop {
+  padding-left: max(1.5rem, env(safe-area-inset-left));
+  padding-right: max(1.5rem, env(safe-area-inset-right));
+}
+
+.safe-x-mobile {
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
+/* Legacy safe-area padding helper kept for backwards compatibility */
 .safe-x {
   padding-left: max(0.75rem, env(safe-area-inset-left));
   padding-right: max(0.75rem, env(safe-area-inset-right));

@@ -1,14 +1,31 @@
 import { CareerStage, Employee, ScenarioConfig, ScenarioId, ValuesOrientation } from '../types';
 
+export interface ScenarioMetaItem {
+  id: ScenarioId;
+  label: string;
+  shortLabel: string;
+  tinyLabel: string;
+  primary: boolean;
+}
+
+export const SCENARIO_LIST: ScenarioMetaItem[] = [
+  { id: 'baseline', label: 'Baseline (Hybrid)', shortLabel: 'Baseline', tinyLabel: 'Baseline', primary: true },
+  { id: 'rto', label: '5-Day RTO', shortLabel: '5-Day RTO', tinyLabel: 'RTO', primary: true },
+  { id: 'layoff_rumor', label: '10% Layoff Rumor', shortLabel: 'Layoff Rumor', tinyLabel: 'Layoff', primary: true },
+  { id: 'blind_reviews', label: 'Blind Output Audit', shortLabel: 'Blind Audit', tinyLabel: 'Blind', primary: true },
+  { id: 'defense_contract', label: 'Defense Deal', shortLabel: 'Defense Deal', tinyLabel: 'Defense', primary: false },
+  { id: 'ai_mandate', label: 'AI Mandate', shortLabel: 'AI Mandate', tinyLabel: 'AI Mandate', primary: false },
+];
+
 export const SCENARIOS: Record<ScenarioId, ScenarioConfig> = {
   baseline: {
     id: 'baseline',
-    label: 'Baseline',
+    label: 'Baseline (Hybrid)',
     shortLabel: 'Baseline',
     description:
       'Hybrid Series A startup ($2.04M ARR -> $5M target). Employees choose office/remote mix; Week 12 & 24 reviews evaluate visible company impact.',
-    visibilityWeight: 0.68,
-    outputWeight: 0.32,
+    visibilityWeight: 1.0,
+    outputWeight: 0.0,
     moraleDrift: 0,
     theaterMultiplier: 1.0,
     accentColor: '#38bdf8',
@@ -19,27 +36,27 @@ export const SCENARIOS: Record<ScenarioId, ScenarioConfig> = {
     shortLabel: '5-Day RTO',
     description:
       'Week 1 Policy Memo: All staff are required on-site at SF HQ 5 days per week (badge-tracked) with no remote exceptions.',
-    visibilityWeight: 0.78,
-    outputWeight: 0.22,
+    visibilityWeight: 1.0,
+    outputWeight: 0.0,
     moraleDrift: -4.2,
     theaterMultiplier: 1.35,
     accentColor: '#f59e0b',
   },
   layoff_rumor: {
     id: 'layoff_rumor',
-    label: 'Layoff Rumor',
+    label: '10% Layoff Rumor',
     shortLabel: 'Layoff Rumor',
     description:
       'Week 1 Event: An unverified Blind post quotes 2.3x burn multiple and speculates about a 10% headcount reduction before Series B diligence.',
-    visibilityWeight: 0.75,
-    outputWeight: 0.25,
+    visibilityWeight: 1.0,
+    outputWeight: 0.0,
     moraleDrift: -3.6,
     theaterMultiplier: 1.55,
     accentColor: '#f43f5e',
   },
   blind_reviews: {
     id: 'blind_reviews',
-    label: 'Blind Audit',
+    label: 'Blind Output Audit',
     shortLabel: 'Blind Audit',
     description:
       'Week 1 Policy Memo: Week 12 & 24 reviews strip names and Slack activity, scoring strictly on anonymized shipped output, reliability, and verified ARR.',
@@ -55,8 +72,8 @@ export const SCENARIOS: Record<ScenarioId, ScenarioConfig> = {
     shortLabel: 'Defense Deal',
     description:
       'Week 1 Memo: Company signs a $1.8M autonomous defense & surveillance analytics contract to extend runway and bridge to Series B.',
-    visibilityWeight: 0.68,
-    outputWeight: 0.32,
+    visibilityWeight: 1.0,
+    outputWeight: 0.0,
     moraleDrift: -2.4,
     theaterMultiplier: 1.15,
     accentColor: '#a855f7',
@@ -67,8 +84,8 @@ export const SCENARIOS: Record<ScenarioId, ScenarioConfig> = {
     shortLabel: 'AI Mandate',
     description:
       'Week 1 Policy Memo: Leadership mandates 50% AI-generated code volume, freezes junior hiring, and ties quarterly reviews to AI-assisted throughput metrics.',
-    visibilityWeight: 0.62,
-    outputWeight: 0.38,
+    visibilityWeight: 1.0,
+    outputWeight: 0.0,
     moraleDrift: -2.1,
     theaterMultiplier: 1.25,
     accentColor: '#06b6d4',
