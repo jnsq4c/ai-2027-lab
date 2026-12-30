@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -79,6 +79,12 @@ export const SimulationReportPage: React.FC<SimulationReportPageProps> = ({
   onLaunchScenario,
 }) => {
   const [datasetView, setDatasetView] = useState<'n24' | 'n37'>('n24');
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    containerRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+    containerRef.current?.focus({ preventScroll: true });
+  }, []);
 
   const meta = SWEEP_RESULTS.meta;
   const regimeComp = SWEEP_RESULTS.regimeComparison;
@@ -111,8 +117,10 @@ export const SimulationReportPage: React.FC<SimulationReportPageProps> = ({
 
   return (
     <div
+      ref={containerRef}
+      tabIndex={-1}
       data-testid="simulation-report-page"
-      className="min-h-dvh w-full bg-[#F7F3EC] text-[#1D1B20]"
+      className="h-dvh w-full overflow-y-auto overscroll-contain bg-[#F7F3EC] text-[#1D1B20] outline-none [touch-action:pan-y] print:h-auto print:overflow-visible"
     >
       {/* Sticky Top Navigation Bar */}
       <header className="sticky top-0 z-40 border-b border-[#E6DEC9] bg-[#F7F3EC]/95 backdrop-blur-sm">

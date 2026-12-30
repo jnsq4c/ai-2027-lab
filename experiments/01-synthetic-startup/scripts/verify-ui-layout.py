@@ -205,15 +205,63 @@ def main() -> int:
                         page.wait_for_timeout(250)
                         if screenshot_dir and name in ("desktop-1920x1080", "laptop-1280x800", "mobile-portrait-390x844"):
                             page.screenshot(path=str(Path(screenshot_dir) / f"report-{name}.png"))
-                        rep_overflow = page.evaluate(
-                            "() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, path: window.location.pathname })"
+                        rep_check = page.evaluate(
+                            """() => {
+                              const root = document.querySelector('[data-testid="simulation-report-page"]');
+                              return {
+                                sw: document.documentElement.scrollWidth,
+                                iw: window.innerWidth,
+                                path: window.location.pathname,
+                                hasRoot: Boolean(root),
+                                rootScrollW: root ? root.scrollWidth : 0,
+                                rootClientW: root ? root.clientWidth : 0,
+                                rootScrollH: root ? root.scrollHeight : 0,
+                                rootClientH: root ? root.clientHeight : 0,
+                                initialScrollTop: root ? root.scrollTop : 0,
+                              };
+                            }"""
                         )
-                        if rep_overflow["path"] != "/report":
-                            vp_errs.append(f"expected pathname /report, got {rep_overflow['path']}")
-                        if rep_overflow["sw"] > rep_overflow["iw"] + 1:
+                        if rep_check["path"] != "/report":
+                            vp_errs.append(f"expected pathname /report, got {rep_check['path']}")
+                        if rep_check["sw"] > rep_check["iw"] + 1:
                             vp_errs.append(
-                                f"/report horizontal overflow: scrollW={rep_overflow['sw']} > {rep_overflow['iw']}"
+                                f"/report horizontal overflow: scrollW={rep_check['sw']} > {rep_check['iw']}"
                             )
+                        if rep_check["rootScrollW"] > rep_check["rootClientW"] + 1:
+                            vp_errs.append(
+                                f"/report container horizontal overflow: scrollW={rep_check['rootScrollW']} > {rep_check['rootClientW']}"
+                            )
+                        if rep_check["rootScrollH"] <= rep_check["rootClientH"] + 50:
+                            vp_errs.append(
+                                f"/report not taller than viewport: scrollH={rep_check['rootScrollH']} <= clientH={rep_check['rootClientH']}"
+                            )
+                        else:
+                            # Real user wheel gesture must actually scroll the report page
+                            page.mouse.move(w / 2, h / 2)
+                            page.mouse.wheel(0, 1200)
+                            page.wait_for_timeout(250)
+                            after_wheel = page.evaluate(
+                                "() => { const r = document.querySelector('[data-testid=\"simulation-report-page\"]'); return r ? r.scrollTop : 0; }"
+                            )
+                            if after_wheel <= rep_check["initialScrollTop"]:
+                                vp_errs.append(
+                                    f"/report failed to scroll on mouse wheel (scrollTop stayed at {after_wheel})"
+                                )
+                            elif screenshot_dir and name == "desktop-1920x1080":
+                                page.screenshot(path=str(Path(screenshot_dir) / f"report-scrolled-{name}.png"))
+                            # Desktop section-jump pill should scroll to #calibration
+                            if w >= 1024:
+                                cal_btn = page.locator('nav[aria-label="Report sections"] button', has_text="Calibration")
+                                if cal_btn.count() > 0:
+                                    cal_btn.first.click()
+                                    page.wait_for_timeout(450)
+                                    after_jump = page.evaluate(
+                                        "() => { const r = document.querySelector('[data-testid=\"simulation-report-page\"]'); return r ? r.scrollTop : 0; }"
+                                    )
+                                    if after_jump <= after_wheel:
+                                        vp_errs.append(
+                                            f"/report Calibration jump pill did not scroll further (wheel={after_wheel}, jump={after_jump})"
+                                        )
                         page.locator('[data-testid="report-back-btn"]').click()
                         page.wait_for_selector('[data-testid="office-canvas-viewport"]', timeout=8000)
 
