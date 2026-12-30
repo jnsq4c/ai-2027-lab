@@ -309,6 +309,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
     let animId = 0;
     let lastMs = performance.now();
+    let animTimeSec = 0;
     let lastPresenceSyncMs = 0;
 
     const resize = () => {
@@ -332,7 +333,20 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
       const dtSec = Math.min(0.05, Math.max(0.001, (nowMs - lastMs) / 1000));
       lastMs = nowMs;
-      const timeSec = nowMs / 1000;
+      const animSpeedMult =
+        speedRef.current === 60
+          ? 4.0
+          : speedRef.current === 20
+          ? 3.2
+          : speedRef.current === 5
+          ? 2.4
+          : speedRef.current === 2
+          ? 1.75
+          : 1.0;
+      if (playingRef.current) {
+        animTimeSec += dtSec * animSpeedMult;
+      }
+      const timeSec = animTimeSec;
 
       const emps = employeesRef.current;
       const activeArcs = arcsRef.current;

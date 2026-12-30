@@ -19,6 +19,24 @@ import { EmoteKey } from './spriteAtlas';
 
 export type EmoteOrWhisper = EmoteKey | 'whisper';
 
+/** Exhaustive walk-speed multipliers for every PlaybackSpeed (compile-checked via Record). */
+export const PIXEL_WALK_SPEED_MULT: Record<PlaybackSpeed, number> = {
+  1: 1.0,
+  2: 1.9,
+  5: 3.1,
+  20: 5.5,
+  60: 9.5,
+};
+
+/** Exhaustive activity-hold scaling for every PlaybackSpeed (compile-checked via Record). */
+export const HOLD_SCALE_BY_SPEED: Record<PlaybackSpeed, number> = {
+  1: 1.0,
+  2: 0.65,
+  5: 0.45,
+  20: 0.28,
+  60: 0.16,
+};
+
 export type AgentActivity =
   | 'working'
   | 'staying_late'
@@ -690,7 +708,7 @@ export function syncWorldWithSimulation(
     }
   }
 
-  const holdScale = simSpeed === 1 ? 1.0 : simSpeed === 5 ? 0.55 : simSpeed === 20 ? 0.28 : 0.16;
+  const holdScale = HOLD_SCALE_BY_SPEED[simSpeed];
 
   // 2. Wire incoming Slack/DM/Simulation Actions 1:1 to exact sprite movements & emotes!
   for (const arc of arcs) {
@@ -1189,9 +1207,8 @@ export function stepOfficeWorld(
   dtSec: number,
   nowMs: number
 ) {
-  // Smoothly scale character walk speed across 1x, 5x, 20x, 60x without teleport jitter
-  const speedMult =
-    simSpeed === 60 ? 9.5 : simSpeed === 20 ? 5.2 : simSpeed === 5 ? 2.4 : 1.0;
+  // Smoothly scale character walk speed across all PlaybackSpeeds (1x, 2x, 5x, 20x, 60x) without teleport jitter
+  const speedMult = PIXEL_WALK_SPEED_MULT[simSpeed];
   const walkSpeed = 0.16 * speedMult;
   const isNight = simClock.hour >= 21 || simClock.hour < 7.5;
 
@@ -1342,7 +1359,7 @@ export function stepOfficeWorld(
       dog.x = dog.targetX;
       dog.y = dog.targetY;
       dog.sleeping = true;
-      dog.nextStateChangeMs = nowMs + 6000;
+      dog.nextStateChangeMs = nowMs + 6000 / Math.min(speedMult, 4);
     } else {
       const ratio = step / dist;
       dog.x += dx * ratio;
@@ -1376,7 +1393,7 @@ export function stepOfficeWorld(
       cat.path.shift();
       if (cat.path.length === 0) {
         cat.sleeping = true;
-        cat.nextStateChangeMs = nowMs + 5500;
+        cat.nextStateChangeMs = nowMs + 5500 / Math.min(speedMult, 4);
       }
     } else {
       const ratio = step / dist;

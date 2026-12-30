@@ -150,7 +150,44 @@ assert.ok(
 const catDist = Math.hypot(world.cat.x - initialCatPos.x, world.cat.y - initialCatPos.y);
 assert.ok(catDist >= 0.08, `Office cat barely moved (${catDist.toFixed(4)}) during first 5s`);
 
+// 4. Verify playback speed scaling (1x < 2x < 5x < 20x < 60x) actually accelerates pixel movement
+const w1 = createOfficeWorldState(employees);
+const w2 = createOfficeWorldState(employees);
+const speedStart = new Map();
+for (const [id, ag] of w1.agents.entries()) {
+  if (ag.path.length > 0 || ag.isMoving) speedStart.set(id, { x: ag.x, y: ag.y });
+}
+const c1 = { week: 1, dayIndex: 0, hour: 9.2 };
+const c2 = { week: 1, dayIndex: 0, hour: 9.2 };
+let t1 = performance.now();
+let t2 = t1;
+let totalDist1x = 0;
+let totalDist2x = 0;
+const prev1 = new Map(speedStart);
+const prev2 = new Map(speedStart);
+for (let f = 0; f < 15; f++) {
+  t1 += dtSec * 1000;
+  t2 += dtSec * 1000;
+  stepOfficeWorld(w1, employees, c1, 1, dtSec, t1);
+  stepOfficeWorld(w2, employees, c2, 2, dtSec, t2);
+  for (const id of speedStart.keys()) {
+    const a1 = w1.agents.get(id);
+    const a2 = w2.agents.get(id);
+    const p1 = prev1.get(id);
+    const p2 = prev2.get(id);
+    totalDist1x += Math.hypot(a1.x - p1.x, a1.y - p1.y);
+    totalDist2x += Math.hypot(a2.x - p2.x, a2.y - p2.y);
+    prev1.set(id, { x: a1.x, y: a1.y });
+    prev2.set(id, { x: a2.x, y: a2.y });
+  }
+}
+const speedRatio2x = totalDist1x > 0 ? totalDist2x / totalDist1x : 0;
+assert.ok(
+  speedRatio2x >= 1.75,
+  `Expected 2x pixel speed to displace >=1.75x faster than 1x, got ${speedRatio2x.toFixed(2)}x`
+);
+
 console.log(
   `[PASS] Frame-1 motion check: ${displacedCount}/${movingOnFrame1.length} movers displaced smoothly, ` +
-    `maxJump=${maxSingleFrameJump.toFixed(4)}, catDist=${catDist.toFixed(3)}, uTurns=${uTurnCount}`
+    `maxJump=${maxSingleFrameJump.toFixed(4)}, catDist=${catDist.toFixed(3)}, uTurns=${uTurnCount}, 2xRatio=${speedRatio2x.toFixed(2)}x`
 );
