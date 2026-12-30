@@ -10,6 +10,7 @@ import {
   Flame,
   FlaskConical,
   GitBranch,
+  History,
   Play,
   Printer,
   Scale,
@@ -21,14 +22,17 @@ import {
 } from 'lucide-react';
 import { SWEEP_RESULTS } from '../data/sweepResults';
 import {
+  ChangelogCategory,
   EMERGENT_TRANSCRIPTS,
   FOUNDER_PLAYBOOK,
   LATEST_VALIDATION_SNAPSHOT,
   MODEL_SHOWDOWN_META,
   MODEL_SHOWDOWN_ROWS,
+  OPEN_AUDIT_BACKLOG,
   SCALEUP_N37_META,
   SCALEUP_N37_ROWS,
   SCENARIO_IMPLICATIONS,
+  SIMULATION_CHANGELOG,
 } from '../data/reportData';
 import { SCENARIOS } from '../data/roster';
 import { MarketRegime, ScenarioId } from '../types';
@@ -79,12 +83,18 @@ export const SimulationReportPage: React.FC<SimulationReportPageProps> = ({
   onLaunchScenario,
 }) => {
   const [datasetView, setDatasetView] = useState<'n24' | 'n37'>('n24');
+  const [changelogFilter, setChangelogFilter] = useState<'all' | ChangelogCategory>('all');
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     containerRef.current?.scrollTo({ top: 0, behavior: 'auto' });
     containerRef.current?.focus({ preventScroll: true });
   }, []);
+
+  const filteredChangelog =
+    changelogFilter === 'all'
+      ? SIMULATION_CHANGELOG
+      : SIMULATION_CHANGELOG.filter((entry) => entry.category === changelogFilter);
 
   const meta = SWEEP_RESULTS.meta;
   const regimeComp = SWEEP_RESULTS.regimeComparison;
@@ -100,6 +110,8 @@ export const SimulationReportPage: React.FC<SimulationReportPageProps> = ({
       n37ScaleUpSweep: { meta: SCALEUP_N37_META, scenarios: SCALEUP_N37_ROWS },
       crossModelShowdown: { meta: MODEL_SHOWDOWN_META, rows: MODEL_SHOWDOWN_ROWS },
       latestValidationSwarm: LATEST_VALIDATION_SNAPSHOT,
+      changelog: SIMULATION_CHANGELOG,
+      openAuditBacklog: OPEN_AUDIT_BACKLOG,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -147,7 +159,7 @@ export const SimulationReportPage: React.FC<SimulationReportPageProps> = ({
           {/* Section Jump Pills (Desktop, strictly single-line) */}
           <nav
             aria-label="Report sections"
-            className="hidden items-center gap-1 lg:flex"
+            className="hidden items-center gap-0.5 lg:flex"
           >
             {[
               { id: 'overview', label: 'Overview' },
@@ -156,12 +168,13 @@ export const SimulationReportPage: React.FC<SimulationReportPageProps> = ({
               { id: 'regimes', label: 'Hot vs. Freeze' },
               { id: 'playbook', label: 'Playbook' },
               { id: 'calibration', label: 'Calibration' },
+              { id: 'changelog', label: 'Changelog' },
             ].map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className="inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[12px] font-semibold text-[#5C554C] transition hover:bg-[#EFE8DC] hover:text-[#1D1B20]"
+                className="inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-2.5 text-[12px] font-semibold text-[#5C554C] transition hover:bg-[#EFE8DC] hover:text-[#1D1B20]"
               >
                 {item.label}
               </button>
@@ -1150,6 +1163,180 @@ export const SimulationReportPage: React.FC<SimulationReportPageProps> = ({
                   </span>
                 </li>
               </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================
+            SECTION 7: SIMULATION IMPROVEMENT CHANGELOG
+           ================================================================ */}
+        <section
+          id="changelog"
+          data-testid="report-changelog-section"
+          className="scroll-mt-20 rounded-[24px] border border-[#E6DEC9] bg-[#FBF8F3] p-5 shadow-[var(--md-sys-elevation-1)] sm:rounded-[28px] sm:p-8"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <History className="h-4 w-4 text-[#3B28A8]" />
+                <span className="font-mono text-[11px] font-bold tracking-wider text-[#5C554C] uppercase">
+                  Section 7 · Simulation Engineering &amp; Realism Changelog
+                </span>
+              </div>
+              <h2 className="m3e-headline mt-1 text-[20px] font-extrabold text-[#1D1B20] sm:text-[24px]">
+                What We Changed, Tested, Kept — and Reverted — to Improve the Simulation
+              </h2>
+              <p className="mt-1.5 max-w-4xl text-[13px] leading-[1.55] text-[#4C463E]">
+                Every engine mechanic, de-biasing fix, validation harness, and UI upgrade traced to
+                its commit and audit ID — including experiments reverted when they broke empirical
+                calibration.
+              </p>
+            </div>
+
+            {/* Category Filter Pills */}
+            <div
+              role="group"
+              aria-label="Filter changelog by category"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {(
+                [
+                  { id: 'all', label: `All (${SIMULATION_CHANGELOG.length})` },
+                  {
+                    id: 'engine',
+                    label: `Engine & Realism (${SIMULATION_CHANGELOG.filter((e) => e.category === 'engine').length})`,
+                  },
+                  {
+                    id: 'validation',
+                    label: `Validation & Controls (${SIMULATION_CHANGELOG.filter((e) => e.category === 'validation').length})`,
+                  },
+                  {
+                    id: 'ux',
+                    label: `Visuals & UX (${SIMULATION_CHANGELOG.filter((e) => e.category === 'ux').length})`,
+                  },
+                ] as const
+              ).map((tab) => {
+                const active = changelogFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setChangelogFilter(tab.id)}
+                    className={`inline-flex h-8 items-center whitespace-nowrap rounded-full border px-3 text-[11px] font-bold transition ${
+                      active
+                        ? 'border-[#3B28A8] bg-[#3B28A8] text-white'
+                        : 'border-[#DDD4C4] bg-white text-[#5C554C] hover:border-[#3B28A8]/40 hover:text-[#1D1B20]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Changelog Timeline */}
+          <div className="mt-5 space-y-3">
+            {filteredChangelog.map((entry) => {
+              const statusBadge =
+                entry.status === 'verified'
+                  ? {
+                      label: 'VERIFIED LIFT',
+                      className: 'border-[#B2EAC4] bg-[#ECFDF2] text-[#14532D]',
+                    }
+                  : entry.status === 'reverted'
+                  ? {
+                      label: 'REVERTED',
+                      className: 'border-[#F6C5C5] bg-[#FDECEC] text-[#B91C1C]',
+                    }
+                  : {
+                      label: 'SHIPPED',
+                      className: 'border-[#DCD4FA] bg-[#EFEAFF] text-[#3B28A8]',
+                    };
+
+              const catLabel =
+                entry.category === 'engine'
+                  ? 'Engine & Realism'
+                  : entry.category === 'validation'
+                  ? 'Validation & Controls'
+                  : 'Visuals & UX';
+
+              return (
+                <article
+                  key={entry.id}
+                  className={`rounded-[16px] border p-4 sm:p-5 ${
+                    entry.status === 'reverted'
+                      ? 'border-[#F6C5C5] bg-[#FFF8F8]'
+                      : 'border-[#E4DCCE] bg-white'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="m3e-mono-num rounded-full border border-[#E4DCCE] bg-[#F7F3EC] px-2.5 py-0.5 text-[11px] font-bold text-[#4C463E]">
+                        {entry.date}
+                      </span>
+                      <span className="m3e-mono-num text-[11px] font-semibold text-[#6F675C]">
+                        {entry.ref}
+                      </span>
+                      <span className="rounded-full border border-[#E6DEC9] bg-[#FAF6EE] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#5C554C] uppercase">
+                        {catLabel}
+                      </span>
+                    </div>
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wide uppercase ${statusBadge.className}`}
+                    >
+                      {statusBadge.label}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-2 text-[15px] font-extrabold text-[#1D1B20]">{entry.title}</h3>
+
+                  <p className="mt-1.5 text-[13px] leading-[1.55] text-[#3D3832]">
+                    <strong className="text-[#1D1B20]">What changed:</strong> {entry.whatChanged}
+                  </p>
+                  <p className="mt-1.5 text-[12px] leading-[1.5] text-[#4C463E]">
+                    <strong
+                      className={
+                        entry.status === 'reverted' ? 'text-[#B91C1C]' : 'text-[#3B28A8]'
+                      }
+                    >
+                      Measured impact:
+                    </strong>{' '}
+                    {entry.impact}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Open Audit Backlog */}
+          <div className="mt-6 rounded-[16px] border border-[#E4DCCE] bg-[#F7F3EC] p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <GitBranch className="h-4 w-4 text-[#5C554C]" />
+                <h3 className="text-[13px] font-extrabold text-[#1D1B20]">
+                  Next Up — Tracked Open Audit Backlog
+                </h3>
+              </div>
+              <span className="font-mono text-[11px] font-semibold text-[#6F675C]">
+                docs/REALISM_AUDIT_LOG.md
+              </span>
+            </div>
+            <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-3">
+              {OPEN_AUDIT_BACKLOG.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-[12px] border border-[#E6DEC9] bg-white p-3"
+                >
+                  <span className="m3e-mono-num inline-block rounded-full border border-[#F2D69B] bg-[#FEF4DB] px-2 py-0.5 text-[10px] font-bold text-[#8C4A00]">
+                    {item.id} · OPEN
+                  </span>
+                  <div className="mt-1.5 text-[12px] font-bold leading-[1.35] text-[#1D1B20]">
+                    {item.title}
+                  </div>
+                  <p className="mt-1 text-[11px] leading-[1.45] text-[#5C554C]">{item.note}</p>
+                </div>
+              ))}
             </div>
           </div>
 

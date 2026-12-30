@@ -249,19 +249,21 @@ def main() -> int:
                                 )
                             elif screenshot_dir and name == "desktop-1920x1080":
                                 page.screenshot(path=str(Path(screenshot_dir) / f"report-scrolled-{name}.png"))
-                            # Desktop section-jump pill should scroll to #calibration
+                            # Desktop section-jump pill should scroll to #changelog
                             if w >= 1024:
-                                cal_btn = page.locator('nav[aria-label="Report sections"] button', has_text="Calibration")
-                                if cal_btn.count() > 0:
-                                    cal_btn.first.click()
+                                jump_btn = page.locator('nav[aria-label="Report sections"] button', has_text="Changelog")
+                                if jump_btn.count() > 0:
+                                    jump_btn.first.click()
                                     page.wait_for_timeout(450)
                                     after_jump = page.evaluate(
                                         "() => { const r = document.querySelector('[data-testid=\"simulation-report-page\"]'); return r ? r.scrollTop : 0; }"
                                     )
                                     if after_jump <= after_wheel:
                                         vp_errs.append(
-                                            f"/report Calibration jump pill did not scroll further (wheel={after_wheel}, jump={after_jump})"
+                                            f"/report Changelog jump pill did not scroll further (wheel={after_wheel}, jump={after_jump})"
                                         )
+                                    elif screenshot_dir and name == "desktop-1920x1080":
+                                        page.screenshot(path=str(Path(screenshot_dir) / f"report-changelog-{name}.png"))
                         page.locator('[data-testid="report-back-btn"]').click()
                         page.wait_for_selector('[data-testid="office-canvas-viewport"]', timeout=8000)
 

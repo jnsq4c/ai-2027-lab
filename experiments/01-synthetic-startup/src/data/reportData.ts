@@ -59,6 +59,19 @@ export interface FounderPlaybookRule {
   tradeoff: string;
 }
 
+export type ChangelogCategory = 'engine' | 'validation' | 'ux';
+
+export interface SimulationChangelogEntry {
+  id: string;
+  date: string;
+  ref: string;
+  category: ChangelogCategory;
+  status: 'shipped' | 'verified' | 'reverted';
+  title: string;
+  whatChanged: string;
+  impact: string;
+}
+
 /**
  * Verified scale-up Monte Carlo sweep (N=37 live runs, n=9-10/arm, gemini-3.5-flash-lite, $0.59 total).
  * Static UI presentation snapshot of published experimental runs.
@@ -403,3 +416,173 @@ export const FOUNDER_PLAYBOOK: FounderPlaybookRule[] = [
       'Requires instrumenting engineering workflow health rather than relying on lagging HR exit counts.',
   },
 ];
+
+/**
+ * Verified engineering & realism changelog drawn from git history and docs/REALISM_AUDIT_LOG.md.
+ * Ordered reverse-chronologically (newest first), including intentionally reverted experiments.
+ */
+export const SIMULATION_CHANGELOG: SimulationChangelogEntry[] = [
+  {
+    id: 'report-and-scroll',
+    date: '2026-12-30',
+    ref: '40b7621 · d2a6cb9',
+    category: 'ux',
+    status: 'shipped',
+    title: 'Research Findings Report Page & Scroll Container Gate',
+    whatChanged:
+      'Attached the standalone /report route (linked in the main header) synthesizing all N=24, N=37, and Gemma 4 runs, then gave the report root its own full-viewport scroll container (h-dvh overflow-y-auto) inside the simulation’s global overflow lock and added a Playwright wheel-scroll check.',
+    impact:
+      'Full findings, startup implications, JSON export, and print/PDF view are now one click from the live sim with verified scrolling across all 5 viewports.',
+  },
+  {
+    id: 'layout-dock-gate',
+    date: '2026-12-30',
+    ref: 'b960762',
+    category: 'ux',
+    status: 'shipped',
+    title: 'Docked Playback Bar, Zero Pill Overlap & 5-Viewport Layout Gate',
+    whatChanged:
+      'Moved the speed/playback bar out of the canvas overlay into a docked footer below the Pixel Office, fixed header pill flex-wrapping and 1280px laptop KPI/table fit, and added automated Playwright geometry checks (verify-ui-layout.py) across Laptop, MacBook, Desktop, Mobile Portrait, and Mobile Landscape.',
+    impact:
+      'Eliminated canvas occlusion and header pill collisions on every breakpoint; every deploy now passes automated geometry assertions.',
+  },
+  {
+    id: 'frame1-motion',
+    date: '2026-12-30',
+    ref: '822e91b',
+    category: 'ux',
+    status: 'shipped',
+    title: 'Eliminated Frame-1 Walking-in-Place Stutter & Commuter U-Turn',
+    whatChanged:
+      'Replaced the fragile hour < 9.25 world-reset heuristic in agentSim.ts with an explicit runGeneration prop from App to OrgCanvas, capped arrival hours at <= 9.2, added a commuting U-turn guard, and wired verify-frame1-motion.mjs directly into npm run build.',
+    impact:
+      '10/10 commuting sprites displace smoothly from Frame 1 (0 U-turns, max frame jump 0.0047) with build-time regression protection.',
+  },
+  {
+    id: 'aud-017-final-audit',
+    date: '2026-12-29',
+    ref: '3fcd554 · AUD-017',
+    category: 'engine',
+    status: 'verified',
+    title: 'Phase 2 Fairness, CEO Information-Asymmetry & UX Explainability Audit',
+    whatChanged:
+      'Added server-side POST /api/review with strict CEO-blindness prompts (no hidden output/visibilityWeight leaks), stripped archetype spotlight biases (looksGood/takesHit), clamped metric_gaming output deltas to <= 0, blocked W24 double-promotions, hardened Replay determinism, and added InfoTooltip explainers across every HUD metric.',
+    impact:
+      'Validation Swarm scored 8.5/10 realism, 3.034 bits Shannon entropy (10/10 action types), 0.764 unique bigram ratio, 0 AI-slop hits, and 0 prompt leaks.',
+  },
+  {
+    id: 'unified-mechanics',
+    date: '2026-12-27',
+    ref: 'ca288fe · bb6c896',
+    category: 'validation',
+    status: 'shipped',
+    title: 'Unified simMechanics Across All 4 Entrypoints & Quota Fast-Fail',
+    whatChanged:
+      'Consolidated review math, quit thresholds, and ARR/morale dynamics into shared/simMechanics.mjs used by the live browser engine, simApi.mjs, headless sweep runner, and replay generator, plus Stage C timeout/resume and daily RPD fast-fail.',
+    impact:
+      'Removed cross-entrypoint drift between interactive runs, Monte Carlo sweeps, and validation harnesses.',
+  },
+  {
+    id: 'm3e-redesign',
+    date: '2026-12-27',
+    ref: '44f53d6 · 31c0fcb',
+    category: 'ux',
+    status: 'shipped',
+    title: 'Material 3 Expressive Redesign & Responsive Mobile Layouts',
+    whatChanged:
+      'Redesigned the HUD, scenario selector, telemetry cards, and review overlay in Material 3 Expressive tokens with warm editorial surfaces, tabular numerals, and dedicated mobile portrait/landscape layouts.',
+    impact:
+      'Raised visual clarity and readability for 16:9 demos and phone screens without adding login walls or splash screens.',
+  },
+  {
+    id: 'aud-010-reverted',
+    date: '2026-12-27',
+    ref: 'a9aecff · AUD-010',
+    category: 'engine',
+    status: 'reverted',
+    title: 'Reverted 1.8× Influencer Sentiment-Contagion Multiplier',
+    whatChanged:
+      'Tested a 1.8× peer-contagion multiplier + macro shock draw to create sharper panic spirals under RTO and Layoff Rumor.',
+    impact:
+      'Reverted by score-gated loop: although Realism rose (8.8 -> 9.2/10) and Entropy rose (2.982 bits), Baseline morale over-depressed to 49.9 (below the [58, 82] empirical band), dropping benchmark matches from 4 to 1.',
+  },
+  {
+    id: 'aud-007-contagion',
+    date: '2026-12-27',
+    ref: '75f3896 · AUD-007',
+    category: 'engine',
+    status: 'verified',
+    title: 'Self-Observables, Turnover Contagion & Org-Climate Drift',
+    whatChanged:
+      'Surfaced neutral self-observables (posts, shipped count, upcoming W12/W24 review week) in sprint prompts, added turnover contagion morale drag (-5 same-dept / -2.5 org-wide on exits), and propagated bounded stochastic org-climate drift N(0, 3.0).',
+    impact:
+      'Lifted empirical benchmark alignment from 2 MATCH / 2 DIVERGED to 4 MATCH / 1 PARTIAL / 0 DIVERGED and Realism to 8.8/10 (Verifier PASS).',
+  },
+  {
+    id: 'aud-001-003-debias',
+    date: '2026-12-26',
+    ref: '535b8ef · AUD-001–003',
+    category: 'engine',
+    status: 'verified',
+    title: 'De-Biased Memory, Saturating Exit Curves & Pairwise Trust Ledger',
+    whatChanged:
+      'Stripped loaded archetype tags ([ai_slop_dev], [visibility_pm]) from weekly prompts, added 2-slot rolling personalMemory per employee, replaced linear switching-cost stacking with a saturating logistic/tanh exit curve, and added a pairwise trustDelta coalition ledger.',
+    impact:
+      'Eliminated prompt-label leakage while enabling emergent grudges, skipped-promo memory, and realistic non-linear retention curves.',
+  },
+  {
+    id: 'validation-swarm-v3',
+    date: '2026-12-26',
+    ref: 'e22f3fc · ebf012a · 5516d78',
+    category: 'validation',
+    status: 'shipped',
+    title: 'v3 Realism Mechanics, Market Regimes, 2026 SF Voice & 6-Agent Validation Swarm',
+    whatChanged:
+      'Added Hot Market vs. Hiring Freeze regime toggle, Defense Contract & 50% AI Code Mandate scenarios, 2026 SF casual vernacular dialogue upgrades, and an automated 6-agent parallel Validation Swarm (verifier, reporter, improvement, realism, entropy, real-world comparator).',
+    impact:
+      'Enabled repeatable $0.18–$0.20 post-change scientific audits and exposed the Hiring Freeze “quiet-quitting trap” (0% quits with rising disengagement).',
+  },
+  {
+    id: 'monte-carlo-replays',
+    date: '2026-12-24',
+    ref: 'd920697 · 8749659 · 13fa70f',
+    category: 'validation',
+    status: 'shipped',
+    title: 'De-Biased Monte Carlo Sweep Runner, Goodhart Showdown & $0.00 Frontier Replays',
+    whatChanged:
+      'Built headless multi-seed Monte Carlo sweep scripts (N=24 six-scenario matrix, N=37 scale-up, Gemma 4 31B Goodhart showdown) and pre-baked $0.00 frontier replays so visitors can watch 24-week runs instantly without an API key.',
+    impact:
+      'Proved Blind Output Audit cuts CEO misallocation from 33–59% to 0.0–1.4% while surfacing emergent PR-splitting Goodhart gaming (5.6–9.7%).',
+  },
+  {
+    id: 'pixel-office-launch',
+    date: '2026-12-23',
+    ref: 'ee63816 · 2b7560a · cff5cc3',
+    category: 'ux',
+    status: 'shipped',
+    title: '25-Agent Series A Pixel Office, 24/7 Human Schedules & Catalyst Deck',
+    whatChanged:
+      'Built the 25-agent synthetic Series A startup simulation on a 16-bit top-down pixel-art office canvas with hallway routing, office cat, 24/7 day/night schedules, sick/OOO days, 1:1 Slack-to-sprite sync, 25 persona dossiers, and a 30-card catalyst deck.',
+    impact:
+      'Established the live, Frame-1 playable organizational sandbox running under $0.02/run on gemini-3.5-flash-lite.',
+  },
+];
+
+export const OPEN_AUDIT_BACKLOG = [
+  {
+    id: 'AUD-018',
+    title: 'Separate 15-RPM 429 rate limits from daily RPD exhaustion in validation runner',
+    note: 'Prevents occasional n=1 trial drops during rapid validation sweeps and removes JSDoc false-positive in firewall check.',
+  },
+  {
+    id: 'AUD-019',
+    title: 'Remove remaining legacy scenario branches in offline fallback & ambient cadence',
+    note: 'Drives incident cadence purely from knowledgeLossActive / engVelocity across offline and ambient paths.',
+  },
+  {
+    id: 'AUD-020',
+    title: 'Re-bake all 6 replays on a single frontier model & break bottom-quartile trait collinearity',
+    note: 'Addresses the 0.0% bottom-quartile quit floor and reconciles the $2.04M live vs. $4.20M headless starting ARR baseline.',
+  },
+];
+
