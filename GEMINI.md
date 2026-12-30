@@ -7,7 +7,7 @@
 
 ## X Demo & Visual Defaults (Apply to Every UI / Visualizer)
 - Design primary viewports cleanly for **16:9 horizontal (1920x1080)** screen recording.
-- **Responsive Mobile Gate:** Never ship or deploy a UI refactor after checking desktop alone—always preserve mobile portrait/landscape breakpoints and verify **Mobile Portrait (`390x844`)**, **Mobile Landscape (`844x390`)**, and **Desktop (`1920x1080`)** in a live browser with zero horizontal clipping, zero crushed canvases, and zero outer overflow before committing/deploying.
+- **Responsive Mobile Gate:** Never ship or deploy a UI refactor after checking desktop alone—always preserve laptop and mobile portrait/landscape breakpoints and verify **Laptop (`1280x800`)**, **Desktop (`1920x1080`)**, **Mobile Portrait (`390x844`)**, and **Mobile Landscape (`844x390`)** in a live browser with zero horizontal clipping, zero sibling pill overlap, zero playback/control bar occlusion over the active simulation canvas, zero crushed canvases, and zero outer overflow before committing/deploying.
 - **Frame 1 Rule:** The app must open directly into active motion or an interactive state (no landing pages, splash screens, or login walls).
 - Always render a subtle, live **HUD / Parameter Badge** in the corner showing key runtime stats (e.g., model name, agent count, round/tick, estimated API cost in USD) so demos feel verifiable and anti-slop.
 

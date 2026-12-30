@@ -138,7 +138,7 @@ export const WavyMoraleIndicator: React.FC<{
   return (
     <svg
       viewBox="0 0 132 22"
-      className="h-6 w-[124px] shrink-0 overflow-visible sm:w-[136px] xl:w-[144px]"
+      className="h-6 w-[80px] shrink-0 overflow-visible 2xl:w-[144px]"
       role="progressbar"
       aria-valuenow={Math.round(value)}
       aria-valuemin={0}
@@ -496,31 +496,38 @@ export const ExpressiveKpiStrip: React.FC<ExpressiveKpiStripProps> = ({
       className="shrink-0 rounded-[28px] border border-[#E6DEC9] bg-[#FBF8F3] p-4 shadow-[var(--md-sys-elevation-1)]"
       aria-label="Live Startup Key Performance Indicators"
     >
-      <div className="grid grid-cols-3 gap-3 xl:gap-4">
+      <div className="grid grid-cols-3 gap-3 2xl:gap-4">
         {/* 1. ARR Hero Card — Warm Gold Tint + 12-Point Scalloped Burst */}
-        <div className="flex min-h-[112px] items-center gap-3 rounded-[12px] border border-[#F3DA9E] bg-[#FEF4DB] p-3 transition-colors xl:gap-4 xl:p-4">
-          <ScallopedArrBurst pulseKey={arrPulseKey} />
+        <div className="flex min-h-[112px] min-w-0 items-center gap-2.5 overflow-hidden rounded-[12px] border border-[#F3DA9E] bg-[#FEF4DB] p-3 transition-colors 2xl:gap-4 2xl:p-4">
+          <div className="hidden shrink-0 xl:block">
+            <ScallopedArrBurst pulseKey={arrPulseKey} />
+          </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-baseline justify-between gap-2">
-              <div className="flex items-baseline gap-1.5 min-w-0">
-                <span className="m3e-display-kpi text-[24px] font-extrabold text-[#2B1C8A] lg:text-[28px] xl:text-[36px]">
+            <div className="flex items-center justify-between gap-1.5">
+              <div
+                data-testid="kpi-arr-value"
+                className="flex min-w-0 items-baseline gap-1 whitespace-nowrap"
+              >
+                <span className="m3e-display-kpi text-[22px] font-extrabold text-[#2B1C8A] xl:text-[24px] 2xl:text-[36px]">
                   ${(metrics.arrUsd / 1_000_000).toFixed(2)}M
                 </span>
-                <span className="m3e-title text-[14px] font-bold text-[#3B28A8] xl:text-[16px]">
+                <span className="m3e-title text-[12px] font-bold text-[#3B28A8] 2xl:text-[16px]">
                   ARR
                 </span>
               </div>
-              <InfoTooltip
-                title="Annual Recurring Revenue (ARR)"
-                content={ARR_TOOLTIP_CONTENT}
-                label="Explain ARR and NRR metrics"
-                preferredSide="bottom"
-              />
+              <span data-testid="kpi-arr-info" className="shrink-0">
+                <InfoTooltip
+                  title="Annual Recurring Revenue (ARR)"
+                  content={ARR_TOOLTIP_CONTENT}
+                  label="Explain ARR and NRR metrics"
+                  preferredSide="bottom"
+                />
+              </span>
             </div>
             <div className="mt-1.5 flex items-center gap-1.5 truncate text-[12px] font-medium text-[#6B5A3E]">
-              <span className="hidden lg:inline">Current ARR</span>
-              <span className="hidden lg:inline">·</span>
-              <span className="m3e-mono-num font-bold text-[#15803D]">
+              <span className="hidden 2xl:inline">Current ARR</span>
+              <span className="hidden 2xl:inline">·</span>
+              <span className="m3e-mono-num truncate font-bold text-[#15803D]">
                 {arrGrowthPct > 0.1
                   ? `+${arrGrowthPct.toFixed(1)}% this run ↗`
                   : `${metrics.nrrPct.toFixed(0)}% NRR ↗`}
@@ -530,19 +537,19 @@ export const ExpressiveKpiStrip: React.FC<ExpressiveKpiStripProps> = ({
         </div>
 
         {/* 2. Avg Agent Morale Card — Soft Lavender Tint + Wavy SVG Progress Indicator */}
-        <div className="flex min-h-[112px] flex-col justify-between rounded-[12px] border border-[#DDD5FA] bg-[#F2EFFF] p-3 xl:p-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-baseline gap-1">
-              <span className="m3e-display-kpi text-[24px] font-extrabold text-[#3B28A8] lg:text-[28px] xl:text-[36px]">
+        <div className="flex min-h-[112px] min-w-0 flex-col justify-between overflow-hidden rounded-[12px] border border-[#DDD5FA] bg-[#F2EFFF] p-3 2xl:p-4">
+          <div className="flex items-center justify-between gap-1.5">
+            <div className="flex min-w-0 items-baseline gap-1 whitespace-nowrap">
+              <span className="m3e-display-kpi text-[22px] font-extrabold text-[#3B28A8] xl:text-[24px] 2xl:text-[36px]">
                 {avgMorale.toFixed(1)}
               </span>
-              <span className="m3e-mono-num text-[12px] font-semibold text-[#5D5478] xl:text-[14px]">
+              <span className="m3e-mono-num text-[11px] font-semibold text-[#5D5478] 2xl:text-[14px]">
                 / 100
               </span>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1">
               <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold xl:text-[12px] ${moraleState.pillClass}`}
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold 2xl:text-[12px] ${moraleState.pillClass}`}
               >
                 {moraleState.icon}
                 {moraleState.label}
@@ -556,7 +563,7 @@ export const ExpressiveKpiStrip: React.FC<ExpressiveKpiStripProps> = ({
             </div>
           </div>
           <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="truncate text-[13px] font-bold text-[#2E2744] xl:text-[14px]">
+            <span className="truncate text-[12px] font-bold text-[#2E2744] 2xl:text-[14px]">
               Avg Agent Morale
             </span>
             <WavyMoraleIndicator value={avgMorale} isPlaying={isPlaying} />
@@ -566,16 +573,16 @@ export const ExpressiveKpiStrip: React.FC<ExpressiveKpiStripProps> = ({
         {/* 3. CEO Misallocation Alert Card — Coral Tint (Elevated) / Emerald Tint (Blind Audit) */}
         <div
           onClick={onOpenScorecard}
-          className={`group flex min-h-[112px] cursor-pointer flex-col justify-between rounded-[12px] border p-3 text-left transition xl:p-4 ${
+          className={`group flex min-h-[112px] min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-[12px] border p-3 text-left transition 2xl:p-4 ${
             isBlindAudit
               ? 'border-[#B2EAC4] bg-[#ECFDF2] hover:border-[#86DFAC]'
               : 'border-[#F6C5C5] bg-[#FDECEC] hover:border-[#EEA9A9]'
           }`}
         >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
+          <div className="flex items-center justify-between gap-1.5">
+            <div className="flex min-w-0 items-center gap-1.5">
               <span
-                className={`m3e-mono-num inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-white shadow-xs xl:text-[12px] ${
+                className={`m3e-mono-num inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold text-white shadow-xs 2xl:px-2.5 2xl:py-1 2xl:text-[12px] ${
                   isBlindAudit ? 'bg-[#15803D]' : 'bg-[#DC2626]'
                 }`}
               >
@@ -591,21 +598,25 @@ export const ExpressiveKpiStrip: React.FC<ExpressiveKpiStripProps> = ({
                   isBlindAudit ? 'text-[#15803D]' : 'text-[#991B1B]'
                 }`}
               >
-                {misallocSourceLabel}
+                <span className="hidden 2xl:inline">{misallocSourceLabel}</span>
+                <span className="2xl:hidden">{misallocSourceCompact}</span>
               </span>
             </div>
-            <InfoTooltip
-              title="CEO Misallocation of Talent"
-              content={MISALLOC_TOOLTIP_CONTENT}
-              label="Explain CEO Misallocation metric"
-              preferredSide="bottom"
-            />
+            <span className="shrink-0">
+              <InfoTooltip
+                title="CEO Misallocation of Talent"
+                content={MISALLOC_TOOLTIP_CONTENT}
+                label="Explain CEO Misallocation metric"
+                preferredSide="bottom"
+              />
+            </span>
           </div>
 
           <div className="mt-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-[13px] font-bold text-[#1D1B20] xl:text-[14px]">
-                CEO Misallocation of Talent
+              <span className="truncate text-[12px] font-bold text-[#1D1B20] 2xl:text-[14px]">
+                CEO Misallocation
+                <span className="hidden 2xl:inline"> of Talent</span>
               </span>
               <button
                 type="button"
@@ -619,7 +630,8 @@ export const ExpressiveKpiStrip: React.FC<ExpressiveKpiStripProps> = ({
                     : 'text-[#B91C1C] hover:text-[#7F1D1D]'
                 }`}
               >
-                <span>View scorecard</span>
+                <span className="hidden 2xl:inline">View scorecard</span>
+                <span className="2xl:hidden">Scorecard</span>
                 <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
               </button>
             </div>

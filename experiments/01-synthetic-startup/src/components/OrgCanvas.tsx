@@ -1021,11 +1021,11 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
     >
       {/* Expressive Card Header Bar */}
       <div
-        className={`flex shrink-0 items-center justify-between gap-2 ${
+        className={`flex shrink-0 items-center justify-between gap-3 ${
           isLandscape ? 'mb-1.5' : isPortrait ? 'mb-2' : 'mb-3'
         }`}
       >
-        <div className="min-w-0">
+        <div data-testid="office-header-left" className="min-w-0 flex-1 overflow-hidden">
           <div className="flex items-center gap-2">
             <h2
               className={`m3e-eyebrow truncate font-bold tracking-[0.07em] text-[#4C463E] ${
@@ -1038,45 +1038,13 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             </h2>
           </div>
           {!isMobileCompact && (
-            <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#635B51]">
-              <span className="shrink-0">
-                {displayedAgentCount} Autonomous AI Agents · San Francisco HQ ·
-              </span>
-              {activeCatalyst ? (
-                <InfoTooltip
-                  asWrapper
-                  title={`Week ${simClock.week} Catalyst · ${activeCatalyst.deck} Deck`}
-                  content={
-                    <div className="space-y-1.5">
-                      <div className="font-semibold text-[#1D1B20]">{activeCatalyst.title}</div>
-                      <div>
-                        <span className="font-semibold text-[#3B28A8]">Trigger:</span>{' '}
-                        {activeCatalyst.trigger}
-                      </div>
-                      <div>
-                        <span className="font-semibold text-[#3B28A8]">Expected Ripple:</span>{' '}
-                        {activeCatalyst.ripple}
-                      </div>
-                    </div>
-                  }
-                >
-                  <button
-                    type="button"
-                    className="inline-flex min-w-0 items-center gap-1 truncate rounded-full border border-[#E4DCCE] bg-[#F2ECE2] px-2 py-0.5 text-[11px] font-semibold text-[#3D3832] transition hover:border-[#CFC5B6] hover:bg-[#EAE2D6]"
-                  >
-                    <span className="truncate">
-                      W{simClock.week} Catalyst: {activeCatalyst.title}
-                    </span>
-                  </button>
-                </InfoTooltip>
-              ) : (
-                <span className="truncate text-[#4C463E]">Floor 4</span>
-              )}
+            <div className="mt-0.5 truncate text-[12px] font-medium text-[#635B51]">
+              {displayedAgentCount} Autonomous AI Agents · San Francisco HQ
             </div>
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div data-testid="office-header-right" className="flex shrink-0 items-center gap-2">
           {/* Compact tonal canvas overlay toggles (X-Ray, Zones, Legend) */}
           {!isMobileCompact && (
             <div className="hidden items-center gap-1.5 sm:flex">
@@ -1199,9 +1167,10 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
         </div>
       </div>
 
-      {/* Concentric Rounded Inner Pixel-Art Office Viewport */}
+      {/* Concentric Rounded Inner Pixel-Art Office Viewport (100% unobstructed — controls docked below) */}
       <div
         ref={containerRef}
+        data-testid="office-canvas-viewport"
         className={`relative select-none overflow-hidden border border-[#E2D8C7] bg-[#F3ECE0] ${
           isPortrait
             ? 'aspect-[16/9] w-full shrink-0 rounded-[12px]'
@@ -1311,131 +1280,6 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
           </div>
         )}
 
-        {/* Material 3 Expressive Horizontal Floating Playback Toolbar (Bottom-Center, zero transform scaling) */}
-        <div
-          className={`pointer-events-auto absolute left-1/2 z-20 -translate-x-1/2 ${
-            isMobileCompact ? 'bottom-2' : 'bottom-3'
-          }`}
-        >
-          <div
-            className={`m3e-floating-toolbar flex items-center rounded-full ${
-              isMobileCompact ? 'gap-0.5 px-1.5 py-1' : 'gap-1 px-2.5 py-1.5'
-            }`}
-          >
-            <InfoTooltip
-              asWrapper
-              content={speed <= 1 ? 'Already at minimum 1x speed' : 'Slow down playback speed'}
-            >
-              <button
-                type="button"
-                onClick={onStepSlower}
-                disabled={speed <= 1}
-                className={`flex items-center justify-center rounded-full text-[#3D3832] transition hover:bg-[#F2ECE2] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent ${
-                  isMobileCompact ? 'h-9 w-9' : 'h-8 w-8'
-                }`}
-                aria-label="Slower playback"
-              >
-                <Rewind className="h-4 w-4 fill-current" />
-              </button>
-            </InfoTooltip>
-
-            <InfoTooltip
-              asWrapper
-              content={isPlaying ? 'Pause simulation' : isFinished ? 'Replay from Week 1' : 'Resume simulation'}
-            >
-              <button
-                type="button"
-                onClick={onTogglePlay}
-                className={`flex items-center justify-center rounded-full bg-[#EFEAFF] text-[#3B28A8] transition hover:bg-[#E2D9FF] active:scale-95 ${
-                  isMobileCompact ? 'h-9 w-9' : 'h-8 w-8'
-                }`}
-                aria-label={isPlaying ? 'Pause' : 'Play'}
-              >
-                {isPlaying ? (
-                  <Pause className="h-4 w-4 fill-current" />
-                ) : (
-                  <Play className="ml-0.5 h-4 w-4 fill-current" />
-                )}
-              </button>
-            </InfoTooltip>
-
-            <InfoTooltip
-              asWrapper
-              content="Step faster through simulation speeds (1x → 2x → 5x → 20x → 60x)"
-            >
-              <button
-                type="button"
-                onClick={onStepFaster}
-                disabled={speed >= 60}
-                className={`flex items-center justify-center rounded-full text-[#3D3832] transition hover:bg-[#F2ECE2] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${
-                  isMobileCompact ? 'h-9 w-9' : 'h-8 w-8'
-                }`}
-                aria-label="Faster playback (up to 60x)"
-              >
-                <FastForward className="h-4 w-4 fill-current" />
-              </button>
-            </InfoTooltip>
-
-            <div className="mx-1 h-4 w-px bg-[#CFC5B6]" />
-
-            {/* Tactile 1x / 2x Speed Pill Toggle */}
-            <div className="flex items-center gap-0.5 rounded-full bg-[#F2ECE2] p-0.5">
-              <InfoTooltip asWrapper content="Normal 1x real-time workday pacing">
-                <button
-                  type="button"
-                  onClick={() => onSetSpeed?.(1)}
-                  className={`m3e-mono-num rounded-full px-2.5 text-[11px] font-bold transition ${
-                    isMobileCompact ? 'h-8' : 'h-7'
-                  } ${
-                    speed === 1
-                      ? 'bg-white text-[#1D1B20] shadow-xs'
-                      : 'text-[#635B51] hover:text-[#1D1B20]'
-                  }`}
-                >
-                  1x
-                </button>
-              </InfoTooltip>
-              <InfoTooltip
-                asWrapper
-                content={
-                  speed > 2
-                    ? `Fast-forwarding at ${speed}x (click to return to 2x)`
-                    : 'Toggle 2x playback speed'
-                }
-              >
-                <button
-                  type="button"
-                  onClick={() => onSetSpeed?.(speed === 2 ? 1 : 2)}
-                  className={`m3e-mono-num rounded-full px-2.5 text-[11px] font-bold transition ${
-                    isMobileCompact ? 'h-8' : 'h-7'
-                  } ${
-                    speed >= 2
-                      ? 'bg-[#3B28A8] text-white shadow-xs'
-                      : 'text-[#635B51] hover:text-[#1D1B20]'
-                  }`}
-                >
-                  {speed > 2 ? `${speed}x` : '2x'}
-                </button>
-              </InfoTooltip>
-            </div>
-
-            {onReset && (
-              <InfoTooltip asWrapper content="Reset current scenario back to Week 1">
-                <button
-                  type="button"
-                  onClick={onReset}
-                  className={`ml-0.5 flex items-center justify-center rounded-full text-[#635B51] transition hover:bg-[#F2ECE2] hover:text-[#1D1B20] active:scale-95 ${
-                    isMobileCompact ? 'h-9 w-9' : 'h-8 w-8'
-                  }`}
-                  aria-label="Reset simulation to Week 1"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                </button>
-              </InfoTooltip>
-            )}
-          </div>
-        </div>
-
         {/* Mobile Tap-Outside Backdrop Scrim for Employee Inspector */}
         {selectedEmployee && isMobileCompact && (
           <div
@@ -1453,7 +1297,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
                 ? 'fixed right-3 bottom-3 left-3 z-40 ml-auto max-h-[calc(100dvh-24px)] max-w-[440px] rounded-[24px] p-3'
                 : isPortrait
                 ? 'fixed right-3 bottom-3 left-3 z-40 max-h-[72dvh] rounded-[24px] p-3'
-                : 'absolute bottom-[72px] left-4 z-30 max-h-[calc(100%-5.5rem)] w-[calc(100%-2rem)] max-w-[380px] rounded-[28px] p-4'
+                : 'absolute bottom-4 left-4 z-30 max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-[380px] rounded-[28px] p-4'
             }`}
           >
             <div className="flex items-start justify-between gap-2">
@@ -1815,6 +1659,183 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
             )}
           </div>
         )}
+      </div>
+
+      {/* Docked Bottom Control Bar (Cleanly below canvas — zero occlusion of office floor or desks) */}
+      <div
+        data-testid="office-docked-controls"
+        className={`flex shrink-0 items-center gap-3 ${
+          isLandscape
+            ? 'mt-1.5 justify-center'
+            : isPortrait
+            ? 'mt-2 justify-center'
+            : 'mt-3 justify-between'
+        }`}
+      >
+        {/* Weekly Catalyst Pill (Desktop left slot with strict min-w-0 truncation so it never overlaps playback controls) */}
+        {!isMobileCompact && (
+          <div data-testid="office-catalyst-slot" className="min-w-0 flex-1 overflow-hidden">
+            {activeCatalyst ? (
+              <InfoTooltip
+                asWrapper
+                className="min-w-0 max-w-full"
+                title={`Week ${simClock.week} Catalyst · ${activeCatalyst.deck} Deck`}
+                content={
+                  <div className="space-y-1.5">
+                    <div className="font-semibold text-[#1D1B20]">{activeCatalyst.title}</div>
+                    <div>
+                      <span className="font-semibold text-[#3B28A8]">Trigger:</span>{' '}
+                      {activeCatalyst.trigger}
+                    </div>
+                    <div>
+                      <span className="font-semibold text-[#3B28A8]">Expected Ripple:</span>{' '}
+                      {activeCatalyst.ripple}
+                    </div>
+                  </div>
+                }
+              >
+                <button
+                  type="button"
+                  className="inline-flex h-9 max-w-full min-w-0 items-center gap-1.5 rounded-full border border-[#E4DCCE] bg-[#F2ECE2] px-3 text-[12px] font-semibold text-[#3D3832] transition hover:border-[#CFC5B6] hover:bg-[#EAE2D6]"
+                >
+                  <span className="shrink-0 font-mono text-[11px] font-bold text-[#3B28A8]">
+                    W{simClock.week} Catalyst
+                  </span>
+                  <span className="shrink-0 text-[#635B51]">·</span>
+                  <span className="truncate">{activeCatalyst.title}</span>
+                </button>
+              </InfoTooltip>
+            ) : (
+              <span className="inline-flex h-9 items-center rounded-full border border-[#E4DCCE] bg-[#F2ECE2] px-3 text-[12px] font-medium text-[#635B51]">
+                San Francisco HQ · Floor 4
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Docked Material 3 Expressive Playback Toolbar */}
+        <div
+          data-testid="office-playback-toolbar"
+          className={`flex shrink-0 items-center rounded-full border border-[#E4DCCE] bg-[#FFFDF8] shadow-xs ${
+            isLandscape
+              ? 'gap-0.5 px-1.5 py-0.5'
+              : isPortrait
+              ? 'gap-0.5 px-2 py-1'
+              : 'gap-1 px-2 py-1'
+          }`}
+        >
+          <InfoTooltip
+            asWrapper
+            content={speed <= 1 ? 'Already at minimum 1x speed' : 'Slow down playback speed'}
+          >
+            <button
+              type="button"
+              onClick={onStepSlower}
+              disabled={speed <= 1}
+              className={`flex items-center justify-center rounded-full text-[#3D3832] transition hover:bg-[#F2ECE2] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent ${
+                isPortrait ? 'h-9 w-9' : 'h-8 w-8'
+              }`}
+              aria-label="Slower playback"
+            >
+              <Rewind className="h-4 w-4 fill-current" />
+            </button>
+          </InfoTooltip>
+
+          <InfoTooltip
+            asWrapper
+            content={isPlaying ? 'Pause simulation' : isFinished ? 'Replay from Week 1' : 'Resume simulation'}
+          >
+            <button
+              type="button"
+              onClick={onTogglePlay}
+              className={`flex items-center justify-center rounded-full bg-[#EFEAFF] text-[#3B28A8] transition hover:bg-[#E2D9FF] active:scale-95 ${
+                isPortrait ? 'h-9 w-9' : 'h-8 w-8'
+              }`}
+              aria-label={isPlaying ? 'Pause' : 'Play'}
+            >
+              {isPlaying ? (
+                <Pause className="h-4 w-4 fill-current" />
+              ) : (
+                <Play className="ml-0.5 h-4 w-4 fill-current" />
+              )}
+            </button>
+          </InfoTooltip>
+
+          <InfoTooltip
+            asWrapper
+            content="Step faster through simulation speeds (1x → 2x → 5x → 20x → 60x)"
+          >
+            <button
+              type="button"
+              onClick={onStepFaster}
+              disabled={speed >= 60}
+              className={`flex items-center justify-center rounded-full text-[#3D3832] transition hover:bg-[#F2ECE2] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${
+                isPortrait ? 'h-9 w-9' : 'h-8 w-8'
+              }`}
+              aria-label="Faster playback (up to 60x)"
+            >
+              <FastForward className="h-4 w-4 fill-current" />
+            </button>
+          </InfoTooltip>
+
+          <div className="mx-1 h-4 w-px bg-[#CFC5B6]" />
+
+          {/* Tactile 1x / 2x Speed Pill Toggle */}
+          <div className="flex items-center gap-0.5 rounded-full bg-[#F2ECE2] p-0.5">
+            <InfoTooltip asWrapper content="Normal 1x real-time workday pacing">
+              <button
+                type="button"
+                onClick={() => onSetSpeed?.(1)}
+                className={`m3e-mono-num rounded-full px-2.5 text-[11px] font-bold transition ${
+                  isPortrait ? 'h-8' : 'h-7'
+                } ${
+                  speed === 1
+                    ? 'bg-white text-[#1D1B20] shadow-xs'
+                    : 'text-[#635B51] hover:text-[#1D1B20]'
+                }`}
+              >
+                1x
+              </button>
+            </InfoTooltip>
+            <InfoTooltip
+              asWrapper
+              content={
+                speed > 2
+                  ? `Fast-forwarding at ${speed}x (click to return to 2x)`
+                  : 'Toggle 2x playback speed'
+              }
+            >
+              <button
+                type="button"
+                onClick={() => onSetSpeed?.(speed === 2 ? 1 : 2)}
+                className={`m3e-mono-num rounded-full px-2.5 text-[11px] font-bold transition ${
+                  isPortrait ? 'h-8' : 'h-7'
+                } ${
+                  speed >= 2
+                    ? 'bg-[#3B28A8] text-white shadow-xs'
+                    : 'text-[#635B51] hover:text-[#1D1B20]'
+                }`}
+              >
+                {speed > 2 ? `${speed}x` : '2x'}
+              </button>
+            </InfoTooltip>
+          </div>
+
+          {onReset && (
+            <InfoTooltip asWrapper content="Reset current scenario back to Week 1">
+              <button
+                type="button"
+                onClick={onReset}
+                className={`ml-0.5 flex items-center justify-center rounded-full text-[#635B51] transition hover:bg-[#F2ECE2] hover:text-[#1D1B20] active:scale-95 ${
+                  isPortrait ? 'h-9 w-9' : 'h-8 w-8'
+                }`}
+                aria-label="Reset simulation to Week 1"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+            </InfoTooltip>
+          )}
+        </div>
       </div>
     </div>
   );

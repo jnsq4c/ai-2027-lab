@@ -648,15 +648,18 @@ export const RightPanel: React.FC<RightPanelProps> = ({
           </div>
 
           {/* Compact 4-Scenario Comparison Table (strictly W24 sweep means across all 4 rows) */}
-          <div className="mt-3 shrink-0 overflow-hidden rounded-[12px] border border-[#E4DCCE] bg-white">
+          <div
+            data-testid="scenario-table-wrap"
+            className="mt-3 shrink-0 overflow-hidden rounded-[12px] border border-[#E4DCCE] bg-white"
+          >
             <table className="w-full table-auto border-collapse text-left">
               <thead>
                 <tr className="border-b border-[#EAE2D6] bg-[#F5EFE5] text-[11px] font-bold tracking-[0.03em] text-[#5C554C] uppercase">
-                  <th className={isMobileCompact ? 'py-2 pr-1 pl-2' : 'py-2 pr-2 pl-3'}>
+                  <th className={isMobileCompact ? 'py-2 pr-1 pl-2' : 'py-2 pr-1.5 pl-2.5 2xl:pr-2 2xl:pl-3'}>
                     Scenario
                   </th>
-                  <th className={isMobileCompact ? 'py-2 px-1 text-right' : 'py-2 px-2 text-right'}>
-                    <span className="inline-flex items-center justify-end gap-1">
+                  <th className={isMobileCompact ? 'py-2 px-1 text-right' : 'py-2 px-1.5 text-right 2xl:px-2'}>
+                    <span className="inline-flex items-center justify-end gap-1 whitespace-nowrap">
                       <span>{isMobileCompact ? 'Misalloc' : 'Misalloc %'}</span>
                       <InfoTooltip
                         title="CEO Misallocation Rate"
@@ -665,9 +668,10 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                       />
                     </span>
                   </th>
-                  <th className={isMobileCompact ? 'py-2 px-1 text-right' : 'py-2 px-2 text-right'}>
-                    <span className="inline-flex items-center justify-end gap-1">
-                      <span>{isMobileCompact ? 'Top-Q' : 'Top-Q Loss'}</span>
+                  <th className={isMobileCompact ? 'py-2 px-1 text-right' : 'py-2 px-1.5 text-right 2xl:px-2'}>
+                    <span className="inline-flex items-center justify-end gap-1 whitespace-nowrap">
+                      <span className="hidden 2xl:inline">{isMobileCompact ? 'Top-Q' : 'Top-Q Loss'}</span>
+                      <span className="2xl:hidden">Top-Q</span>
                       <InfoTooltip
                         title="Top-Quartile Builder Loss"
                         content="Percentage of top-quartile builders (hidden actual output ≥ 80) who resigned or were laid off by Week 24."
@@ -675,9 +679,10 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                       />
                     </span>
                   </th>
-                  <th className={isMobileCompact ? 'py-2 pr-2 pl-1 text-right' : 'py-2 pr-3 pl-2 text-right'}>
-                    <span className="inline-flex items-center justify-end gap-1">
-                      <span>{isMobileCompact ? 'W24 Mor' : 'W24 Morale'}</span>
+                  <th className={isMobileCompact ? 'py-2 pr-2 pl-1 text-right' : 'py-2 pr-2.5 pl-1.5 text-right 2xl:pr-3 2xl:pl-2'}>
+                    <span className="inline-flex items-center justify-end gap-1 whitespace-nowrap">
+                      <span className="hidden 2xl:inline">{isMobileCompact ? 'W24 Mor' : 'W24 Morale'}</span>
+                      <span className="2xl:hidden">Morale</span>
                       <InfoTooltip
                         title="Week 24 Sweep Mean Morale"
                         content={`Mean active employee morale (0–100) at Week 24 across Monte Carlo sweep runs for each scenario. (Your current live run morale is ${avgMorale.toFixed(1)}/100.)`}
@@ -716,20 +721,25 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                     >
                       <td
                         className={`font-semibold text-[#1D1B20] ${
-                          isMobileCompact ? 'py-2 pr-1 pl-2' : 'py-2 pr-2 pl-3'
+                          isMobileCompact ? 'py-2 pr-1 pl-2' : 'py-2 pr-1.5 pl-2.5 2xl:pr-2 2xl:pl-3'
                         }`}
                       >
-                        <span className="inline-flex items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                           <span
                             className={`h-2 w-2 shrink-0 rounded-full ${
                               isActive ? 'bg-[#3B28A8]' : 'bg-[#CFC5B6]'
                             }`}
                           />
-                          <span className="truncate">
-                            {isMobileCompact ? row.shortLabel : row.label}
-                          </span>
+                          {isMobileCompact ? (
+                            <span className="truncate">{row.shortLabel}</span>
+                          ) : (
+                            <>
+                              <span className="hidden 2xl:inline">{row.label}</span>
+                              <span className="2xl:hidden">{row.shortLabel}</span>
+                            </>
+                          )}
                           {isActive && !isMobileCompact && (
-                            <span className="m3e-mono-num shrink-0 text-[11px] font-bold text-[#3B28A8]">
+                            <span className="m3e-mono-num hidden shrink-0 text-[11px] font-bold text-[#3B28A8] 2xl:inline">
                               (Active)
                             </span>
                           )}
@@ -738,7 +748,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
 
                       <td
                         className={`text-right ${
-                          isMobileCompact ? 'py-2 px-1' : 'py-2 px-2'
+                          isMobileCompact ? 'py-2 px-1' : 'py-2 px-1.5 2xl:px-2'
                         }`}
                       >
                         <span
@@ -756,7 +766,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
 
                       <td
                         className={`text-right ${
-                          isMobileCompact ? 'py-2 px-1' : 'py-2 px-2'
+                          isMobileCompact ? 'py-2 px-1' : 'py-2 px-1.5 2xl:px-2'
                         }`}
                       >
                         <span
@@ -774,7 +784,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
 
                       <td
                         className={`text-right ${
-                          isMobileCompact ? 'py-2 pr-2 pl-1' : 'py-2 pr-3 pl-2'
+                          isMobileCompact ? 'py-2 pr-2 pl-1' : 'py-2 pr-2.5 pl-1.5 2xl:pr-3 2xl:pl-2'
                         }`}
                       >
                         <span className="m3e-mono-num font-bold text-[#2F2A24]">

@@ -246,7 +246,7 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
           onBlur={handleBlur}
           onClick={handleWrapperClick}
           aria-describedby={isOpen ? tooltipId : undefined}
-          className={`inline-flex max-w-full items-center ${className}`}
+          className={`inline-flex min-w-0 max-w-full items-center ${className}`}
         >
           {children}
         </span>
