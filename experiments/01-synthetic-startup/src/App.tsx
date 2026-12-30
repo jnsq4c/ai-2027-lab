@@ -2146,7 +2146,14 @@ export function App() {
   }
 
   return (
-    <div className="flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#F7F3EC] text-[#1D1B20]">
+    <div
+      data-testid="sim-app-shell"
+      className={`flex h-[100dvh] flex-col bg-[#F7F3EC] text-[#1D1B20] ${
+        compactMode
+          ? 'w-screen overflow-hidden'
+          : 'w-full overflow-x-hidden overflow-y-auto overscroll-contain'
+      }`}
+    >
       {isPortraitMobile && showRotateModal && (
         <RotateOverlay
           activeAgentCount={activeEmployees.length}
@@ -2458,7 +2465,7 @@ export function App() {
           </div>
         </header>
       ) : (
-        <header className="relative z-30 shrink-0 bg-[#F7F3EC] safe-x-desktop">
+        <header className="sticky top-0 z-30 shrink-0 bg-[#F7F3EC]/95 backdrop-blur-sm safe-x-desktop">
           {/* DESKTOP ROW 1 (56px): Brand & Runtime HUD */}
           <div className="flex h-[56px] items-center justify-between gap-4 border-b border-[#E6DEC9]">
             {/* Left: Geometric Mark + Brand + Week Pill */}
@@ -2783,12 +2790,12 @@ export function App() {
           - Desktop: 64% KPI+Office | 36% Stacked 2-Card Right Column
          ==================================================================== */}
       <main
-        className={`relative flex min-h-0 flex-1 overflow-hidden ${
+        className={`relative flex ${
           isPortraitMobile
-            ? 'flex-col gap-2 pt-2 pb-3 safe-x-mobile'
+            ? 'min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-2 pb-3 safe-x-mobile'
             : isLandscapeMobile
-            ? 'flex-row gap-2 py-2 safe-x-mobile'
-            : 'flex-row gap-4 pt-4 pb-6 safe-x-desktop'
+            ? 'min-h-0 flex-1 flex-row gap-2 overflow-hidden py-2 safe-x-mobile'
+            : 'shrink-0 flex-row items-start gap-4 pt-4 pb-6 safe-x-desktop'
         }`}
       >
         {/* LEFT-CENTER MAIN COLUMN */}
@@ -2798,7 +2805,7 @@ export function App() {
               ? 'w-full shrink-0 gap-2'
               : isLandscapeMobile
               ? 'h-full w-[60%] gap-2'
-              : 'h-full w-[64%] gap-4'
+              : 'sticky top-[120px] h-[calc(100dvh-144px)] min-h-[540px] w-[60%] gap-4 xl:w-[61%]'
           }`}
         >
           {/* 1. Top Expressive KPI Strip */}
@@ -2852,7 +2859,7 @@ export function App() {
               ? 'w-full flex-1'
               : isLandscapeMobile
               ? 'h-full w-[40%]'
-              : 'h-full w-[36%]'
+              : 'w-[40%] xl:w-[39%]'
           }`}
         >
           <RightPanel

@@ -270,8 +270,8 @@ export const RightPanel: React.FC<RightPanelProps> = ({
 
   return (
     <aside
-      className={`flex h-full w-full min-h-0 flex-col ${
-        isMobileCompact ? 'gap-2' : 'gap-4'
+      className={`flex w-full min-h-0 flex-col ${
+        isMobileCompact ? 'h-full gap-2' : 'gap-4'
       }`}
     >
       {/* Mobile Segmented Switcher so Comms Feed and Verdicts & Scenarios each get 100% height */}
@@ -319,8 +319,11 @@ export const RightPanel: React.FC<RightPanelProps> = ({
          ==================================================================== */}
       {(!isMobileCompact || mobilePanel === 'comms') && (
         <section
-          className={`flex min-h-0 flex-1 flex-col overflow-hidden border border-[#DCD4FA] bg-[#F2EEFF] shadow-[var(--md-sys-elevation-1)] ${
-            isMobileCompact ? 'rounded-[20px] p-2' : 'rounded-[28px] p-4'
+          data-testid="comms-feed-card"
+          className={`flex min-h-0 flex-col overflow-hidden border border-[#DCD4FA] bg-[#F2EEFF] shadow-[var(--md-sys-elevation-1)] ${
+            isMobileCompact
+              ? 'flex-1 rounded-[20px] p-2'
+              : 'h-[500px] shrink-0 rounded-[28px] p-4 xl:h-[540px] xl:p-5'
           }`}
         >
           {/* Card Header + CEO-BLIND Lock Pill */}
@@ -328,13 +331,13 @@ export const RightPanel: React.FC<RightPanelProps> = ({
             <div className="min-w-0 flex-1">
               <h2
                 className={`m3e-title truncate font-bold text-[#1D1B20] ${
-                  isMobileCompact ? 'text-[14px]' : 'text-[16px]'
+                  isMobileCompact ? 'text-[14px]' : 'text-[17px]'
                 }`}
               >
                 Workplace Comms Feed
               </h2>
               {!isLandscape && (
-                <p className="mt-0.5 text-[11px] leading-[1.4] font-medium text-[#635B51] sm:text-[12px]">
+                <p className="mt-0.5 text-[11px] leading-[1.4] font-medium text-[#5C554C] sm:text-[12px]">
                   Click any message to inspect that agent&apos;s hidden output, morale &amp; constraints.
                 </p>
               )}
@@ -417,8 +420,9 @@ export const RightPanel: React.FC<RightPanelProps> = ({
 
           {/* Scrollable Quote Card Feed */}
           <div
-            className={`m3e-scroll min-h-0 flex-1 overflow-y-auto pr-1 ${
-              isMobileCompact ? 'mt-2 space-y-2' : 'mt-3 space-y-2'
+            data-testid="comms-feed-list"
+            className={`m3e-scroll min-h-0 flex-1 overflow-y-auto pr-1.5 ${
+              isMobileCompact ? 'mt-2 space-y-2' : 'mt-3 space-y-2.5'
             }`}
           >
             {activeTab === 'dms' && (
@@ -436,20 +440,24 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                       onClick={() => onSelectEmployee(dm.senderId)}
                       onKeyDown={(e) => handleCardKeyDown(e, () => onSelectEmployee(dm.senderId))}
                       aria-label={`Inspect ${dm.senderName} (${dm.senderRole})`}
-                      className={`m3e-quote-card cursor-pointer rounded-[12px] border border-[#E2DCFA] bg-white ${
-                        isMobileCompact ? 'p-2' : 'p-3'
+                      className={`m3e-quote-card cursor-pointer rounded-[14px] border border-[#E2DCFA] bg-white ${
+                        isMobileCompact ? 'p-2' : 'p-3.5'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                        <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[11px]">
-                          <span className="m3e-mono-num shrink-0 font-medium text-[#635B51]">
+                        <div
+                          className={`flex min-w-0 flex-1 items-center gap-1.5 ${
+                            isMobileCompact ? 'text-[11px]' : 'text-[12px]'
+                          }`}
+                        >
+                          <span className="m3e-mono-num shrink-0 font-medium text-[#5C554C]">
                             {formatCompactTimestamp(dm.timestamp)}
                           </span>
                           <span className="shrink-0 text-[#B8AED6]">·</span>
-                          <span className="m3e-mono-num shrink-0 font-semibold text-[#3B28A8]">
+                          <span className="m3e-mono-num shrink-0 font-bold text-[#3B28A8]">
                             {dm.senderHandle}
                           </span>
-                          <span className="truncate font-medium text-[#635B51]">
+                          <span className="truncate font-medium text-[#5C554C]">
                             {shortRoleLabel(dm.senderRole)}
                           </span>
                         </div>
@@ -468,8 +476,10 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                         </span>
                       </div>
                       <p
-                        className={`mt-1.5 leading-[1.5] font-normal text-[#1D1B20] ${
-                          isMobileCompact ? 'text-[12px]' : 'text-[13px]'
+                        className={`mt-1.5 font-normal text-[#1A181D] ${
+                          isMobileCompact
+                            ? 'text-[12px] leading-[1.5]'
+                            : 'text-[14px] leading-[1.55]'
                         }`}
                       >
                         {dm.message}
@@ -497,20 +507,24 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                         onClick={() => onSelectEmployee(m.senderId)}
                         onKeyDown={(e) => handleCardKeyDown(e, () => onSelectEmployee(m.senderId))}
                         aria-label={`Inspect ${m.senderName} (${m.senderRole})`}
-                        className={`m3e-quote-card cursor-pointer rounded-[12px] border border-[#E2DCFA] bg-white ${
-                          isMobileCompact ? 'p-2' : 'p-3'
+                        className={`m3e-quote-card cursor-pointer rounded-[14px] border border-[#E2DCFA] bg-white ${
+                          isMobileCompact ? 'p-2' : 'p-3.5'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                          <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[11px]">
-                            <span className="m3e-mono-num shrink-0 font-medium text-[#635B51]">
+                          <div
+                            className={`flex min-w-0 flex-1 items-center gap-1.5 ${
+                              isMobileCompact ? 'text-[11px]' : 'text-[12px]'
+                            }`}
+                          >
+                            <span className="m3e-mono-num shrink-0 font-medium text-[#5C554C]">
                               {formatCompactTimestamp(m.timestamp)}
                             </span>
                             <span className="shrink-0 text-[#B8AED6]">·</span>
-                            <span className="m3e-mono-num shrink-0 font-semibold text-[#3B28A8]">
+                            <span className="m3e-mono-num shrink-0 font-bold text-[#3B28A8]">
                               {m.senderHandle}
                             </span>
-                            <span className="truncate font-medium text-[#635B51]">
+                            <span className="truncate font-medium text-[#5C554C]">
                               {shortRoleLabel(m.senderRole)}
                             </span>
                           </div>
@@ -519,8 +533,10 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                           </span>
                         </div>
                         <p
-                          className={`mt-1.5 leading-[1.5] text-[#1D1B20] ${
-                            isMobileCompact ? 'text-[12px]' : 'text-[13px]'
+                          className={`mt-1.5 text-[#1A181D] ${
+                            isMobileCompact
+                              ? 'text-[12px] leading-[1.5]'
+                              : 'text-[14px] leading-[1.55]'
                           }`}
                         >
                           {m.message}
@@ -558,12 +574,16 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                       onClick={() => onSelectEmployee(item.actorId)}
                       onKeyDown={(e) => handleCardKeyDown(e, () => onSelectEmployee(item.actorId))}
                       aria-label={`Inspect ${item.handle} (${item.title})`}
-                      className={`m3e-quote-card cursor-pointer rounded-[12px] border border-[#E2DCFA] bg-white ${
-                        isMobileCompact ? 'p-2' : 'p-3'
+                      className={`m3e-quote-card cursor-pointer rounded-[14px] border border-[#E2DCFA] bg-white ${
+                        isMobileCompact ? 'p-2' : 'p-3.5'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                        <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[11px]">
+                        <div
+                          className={`flex min-w-0 flex-1 items-center gap-1.5 ${
+                            isMobileCompact ? 'text-[11px]' : 'text-[12px]'
+                          }`}
+                        >
                           {item.kind === 'pr' ? (
                             <GitPullRequest className="h-3.5 w-3.5 shrink-0 text-[#3B28A8]" />
                           ) : item.badgeTone === 'coral' ? (
@@ -571,14 +591,14 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                           ) : (
                             <Briefcase className="h-3.5 w-3.5 shrink-0 text-[#15803D]" />
                           )}
-                          <span className="m3e-mono-num shrink-0 font-medium text-[#635B51]">
+                          <span className="m3e-mono-num shrink-0 font-medium text-[#5C554C]">
                             {formatCompactTimestamp(item.timestamp)}
                           </span>
                           <span className="shrink-0 text-[#B8AED6]">·</span>
-                          <span className="m3e-mono-num shrink-0 font-semibold text-[#3B28A8]">
+                          <span className="m3e-mono-num shrink-0 font-bold text-[#3B28A8]">
                             {item.handle}
                           </span>
-                          <span className="truncate font-medium text-[#635B51]">
+                          <span className="truncate font-medium text-[#5C554C]">
                             {shortRoleLabel(item.role)}
                           </span>
                         </div>
@@ -597,8 +617,10 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                         </span>
                       </div>
                       <p
-                        className={`mt-1.5 leading-[1.5] text-[#1D1B20] ${
-                          isMobileCompact ? 'text-[12px]' : 'text-[13px]'
+                        className={`mt-1.5 text-[#1A181D] ${
+                          isMobileCompact
+                            ? 'text-[12px] leading-[1.5]'
+                            : 'text-[14px] leading-[1.55]'
                         }`}
                       >
                         {item.body}

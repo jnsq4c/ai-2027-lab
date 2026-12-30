@@ -140,6 +140,16 @@ def main() -> int:
                         playbackToolbar: rect('[data-testid="office-playback-toolbar"]'),
                         kpiArrVal: rect('[data-testid="kpi-arr-value"]'),
                         kpiArrInfo: rect('[data-testid="kpi-arr-info"]'),
+                        commsCard: rect('[data-testid="comms-feed-card"]'),
+                        commsList: rect('[data-testid="comms-feed-list"]'),
+                        shellScrollW: (() => {
+                          const s = document.querySelector('[data-testid="sim-app-shell"]');
+                          return s ? s.scrollWidth : 0;
+                        })(),
+                        shellClientW: (() => {
+                          const s = document.querySelector('[data-testid="sim-app-shell"]');
+                          return s ? s.clientWidth : 0;
+                        })(),
                         tableOverflowPx: (() => {
                           const wrap = document.querySelector('[data-testid="scenario-table-wrap"]');
                           const tbl = wrap?.querySelector('table');
@@ -161,12 +171,24 @@ def main() -> int:
                     vp_errs.append(f"failed requests: {failed_reqs}")
                 if metrics["scrollW"] > metrics["innerW"] + 1:
                     vp_errs.append(f"horizontal overflow: scrollW={metrics['scrollW']} > {metrics['innerW']}")
+                if metrics["shellScrollW"] > metrics["shellClientW"] + 1:
+                    vp_errs.append(
+                        f"sim shell horizontal overflow: scrollW={metrics['shellScrollW']} > {metrics['shellClientW']}"
+                    )
                 if metrics["scrollH"] > metrics["innerH"] + 1:
                     vp_errs.append(f"vertical overflow: scrollH={metrics['scrollH']} > {metrics['innerH']}")
                 if metrics["tableOverflowPx"] > 1:
                     vp_errs.append(f"scenario table clipped horizontally by {metrics['tableOverflowPx']}px")
                 if metrics["kpiArrVal"] and metrics["kpiArrInfo"] and rects_overlap(metrics["kpiArrVal"], metrics["kpiArrInfo"]):
                     vp_errs.append(f"KPI ARR value overlaps info icon: {metrics['kpiArrVal']} vs {metrics['kpiArrInfo']}")
+                # Desktop viewports must give Workplace Comms Feed generous readable height (>= 460px card, >= 280px list)
+                if w >= 1024:
+                    cc = metrics["commsCard"]
+                    cl = metrics["commsList"]
+                    if not cc or cc["height"] < 460:
+                        vp_errs.append(f"desktop comms-feed-card too cramped: {cc}")
+                    if not cl or cl["height"] < 280:
+                        vp_errs.append(f"desktop comms-feed-list too cramped: {cl}")
 
                 hl, hr = metrics["headerLeft"], metrics["headerRight"]
                 if hl and hr and rects_overlap(hl, hr):
