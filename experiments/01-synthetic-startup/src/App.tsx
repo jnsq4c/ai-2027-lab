@@ -222,6 +222,7 @@ export function App() {
   const [isFallbackDemo, setIsFallbackDemo] = useState(false);
   const [liveServerModel, setLiveServerModel] = useState(MODEL_ID);
   const [showRotateModal, setShowRotateModal] = useState(false);
+  const [runGeneration, setRunGeneration] = useState(0);
   const [viewport, setViewport] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1440,
     h: typeof window !== 'undefined' ? window.innerHeight : 810,
@@ -1382,6 +1383,7 @@ export function App() {
       const resolvedMode = nextMode ?? simModeRef.current;
       const resolvedRegime = nextRegime ?? marketRegimeRef.current;
       runGenerationRef.current += 1;
+      setRunGeneration(runGenerationRef.current);
       loadedWeekRef.current = 0;
       fetchingWeekRef.current = 0;
       pendingTurnsRef.current = [];
@@ -2749,6 +2751,7 @@ export function App() {
               onSetSpeed={handleSetSpeed}
               onReset={() => resetSimulation(scenarioId)}
               compactMode={compactMode}
+              runGeneration={runGeneration}
             />
           </div>
         </section>

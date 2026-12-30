@@ -245,7 +245,10 @@ function computeSchedule(emp: Employee): {
       worksWeekends: false,
     };
   }
-  return base;
+  return {
+    ...base,
+    arriveHour: Math.min(9.2, base.arriveHour),
+  };
 }
 
 function buildRoute(fromX: number, fromY: number, fromNode: string, dest: Spot) {
@@ -441,7 +444,7 @@ export function createOfficeWorldState(employees: Employee[]): OfficeWorldState 
     const sched = computeSchedule(emp);
 
     // On Frame 1 (MON 9:12 AM), a couple of folks are walking in while the rest are already bustling
-    const isCommutingFrame1 = sched.arriveHour >= 9.15;
+    const isCommutingFrame1 = sched.arriveHour >= 9.05;
     const spawn = ACTIVITY_SPOTS.entranceSpawn;
 
     agents.set(emp.id, {
@@ -568,14 +571,8 @@ export function syncWorldWithSimulation(
   const hour = simClock.hour;
   const isWeekend = simClock.dayIndex >= 5;
 
-  // Detect scenario reset
-  if (
-    simClock.week === 1 &&
-    simClock.dayIndex === 0 &&
-    hour < 9.25 &&
-    world.processedArcIds.size > 0 &&
-    employees.length <= 25
-  ) {
+  // Safety fallback only for true backwards day jumps; explicit resets are driven by runGeneration in OrgCanvas.
+  if (absDay < world.lastDayResetAbsDay) {
     const fresh = createOfficeWorldState(employees);
     Object.assign(world, fresh);
     return;
@@ -1130,7 +1127,11 @@ export function syncWorldWithSimulation(
 
     if (shouldBeAtWork && ag.presence === 'off_site') {
       startCommuteIn(world, emp, nowMs);
-    } else if (!shouldBeAtWork && (ag.presence === 'in_office' || ag.presence === 'commuting_in')) {
+    } else if (
+      !shouldBeAtWork &&
+      (ag.presence === 'in_office' ||
+        (ag.presence === 'commuting_in' && (!worksToday || hour >= effectiveDepart)))
+    ) {
       const label = emp.caregiver && !isWeekend
         ? 'Heading Out · 5:15 PM Pickup'
         : emp.disengaged && !isWeekend

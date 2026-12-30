@@ -83,6 +83,8 @@ interface OrgCanvasProps {
   onSetSpeed?: (speed: PlaybackSpeed) => void;
   onReset?: () => void;
   compactMode?: 'portrait' | 'landscape' | false;
+  /** Incremented by App on explicit simulation resets / scenario switches */
+  runGeneration?: number;
 }
 
 interface DrawRect {
@@ -222,6 +224,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   onSetSpeed,
   onReset,
   compactMode = false,
+  runGeneration = 0,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -251,6 +254,7 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
 
   const atlasRef = useRef<SpriteAtlas | null>(null);
   const worldRef = useRef<OfficeWorldState | null>(null);
+  const worldGenRef = useRef<number>(runGeneration);
   const drawRectCssRef = useRef<DrawRect>({ x: 0, y: 0, w: 960, h: 540 });
 
   employeesRef.current = employees;
@@ -263,6 +267,14 @@ export const OrgCanvas: React.FC<OrgCanvasProps> = ({
   hoveredRef.current = hoveredId;
   xrayRef.current = xrayMode;
   labelsRef.current = showZoneLabels;
+
+  // Reset the pixel office world exactly once on explicit scenario switch / reset
+  useEffect(() => {
+    if (worldGenRef.current !== runGeneration) {
+      worldGenRef.current = runGeneration;
+      worldRef.current = createOfficeWorldState(employeesRef.current);
+    }
+  }, [runGeneration]);
 
   useEffect(() => {
     let mounted = true;
