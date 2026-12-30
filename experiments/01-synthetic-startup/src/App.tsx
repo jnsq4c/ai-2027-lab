@@ -62,12 +62,14 @@ import { ReviewOverlay } from './components/ReviewOverlay';
 import { BenchmarkScorecardModal } from './components/BenchmarkScorecardModal';
 import { RotateOverlay } from './components/RotateOverlay';
 import { InfoTooltip } from './components/InfoTooltip';
+import { SimulationReportPage } from './components/SimulationReportPage';
 import {
   BrandGeometricMark,
   ExpressiveKpiStrip,
 } from './components/M3ExpressiveWidgets';
 import { formatSimTimestamp } from './components/PixelCalendarClock';
 import {
+  BookOpen,
   Bot,
   ChevronDown,
   FileCheck2,
@@ -223,6 +225,10 @@ export function App() {
   const [liveServerModel, setLiveServerModel] = useState(MODEL_ID);
   const [showRotateModal, setShowRotateModal] = useState(false);
   const [runGeneration, setRunGeneration] = useState(0);
+  const [activePage, setActivePage] = useState<'sim' | 'report'>(() => {
+    if (typeof window === 'undefined') return 'sim';
+    return window.location.pathname.replace(/\/+$/, '') === '/report' ? 'report' : 'sim';
+  });
   const [viewport, setViewport] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1440,
     h: typeof window !== 'undefined' ? window.innerHeight : 810,
@@ -231,15 +237,36 @@ export function App() {
   const scorecardMenuRef = useRef<HTMLDivElement>(null);
   const moreScenariosRef = useRef<HTMLDivElement>(null);
 
+  const navigateToPage = useCallback((nextPage: 'sim' | 'report') => {
+    setActivePage(nextPage);
+    setShowScorecardMenu(false);
+    setShowMoreScenarios(false);
+    if (typeof window !== 'undefined') {
+      const targetPath = nextPage === 'report' ? '/report' : '/';
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({ page: nextPage }, '', targetPath);
+      }
+      if (nextPage === 'report') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    }
+  }, []);
+
   useEffect(() => {
     const onResize = () => {
       setViewport({ w: window.innerWidth, h: window.innerHeight });
     };
+    const onPopState = () => {
+      const isRep = window.location.pathname.replace(/\/+$/, '') === '/report';
+      setActivePage(isRep ? 'report' : 'sim');
+    };
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', onResize);
+    window.addEventListener('popstate', onPopState);
     return () => {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('orientationchange', onResize);
+      window.removeEventListener('popstate', onPopState);
     };
   }, []);
 
@@ -1701,7 +1728,7 @@ export function App() {
   // At 1x speed: 9:00 AM -> 6:00 PM (9 sim hours) = 12.0 real-time minutes (0.0125 sim hrs/sec)
   // Higher speed pills accelerate non-linearly so 60x reaches Week 12 in ~11-14s for live demos.
   useEffect(() => {
-    if (!isPlaying || activeReview) return;
+    if (!isPlaying || activeReview || activePage === 'report') return;
 
     let rafId = 0;
     let lastMs = performance.now();
@@ -1979,6 +2006,7 @@ export function App() {
   }, [
     isPlaying,
     activeReview,
+    activePage,
     applySingleTurn,
     applyReplayDm,
     applyReplayRepoEvent,
@@ -2102,6 +2130,20 @@ export function App() {
       <div className="text-[#635B51]">Switching modes restarts at Week 1.</div>
     </div>
   );
+
+  if (activePage === 'report') {
+    return (
+      <SimulationReportPage
+        activeScenario={scenarioId}
+        activeRegime={marketRegime}
+        onBackToSim={() => navigateToPage('sim')}
+        onLaunchScenario={(nextScenario, nextRegime) => {
+          resetSimulation(nextScenario, undefined, nextRegime);
+          navigateToPage('sim');
+        }}
+      />
+    );
+  }
 
   return (
     <div className="flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#F7F3EC] text-[#1D1B20]">
@@ -2231,6 +2273,19 @@ export function App() {
               </button>
             </InfoTooltip>
 
+            <a
+              href="/report"
+              data-testid="header-report-link"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToPage('report');
+              }}
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-[#DCD4FA] bg-[#EFEAFF] px-2.5 text-[11px] font-bold text-[#3B28A8] transition hover:bg-[#E4DCFF]"
+            >
+              <BookOpen className="h-3.5 w-3.5 shrink-0" />
+              <span>Report</span>
+            </a>
+
             <button
               type="button"
               onClick={() => openScorecard('matrix')}
@@ -2253,11 +2308,11 @@ export function App() {
         </header>
       ) : isPortraitMobile ? (
         <header className="relative z-30 shrink-0 bg-[#F7F3EC] safe-x-mobile">
-          {/* Portrait Row 1 (44px): Compact Brand + Week + Mode Toggle + Rotate Hint + Fullscreen */}
-          <div className="flex h-[44px] items-center justify-between gap-1.5 border-b border-[#E6DEC9]">
+          {/* Portrait Row 1 (44px): Compact Brand + Week + Mode Toggle + Report + Rotate */}
+          <div className="flex h-[44px] items-center justify-between gap-2 border-b border-[#E6DEC9]">
             <div className="flex min-w-0 items-center gap-1.5">
-              <BrandGeometricMark className="h-6 w-6 shrink-0" />
-              <span className="m3e-headline shrink-0 text-[13px] font-extrabold tracking-[-0.02em] text-[#1D1B20]">
+              <BrandGeometricMark className="h-5 w-5 shrink-0" />
+              <span className="m3e-headline shrink-0 text-[12px] font-extrabold tracking-[-0.02em] text-[#1D1B20]">
                 STARTUP SIM
               </span>
               <InfoTooltip
@@ -2267,7 +2322,7 @@ export function App() {
               >
                 <button
                   type="button"
-                  className="m3e-mono-num inline-flex min-h-[32px] shrink-0 items-center rounded-full border border-[#CFC5B6] bg-[#EFE8DC] px-2 text-[11px] font-bold text-[#4C463E]"
+                  className="m3e-mono-num inline-flex min-h-[30px] shrink-0 items-center rounded-full border border-[#CFC5B6] bg-[#EFE8DC] px-1.5 text-[11px] font-bold text-[#4C463E]"
                 >
                   W{simClock.week}/{TOTAL_WEEKS}
                 </button>
@@ -2281,31 +2336,34 @@ export function App() {
                   onClick={() =>
                     resetSimulation(scenarioId, simMode === 'demo' ? 'live' : 'demo')
                   }
-                  className="m3e-mono-num inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[#3B28A8] px-2 text-[11px] font-bold text-white"
+                  className="m3e-mono-num inline-flex min-h-[36px] items-center gap-1 rounded-full bg-[#3B28A8] px-2 text-[11px] font-bold text-white"
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${modeDotClass}`} />
                   <span>{mobileModeLabel}</span>
                 </button>
               </InfoTooltip>
 
-              <button
-                type="button"
-                onClick={() => setShowRotateModal(true)}
-                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#CFC5B6] bg-[#FBF8F3] text-[#3B28A8]"
-                title="Rotate to Landscape view"
-                aria-label="Rotate to Landscape view"
+              <a
+                href="/report"
+                data-testid="header-report-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPage('report');
+                }}
+                className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-[#DCD4FA] bg-[#EFEAFF] px-2 text-[11px] font-bold text-[#3B28A8] transition hover:bg-[#E4DCFF]"
               >
-                <Smartphone className="h-4 w-4 -rotate-90" />
-              </button>
+                <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                <span>Report</span>
+              </a>
 
               <button
                 type="button"
-                onClick={handleToggleFullscreenLandscape}
-                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#CFC5B6] bg-[#FBF8F3] text-[#3B28A8]"
-                title="Enter Fullscreen"
-                aria-label="Enter Fullscreen"
+                onClick={() => setShowRotateModal(true)}
+                className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-[#CFC5B6] bg-[#FBF8F3] text-[#3B28A8]"
+                title="Rotate to Landscape or Fullscreen"
+                aria-label="Rotate to Landscape or Fullscreen"
               >
-                <Maximize2 className="h-4 w-4" />
+                <Smartphone className="h-4 w-4 -rotate-90" />
               </button>
             </div>
           </div>
@@ -2429,8 +2487,21 @@ export function App() {
               </div>
             </div>
 
-            {/* Right: Tactile Segmented Mode Toggle + Runtime HUD Chip */}
-            <div className="flex shrink-0 items-center gap-3">
+            {/* Right: Research Report Link + Tactile Segmented Mode Toggle + Runtime HUD Chip */}
+            <div className="flex shrink-0 items-center gap-2.5">
+              <a
+                href="/report"
+                data-testid="header-report-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPage('report');
+                }}
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-[#DCD4FA] bg-[#EFEAFF] px-3 text-[12px] font-bold text-[#3B28A8] shadow-[var(--md-sys-elevation-1)] transition hover:border-[#C5B8F5] hover:bg-[#E4DCFF]"
+              >
+                <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                <span>Research Report</span>
+              </a>
+
               <InfoTooltip asWrapper title="Simulation Execution Mode" content={modeTooltipText}>
                 <div
                   className="inline-flex h-8 items-center rounded-full border border-[#CFC5B6] bg-[#ECE5D9] p-0.5"
@@ -2680,6 +2751,24 @@ export function App() {
                       Empirical workplace benchmarks &amp; elasticity
                     </span>
                   </button>
+                  <div className="my-1 border-t border-[#EAE2D6]" />
+                  <a
+                    href="/report"
+                    role="menuitem"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateToPage('report');
+                    }}
+                    className="flex w-full flex-col items-start rounded-xl px-3 py-2 text-left transition hover:bg-[#EFEAFF]"
+                  >
+                    <span className="flex items-center gap-1.5 text-[13px] font-bold text-[#3B28A8]">
+                      <BookOpen className="h-3.5 w-3.5" />
+                      <span>Full Research Report →</span>
+                    </span>
+                    <span className="text-[11px] text-[#635B51]">
+                      All 69+ runs, Goodhart showdown &amp; founder playbook
+                    </span>
+                  </a>
                 </div>
               )}
             </div>

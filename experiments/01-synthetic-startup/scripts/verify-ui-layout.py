@@ -191,6 +191,32 @@ def main() -> int:
                 if cat and pb and rects_overlap(cat, pb):
                     vp_errs.append(f"catalyst pill overlaps playback toolbar: {cat} vs {pb}")
 
+                # Verify header Report link is visible inside viewport, opens /report cleanly with 0 horizontal overflow, and returns cleanly
+                rep_link = page.locator('[data-testid="header-report-link"]').first
+                if rep_link.count() == 0 or not rep_link.is_visible():
+                    vp_errs.append("missing or hidden header-report-link")
+                else:
+                    rb = rep_link.bounding_box()
+                    if not rb or rb["x"] + rb["width"] > w + 1:
+                        vp_errs.append(f"header-report-link overflows viewport right edge: {rb}")
+                    else:
+                        rep_link.click()
+                        page.wait_for_selector('[data-testid="simulation-report-page"]', timeout=8000)
+                        page.wait_for_timeout(250)
+                        if screenshot_dir and name in ("desktop-1920x1080", "laptop-1280x800", "mobile-portrait-390x844"):
+                            page.screenshot(path=str(Path(screenshot_dir) / f"report-{name}.png"))
+                        rep_overflow = page.evaluate(
+                            "() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, path: window.location.pathname })"
+                        )
+                        if rep_overflow["path"] != "/report":
+                            vp_errs.append(f"expected pathname /report, got {rep_overflow['path']}")
+                        if rep_overflow["sw"] > rep_overflow["iw"] + 1:
+                            vp_errs.append(
+                                f"/report horizontal overflow: scrollW={rep_overflow['sw']} > {rep_overflow['iw']}"
+                            )
+                        page.locator('[data-testid="report-back-btn"]').click()
+                        page.wait_for_selector('[data-testid="office-canvas-viewport"]', timeout=8000)
+
                 if vp_errs:
                     failures.append((name, vp_errs))
                     print(f"[FAIL] {name}: " + "; ".join(vp_errs))
@@ -198,7 +224,7 @@ def main() -> int:
                     gap = (pb["top"] - cv["bottom"]) if (pb and cv) else 0
                     print(
                         f"[PASS] {name}: canvas={cv['width']:.0f}x{cv['height']:.0f}, "
-                        f"toolbarBelowCanvas=+{gap:.0f}px, headerGap={(hr['left']-hl['right']):.0f}px, 0 overlaps, 0 errors"
+                        f"toolbarBelowCanvas=+{gap:.0f}px, headerGap={(hr['left']-hl['right']):.0f}px, /report=PASS, 0 overlaps, 0 errors"
                     )
 
                 ctx.close()
